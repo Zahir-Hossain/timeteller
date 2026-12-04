@@ -55,10 +55,10 @@ if (LIVE) {
 // ---------- B. The instrument, with fixtures of known size ----------
 {
   const ctx=await browser.newContext(); const page=await ctx.newPage();
-  await page.route('**size-probe/at**',   r=>r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:AT}));
-  await page.route('**size-probe/over**', r=>r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:OVER}));
-  await page.route('**size-probe/gone**', r=>r.fulfill({status:404,contentType:'text/plain',headers:{'Access-Control-Allow-Origin':'*'},body:'no'}));
-  await page.route('**gibs.earthdata.nasa.gov/**', r=>{
+  await page.route(/size-probe\/at$/,   r=>r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:AT}));
+  await page.route(/size-probe\/over$/, r=>r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:OVER}));
+  await page.route(/size-probe\/gone$/, r=>r.fulfill({status:404,contentType:'text/plain',headers:{'Access-Control-Allow-Origin':'*'},body:'no'}));
+  await page.route(/gibs\.earthdata\.nasa\.gov/, r=>{
     const col=Number(r.request().url().match(/\/(\d+)\.(?:png|jpg)$/)[1]);
     r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body: col%2===0?BIG:SMALL});
   });
@@ -82,7 +82,7 @@ if (LIVE) {
 // ---------- C. Catalogue honesty, offline ----------
 {
   const ctx=await browser.newContext(); const page=await ctx.newPage();
-  await page.route('**gibs.earthdata.nasa.gov/**', r=>r.abort());
+  await page.route(/gibs\.earthdata\.nasa\.gov/, r=>r.abort());
   await page.goto('http://127.0.0.1:'+port+'/index.html');
   await page.waitForTimeout(2500);
   const ticks=await page.locator('.tick').count();
