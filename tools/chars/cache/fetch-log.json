@@ -1,0 +1,1361 @@
+{
+ "1988": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19880210_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 33.0,
+    "id": "LT05_L2SP_138043_19880125_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00023,
+  "date": "1988-02-10",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19880210_02_T1",
+  "seconds": 5.8,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1988
+ },
+ "1989": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19890228_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 5.0,
+    "id": "LT05_L2SP_138043_19890212_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19890127_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00039,
+  "date": "1989-02-28",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19890228_02_T1",
+  "seconds": 5.1,
+  "status": "ok",
+  "valid_frac": 0.99997,
+  "year": 1989
+ },
+ "1990": {
+  "candidates": [
+   {
+    "cloud": 62.0,
+    "id": "LT05_L2SP_138043_19900303_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 2.0,
+    "id": "LT05_L2SP_138043_19900130_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 2.0,
+  "cloudy_frac": 0.04653,
+  "date": "1990-01-30",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19900130_02_T1",
+  "seconds": 5.2,
+  "status": "ok",
+  "valid_frac": 0.99886,
+  "year": 1990
+ },
+ "1991": {
+  "candidates": [
+   {
+    "cloud": 17.0,
+    "id": "LT05_L2SP_138043_19910306_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 28.0,
+    "id": "LT05_L2SP_138043_19910218_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 12.0,
+    "id": "LT05_L2SP_138043_19910202_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "status": "no usable scene",
+  "year": 1991
+ },
+ "1992": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19920308_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 55.0,
+    "id": "LT05_L2SP_138043_19920221_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 1.0,
+    "id": "LT05_L2SP_138043_19920205_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0046,
+  "date": "1992-03-08",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19920308_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1992
+ },
+ "1993": {
+  "candidates": [
+   {
+    "cloud": 24.0,
+    "id": "LT05_L2SP_138043_19930223_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19930122_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0,
+  "date": "1993-01-22",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19930122_02_T1",
+  "seconds": 5.4,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1993
+ },
+ "1994": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19940125_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0,
+  "date": "1994-01-25",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19940125_02_T1",
+  "seconds": 5.2,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1994
+ },
+ "1995": {
+  "candidates": [
+   {
+    "cloud": 63.0,
+    "id": "LT05_L2SP_138043_19950213_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19950128_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 1e-05,
+  "date": "1995-01-28",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19950128_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1995
+ },
+ "1996": {
+  "candidates": [
+   {
+    "cloud": 4.0,
+    "id": "LT05_L2SP_138043_19960303_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19960131_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 3e-05,
+  "date": "1996-01-31",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19960131_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1996
+ },
+ "1997": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19970306_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19970218_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00172,
+  "date": "1997-02-18",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19970218_02_T1",
+  "seconds": 4.7,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1997
+ },
+ "1998": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19980309_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 1.0,
+    "id": "LT05_L2SP_138043_19980221_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19980205_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 12.0,
+    "id": "LT05_L2SP_138043_19980120_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00058,
+  "date": "1998-02-05",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19980205_02_T1",
+  "seconds": 5.4,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1998
+ },
+ "1999": {
+  "candidates": [
+   {
+    "cloud": 11.0,
+    "id": "LT05_L2SP_138043_19990224_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19990208_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_19990123_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 6e-05,
+  "date": "1999-02-08",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_19990208_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 1999
+ },
+ "2000": {
+  "candidates": [
+   {
+    "cloud": 62.0,
+    "id": "LE07_L2SP_138043_20000306_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20000227_02_T2",
+    "why": "not tier 1"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20000219_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 1.0,
+    "id": "LT05_L2SP_138043_20000211_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 20.0,
+    "id": "LE07_L2SP_138043_20000203_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20000126_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0,
+  "date": "2000-02-19",
+  "platform": "landsat-7",
+  "scene": "LE07_L2SP_138043_20000219_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2000
+ },
+ "2001": {
+  "candidates": [
+   {
+    "cloud": 14.0,
+    "id": "LE07_L2SP_138043_20010309_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 40.0,
+    "id": "LE07_L2SP_138043_20010221_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20010213_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 42.0,
+    "id": "LE07_L2SP_138043_20010205_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20010128_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 2e-05,
+  "date": "2001-02-13",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20010213_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2001
+ },
+ "2002": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20020224_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 81.0,
+    "id": "LE07_L2SP_138043_20020208_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0,
+  "date": "2002-02-24",
+  "platform": "landsat-7",
+  "scene": "LE07_L2SP_138043_20020224_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2002
+ },
+ "2003": {
+  "candidates": [
+   {
+    "cloud": 6.0,
+    "id": "LE07_L2SP_138043_20030227_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 53.0,
+    "id": "LE07_L2SP_138043_20030211_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 2.0,
+    "id": "LE07_L2SP_138043_20030126_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 2.0,
+  "cloudy_frac": 0.00066,
+  "date": "2003-01-26",
+  "platform": "landsat-7",
+  "scene": "LE07_L2SP_138043_20030126_02_T1",
+  "seconds": 4.8,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2003
+ },
+ "2004": {
+  "candidates": [
+   {
+    "cloud": 12.0,
+    "id": "LT05_L2SP_138043_20040309_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20040214_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 6.0,
+    "id": "LT05_L2SP_138043_20040206_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20040129_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "cloud": 6.0,
+  "cloudy_frac": 0.0014,
+  "date": "2004-02-06",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20040206_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2004
+ },
+ "2005": {
+  "candidates": [
+   {
+    "cloud": 1.0,
+    "id": "LE07_L2SP_138043_20050304_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 3.0,
+    "id": "LT05_L2SP_138043_20050224_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 6.0,
+    "id": "LE07_L2SP_138043_20050216_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 45.0,
+    "id": "LT05_L2SP_138043_20050208_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 26.0,
+    "id": "LE07_L2SP_138043_20050131_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 93.0,
+    "id": "LT05_L2SP_138043_20050123_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 3.0,
+  "cloudy_frac": 0.00276,
+  "date": "2005-02-24",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20050224_02_T1",
+  "seconds": 5.1,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2005
+ },
+ "2006": {
+  "candidates": [
+   {
+    "cloud": 2.0,
+    "id": "LE07_L2SP_138043_20060307_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20060227_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 37.0,
+    "id": "LE07_L2SP_138043_20060219_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20060211_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20060203_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20060126_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00064,
+  "date": "2006-02-11",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20060211_02_T1",
+  "seconds": 4.8,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2006
+ },
+ "2007": {
+  "candidates": [
+   {
+    "cloud": 14.0,
+    "id": "LE07_L2SP_138043_20070310_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 100.0,
+    "id": "LT05_L2SP_138043_20070302_02_T2",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20070222_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 45.0,
+    "id": "LT05_L2SP_138043_20070214_02_T2",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 100.0,
+    "id": "LE07_L2SP_138043_20070206_02_T2",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 27.0,
+    "id": "LT05_L2SP_138043_20070129_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 2.0,
+    "id": "LE07_L2SP_138043_20070121_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "status": "no usable scene",
+  "year": 2007
+ },
+ "2008": {
+  "candidates": [
+   {
+    "cloud": 10.0,
+    "id": "LT05_L2SP_138043_20080304_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 17.0,
+    "id": "LE07_L2SP_138043_20080225_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20080217_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 3e-05,
+  "date": "2008-02-17",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20080217_02_T1",
+  "seconds": 4.6,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2008
+ },
+ "2009": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20090307_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 11.0,
+    "id": "LE07_L2SP_138043_20090227_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20090219_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20090203_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 92.0,
+    "id": "LE07_L2SP_138043_20090126_02_T2",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.0,
+  "date": "2009-02-19",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20090219_02_T1",
+  "seconds": 5.2,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2009
+ },
+ "2010": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20100302_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 62.0,
+    "id": "LT05_L2SP_138043_20100222_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 1.0,
+    "id": "LE07_L2SP_138043_20100214_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20100206_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20100129_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 1.0,
+    "id": "LT05_L2SP_138043_20100121_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00025,
+  "date": "2010-02-06",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20100206_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2010
+ },
+ "2011": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20110305_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 31.0,
+    "id": "LT05_L2SP_138043_20110225_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 26.0,
+    "id": "LE07_L2SP_138043_20110217_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20110209_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20110201_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LT05_L2SP_138043_20110124_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 0.00011,
+  "date": "2011-02-09",
+  "platform": "landsat-5",
+  "scene": "LT05_L2SP_138043_20110209_02_T1",
+  "seconds": 4.8,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2011
+ },
+ "2012": {
+  "candidates": [
+   {
+    "cloud": 11.0,
+    "id": "LE07_L2SP_138043_20120307_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20120220_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20120204_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "status": "no usable scene",
+  "year": 2012
+ },
+ "2013": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20130222_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20130206_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20130121_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "status": "no usable scene",
+  "year": 2013
+ },
+ "2014": {
+  "candidates": [
+   {
+    "cloud": 0.03,
+    "id": "LC08_L2SP_138043_20140305_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20140225_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 34.71,
+    "id": "LC08_L2SP_138043_20140217_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20140209_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 44.43,
+    "id": "LC08_L2SP_138043_20140201_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 52.0,
+    "id": "LE07_L2SP_138043_20140124_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.03,
+  "cloudy_frac": 0.00092,
+  "date": "2014-03-05",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20140305_02_T1",
+  "seconds": 5.1,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2014
+ },
+ "2015": {
+  "candidates": [
+   {
+    "cloud": 0.02,
+    "id": "LC08_L2SP_138043_20150308_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 50.0,
+    "id": "LE07_L2SP_138043_20150228_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 59.53,
+    "id": "LC08_L2SP_138043_20150220_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20150212_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.57,
+    "id": "LC08_L2SP_138043_20150204_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 24.0,
+    "id": "LE07_L2SP_138043_20150127_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.02,
+  "cloudy_frac": 0.00376,
+  "date": "2015-03-08",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20150308_02_T1",
+  "seconds": 5.1,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2015
+ },
+ "2016": {
+  "candidates": [
+   {
+    "cloud": 30.7,
+    "id": "LC08_L2SP_138043_20160310_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 1.0,
+    "id": "LE07_L2SP_138043_20160302_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 2.17,
+    "id": "LC08_L2SP_138043_20160223_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 13.0,
+    "id": "LE07_L2SP_138043_20160215_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 42.09,
+    "id": "LC08_L2SP_138043_20160207_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20160130_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 95.48,
+    "id": "LC08_L2SP_138043_20160122_02_T2",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 2.17,
+  "cloudy_frac": 0.02395,
+  "date": "2016-02-23",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20160223_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2016
+ },
+ "2017": {
+  "candidates": [
+   {
+    "cloud": 44.0,
+    "id": "LE07_L2SP_138043_20170305_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.01,
+    "id": "LC08_L2SP_138043_20170225_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20170217_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.02,
+    "id": "LC08_L2SP_138043_20170209_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 37.0,
+    "id": "LE07_L2SP_138043_20170201_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.02,
+    "id": "LC08_L2SP_138043_20170124_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.02,
+  "cloudy_frac": 0.0001,
+  "date": "2017-02-09",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20170209_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2017
+ },
+ "2018": {
+  "candidates": [
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20180308_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.17,
+    "id": "LC08_L2SP_138043_20180228_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 60.0,
+    "id": "LE07_L2SP_138043_20180220_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.21,
+    "id": "LC08_L2SP_138043_20180212_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 10.0,
+    "id": "LE07_L2SP_138043_20180204_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 35.86,
+    "id": "LC08_L2SP_138043_20180127_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.21,
+  "cloudy_frac": 0.00034,
+  "date": "2018-02-12",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20180212_02_T1",
+  "seconds": 5.1,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2018
+ },
+ "2019": {
+  "candidates": [
+   {
+    "cloud": 0.01,
+    "id": "LC08_L2SP_138043_20190303_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 13.0,
+    "id": "LE07_L2SP_138043_20190223_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 14.45,
+    "id": "LC08_L2SP_138043_20190215_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20190207_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.01,
+    "id": "LC08_L2SP_138043_20190130_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 1.0,
+    "id": "LE07_L2SP_138043_20190122_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "cloud": 0.01,
+  "cloudy_frac": 9e-05,
+  "date": "2019-03-03",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20190303_02_T1",
+  "seconds": 5.5,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2019
+ },
+ "2020": {
+  "candidates": [
+   {
+    "cloud": 73.36,
+    "id": "LC08_L2SP_138043_20200305_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 33.0,
+    "id": "LE07_L2SP_138043_20200226_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 2.53,
+    "id": "LC08_L2SP_138043_20200218_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20200210_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.4,
+    "id": "LC08_L2SP_138043_20200202_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 3.0,
+    "id": "LE07_L2SP_138043_20200125_02_T1",
+    "why": "Landsat 7 SLC-off"
+   }
+  ],
+  "cloud": 0.4,
+  "cloudy_frac": 0.0866,
+  "date": "2020-02-02",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20200202_02_T1",
+  "seconds": 8.6,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2020
+ },
+ "2021": {
+  "candidates": [
+   {
+    "cloud": 57.73,
+    "id": "LC08_L2SP_138043_20210308_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 2.0,
+    "id": "LE07_L2SP_138043_20210228_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 85.79,
+    "id": "LC08_L2SP_138043_20210220_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 60.0,
+    "id": "LE07_L2SP_138043_20210212_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.01,
+    "id": "LC08_L2SP_138043_20210204_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 52.0,
+    "id": "LE07_L2SP_138043_20210127_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.01,
+  "cloudy_frac": 0.00012,
+  "date": "2021-02-04",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20210204_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2021
+ },
+ "2022": {
+  "candidates": [
+   {
+    "cloud": 0.02,
+    "id": "LC09_L2SP_138043_20220303_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.64,
+    "id": "LC08_L2SP_138043_20220223_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.04,
+    "id": "LC09_L2SP_138043_20220215_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20220215_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 1.21,
+    "id": "LC08_L2SP_138043_20220207_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LC09_L2SP_138043_20220130_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 31.43,
+    "id": "LC08_L2SP_138043_20220122_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.04,
+  "cloudy_frac": 0.00134,
+  "date": "2022-02-15",
+  "platform": "landsat-9",
+  "scene": "LC09_L2SP_138043_20220215_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2022
+ },
+ "2023": {
+  "candidates": [
+   {
+    "cloud": 0.08,
+    "id": "LC09_L2SP_138043_20230306_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LE07_L2SP_138043_20230302_02_T1",
+    "why": "Landsat 7 SLC-off"
+   },
+   {
+    "cloud": 0.03,
+    "id": "LC08_L2SP_138043_20230226_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LC09_L2SP_138043_20230218_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 8.89,
+    "id": "LC08_L2SP_138043_20230210_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 8.68,
+    "id": "LC09_L2SP_138043_20230202_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LC08_L2SP_138043_20230125_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.0,
+  "cloudy_frac": 1e-05,
+  "date": "2023-02-18",
+  "platform": "landsat-9",
+  "scene": "LC09_L2SP_138043_20230218_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2023
+ },
+ "2024": {
+  "candidates": [
+   {
+    "cloud": 0.01,
+    "id": "LC09_L2SP_138043_20240308_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.02,
+    "id": "LC08_L2SP_138043_20240229_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 49.21,
+    "id": "LC09_L2SP_138043_20240221_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 39.32,
+    "id": "LC08_L2SP_138043_20240213_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 67.55,
+    "id": "LC09_L2SP_138043_20240205_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.32,
+    "id": "LC08_L2SP_138043_20240128_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 99.98,
+    "id": "LC09_L2SP_138043_20240120_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.02,
+  "cloudy_frac": 0.00194,
+  "date": "2024-02-29",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20240229_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2024
+ },
+ "2025": {
+  "candidates": [
+   {
+    "cloud": 2.34,
+    "id": "LC08_L2SP_138043_20250303_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 38.08,
+    "id": "LC09_L2SP_138043_20250223_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.27,
+    "id": "LC08_L2SP_138043_20250215_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.07,
+    "id": "LC09_L2SP_138043_20250207_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 99.91,
+    "id": "LC08_L2SP_138043_20250130_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 90.09,
+    "id": "LC09_L2SP_138043_20250122_02_T1",
+    "why": "cloud >= 10%"
+   }
+  ],
+  "cloud": 0.07,
+  "cloudy_frac": 0.0,
+  "date": "2025-02-07",
+  "platform": "landsat-9",
+  "scene": "LC09_L2SP_138043_20250207_02_T1",
+  "seconds": 4.9,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2025
+ },
+ "2026": {
+  "candidates": [
+   {
+    "cloud": 0.12,
+    "id": "LC08_L2SP_138043_20260306_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.02,
+    "id": "LC09_L2SP_138043_20260226_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.03,
+    "id": "LC08_L2SP_138043_20260218_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 0.0,
+    "id": "LC09_L2SP_138043_20260210_02_T1",
+    "why": null
+   },
+   {
+    "cloud": 70.39,
+    "id": "LC08_L2SP_138043_20260202_02_T1",
+    "why": "cloud >= 10%"
+   },
+   {
+    "cloud": 0.0,
+    "id": "LC09_L2SP_138043_20260125_02_T1",
+    "why": null
+   }
+  ],
+  "cloud": 0.03,
+  "cloudy_frac": 0.00034,
+  "date": "2026-02-18",
+  "platform": "landsat-8",
+  "scene": "LC08_L2SP_138043_20260218_02_T1",
+  "seconds": 5.0,
+  "status": "ok",
+  "valid_frac": 1.0,
+  "year": 2026
+ }
+}

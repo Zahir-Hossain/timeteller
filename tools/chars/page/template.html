@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Land That Is Temporary</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Thirty-five dry seasons of Landsat over the Jamuna, measuring the islands the river builds and destroys.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
+  --c1:#e9d7af; --c2:#baba94; --c3:#639289; --c4:#13414d;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.5vw,57px);
+  line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:19ch}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-soft);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
+
+/* ---- the stage: one dark object on a pale page ---- */
+#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(30px,5vw,54px)}
+.frame{position:relative;width:100%;height:clamp(340px,52vh,660px);
+  background:var(--page);border:1px solid var(--rule);overflow:hidden}
+@media (max-width:720px){.frame{height:clamp(400px,58vh,560px)}}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.card{position:absolute;left:clamp(14px,3%,30px);top:clamp(14px,4%,34px);
+  width:min(330px,calc(100% - 28px));background:var(--card);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  border:1px solid var(--rule);padding:20px 22px 18px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(21px,2.5vw,27px);
+  line-height:1.12;margin:0 0 10px;letter-spacing:-.008em}
+.card p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.56}
+.readout{position:absolute;right:clamp(14px,3%,30px);top:clamp(14px,4%,34px);text-align:right}
+#year{font-family:var(--serif);font-size:clamp(34px,5vw,54px);line-height:1;
+  font-variant-numeric:tabular-nums;display:block}
+#yearnote{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;
+  color:var(--ink-soft);display:block;margin-top:6px;white-space:pre-line}
+.legend{position:absolute;left:clamp(14px,3%,30px);bottom:clamp(14px,3%,26px);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--rule);padding:10px 12px;max-width:min(330px,calc(100% - 28px))}
+.legend .bar{height:7px;margin:7px 0 6px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4))}
+.legend .ends{display:flex;justify-content:space-between}
+.legend b{display:block;font-weight:500;color:var(--ink);letter-spacing:.09em;
+  text-transform:uppercase;font-size:9.5px}
+
+/* ---- controls ---- */
+.controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;
+  border-top:1px solid var(--rule);padding-top:16px;margin-top:0}
+button{font-family:var(--sans);font-size:13px;color:var(--ink);background:transparent;
+  border:1px solid var(--rule);padding:7px 15px;cursor:pointer;
+  transition:background .15s,border-color .15s}
+button:hover{background:#ece7dc}
+button[aria-pressed=true]{background:var(--deep);color:var(--page);border-color:var(--deep)}
+button:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+.seg{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.seg button{border:0}
+#timebar{flex:1 1 260px;min-width:220px;opacity:.45;transition:opacity .25s}
+#timebar[data-active=yes]{opacity:1}
+#scrub{width:100%;margin:0;accent-color:var(--deep)}
+#scrub:focus-visible{outline:2px solid var(--c3);outline-offset:3px}
+.ticks{display:flex;gap:1px;margin-top:5px;height:9px}
+.ticks i{flex:1;background:var(--rule)}
+.ticks i[data-gap]{background:transparent;border-left:1px dotted var(--ink-faint)}
+.ctl-note{font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  color:var(--ink-faint);flex:1 1 100%;margin-top:-4px}
+
+/* ---- figures ---- */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin-block:clamp(32px,5vw,56px)}
+.fig{background:var(--page);padding:22px 20px}
+.fig b{display:block;font-family:var(--serif);font-weight:400;
+  font-size:clamp(31px,4.3vw,44px);line-height:1;letter-spacing:-.012em;
+  font-variant-numeric:tabular-nums}
+.fig small{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:9px;line-height:1.5}
+
+/* ---- prose ---- */
+section{margin-block:clamp(38px,6vw,68px);max-width:70ch}
+h2.sec{font-family:var(--serif);font-weight:400;font-size:clamp(25px,3.5vw,35px);
+  margin:0 0 16px;letter-spacing:-.008em;text-wrap:balance}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:600;margin:30px 0 10px}
+p{margin:0 0 15px}
+.callout{border-left:2px solid var(--c3);padding:3px 0 3px 20px;margin-block:24px}
+.callout p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);margin-block:20px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:430px}
+caption{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-faint);padding:11px 14px 0}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#ece7dc}
+ul{padding-left:20px;margin:0 0 15px}
+li{margin-bottom:8px;color:var(--ink-soft)}
+li strong{color:var(--ink);font-weight:500}
+.scenes{font-family:var(--mono);font-size:11px;color:var(--ink-faint);line-height:1.95;
+  word-break:break-all;columns:2;column-gap:28px}
+@media (max-width:620px){.scenes{columns:1}}
+footer{border-top:1px solid var(--rule);padding:26px 0 54px;font-size:12.5px;
+  color:var(--ink-faint);max-width:70ch}
+footer a{color:var(--ink-soft)}
+@media (max-width:720px){
+  .card{width:min(232px,66%);padding:15px 16px 13px}
+  .card h2{font-size:19px}
+  .card p{font-size:12px}
+  .readout{top:auto;bottom:clamp(12px,3%,22px)}
+  #year{font-size:34px}
+  #yearnote{max-width:19ch}
+  .legend{position:static;max-width:none;border-top:0;margin-top:0}
+  .controls{padding-top:14px}
+}
+#nogl{padding:30px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">TimeTeller · Chapter four · The chars of the Jamuna</p>
+  <h1>__H1__</h1>
+  <p class="lede">__LEDE__</p>
+</header>
+
+<div id="stagewrap">
+  <div class="frame">
+    <canvas id="stage" aria-label="Three-dimensional map of the Jamuna reach. Each column is a 90-metre cell of ground; its height and colour give the number of dry seasons, out of __NE__ measured between 1988 and 2026, in which that ground was an island fully enclosed by the river."></canvas>
+    <div class="card">
+      <h2>__CARDH__</h2>
+      <p>__CARDP__</p>
+    </div>
+    <div class="readout" aria-live="polite">
+      <span id="year">1988</span>
+      <span id="yearnote"></span>
+    </div>
+    <div class="legend">
+      <b>Height and colour</b>
+      Dry seasons as an island
+      <div class="bar"></div>
+      <div class="ends"><span>1 of __NE__</span><span>__MAXC__ of __NE__</span></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="play" aria-pressed="false">Play</button>
+    <div class="seg" role="group" aria-label="What the columns show">
+      <button data-mode="0" aria-pressed="true">All seasons</button>
+      <button data-mode="1" aria-pressed="false">One season</button>
+    </div>
+    <div id="timebar" data-active="no">
+      <input id="scrub" type="range" min="0" max="34" step="1" value="0"
+             aria-label="Dry season">
+      <div class="ticks" aria-hidden="true">__TICKS__</div>
+    </div>
+    <p class="ctl-note">Drag the view to turn it. Dotted ticks are the four dry seasons with no usable scene. Vertical scale exaggerated; height is a count of seasons, not a distance.</p>
+  </div>
+  <div id="nogl" hidden>This figure needs WebGL&nbsp;2, which this browser has not provided. Every number quoted in the text below was measured without it and still holds.</div>
+</div>
+
+<div class="figs">__FIGS__</div>
+
+__BODY__
+
+<footer>
+  <p>__FOOTER__</p>
+</footer>
+</div>
+<script>
+__SHADER__
+__APP__
+start(__DATA__);
+</script>
+</body>
+</html>

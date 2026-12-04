@@ -1,0 +1,74 @@
+1988 landsat-5  river=  165.3 km2  chars= 47     29963 ha  largest=  11089 ha  edge_cut=5
+1989 landsat-5  river=  188.8 km2  chars= 51     27987 ha  largest=   8420 ha  edge_cut=7
+1990 landsat-5  river=  173.3 km2  chars= 48      8168 ha  largest=   1882 ha  edge_cut=8
+1992 landsat-5  river=  169.7 km2  chars= 48     13823 ha  largest=   3007 ha  edge_cut=5
+1993 landsat-5  river=  201.0 km2  chars= 57     20928 ha  largest=   2786 ha  edge_cut=9
+1994 landsat-5  river=  181.6 km2  chars= 48     22299 ha  largest=   3669 ha  edge_cut=8
+1995 landsat-5  river=  151.5 km2  chars= 43     20109 ha  largest=   6843 ha  edge_cut=5
+1996 landsat-5  river=  183.8 km2  chars= 56     22221 ha  largest=   4809 ha  edge_cut=5
+1997 landsat-5  river=  165.4 km2  chars= 42     16208 ha  largest=   3761 ha  edge_cut=7
+1998 landsat-5  river=  162.2 km2  chars= 37      9034 ha  largest=   1766 ha  edge_cut=4
+1999 landsat-5  river=  173.2 km2  chars= 48     12202 ha  largest=   1978 ha  edge_cut=5
+2000 landsat-7  river=  160.6 km2  chars= 41     10959 ha  largest=   2987 ha  edge_cut=5
+2001 landsat-5  river=  240.6 km2  chars= 83      4073 ha  largest=    648 ha  edge_cut=0
+2002 landsat-7  river=  159.0 km2  chars= 50     14539 ha  largest=   2451 ha  edge_cut=7
+2003 landsat-7  river=  165.4 km2  chars= 39     11414 ha  largest=   1390 ha  edge_cut=6
+2004 landsat-5  river=  170.1 km2  chars= 55     13922 ha  largest=   2303 ha  edge_cut=6
+2005 landsat-5  river=  180.2 km2  chars= 42     12899 ha  largest=   2789 ha  edge_cut=7
+2006 landsat-5  river=  412.7 km2  chars=133     15827 ha  largest=   2563 ha  edge_cut=16
+2008 landsat-5  river= 1175.5 km2  chars=423     31555 ha  largest=   4572 ha  edge_cut=17
+2009 landsat-5  river=  144.6 km2  chars= 29     10473 ha  largest=   2877 ha  edge_cut=7
+2010 landsat-5  river=  144.4 km2  chars= 26      7920 ha  largest=   2745 ha  edge_cut=6
+2011 landsat-5  river=  336.9 km2  chars=109     16973 ha  largest=   2591 ha  edge_cut=16
+2014 landsat-8  river=  157.7 km2  chars= 35     10279 ha  largest=   3034 ha  edge_cut=6
+2015 landsat-8  river=  152.6 km2  chars= 37      6546 ha  largest=   1495 ha  edge_cut=4
+2016 landsat-8  river=  154.1 km2  chars= 37      9508 ha  largest=   3768 ha  edge_cut=7
+2017 landsat-8  river=  154.3 km2  chars= 32     15787 ha  largest=   6466 ha  edge_cut=4
+2018 landsat-8  river=  157.6 km2  chars= 31     15138 ha  largest=   6334 ha  edge_cut=7
+2019 landsat-8  river=  151.2 km2  chars= 30     14725 ha  largest=   6401 ha  edge_cut=7
+2020 landsat-8  river=  170.2 km2  chars= 40     14557 ha  largest=   7564 ha  edge_cut=6
+2021 landsat-8  river=  168.4 km2  chars= 33     14861 ha  largest=   7433 ha  edge_cut=5
+2022 landsat-9  river=  153.9 km2  chars= 32     13481 ha  largest=   6017 ha  edge_cut=5
+2023 landsat-9  river=  158.2 km2  chars= 34     15238 ha  largest=   6626 ha  edge_cut=9
+2024 landsat-8  river=  136.8 km2  chars= 25      9289 ha  largest=   2451 ha  edge_cut=5
+2025 landsat-9  river=  146.4 km2  chars= 26      8557 ha  largest=   2726 ha  edge_cut=7
+2026 landsat-8  river=  123.7 km2  chars= 24     10004 ha  largest=   3339 ha  edge_cut=2
+  1988->1989  21/47 survive (0.4468)  area 0.8444
+  1989->1990  17/51 survive (0.3333)  area 0.2061
+  1990->1992  11/48 survive (0.2292)  area 0.3983
+  1992->1993  18/48 survive (0.375)  area 0.8563
+  1993->1994  28/57 survive (0.4912)  area 0.8194
+  1994->1995  21/48 survive (0.4375)  area 0.7675
+  1995->1996  19/43 survive (0.4419)  area 0.8756
+  1996->1997  19/56 survive (0.3393)  area 0.3873
+  1997->1998  14/42 survive (0.3333)  area 0.3692
+  1998->1999  14/37 survive (0.3784)  area 0.6284
+  1999->2000  10/48 survive (0.2083)  area 0.6518
+  2000->2001  0/41 survive (0.0)  area 0.0
+  2001->2002  0/83 survive (0.0)  area 0.0
+  2002->2003  25/50 survive (0.5)  area 0.6751
+  2003->2004  16/39 survive (0.4103)  area 0.5338
+  2004->2005  19/55 survive (0.3455)  area 0.4727
+  2005->2006  18/42 survive (0.4286)  area 0.7443
+  2006->2008  58/133 survive (0.4361)  area 0.7109
+  2008->2009  15/423 survive (0.0355)  area 0.1963
+  2009->2010  14/29 survive (0.4828)  area 0.6493
+  2010->2011  10/26 survive (0.3846)  area 0.7772
+  2011->2014  10/109 survive (0.0917)  area 0.337
+  2014->2015  9/35 survive (0.2571)  area 0.3656
+  2015->2016  10/37 survive (0.2703)  area 0.6952
+  2016->2017  14/37 survive (0.3784)  area 0.8602
+  2017->2018  12/32 survive (0.375)  area 0.8071
+  2018->2019  16/31 survive (0.5161)  area 0.8899
+  2019->2020  11/30 survive (0.3667)  area 0.8357
+  2020->2021  10/40 survive (0.25)  area 0.8002
+  2021->2022  15/33 survive (0.4545)  area 0.8504
+  2022->2023  13/32 survive (0.4062)  area 0.879
+  2023->2024  11/34 survive (0.3235)  area 0.3525
+  2024->2025  9/25 survive (0.36)  area 0.7743
+  2025->2026  19/26 survive (0.7308)  area 0.9576
+
+char cells (ever an island): 111039  river-only cells: 134559  cell = 0.81 ha
+persistence histogram (0..35): [0, 32759, 13214, 7128, 7851, 5408, 4525, 4223, 4867, 4898, 5624, 4134, 3172, 2735, 2514, 2059, 1552, 1048, 852, 506, 483, 441, 376, 206, 189, 116, 89, 50, 19, 1, 0, 0, 0, 0, 0, 0]
+ever an island: 899.4 km2
+long run 1988->2026: 10/47 chars, area rate 0.0308
