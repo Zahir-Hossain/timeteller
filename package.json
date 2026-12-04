@@ -1,0 +1,13 @@
+{
+  "name": "timeteller",
+  "version": "0.2.0",
+  "private": true,
+  "description": "An Earth-change explorer that shows which satellite dates actually carry data, and lets you measure the rest yourself.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tools/verify.cjs",
+    "test:offline": "LIVE=0 node tools/verify.cjs",
+    "contrast": "node tools/contrast.cjs"
+  },
+  "devDependencies": { "playwright": "1.49.1" }
+}

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeTeller — Bangladesh</title>
+<style>
+  :root{
+    --ground:#0b0d10; --raised:#14181c; --raised-2:#1a1f24; --rule:#242a30; --rule-2:#333b43;
+    --ink:#e8eaec; --ink-2:#9aa3ab; --ink-3:#79838c; --ink-4:#7a838b;
+    --water:#5b9dd9; --built:#d98f4a; --warn:#c2704a; --ok:#6fb3a3; --unk:#6b7681;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --s1:6px; --s2:12px; --s3:18px; --s4:28px; --s5:44px; --s6:72px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--ui);line-height:1.6;
+       font-size:15px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  @media (min-width:720px){ .wrap{padding:0 24px} }
+  a{color:var(--water)}
+  :focus-visible{outline:2px solid var(--water);outline-offset:2px}
+
+  header{padding:var(--s6) 0 var(--s4)}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 var(--s3)}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4.4vw,46px);line-height:1.14;margin:0 0 var(--s3)}
+  .lede{font-size:17px;color:var(--ink-2);max-width:62ch;margin:0}
+
+  h2{font-family:var(--serif);font-weight:400;font-size:25px;margin:0 0 var(--s1)}
+  h3{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+     font-weight:600;margin:0 0 var(--s2)}
+  .sub{color:var(--ink-2);font-size:15px;margin:0 0 var(--s4);max-width:64ch}
+  p{color:var(--ink-2);max-width:66ch}
+  p strong{color:var(--ink);font-weight:500}
+  section{padding:var(--s5) 0;border-top:1px solid var(--rule);margin-top:var(--s5)}
+  code,.num{font-family:var(--mono);font-size:.92em;font-variant-numeric:tabular-nums}
+
+  .bar{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:flex-end;margin:0 0 var(--s3)}
+  .ctl{display:flex;flex-direction:column;gap:var(--s1)}
+  .seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+  .seg button{appearance:none;background:transparent;border:0;border-right:1px solid var(--rule);
+    color:var(--ink-2);font:inherit;font-size:13px;padding:7px 13px;cursor:pointer;transition:background .12s}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{background:var(--raised)}
+  .seg button[aria-pressed="true"]{background:var(--raised-2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--water)}
+  button.plain{appearance:none;background:transparent;border:1px solid var(--rule);border-radius:3px;
+    color:var(--ink-2);font:inherit;font-size:13px;padding:7px 13px;cursor:pointer}
+  button.plain:hover:not(:disabled){background:var(--raised);color:var(--ink)}
+  button.plain:disabled{opacity:.42;cursor:default}
+  button.go{border-color:var(--rule-2);color:var(--ink)}
+  select{appearance:none;background:var(--raised);border:1px solid var(--rule);border-radius:3px;
+    color:var(--ink);font:inherit;font-size:13px;padding:7px 28px 7px 10px;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+  .frame{position:relative;margin:var(--s3) auto 0;border:1px solid var(--rule);border-radius:3px;
+         overflow:hidden;background:#05070a;max-width:min(100%, calc(66vh * 4 / 3))}
+  .pane{position:relative;width:100%;aspect-ratio:4/3}
+  .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+  .grid .cell{position:relative;overflow:hidden;background:#05070a}
+  .grid img{width:100%;height:100%;display:block;object-fit:cover}
+  .cell.void::after{content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.045) 7px 8px)}
+  .layer-b{clip-path:inset(0 0 0 var(--split,50%))}
+  .divider{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--ink);
+    cursor:ew-resize;touch-action:none;border:0;padding:0;transform:translateX(-1px)}
+  .divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:32px;height:32px;border-radius:50%;background:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .divider b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;
+    color:#0b0d10;font-size:13px;font-weight:700;pointer-events:none}
+  .stamp{position:absolute;bottom:10px;font-size:11.5px;font-family:var(--mono);color:var(--ink);
+    background:rgba(11,13,16,.86);padding:5px 9px;border-radius:2px;border:1px solid var(--rule);
+    max-width:46%;line-height:1.45}
+  .stamp.l{left:10px} .stamp.r{right:10px}
+  .pan{position:absolute;top:10px;right:10px;display:grid;grid-template-columns:repeat(3,26px);
+       grid-template-rows:repeat(3,26px);gap:2px}
+  .pan button{appearance:none;background:rgba(11,13,16,.84);border:1px solid var(--rule);color:var(--ink-2);
+    font:inherit;font-size:12px;line-height:1;cursor:pointer;border-radius:2px;padding:0}
+  .pan button:hover{background:var(--raised-2);color:var(--ink)}
+  .pan .mid{grid-column:2;grid-row:2;font-size:9px;letter-spacing:.04em}
+
+  .readout{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s2) 0 0;
+    font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+  .readout span b{color:var(--ink-2);font-weight:400}
+
+  .badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;padding:1px 6px;border-radius:2px;
+         border:1px solid currentColor;white-space:nowrap}
+  .b-data{color:var(--ok)} .b-empty{color:var(--warn)} .b-unk{color:var(--unk)} .b-fail{color:var(--built)}
+
+  .tl{border:1px solid var(--rule);border-radius:3px;background:var(--raised);padding:var(--s3)}
+  .tl-group{margin:0 0 var(--s3)} .tl-group:last-child{margin-bottom:0}
+  .tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin:0 0 var(--s1)}
+  .tl-head em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-4)}
+  .ticks{display:flex;flex-wrap:wrap;gap:4px}
+  .tick{appearance:none;font:inherit;font-family:var(--mono);font-size:11px;cursor:pointer;
+    padding:3px 7px;border-radius:2px;border:1px solid var(--rule);background:transparent;color:var(--ink-4)}
+  .tick:hover{border-color:var(--rule-2);color:var(--ink)}
+  .tick[data-state="data"]{border-color:#2f5d55;background:rgba(111,179,163,.13);color:#9ed3c7}
+  .tick[data-state="empty"]{border-color:#4a342b;color:#ab8775;
+    background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(194,112,74,.10) 4px 7px)}
+  .tick[data-state="fail"]{border-color:#5c4529;color:#c69a63}
+  .tick[data-state="unverified"]{border-style:dashed}
+  .tick[aria-current="true"]{box-shadow:inset 0 -2px 0 var(--water);color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);margin:var(--s3) 0 0;
+    padding-top:var(--s2);border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .key{width:22px;height:13px;border-radius:2px;border:1px solid var(--rule);flex:none}
+  .key.data{border-color:#2f5d55;background:rgba(111,179,163,.13)}
+  .key.empty{border-color:#4a342b;background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(194,112,74,.10) 4px 7px)}
+  .key.unk{border-style:dashed}
+
+  .scan{margin:var(--s3) 0 0;padding:var(--s3);border:1px solid var(--rule);border-radius:3px;background:var(--raised)}
+  .prog{height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin:var(--s2) 0 0;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--water);transition:width .15s linear}
+  .scanlog{font-family:var(--mono);font-size:12px;color:var(--ink-3);margin:var(--s2) 0 0;min-height:1.5em}
+  textarea{width:100%;min-height:150px;margin-top:var(--s2);background:#05070a;color:var(--ink-2);
+    border:1px solid var(--rule);border-radius:3px;font-family:var(--mono);font-size:11.5px;
+    padding:10px;resize:vertical;line-height:1.55}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;min-width:760px}
+  col.c1{width:25%} col.c2{width:11%} col.c3{width:17%} col.c4{width:29%} col.c5{width:18%}
+  th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+     font-weight:600;padding:0 10px 7px 0;border-bottom:1px solid var(--rule-2)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
+  td.ev{font-family:var(--mono);font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+  .tscroll{overflow-x:auto}
+
+  .est{display:grid;grid-template-columns:1fr 2.1fr;gap:10px 20px;align-items:center;
+       padding:13px 0;border-top:1px solid var(--rule);font-size:13.5px}
+  .est:last-of-type{border-bottom:1px solid var(--rule)}
+  .est-meta b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+  .est-meta span{color:var(--ink-3);font-size:12px}
+  .ebar{position:relative;height:26px;background:rgba(255,255,255,.04);border-radius:2px}
+  .ebar i{position:absolute;left:0;top:0;bottom:0;background:var(--water);border-radius:2px;opacity:.85}
+  .ebar em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:12.5px;
+    font-variant-numeric:tabular-nums;color:var(--ink);padding-left:8px}
+  .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:8px;
+    font-variant-numeric:tabular-nums}
+  .note{margin-top:var(--s4);padding:var(--s3);border:1px solid var(--rule);border-radius:3px;background:var(--raised)}
+  .note b{color:var(--ink)}
+  ul.limits{color:var(--ink-2);padding-left:18px;max-width:66ch}
+  ul.limits li{margin:9px 0}
+  footer{padding:var(--s5) 0 var(--s6);color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--rule);margin-top:var(--s5)}
+  footer p{color:var(--ink-3);font-size:12.5px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  @media (max-width:700px){
+    .tl-head{flex-direction:column;align-items:flex-start;gap:2px}
+    .est{grid-template-columns:1fr;gap:6px}
+    header{padding:var(--s5) 0 var(--s3)}
+    .stamp{max-width:60%;font-size:10.5px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">TimeTeller · Bangladesh · working draft</p>
+  <h1>Which days can actually<br>see Dhaka?</h1>
+  <p class="lede">A satellite time series looks like an even row of dates. It is not. Over Dhaka in
+  early 2024, <strong>19 days out of 111</strong> carried usable Sentinel-2 pixels and the other 92
+  returned a transparent tile of 334 bytes. Every date below has been fetched and weighed, and says
+  which it is.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Subject">
+  <div class="ctl">
+    <h3 id="lbl-subject">Subject</h3>
+    <div class="seg" id="subjects" role="group" aria-labelledby="lbl-subject"></div>
+  </div>
+  <div class="ctl">
+    <h3 id="lbl-assign">Clicking a date loads</h3>
+    <div class="seg" id="assign" role="group" aria-labelledby="lbl-assign">
+      <button type="button" data-side="A" aria-pressed="true">left pane</button>
+      <button type="button" data-side="B" aria-pressed="false">right pane</button>
+    </div>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="pane" id="pane">
+    <div class="grid" id="gridA" aria-hidden="true"></div>
+    <div class="grid layer-b" id="gridB" aria-hidden="true"></div>
+    <button class="divider" id="divider" type="button" role="slider" aria-label="Comparison split position"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>&#8596;</b></button>
+    <div class="pan" role="group" aria-label="Pan">
+      <button type="button" data-pan="nw" title="North-west">&#8598;</button>
+      <button type="button" data-pan="n"  title="North">&#8593;</button>
+      <button type="button" data-pan="ne" title="North-east">&#8599;</button>
+      <button type="button" data-pan="w"  title="West" style="grid-column:1;grid-row:2">&#8592;</button>
+      <button type="button" data-pan="home" class="mid" title="Back to subject">HOME</button>
+      <button type="button" data-pan="e"  title="East" style="grid-column:3;grid-row:2">&#8594;</button>
+      <button type="button" data-pan="sw" title="South-west">&#8601;</button>
+      <button type="button" data-pan="s"  title="South">&#8595;</button>
+      <button type="button" data-pan="se" title="South-east">&#8600;</button>
+    </div>
+    <div class="stamp l" id="stampL"></div>
+    <div class="stamp r" id="stampR"></div>
+  </div>
+</div>
+<div class="readout" id="readout"></div>
+<p style="font-size:13px;color:var(--ink-3);margin:var(--s2) 0 0;max-width:66ch">Drag the divider, or
+use its arrow keys. The pan controls move the whole 4&nbsp;&times;&nbsp;3 tile block one tile at a
+time; the tile numbers above are the ones you can check against NASA's own service.</p>
+<p class="vh" id="live" role="status" aria-live="polite"></p>
+
+<section>
+  <h2>The dates, and what is known about each</h2>
+  <p class="sub">Every date here was fetched over Dhaka on 4 December 2026 and its response weighed.
+  Green means pixels came back; hatched means the server returned an empty tile. Nothing on this
+  timeline is a guess &mdash; and February 2024 is shown in full, because four green days among
+  twenty-five hatched ones is what a satellite record actually looks like.</p>
+
+  <div class="tl" id="timeline"></div>
+
+  <div class="legend">
+    <span><i class="key data"></i> carries data &mdash; measured</span>
+    <span><i class="key empty"></i> empty &mdash; measured, no pixels</span>
+    <span><i class="key unk"></i> not yet checked here</span>
+    <span><i class="key" style="border-color:#5c4529"></i> fetch failed</span>
+  </div>
+
+  <div class="scan">
+    <h3>Measure another month yourself</h3>
+    <p style="margin:0 0 var(--s2);font-size:14px">One fetch per day, for the single tile containing
+    the subject. The response size is the evidence. Nothing is uploaded; your browser talks to NASA
+    directly, and NASA permits it (<code>access-control-allow-origin: *</code>, confirmed).</p>
+    <div class="bar" style="margin:0">
+      <div class="ctl"><label for="scanYear" class="vh">Year</label><select id="scanYear"></select></div>
+      <div class="ctl"><label for="scanMonth" class="vh">Month</label><select id="scanMonth"></select></div>
+      <div class="ctl"><label for="scanLayer" class="vh">Layer</label><select id="scanLayer"></select></div>
+      <div class="ctl"><button class="plain go" id="scanGo" type="button">Scan</button></div>
+      <div class="ctl"><button class="plain" id="scanStop" type="button" disabled>Stop</button></div>
+    </div>
+    <div class="prog"><i id="prog"></i></div>
+    <p class="scanlog" id="scanlog">Idle.</p>
+    <div id="resultWrap" hidden>
+      <button class="plain" id="copyBtn" type="button">Copy the record</button>
+      <textarea id="result" readonly aria-label="Measurement record"></textarea>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Verification ledger</h2>
+  <p class="sub">Every claim this page makes about imagery, and how it was established. Rows marked
+  <code>this browser</code> are ones you produced.</p>
+  <div class="tscroll"><table>
+    <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
+    <thead><tr><th>Layer &amp; date</th><th>Subject</th><th>Result</th><th>Evidence</th><th>Where</th></tr></thead>
+    <tbody id="ledger"></tbody>
+  </table></div>
+  <div class="note">
+    <b>Where the 2,048-byte threshold comes from, and where it is thin.</b>
+    <p style="margin:6px 0 0">It is calibrated against measurement, not chosen for roundness. Every
+    empty HLS tile observed was exactly <strong>334 bytes</strong>; every empty WELD tile was exactly
+    <strong>1,665 bytes</strong>, because a uniformly black JPEG compresses less well than a fully
+    transparent PNG. The smallest tile carrying real imagery was <strong>4,813 bytes</strong>. So the
+    threshold sits in a wide gap for PNG and a <strong>383-byte</strong> gap for JPEG. It separates
+    every case seen so far, but any new JPEG layer should be re-measured rather than assumed.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Five measurements of the same loss</h2>
+  <p class="sub">Each is a published Landsat study of Dhaka's surface water or wetland. They disagree
+  by more than thirty percentage points, and the disagreement is the thing worth looking at.</p>
+  <div id="estimates"></div>
+  <div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100% lost</span></div>
+  <div class="note">
+    <b>The spread is 44.7% to 76.67%, and that is the finding.</b>
+    <p style="margin:8px 0 0">These studies differ in the boundary they draw, the years they compare,
+    whether a seasonal wetland counts as water, which sensor they use and how they classify a pixel.
+    One holds a fixed city boundary explicitly so the change it reports is real change and not a
+    change in method. <strong>Picking a favourite number would be the least honest thing this tool
+    could do.</strong> These figures are quoted from their authors; we have not reproduced any.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What you must not conclude from the imagery</h2>
+  <ul class="limits">
+    <li><strong>A tile above 2,048 bytes is not a clear view.</strong> Byte size separates "a
+      satellite wrote pixels here" from "nothing here". It does not separate ground from cloud. A
+      thoroughly clouded scene is a large file.</li>
+    <li>Panes may hold <strong>different sensors</strong>. Landsat and Sentinel-2 differ in colour
+      balance, atmospheric correction and spectral response, so a colour change across the split is
+      not by itself a change on the ground.</li>
+    <li>A WELD pane is a <strong>three-year annual composite</strong>; an HLS pane is a
+      <strong>single day</strong>. A composite smooths away the seasonality a single day shows.</li>
+    <li>Bangladesh floods seasonally. February is dry season; July is not. A water body present in
+      one and absent in the other may have changed only in the calendar.</li>
+    <li><strong>The green dates are confirmed for Dhaka only.</strong> Switch subject and the
+      timeline correctly forgets them, because no one has checked those tiles yet.</li>
+    <li>Nothing here is our own measurement of change. This shows imagery and cites other people's
+      numbers. Computing our own would carry its own uncertainty, and has not been done.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Imagery from NASA's Global Imagery Browse Services (GIBS), part of EOSDIS, operated by
+  NASA/GSFC/ESDIS. Landsat is in the public domain. Harmonized Landsat Sentinel-2 (HLS) via GIBS.
+  Tiles are fetched directly by your browser; nothing is proxied or stored. Layer identifiers and
+  valid dates were read from the GIBS WMTS capabilities document rather than guessed.</p>
+  <p>Built with AI assistance, stated openly. Visual approach takes inspiration from
+  <code>mapped.earth</code> by Aaron J. Becker; no designs or assets are reproduced.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const Z = 12, COLS = 4, ROWS = 3;
+const BASE = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
+const TMS  = 'GoogleMapsCompatible_Level12';
+const EMPTY_BYTES = 2048;
+const STORE_KEY = 'timeteller.measurements.v2';
+
+const SUBJECTS = [
+  { key:'dhaka', name:'Dhaka', lat:23.8103, lon:90.4125, x0:3075, y0:1767, px:3076, py:1768,
+    blurb:'The city, its lakes and the Buriganga.' },
+  { key:'padma', name:'Padma confluence', lat:23.6300, lon:89.8200, x0:3068, y0:1770, px:3069, py:1771,
+    blurb:'Where the Jamuna meets the Padma; channels migrate year to year.' },
+  { key:'sundarbans', name:'Sundarbans', lat:22.1500, lon:89.5000, x0:3064, y0:1788, px:3066, py:1789,
+    blurb:'Mangrove delta and tidal creeks.' },
+  { key:'sylhet', name:'Sylhet haors', lat:24.8949, lon:91.8687, x0:3091, y0:1754, px:3093, py:1755,
+    blurb:'Seasonal wetland basins that fill and empty every year.' },
+  { key:'coxsbazar', name:"Cox's Bazar", lat:21.4272, lon:92.0058, x0:3093, y0:1797, px:3094, py:1798,
+    blurb:'Long sandy coast, erosion and accretion.' }
+];
+
+/* Every identifier below was read from the GIBS WMTS capabilities document on 4 Dec 2026,
+   not inferred. The hyphens in the two static layers are easy to get wrong by guessing. */
+const LAYERS = {
+  weld:    { id:'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', ext:'jpg',
+             short:'Landsat WELD', sensor:'Landsat, annual composite, 30 m' },
+  s30:     { id:'HLS_S30_Nadir_BRDF_Adjusted_Reflectance', ext:'png',
+             short:'HLS S30', sensor:'Sentinel-2 via HLS, 30 m' },
+  l30:     { id:'HLS_L30_Nadir_BRDF_Adjusted_Reflectance', ext:'png',
+             short:'HLS L30', sensor:'Landsat 8/9 via HLS, 30 m' },
+  builtup: { id:'Landsat_Human_Built-up_And_Settlement_Extent', ext:'png',
+             short:'Built-up extent', sensor:'Landsat, categorical, no date' },
+  imperv:  { id:'Landsat_Global_Man-made_Impervious_Surface', ext:'png',
+             short:'Impervious surface', sensor:'Landsat, percentage, no date' }
+};
+
+const CATALOGUE = [
+  { layer:'weld', time:'1983-12-01', label:'1983', group:'Landsat WELD annual composite — the whole layer', state:'empty', bytes:1665 },
+  { layer:'weld', time:'1984-12-01', label:'1984', group:'Landsat WELD annual composite — the whole layer', state:'empty', bytes:1665 },
+  { layer:'weld', time:'1985-12-01', label:'1985', group:'Landsat WELD annual composite — the whole layer', state:'empty', bytes:1665 },
+  { layer:'weld', time:'1988-12-01', label:'1988', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:19836 },
+  { layer:'weld', time:'1989-12-01', label:'1989', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:19319 },
+  { layer:'weld', time:'1990-12-01', label:'1990', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:14922 },
+  { layer:'weld', time:'1998-12-01', label:'1998', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:20268 },
+  { layer:'weld', time:'1999-12-01', label:'1999', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:20023 },
+  { layer:'weld', time:'2000-12-01', label:'2000', group:'Landsat WELD annual composite — the whole layer', state:'data', bytes:14988 },
+  { layer:'s30', time:'2024-02-01', label:'1 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-02', label:'2 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-03', label:'3 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-04', label:'4 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-05', label:'5 Feb 2024', group:'HLS S30 — every day of February 2024', state:'data', bytes:150453 },
+  { layer:'s30', time:'2024-02-06', label:'6 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-07', label:'7 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-08', label:'8 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-09', label:'9 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-10', label:'10 Feb 2024', group:'HLS S30 — every day of February 2024', state:'data', bytes:142584 },
+  { layer:'s30', time:'2024-02-11', label:'11 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-12', label:'12 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-13', label:'13 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-14', label:'14 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-15', label:'15 Feb 2024', group:'HLS S30 — every day of February 2024', state:'data', bytes:120720 },
+  { layer:'s30', time:'2024-02-16', label:'16 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-17', label:'17 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-18', label:'18 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-19', label:'19 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-20', label:'20 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-21', label:'21 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-22', label:'22 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-23', label:'23 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-24', label:'24 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-25', label:'25 Feb 2024', group:'HLS S30 — every day of February 2024', state:'data', bytes:92948 },
+  { layer:'s30', time:'2024-02-26', label:'26 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-27', label:'27 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-28', label:'28 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-02-29', label:'29 Feb 2024', group:'HLS S30 — every day of February 2024', state:'empty', bytes:334 },
+  { layer:'s30', time:'2024-01-01', label:'1 Jan 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:150583 },
+  { layer:'s30', time:'2024-01-06', label:'6 Jan 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:147695 },
+  { layer:'s30', time:'2024-01-21', label:'21 Jan 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:128341 },
+  { layer:'s30', time:'2024-01-26', label:'26 Jan 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:118103 },
+  { layer:'s30', time:'2024-01-31', label:'31 Jan 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:127192 },
+  { layer:'s30', time:'2024-03-01', label:'1 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:146400 },
+  { layer:'s30', time:'2024-03-06', label:'6 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:155234 },
+  { layer:'s30', time:'2024-03-11', label:'11 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:138488 },
+  { layer:'s30', time:'2024-03-16', label:'16 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:128728 },
+  { layer:'s30', time:'2024-03-21', label:'21 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:56607 },
+  { layer:'s30', time:'2024-03-26', label:'26 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:147137 },
+  { layer:'s30', time:'2024-03-31', label:'31 Mar 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:144408 },
+  { layer:'s30', time:'2024-04-05', label:'5 Apr 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:75529 },
+  { layer:'s30', time:'2024-04-15', label:'15 Apr 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:119249 },
+  { layer:'s30', time:'2024-04-20', label:'20 Apr 2024', group:'HLS S30 — other confirmed dates', state:'data', bytes:157575 },
+  { layer:'s30', time:'2024-07-14', label:'14 Jul 2024 (monsoon)', group:'HLS S30 — other confirmed dates', state:'data', bytes:134587 },
+  { layer:'l30', time:'2024-01-05', label:'5 Jan 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:114432 },
+  { layer:'l30', time:'2024-01-13', label:'13 Jan 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:15124 },
+  { layer:'l30', time:'2024-01-21', label:'21 Jan 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:120530 },
+  { layer:'l30', time:'2024-01-29', label:'29 Jan 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:127089 },
+  { layer:'l30', time:'2024-02-06', label:'6 Feb 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:95674 },
+  { layer:'l30', time:'2024-02-14', label:'14 Feb 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:56023 },
+  { layer:'l30', time:'2024-03-01', label:'1 Mar 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:138631 },
+  { layer:'l30', time:'2024-03-09', label:'9 Mar 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:143708 },
+  { layer:'l30', time:'2024-03-17', label:'17 Mar 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:135568 },
+  { layer:'l30', time:'2024-03-25', label:'25 Mar 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:128038 },
+  { layer:'l30', time:'2024-04-02', label:'2 Apr 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:124996 },
+  { layer:'l30', time:'2024-04-10', label:'10 Apr 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:58783 },
+  { layer:'l30', time:'2024-04-18', label:'18 Apr 2024', group:'HLS L30 — confirmed dates', state:'data', bytes:127527 },
+  { layer:'l30', time:'2014-02-10', label:'10 Feb 2014', group:'HLS L30 — confirmed dates', state:'data', bytes:124323 },
+  { layer:'builtup', time:'default', label:'Built-up extent', group:'Static layers — no date', state:'data', bytes:4813 },
+  { layer:'imperv', time:'default', label:'Impervious surface', group:'Static layers — no date', state:'data', bytes:26860 },
+];
+
+
+const VERIFIED_ON = '4 Dec 2026';
+const VERIFIED_WHERE = 'build sandbox, ' + VERIFIED_ON;
+
+const PRIOR_LEDGER = [
+  { what:'HLS S30, 111 days, Jan-Apr 2024', subject:'Dhaka', result:'19 of 111 carry data',
+    evidence:'55.3-153.9 kB when present, median 135.2 kB; all 92 empties exactly 334 B; 0 failures',
+    where:VERIFIED_WHERE },
+  { what:'HLS L30, same 111 days', subject:'Dhaka', result:'13 of 111 carry data',
+    evidence:'14.8-140.3 kB when present, median 122.1 kB; 8-day cadence; 0 failures',
+    where:VERIFIED_WHERE },
+  { what:'Landsat WELD annual, all 9 dates', subject:'Dhaka', result:'6 carry data, 3 empty',
+    evidence:'the layer offers only 1983-85, 1988-90 and 1998-2000; the 1983-85 epoch is blank over Dhaka',
+    where:VERIFIED_WHERE },
+  { what:'Layer identifiers and valid dates', subject:'all', result:'read, not guessed',
+    evidence:'from the GIBS WMTS capabilities document, 6.4 MB, 3,977 identifiers',
+    where:VERIFIED_WHERE },
+  { what:'Cross-origin reading', subject:'n/a', result:'permitted',
+    evidence:'GIBS returns access-control-allow-origin: *, so the in-page probe can read responses',
+    where:VERIFIED_WHERE },
+  { what:'Tile coordinates, all five subjects', subject:'all', result:'agree',
+    evidence:'Web Mercator and EPSG:3857 metre-space routes agree to 1e-6 tile units',
+    where:'build sandbox, 29 Nov 2026' }
+];
+
+const ESTIMATES = [
+  { v:44.7,  what:'Surface water, net loss', when:'1990-2025', who:"Rahman, Where Did Dhaka's Water Bodies Go?", note:'fixed 298.9 km2 DNCC + DSCC boundary' },
+  { v:50.0,  what:'Wetland area', when:'1968-2001', who:'Spatio-temporal wetland analysis', note:'reported as "more than 50%"' },
+  { v:57.3,  what:'Water body area', when:'17 years', who:'Springer, temporal variations of surface water bodies', note:'Dhaka Metropolitan Region' },
+  { v:69.0,  what:'Wetlands', when:'1990-2020', who:'Acadlore Transactions on Geosciences', note:'approximate' },
+  { v:76.67, what:'Wetland', when:'~30 years to 2009', who:'Spatio-temporal change analysis, Dhaka City', note:'map accuracy 87-92.5%' }
+];
+
+let subject = SUBJECTS[0];
+let offX = 0, offY = 0;
+let assignTo = 'A';
+let measurements = loadStore();
+let scanAbort = null;
+const objectUrls = { A: [], B: [] };
+
+function findEntry(layer, time){ return CATALOGUE.find(function(e){ return e.layer===layer && e.time===time; }); }
+let selection = { A: findEntry('weld','2000-12-01'), B: findEntry('s30','2024-02-10') };
+
+function mkey(l,t,s){ return l+'|'+t+'|'+s; }
+function loadStore(){ try { const r=localStorage.getItem(STORE_KEY); return r?JSON.parse(r):{}; } catch(e){ return {}; } }
+function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(measurements)); } catch(e){} }
+
+/* The catalogue's measured states were established over Dhaka. For any other subject they say
+   nothing, so the timeline forgets them until that subject's own tiles are measured. */
+function stateOf(e){
+  const m = measurements[mkey(e.layer, e.time, subject.key)];
+  if (m) return m.state;
+  if (subject.key === 'dhaka' && e.state) return e.state;
+  return 'unverified';
+}
+function evidenceOf(e){
+  const m = measurements[mkey(e.layer, e.time, subject.key)];
+  if (m) return { text: fmtBytes(m.bytes), where: 'this browser, ' + m.when };
+  if (subject.key === 'dhaka' && e.bytes != null)
+    return { text: fmtBytes(e.bytes) + ' for tile ' + subject.px + '/' + subject.py, where: VERIFIED_WHERE };
+  return null;
+}
+function fmtBytes(b){ if (b==null) return '-'; return b<1024 ? b+' B' : (b/1024).toFixed(1)+' kB'; }
+function tileUrl(lk, time, x, y){
+  const L = LAYERS[lk];
+  return BASE+'/'+L.id+'/default/'+time+'/'+TMS+'/'+Z+'/'+y+'/'+x+'.'+L.ext;
+}
+
+const subjectsEl = document.getElementById('subjects');
+SUBJECTS.forEach(function(s){
+  const b=document.createElement('button');
+  b.type='button'; b.textContent=s.name; b.title=s.blurb;
+  b.setAttribute('aria-pressed', String(s.key===subject.key));
+  b.addEventListener('click', function(){
+    if (subject.key===s.key) return;
+    subject=s; offX=0; offY=0;
+    Array.prototype.forEach.call(subjectsEl.children, function(c){
+      c.setAttribute('aria-pressed', String(c.textContent===s.name)); });
+    renderTimeline(); renderLedger(); loadPane('A'); loadPane('B'); updateReadout();
+    say('Subject changed to '+s.name);
+  });
+  subjectsEl.appendChild(b);
+});
+
+const assignEl = document.getElementById('assign');
+Array.prototype.forEach.call(assignEl.children, function(b){
+  b.addEventListener('click', function(){
+    assignTo=b.dataset.side;
+    Array.prototype.forEach.call(assignEl.children, function(c){
+      c.setAttribute('aria-pressed', String(c.dataset.side===assignTo)); });
+  });
+});
+
+const PAN={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0],ne:[1,-1],nw:[-1,-1],se:[1,1],sw:[-1,1]};
+document.querySelectorAll('.pan button').forEach(function(b){
+  b.addEventListener('click', function(){
+    const k=b.dataset.pan;
+    if (k==='home'){ offX=0; offY=0; } else { offX+=PAN[k][0]; offY+=PAN[k][1]; }
+    loadPane('A'); loadPane('B'); updateReadout();
+    say(k==='home' ? 'Centred on '+subject.name : 'Panned '+k);
+  });
+});
+
+const panes={A:document.getElementById('gridA'),B:document.getElementById('gridB')};
+const stamps={A:document.getElementById('stampL'),B:document.getElementById('stampR')};
+const paneInfo={A:null,B:null};
+
+async function loadPane(side){
+  const entry=selection[side], host=panes[side];
+  const token=(loadPane.token=(loadPane.token||0)+1);
+  host.dataset.token=String(token);
+  objectUrls[side].forEach(URL.revokeObjectURL); objectUrls[side]=[];
+  host.textContent='';
+  const cells=[];
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const cell=document.createElement('div'); cell.className='cell'; host.appendChild(cell);
+    cells.push({cell:cell, x:subject.x0+offX+c, y:subject.y0+offY+r});
+  }
+  stamp(side, entry, 'reading '+cells.length+' tiles...');
+  let measured=0, withData=0, failed=0, sizes=[];
+  for (const t of cells){
+    if (host.dataset.token!==String(token)) return;
+    let bytes=null, blobUrl=null;
+    try {
+      const res=await fetch(tileUrl(entry.layer, entry.time, t.x, t.y), {cache:'force-cache'});
+      if (!res.ok) throw new Error('HTTP '+res.status);
+      const blob=await res.blob();
+      bytes=blob.size; measured++;
+      if (bytes>EMPTY_BYTES){ withData++; sizes.push(bytes); blobUrl=URL.createObjectURL(blob); }
+    } catch(e){ failed++; }
+    if (host.dataset.token!==String(token)){ if (blobUrl) URL.revokeObjectURL(blobUrl); return; }
+    if (blobUrl){
+      const im=new Image(); im.alt=''; im.decoding='async'; im.src=blobUrl;
+      objectUrls[side].push(blobUrl); t.cell.appendChild(im);
+    } else { t.cell.classList.add('void'); }
+  }
+  if (measured===0 && failed===cells.length){
+    host.textContent='';
+    objectUrls[side].forEach(URL.revokeObjectURL); objectUrls[side]=[];
+    cells.forEach(function(t){
+      const cell=document.createElement('div'); cell.className='cell';
+      const im=new Image(); im.alt=''; im.decoding='async';
+      im.src=tileUrl(entry.layer, entry.time, t.x, t.y);
+      im.onerror=function(){ im.remove(); cell.classList.add('void'); };
+      cell.appendChild(im); host.appendChild(cell);
+    });
+    paneInfo[side]={mode:'unmeasured', total:cells.length};
+    stamp(side, entry, null); updateReadout(); return;
+  }
+  sizes.sort(function(a,b){return a-b;});
+  paneInfo[side]={mode:'measured', total:cells.length, withData:withData, failed:failed,
+                  median: sizes.length ? sizes[Math.floor(sizes.length/2)] : null};
+  stamp(side, entry, null); updateReadout(); renderTimeline();
+}
+
+function badgeFor(st){
+  const m={data:['b-data','carries data'],empty:['b-empty','measured empty'],
+           fail:['b-fail','fetch failed'],unverified:['b-unk','not checked here']}[st]
+        || ['b-unk','not checked here'];
+  return '<span class="badge '+m[0]+'">'+m[1]+'</span>';
+}
+function stamp(side, entry, busy){
+  const L=LAYERS[entry.layer];
+  stamps[side].innerHTML =
+    '<div>'+entry.label+' &middot; '+L.short+'</div>'+
+    '<div style="color:var(--ink-3)">'+L.sensor+'</div>'+
+    '<div>'+badgeFor(stateOf(entry))+(busy?' <span style="color:var(--ink-3)">'+busy+'</span>':'')+'</div>';
+}
+function groundRes(){ return 156543.03392804097/Math.pow(2,Z)*Math.cos(subject.lat*Math.PI/180); }
+function updateReadout(){
+  const r=document.getElementById('readout'), p=[];
+  p.push('<span><b>subject</b> '+subject.name+' &middot; '+subject.lat.toFixed(4)+', '+subject.lon.toFixed(4)+'</span>');
+  p.push('<span><b>tiles</b> z'+Z+' x'+(subject.x0+offX)+'-'+(subject.x0+offX+COLS-1)+
+         ' y'+(subject.y0+offY)+'-'+(subject.y0+offY+ROWS-1)+'</span>');
+  p.push('<span><b>ground</b> ~'+groundRes().toFixed(1)+' m/px, block ~'+
+         (groundRes()*256*COLS/1000).toFixed(0)+' x '+(groundRes()*256*ROWS/1000).toFixed(0)+' km</span>');
+  if (offX||offY) p.push('<span><b>pan</b> '+offX+', '+offY+' tiles</span>');
+  ['A','B'].forEach(function(s){
+    const i=paneInfo[s]; if(!i) return;
+    const w = s==='A' ? 'left' : 'right';
+    if (i.mode==='unmeasured') p.push('<span><b>'+w+'</b> displayed, not measured &mdash; this browser would not let the page read the tile bytes</span>');
+    else p.push('<span><b>'+w+'</b> '+i.withData+' of '+i.total+' tiles carry data'+
+      (i.median?', median '+fmtBytes(i.median):'')+(i.failed?', '+i.failed+' failed':'')+'</span>');
+  });
+  r.innerHTML=p.join('');
+}
+function say(m){ document.getElementById('live').textContent=m; }
+
+const pane=document.getElementById('pane'), divider=document.getElementById('divider');
+function setSplit(p){
+  p=Math.max(0,Math.min(100,p));
+  panes.B.style.setProperty('--split',p+'%'); divider.style.left=p+'%';
+  divider.setAttribute('aria-valuenow',String(Math.round(p)));
+}
+setSplit(50);
+let dragging=false;
+function atClientX(cx){ const r=pane.getBoundingClientRect(); setSplit(((cx-r.left)/r.width)*100); }
+divider.addEventListener('pointerdown',function(e){dragging=true;divider.setPointerCapture(e.pointerId);e.preventDefault();});
+divider.addEventListener('pointermove',function(e){ if(dragging) atClientX(e.clientX); });
+divider.addEventListener('pointerup',function(){dragging=false;});
+divider.addEventListener('keydown',function(e){
+  const n=Number(divider.getAttribute('aria-valuenow')), s=e.shiftKey?10:2;
+  if(e.key==='ArrowLeft'){setSplit(n-s);e.preventDefault();}
+  if(e.key==='ArrowRight'){setSplit(n+s);e.preventDefault();}
+  if(e.key==='Home'){setSplit(0);e.preventDefault();}
+  if(e.key==='End'){setSplit(100);e.preventDefault();}
+});
+pane.addEventListener('click',function(e){
+  if(e.target.closest('.pan')||e.target===divider||divider.contains(e.target)) return;
+  atClientX(e.clientX);
+});
+
+function renderTimeline(){
+  const host=document.getElementById('timeline'); host.textContent='';
+  const groups={}; const order=[];
+  CATALOGUE.forEach(function(e){ if(!groups[e.group]){groups[e.group]=[];order.push(e.group);} groups[e.group].push(e); });
+  order.forEach(function(g){
+    const entries=groups[g];
+    const known=entries.filter(function(e){return stateOf(e)==='data';}).length;
+    const checked=entries.filter(function(e){return stateOf(e)!=='unverified';}).length;
+    const wrap=document.createElement('div'); wrap.className='tl-group';
+    const head=document.createElement('div'); head.className='tl-head';
+    head.innerHTML='<h3 style="margin:0">'+g+'</h3><em>'+known+' of '+entries.length+
+      ' carry data for '+subject.name+(checked<entries.length?' · '+(entries.length-checked)+' unchecked':'')+'</em>';
+    wrap.appendChild(head);
+    const ticks=document.createElement('div'); ticks.className='ticks';
+    entries.forEach(function(e){
+      const b=document.createElement('button'); b.type='button'; b.className='tick';
+      b.textContent=e.label;
+      const st=stateOf(e); b.dataset.state=st;
+      const ev=evidenceOf(e);
+      b.title=LAYERS[e.layer].short+' '+e.time+' — '+
+        ({data:'carries data',empty:'measured, no pixels',fail:'fetch failed',
+          unverified:'not yet checked for '+subject.name})[st]+(ev?' ('+ev.text+'; '+ev.where+')':'');
+      if (selection.A===e||selection.B===e) b.setAttribute('aria-current','true');
+      b.addEventListener('click',function(){
+        selection[assignTo]=e; loadPane(assignTo); renderTimeline();
+        say(e.label+' loaded into the '+(assignTo==='A'?'left':'right')+' pane');
+      });
+      ticks.appendChild(b);
+    });
+    wrap.appendChild(ticks); host.appendChild(wrap);
+  });
+}
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderLedger(){
+  const body=document.getElementById('ledger'); body.textContent='';
+  const rows=[];
+  PRIOR_LEDGER.forEach(function(r){ rows.push([r.what,r.subject,r.result,r.evidence,r.where]); });
+  const byMonth={};
+  Object.keys(measurements).forEach(function(k){
+    const m=measurements[k], p=k.split('|');
+    const g=p[0]+'|'+p[1].slice(0,7)+'|'+p[2];
+    const b=byMonth[g]||(byMonth[g]={data:0,empty:0,fail:0,sizes:[],when:m.when});
+    b[m.state]+=1;
+    if(m.state==='data'&&m.bytes!=null) b.sizes.push(m.bytes);
+    if(m.when>b.when) b.when=m.when;
+  });
+  Object.keys(byMonth).sort().forEach(function(g){
+    const b=byMonth[g], p=g.split('|'), L=LAYERS[p[0]];
+    const subj=SUBJECTS.find(function(x){return x.key===p[2];});
+    const total=b.data+b.empty+b.fail, ym=p[1].split('-');
+    b.sizes.sort(function(x,y){return x-y;});
+    const med=b.sizes.length?b.sizes[Math.floor(b.sizes.length/2)]:null;
+    rows.push([(L?L.short:p[0])+', '+MONTHS[Number(ym[1])-1]+' '+ym[0]+' ('+total+' days)',
+      subj?subj.name:p[2],
+      b.fail===total?'nothing learned, every fetch failed':b.data+' of '+total+' days carry data',
+      (b.fail===total?'no response was readable':(med!==null?'median '+fmtBytes(med)+' when present':'every day at or under '+EMPTY_BYTES+' B'))
+        +(b.fail&&b.fail<total?'; '+b.fail+' failed':''),
+      'this browser, '+b.when]);
+  });
+  rows.forEach(function(cells){
+    const tr=document.createElement('tr');
+    cells.forEach(function(c,i){
+      const td=document.createElement('td');
+      if(i===3) td.className='ev';
+      td.textContent=c; tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+(function initScan(){
+  const y=document.getElementById('scanYear');
+  for(let v=2026;v>=2013;v--){ const o=document.createElement('option'); o.value=String(v);o.textContent=String(v); if(v===2024)o.selected=true; y.appendChild(o); }
+  const m=document.getElementById('scanMonth');
+  MONTHS.forEach(function(n,i){ const o=document.createElement('option'); o.value=String(i+1);o.textContent=n; if(i===6)o.selected=true; m.appendChild(o); });
+  const l=document.getElementById('scanLayer');
+  [['s30','HLS S30 (Sentinel-2)'],['l30','HLS L30 (Landsat)']].forEach(function(p){
+    const o=document.createElement('option'); o.value=p[0];o.textContent=p[1]; l.appendChild(o); });
+})();
+
+function daysInMonth(y,m){ return new Date(y,m,0).getDate(); }
+function iso(y,m,d){ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function prettyDate(t){ const p=t.split('-'); return Number(p[2])+' '+MONTHS[Number(p[1])-1].slice(0,3)+' '+p[0]; }
+
+async function measureTile(url){
+  try {
+    const res=await fetch(url,{cache:'no-store'});
+    if(!res.ok) return {state:'fail',bytes:null,why:'HTTP '+res.status};
+    const blob=await res.blob();
+    return {state: blob.size>EMPTY_BYTES?'data':'empty', bytes:blob.size};
+  } catch(e){ return {state:'fail',bytes:null,why:String(e&&e.message||e)}; }
+}
+window.__timeteller_measureTile=measureTile;
+window.__timeteller_EMPTY_BYTES=EMPTY_BYTES;
+
+const scanGo=document.getElementById('scanGo'), scanStop=document.getElementById('scanStop');
+const scanlog=document.getElementById('scanlog'), prog=document.getElementById('prog');
+scanStop.addEventListener('click',function(){ if(scanAbort) scanAbort.stop=true; });
+
+scanGo.addEventListener('click', async function(){
+  const year=Number(document.getElementById('scanYear').value);
+  const month=Number(document.getElementById('scanMonth').value);
+  const layerKey=document.getElementById('scanLayer').value;
+  const n=daysInMonth(year,month), ctl=scanAbort={stop:false};
+  scanGo.disabled=true; scanStop.disabled=false;
+  const found=[],empty=[],failed=[], stamp0=new Date().toISOString().slice(0,10);
+  for(let d=1;d<=n;d++){
+    if(ctl.stop) break;
+    const time=iso(year,month,d);
+    const r=await measureTile(tileUrl(layerKey,time,subject.px,subject.py));
+    measurements[mkey(layerKey,time,subject.key)]={bytes:r.bytes,state:r.state,when:stamp0};
+    if(r.state==='data') found.push({time:time,bytes:r.bytes});
+    else if(r.state==='empty') empty.push(time);
+    else failed.push({time:time,why:r.why});
+    const monthGroup=LAYERS[layerKey].short+' — every day of '+MONTHS[month-1]+' '+year+', '+subject.name;
+    const already=CATALOGUE.find(function(e){return e.layer===layerKey&&e.time===time;});
+    if(already) already.group=monthGroup;
+    else CATALOGUE.push({layer:layerKey,time:time,label:prettyDate(time),group:monthGroup});
+    prog.style.width=((d/n)*100).toFixed(1)+'%';
+    scanlog.textContent='Scanned '+d+' of '+n+' days. '+found.length+' carry data, '+empty.length+' empty'+
+      (failed.length?', '+failed.length+' failed':'')+'.';
+    renderTimeline();
+  }
+  saveStore(); renderTimeline(); renderLedger();
+  scanGo.disabled=false; scanStop.disabled=true;
+  scanlog.textContent = failed.length===n
+    ? 'All '+n+' fetches failed. Either there is no network, or this browser will not let the page read NASA’s responses. Nothing was learned, and nothing is recorded as empty.'
+    : 'Done. '+found.length+' of '+n+' days carry data for '+subject.name+', '+empty.length+' are empty'+
+      (failed.length?', '+failed.length+' failed':'')+'.';
+  showResult({year:year,month:month,layerKey:layerKey,n:n,found:found,empty:empty,failed:failed,when:stamp0});
+});
+
+function showResult(r){
+  const L=LAYERS[r.layerKey], lines=[];
+  lines.push('TimeTeller tile scan');
+  lines.push('run '+r.when+' in the viewer’s own browser');
+  lines.push('subject      '+subject.name+' ('+subject.lat+', '+subject.lon+')');
+  lines.push('probe tile   z'+Z+' x='+subject.px+' y='+subject.py);
+  lines.push('layer        '+L.id);
+  lines.push('window       '+MONTHS[r.month-1]+' '+r.year+' ('+r.n+' days, one fetch each)');
+  lines.push('rule         a response of more than '+EMPTY_BYTES+' bytes counts as carrying imagery');
+  lines.push('');
+  lines.push('carries data '+r.found.length+' of '+r.n);
+  r.found.forEach(function(f){ lines.push('  '+f.time+'  '+fmtBytes(f.bytes)); });
+  lines.push('');
+  lines.push('empty        '+r.empty.length+' of '+r.n);
+  if(r.empty.length) lines.push('  '+r.empty.join(', '));
+  if(r.failed.length){
+    lines.push(''); lines.push('failed       '+r.failed.length+' of '+r.n);
+    r.failed.slice(0,8).forEach(function(f){ lines.push('  '+f.time+'  '+f.why); });
+    if(r.failed.length>8) lines.push('  ... and '+(r.failed.length-8)+' more');
+  }
+  lines.push('');
+  lines.push('Byte size separates "a satellite wrote pixels here" from "nothing here".');
+  lines.push('It does not separate clear ground from cloud.');
+  document.getElementById('result').value=lines.join('\n');
+  document.getElementById('resultWrap').hidden=false;
+}
+
+document.getElementById('copyBtn').addEventListener('click',function(){
+  const ta=document.getElementById('result'); ta.select();
+  let ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+  if(navigator.clipboard&&!ok){
+    navigator.clipboard.writeText(ta.value).then(
+      function(){ document.getElementById('copyBtn').textContent='Copied'; },
+      function(){ document.getElementById('copyBtn').textContent='Select the text and copy it'; });
+  } else document.getElementById('copyBtn').textContent = ok?'Copied':'Select the text and copy it';
+});
+
+(function renderEstimates(){
+  const host=document.getElementById('estimates');
+  ESTIMATES.forEach(function(e){
+    const row=document.createElement('div'); row.className='est';
+    const meta=document.createElement('div'); meta.className='est-meta';
+    const b=document.createElement('b'); b.textContent=e.what;
+    const sp=document.createElement('span'); sp.textContent=e.when+' · '+e.who;
+    sp.appendChild(document.createElement('br'));
+    const sp2=document.createElement('span'); sp2.textContent=e.note; sp.appendChild(sp2);
+    meta.appendChild(b); meta.appendChild(sp);
+    const bar=document.createElement('div'); bar.className='ebar';
+    const i=document.createElement('i'); i.style.width=e.v+'%';
+    const em=document.createElement('em'); em.style.left=e.v+'%'; em.textContent=e.v+'%';
+    bar.appendChild(i); bar.appendChild(em);
+    bar.setAttribute('role','img');
+    bar.setAttribute('aria-label', e.what+', '+e.v+' percent lost, '+e.when+', '+e.who);
+    row.appendChild(meta); row.appendChild(bar); host.appendChild(row);
+  });
+})();
+
+renderTimeline(); renderLedger(); updateReadout(); loadPane('A'); loadPane('B');
+})();
+</script>
+</body>
+</html>
