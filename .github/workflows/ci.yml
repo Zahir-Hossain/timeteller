@@ -1,18 +1,58 @@
 name: ci
+
+# The required build is deterministic and must never depend on a third party.
+# Run #1 of this repository ran for fifteen minutes and failed because the live
+# NASA GIBS checks were inside the required job. A slow or unreachable NASA is
+# not a defect in this repository, so those checks now run separately and
+# cannot fail the build.
+#
+# LIVE is set explicitly rather than relying on the harness default, so this
+# workflow behaves identically whichever revision of tools/verify.cjs is in the
+# tree: the old default treated anything but '0' as live, the newer one treats
+# only '1' as live. Setting it explicitly satisfies both.
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '37 6 * * 1'          # Mondays, to catch GIBS changing under us
+
 jobs:
   check:
+    name: deterministic checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LIVE: '0'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Behaviour and instrument checks (live GIBS)
+      - name: Behaviour and instrument checks (no network)
         run: node tools/verify.cjs
       - name: Contrast audit
         run: node tools/contrast.cjs
+      - name: Pane label checks
+        run: node tools/labels.cjs
+
+  live:
+    name: live GIBS checks (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true        # NASA being down must not turn this repo red
+    env:
+      LIVE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Fetch real tiles from NASA GIBS
+        run: node tools/verify.cjs

@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node tools/verify.cjs",
     "test:offline": "LIVE=0 node tools/verify.cjs",
-    "contrast": "node tools/contrast.cjs"
+    "contrast": "node tools/contrast.cjs",
+    "labels": "node tools/labels.cjs"
   },
   "devDependencies": { "playwright": "1.49.1" }
 }
