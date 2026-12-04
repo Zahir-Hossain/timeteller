@@ -206,6 +206,11 @@ function start(DATA) {
     // gives. Dragging takes over completely.
     if (!drag && !userTurned && !reduced) az = azBase + 0.20 * Math.sin(clock * 0.16);
     mode += (modeTarget - mode) * Math.min(1, dt * 6);
+    // Snap once it is close. An exponential ease never actually arrives, and
+    // the residual moves every edge by a fraction of a pixel for ever, which
+    // makes two renders of one season differ and any check comparing them
+    // meaningless.
+    if (Math.abs(modeTarget - mode) < 0.002) mode = modeTarget;
     if (playing) {
       epochF += dt / 0.62;
       if (epochF > NE - 1) epochF = 0;

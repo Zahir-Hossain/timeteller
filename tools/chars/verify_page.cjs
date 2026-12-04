@@ -180,21 +180,63 @@ async function run(html) {
       const same2 = (await still.screenshot({ clip: sbox })).toString('base64');
       check('P13', 'the camera is still under prefers-reduced-motion',
         same1 === same2, same1 === same2 ? '' : 'two shots of one season differ');
+      // Order matters: moving the scrubber puts the page into one-season mode
+      // on purpose, so the season is set first and the mode chosen after it.
       const shot = async (v, mode) => {
         await still.evaluate(([v, mode]) => {
-          document.querySelector(`[data-mode="${mode}"]`).click();
           const s = document.getElementById('scrub');
           s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true }));
+          document.querySelector(`[data-mode="${mode}"]`).click();
         }, [v, mode]);
-        await still.waitForTimeout(650);
-        return (await still.screenshot({ clip: sbox })).toString('base64');
+        // Wait for the figure to settle rather than for a guessed number of
+        // milliseconds. The mode transition eases over about 1.1 s at 60 fps
+        // and about 3.6 s in a throttled headless tab, so any fixed wait is
+        // either flaky or slow; two identical frames in a row is the actual
+        // condition being waited for.
+        let prev = null;
+        for (let i = 0; i < 12; i++) {
+          await still.waitForTimeout(500);
+          const now = (await still.screenshot({ clip: sbox })).toString('base64');
+          if (now === prev) return now;
+          prev = now;
+        }
+        return prev;
       };
+      // Comparing PNG bytes is not enough: the mode transition eases
+      // exponentially and never settles exactly, so two shots of the SAME
+      // season differ in their last bits and any byte comparison passes
+      // however broken the figure is. These compare pixels with a tolerance
+      // and require a real fraction of the frame to have moved.
+      const differs = (p, q) => still.evaluate(async ([x, y]) => {
+        const load = async (b64) => {
+          const im = new Image(); im.src = 'data:image/png;base64,' + b64;
+          await im.decode();
+          const c = document.createElement('canvas');
+          c.width = im.width; c.height = im.height;
+          const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+          return g.getImageData(0, 0, c.width, c.height).data;
+        };
+        const A = await load(x), B = await load(y);
+        if (A.length !== B.length) return 100;
+        let n = 0;
+        for (let i = 0; i < A.length; i += 4)
+          if (Math.abs(A[i] - B[i]) > 8 || Math.abs(A[i + 1] - B[i + 1]) > 8 ||
+              Math.abs(A[i + 2] - B[i + 2]) > 8) n++;
+        return 100 * n / (A.length / 4);
+      }, [p, q]);
       const a = await shot(0, 1), b = await shot(17, 1), c = await shot(34, 1);
-      check('P9', 'three different seasons render three different figures',
-        new Set([a, b, c]).size === 3);
+      const d1 = await differs(a, b), d2 = await differs(b, c), d3 = await differs(a, c);
+      check('P9', 'three different seasons render three visibly different figures',
+        Math.min(d1, d2, d3) > 2,
+        `${d1.toFixed(1)}% / ${d2.toFixed(1)}% / ${d3.toFixed(1)}% of pixels differ`);
+      const aa = await shot(0, 1);
+      const same = await differs(a, aa);
+      check('P16', 'the same season twice is the same figure',
+        same < 0.5, `${same.toFixed(2)}% of pixels differ`);
       const all = await shot(0, 0);
-      check('P10', '"all seasons" is not the same picture as one season',
-        all !== a);
+      const d4 = await differs(all, a);
+      check('P10', '"all seasons" is a visibly different picture from one season',
+        d4 > 2, `${d4.toFixed(1)}% of pixels differ`);
       await still.close();
     }
     await page.close();
