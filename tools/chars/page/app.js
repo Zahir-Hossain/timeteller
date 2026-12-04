@@ -121,7 +121,7 @@ function start(DATA) {
   const CX = (B[0] + B[2]) / 2, CY = (B[1] + B[3]) / 2;
   const HX = (B[2] - B[0]) / 2 * CELL, HZ = (B[3] - B[1]) / 2 * CELL;
   const TOP = DATA.maxCount * VERT_KM;
-  const TARGET = [0, TOP * 0.42, 0];
+  const TARGET = [0, TOP * 0.30, 0];
   // The eight corners of the box the data actually occupies. The camera
   // distance is solved from these every frame, so the object fills the frame
   // at any viewport and at any point in the orbit rather than being framed
@@ -135,14 +135,17 @@ function start(DATA) {
   let epochF = 0, playing = false, mode = 0, modeTarget = 0, userTurned = false;
   let drag = null;
 
+  // Only the drawing buffer is set here. Writing cv.style.width/height as
+  // well fights the layout: the canvas is sized by CSS, and setting its style
+  // from the parent's box makes it overflow a flex column and then be shrunk,
+  // leaving the buffer the wrong size for the box it ends up in.
   function resize() {
-    const r = cv.parentElement.getBoundingClientRect();
+    const r = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.max(2, Math.round(r.width * dpr));
     cv.height = Math.max(2, Math.round(r.height * dpr));
-    cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
   }
-  new ResizeObserver(resize).observe(cv.parentElement);
+  new ResizeObserver(resize).observe(cv);
   resize();
 
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
@@ -186,7 +189,7 @@ function start(DATA) {
     yearEl.textContent = y;
     const e = DATA.epochs[Math.max(0, Math.min(NE - 1, i))];
     if (e) {
-      const ha = Math.round(e.char_ha).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+      const ha = Math.round(e.char_ha).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
       const d = new Date(e.date + 'T00:00:00Z');
       const when = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
       noteEl.textContent = `${e.n_chars} islands · ${ha} ha\n${e.platform.replace('landsat-', 'Landsat ')} · ${when} ${YEARS[i]}`;

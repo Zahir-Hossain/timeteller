@@ -19,18 +19,27 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'chars', 'index.html');
 const DATA = path.join(__dirname, 'data', 'chars.json');
 
+let runSeq = 0;
 const results = [];
 const check = (id, name, ok, detail = '') => {
   results.push({ id, name, ok });
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${id} ${name}${detail ? '  -- ' + detail : ''}`);
 };
 
-const WIDTHS = [[1440, 900, 'desktop'], [390, 844, 'phone']];
+// Three widths, not two. The legend was being clipped out of the figure
+// entirely between 561 and 720 px, and passed at both 390 and 1440 -- every
+// layout defect this project has shipped was visible at exactly one width.
+const WIDTHS = [[1440, 900, 'desktop'], [640, 900, 'tablet'], [390, 844, 'phone']];
 
 async function run(html) {
   results.length = 0;
   const d = JSON.parse(fs.readFileSync(DATA, 'utf8'));
-  const tmp = path.join(require('os').tmpdir(), 'chars-verify.html');
+  // Unique per process and per call: a fixed path means two runs of this
+  // script -- a baseline and a control, say -- silently serve each other's
+  // page, and the failures that produces look like real defects in whichever
+  // run notices first.
+  const tmp = path.join(require('os').tmpdir(),
+    `chars-verify-${process.pid}-${runSeq++}.html`);
   fs.writeFileSync(tmp, html);
   const browser = await chromium.launch();
 
@@ -78,7 +87,12 @@ async function run(html) {
       const ov = (a, b) => !(a.right <= b.left || b.right <= a.left ||
                              a.bottom <= b.top || b.bottom <= a.top);
       const card = q('.card'), ro = q('.readout'), lg = q('.legend');
+      const f = q('.frame'), s = q('#stage');
       return {
+        legendIn: lg.width > 0 && lg.height > 0 &&
+                  lg.top >= f.top - 1 && lg.bottom <= f.bottom + 1,
+        legend: [Math.round(lg.top), Math.round(lg.bottom), Math.round(lg.width)],
+        slack: Math.round(f.bottom - s.bottom),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         visible: Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height,
         overlaps: [ov(card, ro), ov(card, lg), ov(ro, lg)],
@@ -90,6 +104,10 @@ async function run(html) {
       geo.visible >= 0.97, `${(100 * geo.visible).toFixed(0)}% visible`);
     check(`P6/${tag}`, 'card, readout and legend do not overlap',
       geo.overlaps.every(x => !x), JSON.stringify(geo.overlaps));
+    check(`P14/${tag}`, 'the legend is inside the figure and not clipped away',
+      geo.legendIn, JSON.stringify(geo.legend));
+    check(`P15/${tag}`, 'the canvas fills the frame, with no dead strip',
+      geo.slack <= 4, `${geo.slack}px unused below the canvas`);
 
     // pixels, from a screenshot: readPixels on the default framebuffer is
     // undefined after compositing and reports a black canvas that is not black
@@ -204,6 +222,7 @@ async function run(html) {
     check('P11', `the page states the measured ${name} (${s})`, text.includes(flat(s)));
 
   await browser.close();
+  try { fs.unlinkSync(tmp); } catch (e) { /* best effort */ }
   return results;
 }
 
