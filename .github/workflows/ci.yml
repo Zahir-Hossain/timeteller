@@ -56,3 +56,31 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Fetch real tiles from NASA GIBS
         run: node tools/verify.cjs
+
+  dhaka:
+    name: Dhaka water chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # The pipeline's own imagery cache is not in the repository -- it is 100 MB
+      # of Landsat windows and it is rebuildable from a public archive. So the
+      # fetching and validation stages cannot run here. What runs is everything
+      # that does not need them: the unit checks on the measurement code against
+      # synthetic rasters, the invariants of the committed measurement file, and
+      # the built page itself. Each suite carries its own negative controls and
+      # exits non-zero if a control slips past every check.
+      - run: pip install numpy scipy rasterio pillow
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pipeline unit checks and measurement invariants
+        run: python3 tools/dhaka/test_dhaka.py
+      - name: Built page checks at three widths
+        run: node tools/dhaka/verify_page.cjs
+

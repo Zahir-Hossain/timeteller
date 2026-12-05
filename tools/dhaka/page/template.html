@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Water Dhaka Lost</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Thirty-three dry seasons of Landsat over Dhaka. The same imagery answers &quot;how much water was lost&quot; anywhere between minus 94 and plus 111 per cent, depending on three choices you can move yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#f2f0e8; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  --rule:#ddd8cc; --card:rgba(242,240,232,.92); --deep:#0e1a1f;
+  --lost:#cc9e51; --gained:#277369; --kept:#0e3443; --none:#1a2023;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.6vw,58px);
+  line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:20ch}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(23px,2.9vw,31px);
+  line-height:1.12;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;margin:0 0 10px}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-soft);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
+p{max-width:68ch}
+a{color:var(--kept);text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* ---- the stage ---- */
+#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(8px,1.4vw,14px)}
+.frame{position:relative;width:100%;height:clamp(380px,62vh,720px);
+  background:var(--page);border:1px solid var(--rule);overflow:hidden}
+/* The subject is square and the page is wide, so a letterboxed stage leaves the
+   object small with empty page on both sides. Above 900px the stage is given a
+   height near its own width instead. */
+@media (min-width:900px){.frame{height:min(74vh,54vw)}}
+@media (max-width:720px){.frame{height:clamp(400px,58vh,560px)}}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.card{position:absolute;top:16px;left:16px;max-width:min(372px,calc(100% - 32px));
+  background:var(--card);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  border:1px solid var(--rule);padding:16px 18px 15px}
+.card .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 8px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#bigpc{font-family:var(--serif);font-size:clamp(40px,6.4vw,62px);line-height:.92;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#bigpc[data-sign=down]{color:#9a6a1c}
+#bigpc[data-sign=up]{color:var(--gained)}
+#bigwhat{font-family:var(--serif);font-size:clamp(15px,1.8vw,19px);color:var(--ink-soft);
+  max-width:15ch;line-height:1.12}
+#rRule{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-faint);
+  margin:11px 0 0;line-height:1.75;white-space:pre-line}
+.tally{display:grid;grid-template-columns:repeat(3,auto);gap:4px 16px;margin:12px 0 0;
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.tally b{display:block;font-weight:500;color:var(--ink);font-size:13.5px;
+  font-variant-numeric:tabular-nums}
+.tally i{font-style:normal;display:inline-block;width:8px;height:8px;margin-right:5px;
+  vertical-align:1px}
+.cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;color:var(--ink-faint);
+  margin:9px 0 0;line-height:1.55}
+/* Monospace is for short metadata. A whole explanatory sentence set in 10.5px
+   mono at a 68ch measure is cramped and slow to read, which is the opposite of
+   what a caption is for, so the longer notes are sans. */
+.note{font-size:13.5px;line-height:1.62;color:var(--ink-soft);max-width:74ch;margin:10px 0 0}
+.note b{color:var(--ink);font-weight:500}
+#busy{position:absolute;right:16px;top:16px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+  background:var(--card);border:1px solid var(--rule);padding:5px 9px}
+#nogl{padding:28px;border:1px solid var(--rule);font-family:var(--mono);font-size:12.5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;color:var(--ink-soft);margin:10px 0 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;display:block}
+
+/* ---- controls ---- */
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;
+  border:1px solid var(--rule);border-top:0;padding:18px;background:#efece3}
+@media (max-width:760px){.controls{grid-template-columns:1fr;gap:16px}}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:7px}
+.ctl label b{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);
+  text-transform:none;font-weight:500;font-variant-numeric:tabular-nums}
+.ctl p{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-faint);max-width:40ch}
+input[type=range]{width:100%;margin:0;accent-color:#2d4f58;height:22px}
+#seasonrow{display:flex;align-items:center;gap:14px;border:1px solid var(--rule);
+  border-top:0;padding:14px 18px;background:#efece3;flex-wrap:wrap}
+#seasonrow[data-active=false]{opacity:.72}
+#seasonrow input{flex:1 1 220px;min-width:160px}
+button{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+  background:#1f3740;color:#f2f0e8;border:1px solid #1f3740;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--page);color:#1f3740}
+button:focus-visible,input:focus-visible{outline:2px solid #2d4f58;outline-offset:2px}
+.scrubmeta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;min-width:8ch}
+
+/* ---- the series ---- */
+.serieswrap{border:1px solid var(--rule);border-top:0;padding:16px 18px 10px;background:var(--page)}
+#spark{display:block;width:100%;height:auto;overflow:visible}
+#spark .sb{fill:#c6c2b4}
+#spark .sc{fill:#1f3740}
+#spark .sa{stroke:var(--rule);stroke-width:1}
+#spark .sx{font-family:var(--mono);font-size:8.5px;fill:#a3a79f;text-anchor:middle}
+.seriestop{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  flex-wrap:wrap;margin-bottom:6px}
+
+/* ---- the matrix ---- */
+.matrix{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;
+  font-variant-numeric:tabular-nums;margin:6px 0 0}
+.matrix th{font-weight:500;color:var(--ink-faint);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;padding:7px 6px;text-align:right;white-space:nowrap}
+.matrix th:first-child{text-align:left}
+.matrix td{padding:7px 6px;text-align:right;border-top:1px solid var(--rule)}
+.matrix td:first-child{text-align:left;color:var(--ink-soft);white-space:nowrap}
+.matrix td.v{font-weight:500}
+.mscroll{overflow-x:auto}
+
+section{padding-block:clamp(26px,4vw,46px);border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+dl{margin:0}
+dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-faint);margin:16px 0 4px}
+dt:first-child{margin-top:0}
+dd{margin:0;font-size:14.5px;color:var(--ink-soft)}
+dd b{color:var(--ink);font-weight:500}
+ul{padding-left:19px;max-width:68ch}
+li{margin-bottom:9px;color:var(--ink-soft)}
+li b,p b{color:var(--ink);font-weight:500}
+.tick{font-family:var(--mono);font-size:12px}
+.ok{color:#2d6a4f}
+footer{padding-block:34px;border-top:1px solid var(--rule);font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">TimeTeller &middot; Chapter five &middot; Dhaka, 1990&ndash;2026</p>
+  <h1>The water Dhaka lost, and the water it dug</h1>
+  <p class="lede">Thirty-three cloud-free dry seasons of Landsat over greater Dhaka, measured
+  at 30&nbsp;m with one water index. Published figures for how much of this city&rsquo;s water
+  has been lost disagree by tens of percentage points. <strong>So does this page.</strong> The
+  same imagery, the same index, and three choices an analyst has to make, answer anywhere
+  between <strong>__RANGE_LO__</strong> and <strong>__RANGE_HI__</strong>. Move them and watch.</p>
+</header>
+
+<div id="stagewrap">
+  <div class="frame">
+    <canvas id="stage" aria-label="Greater Dhaka, with every 90-metre block that any setting on this page can call water, raised by how many of 33 dry seasons it held water"></canvas>
+    <div class="card">
+      <p class="k">Inside the boundary, 1990s &rarr; 2020s</p>
+      <div class="big"><span id="bigpc">&mdash;</span><span id="bigwhat"></span></div>
+      <p id="rRule"></p>
+      <div class="tally">
+        <div><i style="background:var(--lost)"></i>went<b><span id="rLost">&mdash;</span> km&sup2;</b></div>
+        <div><i style="background:var(--gained)"></i>arrived<b><span id="rGained">&mdash;</span> km&sup2;</b></div>
+        <div><i style="background:var(--kept)"></i>stayed<b><span id="rKept">&mdash;</span> km&sup2;</b></div>
+      </div>
+      <p class="cap"><span id="rWas">&mdash;</span> km&sup2; then &middot;
+      <span id="rNow">&mdash;</span> km&sup2; now</p>
+    </div>
+    <div id="busy" hidden>recomputing</div>
+  </div>
+  <noscript><div id="nogl" style="margin-top:-1px">This chapter is an interactive measurement and needs JavaScript. The method and every figure are described below.</div></noscript>
+  <div id="nogl" hidden style="margin-top:-1px">This browser has no WebGL2, so the map cannot be drawn. Every figure and the whole method are below.</div>
+
+  <div class="controls">
+    <div class="ctl">
+      <label for="cThr">Water index threshold <b id="vThr"></b></label>
+      <input type="range" id="cThr" min="0" max="7" step="1" value="2">
+      <p>MNDWI above which a cell counts as water. Xu&rsquo;s 2006 paper proposes zero; work on
+      turbid South Asian water uses anything from &minus;0.10 to +0.30.</p>
+    </div>
+    <div class="ctl">
+      <label for="cPers">How often it must be wet <b id="vPers"></b></label>
+      <input type="range" id="cPers" min="0" max="5" step="1" value="1">
+      <p>Seasons out of the nine in each window. Low settings count seasonal wetland and
+      flooded paddy. High settings count only water that is almost always there.</p>
+    </div>
+    <div class="ctl">
+      <label for="cRad">Where Dhaka ends <b id="vRad"></b></label>
+      <input type="range" id="cRad" min="0" max="26" step="1" value="26">
+      <p>Radius from the city&rsquo;s gazetteer centre. No official boundary is a circle; this
+      one is a stand-in for the choice every study has to make.</p>
+    </div>
+  </div>
+
+  <div id="seasonrow" data-active="false">
+    <button id="bPlay" aria-pressed="false">Play</button>
+    <button id="bMode" aria-pressed="false">Show one season</button>
+    <input type="range" id="cSeason" min="0" max="32" step="1" value="0" aria-label="dry season">
+    <span class="scrubmeta"><span id="sparkyear">__FIRST__</span></span>
+  </div>
+
+  <div class="serieswrap">
+    <div class="seriestop">
+      <h3>Water area in a single February, inside 30 km &middot; MNDWI &gt; 0</h3>
+      <p class="cap" style="margin:0"><span id="sparkval"></span> km&sup2;
+      &middot; peak <span id="sparkmax"></span> km&sup2;
+      &middot; <span id="sparkmeta"></span></p>
+    </div>
+    <svg id="spark" viewBox="0 0 760 92" role="img"
+      aria-label="Water area measured in each single dry season, swinging between __SER_MIN__ and __SER_MAX__ square kilometres with no trend"></svg>
+    <p class="note">This is why nothing on this page compares two dates. One February&rsquo;s water
+    area in this frame ranges from <b>__SER_MIN__ km&sup2;</b> to <b>__SER_MAX__ km&sup2;</b>
+    across the record &mdash; a factor of __SER_RATIO__ &mdash; because February is boro rice
+    season and flooded paddy is water to any index. Every figure above pools nine seasons.</p>
+  </div>
+
+  <p class="note" style="margin-top:14px">Drag to turn &middot; scroll to zoom &middot; space to play.
+  <span id="marksn"></span> marks, one per 90&nbsp;m block, each raised by how many of the 33
+  measured seasons it held water. <b>Height is a count of seasons, not a depth.</b> Colour is
+  the comparison between the two nine-season windows at the settings above.</p>
+  <div class="legend">
+    <span><i style="background:var(--lost)"></i>water then, not now</span>
+    <span><i style="background:var(--gained)"></i>water now, not then</span>
+    <span><i style="background:var(--kept)"></i>water in both</span>
+    <span><i style="background:var(--none)"></i>neither</span>
+  </div>
+</div>
+
+<section>
+  <h2>One answer is not available</h2>
+  <p>Every cell below is the same measurement &mdash; the same 33 Landsat scenes, the same
+  index, the same 30&nbsp;m grid. The only differences are how often a place had to be wet to
+  count, and where Dhaka was said to end. The threshold is held at Xu&rsquo;s MNDWI&nbsp;&gt;&nbsp;0
+  throughout.</p>
+  <div class="mscroll">__MATRIX__</div>
+  <p class="note">Change in persistent dry-season water area, __EARLY__ against __LATE__.
+  Negative is loss. Read across one row and the city has lost half its water; read down one
+  column and it has gained. Both are true statements about the same imagery, and neither is a
+  mistake. <b>This is the chapter.</b></p>
+</section>
+
+<section>
+  <h2>What was actually measured</h2>
+  <div class="cols">
+    <div>
+      <dl>
+        <dt>Imagery</dt>
+        <dd><b>__NSCENES__ dry seasons</b>, __FIRST__&ndash;__LAST__, Landsat Collection 2
+        Level-2 surface reflectance from the Microsoft Planetary Computer. Every season is
+        WRS-2 path 137, rows 43 <em>and</em> 44, mosaicked &mdash; one scene does not cover the
+        frame, and consecutive rows of one path are the same orbit pass about 24 seconds apart,
+        so joining them adds no temporal error. __NSKIP__ years are missing and each is listed
+        below.</dd>
+        <dt>Index</dt>
+        <dd><b>MNDWI</b> = (green &minus; SWIR1) / (green + SWIR1), Xu 2006. Preferred over
+        NDWI because Dhaka&rsquo;s rivers are heavily sediment-laden, and NDWI loses turbid
+        water against bright built surfaces.</dd>
+        <dt>Grid</dt>
+        <dd><b>30&nbsp;m, EPSG:32646</b>, snapped to Landsat Collection 2&rsquo;s own global
+        grid phase, so every season is a plain windowed read: no reprojection, no resampling,
+        and the epochs are registered to each other by construction. The frame is
+        __FRAME_KM2__ km&sup2;.</dd>
+        <dt>Epochs</dt>
+        <dd>Two windows of <b>nine measured seasons</b>: __EARLY__ and __LATE__. A cell is
+        water in a window if it was water in the chosen fraction of the seasons that
+        <em>measured</em> it there. Cloud is absent, not dry &mdash; it shrinks the
+        denominator.</dd>
+      </dl>
+    </div>
+    <div>
+      <dl>
+        <dt>Independent reference</dt>
+        <dd><b>JRC Global Surface Water</b> occurrence, Pekel et al. 2016 &mdash; the share of
+        all Landsat observations 1984&ndash;2021 in which each pixel was water, by somebody
+        else&rsquo;s classifier. It supplies the permanent-channel mask
+        (__JRC_CHANNEL__ km&sup2; at &ge;75% occurrence) and the registration check. It is
+        <em>not</em> treated as truth for a single February.</dd>
+        <dt>How much of a February is paddy</dt>
+        <dd>Between <b>__OUT_LO__%</b> and <b>__OUT_HI__%</b> of the water found in a single
+        season lies outside the envelope the JRC ever saw as water in 37 years. In the wettest
+        February, <b>__FALSE_WATER__%</b> of ground the JRC never once saw as water reads as
+        water.</dd>
+        <dt>Drawn, not measured</dt>
+        <dd>The map draws <b>90&nbsp;m blocks</b> &mdash; 3&times;3 measurement cells &mdash;
+        shown wet when a strict majority of their nine cells were. Every number on this page
+        comes from the 30&nbsp;m grid, never from the blocks.</dd>
+        <dt>Code</dt>
+        <dd>The whole pipeline is <span class="tick">tools/dhaka/</span> in the repository:
+        scene selection, mosaicking, the index, the measurement, the checks and this page.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Checks, and what each one is blind to</h2>
+  <p>Five checks ran on the measured series, and each was run again against four deliberately
+  broken inputs. The second list under each control matters more than the first: it says what
+  the check cannot see.</p>
+  __CHECKS__
+  <p class="note">__CONTROL_NOTE__</p>
+</section>
+
+<section>
+  <h2>What this does not show</h2>
+  <ul>
+    <li><b>This is dry-season open water, and most reported wetland loss is not that.</b>
+    Dhaka&rsquo;s best-known losses are seasonally flooded lowland on the eastern and northern
+    fringes, filled for housing. Much of that land was already dry in February in 1990, so a
+    February water measurement cannot see it going. A study that defines wetland as lowland
+    land cover is measuring something this page does not measure, and will legitimately report
+    a larger loss.</li>
+    <li><b>The index over water drifts downward across the record, and the cause is not
+    separable.</b> On stable dry land the index is steady across every satellite
+    (__LAND_OLD__ before 2014, __LAND_NEW__ after, a step of __LAND_STEP__ &mdash; smaller than
+    one notch of the threshold control). Over the permanent river channels it falls from
+    __WATER_OLD__ to __WATER_NEW__. Dhaka&rsquo;s rivers really have grown more turbid, and
+    turbidity lowers MNDWI exactly as a sensor offset would; from this data the two cannot be
+    told apart. Either way it makes late water <em>harder</em> to detect, so it inflates the
+    loss figures and cannot be what produces the gains.</li>
+    <li><b>A circle is not a boundary.</b> The radius control is a stand-in for an
+    administrative choice. It is centred on Dhaka&rsquo;s gazetteer point
+    (__CENTRE__) and matches no ward, thana, city corporation or RAJUK area.</li>
+    <li><b>Four years are missing, and 1990 is partly cloudy.</b> 2005 and 2008 have no
+    dry-season acquisition clear enough to use; 2012 and 2013 have only Landsat&nbsp;7 scenes
+    from after the scan-line-corrector failure, whose wedge-shaped gaps are neither water nor
+    land. 1990 measures __M1990__% of the frame, and only __M1990CH__% of the permanent
+    channel, because the cloud sits over the rivers.</li>
+    <li><b>Nothing here says why.</b> A block that stopped being water may have been filled,
+    drained, embanked, built on, or simply silted. The measurement is of water, not of
+    intent.</li>
+    <li><b>The largest new water bodies are not named.</b> This build had no verified
+    gazetteer, so they are given as coordinates and areas only, below.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The four largest new permanent water bodies</h2>
+  <p>Blocks that were not persistent water in the 1990s window and are in the 2020s window, at
+  __GAIN_RULE__, inside 25&nbsp;km. For each, the first nine-season window in which more than
+  half of it was already persistent water &mdash; which dates the arrival without naming the
+  place.</p>
+  <div class="mscroll">__GAINS__</div>
+</section>
+
+<section>
+  <h2>Seasons used, and seasons refused</h2>
+  <div class="mscroll">__SCENES__</div>
+</section>
+
+<footer>
+  <p>TimeTeller &middot; chapter five. Built with AI assistance and verified by measurement;
+  every figure on this page is interpolated from
+  <span class="tick">tools/dhaka/data/</span> rather than typed, so the page cannot drift from
+  the measurement that produced it.</p>
+  <p>Imagery: USGS Landsat Collection 2 Level-2, public domain, via Microsoft Planetary
+  Computer. Water reference: JRC Global Surface Water v1.4 (Pekel et&nbsp;al. 2016), CC BY 4.0.
+  Index: Xu, H. (2006), <em>Modification of normalised difference water index</em>,
+  International Journal of Remote Sensing 27(14).</p>
+  <p>__BUILT__</p>
+</footer>
+
+</div>
+<script>__SHADER__</script>
+<script>__APP__</script>
+<script>start(__DATA__);</script>
+</body>
+</html>

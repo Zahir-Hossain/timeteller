@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+/**
+ * Checks on the built chapter page, each with a control that must break it.
+ *
+ * Run: node tools/dhaka/verify_page.cjs [path/to/index.html]
+ *
+ * A check that cannot fail proves nothing. So every check here is run again
+ * against four deliberately broken copies of the page, and the report names,
+ * for each control, which checks it did *not* disturb. The run exits non-zero
+ * if a check fails on the real page, or if any control slips past all of them.
+ *
+ * The temporary copies go in a directory unique to this run. An earlier harness
+ * in this repository wrote every variant to one fixed path, so a baseline run
+ * and a control run served each other's HTML and produced failures that looked
+ * exactly like real page defects. That cost an hour; it does not recur here.
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const PAGE = process.argv[2] ||
+  path.join(__dirname, '..', '..', 'chapters', 'dhaka-water', 'index.html');
+const WIDTHS = [[1440, 960, 'desktop'], [760, 900, 'tablet'], [390, 844, 'phone']];
+const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dhaka-verify-'));
+
+const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/[ \s,%]/g, ''));
+const close = (a, b, tol) => Math.abs(a - b) <= tol;
+
+// The baseline is probed at three widths because layout defects hide at
+// particular widths -- a legend clipped out of the figure in this repository's
+// chars chapter passed at 390 and 1440 and lived between 561 and 720. The
+// controls are probed at one width only: a control exists to show a check can
+// fail, and it shows that just as well once.
+async function probe(browser, file, widths) {
+  const out = { errors: [], widths: {} };
+  for (const [w, h, tag] of (widths || WIDTHS)) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const p = await ctx.newPage();
+    p.on('console', m => { if (m.type() === 'error') out.errors.push(`${tag}: ${m.text()}`); });
+    p.on('pageerror', e => out.errors.push(`${tag}: PAGEERROR ${e.message}`));
+    await p.goto('file://' + path.resolve(file), { waitUntil: 'load', timeout: 180000 });
+    await p.waitForTimeout(2600);
+    // leave the intro animation and settle in the structural view
+    await p.evaluate(() => {
+      const m = document.getElementById('bMode');
+      if (m.getAttribute('aria-pressed') === 'true') m.click();
+    });
+    await p.waitForTimeout(700);
+
+    const r = { tag };
+    r.overflow = await p.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const started = await p.evaluate(() =>
+      !!(window.__D && document.getElementById('marksn')));
+    if (!started) { out.errors.push(`${tag}: page did not start`); await ctx.close(); continue; }
+    r.marks = await p.evaluate(() => document.getElementById('marksn').textContent);
+
+    // --- the object actually drew, and is inside the frame ---
+    await p.evaluate(() => { document.querySelector('.card').style.visibility = 'hidden'; });
+    const shot = path.join(TMP, `cv-${path.basename(file, '.html')}-${tag}.png`);
+    await p.locator('#stage').screenshot({ path: shot });
+    r.ink = await p.evaluate(async () => {
+      const cv = document.getElementById('stage');
+      const g = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+      return g ? 1 : 0;                       // presence only; pixels measured below
+    });
+    r.shot = shot;
+    await p.evaluate(() => { document.querySelector('.card').style.visibility = ''; });
+
+    // --- the headline agrees with the table it is drawn from ---
+    r.settings = [];
+    for (const [ti, pi, ri] of [[2, 1, 26], [0, 0, 10], [5, 4, 4], [7, 5, 20]]) {
+      const s = await p.evaluate(([ti, pi, ri]) => {
+        const set = (id, v) => {
+          const el = document.getElementById(id);
+          el.value = String(v);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        set('cThr', ti); set('cPers', pi); set('cRad', ri);
+        return new Promise(res => setTimeout(() => res({
+          pc: document.getElementById('bigpc').textContent,
+          was: document.getElementById('rWas').textContent,
+          now: document.getElementById('rNow').textContent,
+          lost: document.getElementById('rLost').textContent,
+          gained: document.getElementById('rGained').textContent,
+          kept: document.getElementById('rKept').textContent,
+          rule: document.getElementById('rRule').textContent,
+          truth: window.__D.swing[ti][pi].map(a => a[ri]),
+        }), 160));
+      }, [ti, pi, ri]);
+      r.settings.push({ ti, pi, ri, ...s });
+    }
+
+    // --- the scrubber and play move time ---
+    r.scrub = await p.evaluate(() => {
+      const before = document.getElementById('sparkyear').textContent;
+      const el = document.getElementById('cSeason');
+      el.value = '20';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return new Promise(res => setTimeout(() =>
+        res({ before, after: document.getElementById('sparkyear').textContent }), 220));
+    });
+    r.play = await p.evaluate(() => {
+      const el = document.getElementById('cSeason');
+      el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      document.getElementById('bPlay').click();
+      const a = +document.getElementById('cSeason').value;
+      return new Promise(res => setTimeout(() => {
+        const b = +document.getElementById('cSeason').value;
+        document.getElementById('bPlay').click();
+        res({ a, b });
+      }, 1400));
+    });
+    out.widths[tag] = r;
+    await ctx.close();
+  }
+  return out;
+}
+
+function inkOf(file) {
+  // measured out of process so the GL back buffer is never read after compositing
+  const { execFileSync } = require('child_process');
+  const py = `
+from PIL import Image
+import numpy as np, sys
+a=np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(int)
+m=(np.abs(a-np.array([242,239,232])).max(2)>10)[2:-2,2:-2]
+H,W=m.shape
+ys,xs=np.nonzero(m)
+if len(xs)==0: print("0 0 0 1"); sys.exit()
+x0,x1,y0,y1=xs.min(),xs.max(),ys.min(),ys.max()
+print(m.mean(), (x1-x0+1)/W, (y1-y0+1)/H,
+      int(x0<=1 or y0<=1 or x1>=W-2 or y1>=H-2))
+`;
+  const o = execFileSync('python3', ['-I', '-c', py, file], { encoding: 'utf8' }).trim().split(/\s+/);
+  return { ink: +o[0], fillX: +o[1], fillY: +o[2], clipped: o[3] === '1' };
+}
+
+function judge(probeOut) {
+  const c = {};
+  const W = probeOut.widths;
+  c.no_console_errors = probeOut.errors.length === 0;
+  c.page_started = Object.keys(W).length === probeOut.expectWidths;
+  c.no_horizontal_overflow = Object.values(W).every(r => r.overflow <= 0);
+  c.mark_count_matches_payload = Object.values(W).every(r => num(r.marks) === probeOut.expectMarks);
+  c.object_drawn_and_in_frame = Object.values(W).every(r => {
+    const m = inkOf(r.shot);
+    r.measured = m;
+    return m.ink > 0.06 && !m.clipped && m.fillX > 0.4 && m.fillY > 0.4;
+  });
+  // the four numbers on the card must be the four in the table, and the two
+  // identities between them must hold: was = lost + kept, now = gained + kept
+  c.headline_matches_table = Object.values(W).every(r => r.settings.every(s => {
+    const [was, now, lost, gained, kept] = s.truth;
+    return close(num(s.was), was, 0.06) && close(num(s.now), now, 0.06) &&
+           close(num(s.lost), lost, 0.06) && close(num(s.gained), gained, 0.06) &&
+           close(num(s.kept), kept, 0.06) &&
+           close(was, lost + kept, 0.02) && close(now, gained + kept, 0.02) &&
+           (was <= 0 || close(num(s.pc), Math.round(100 * (now - was) / was), 1.01));
+  }));
+  c.controls_change_the_headline = Object.values(W).every(r => {
+    const pcs = new Set(r.settings.map(s => s.pc));
+    const rules = new Set(r.settings.map(s => s.rule));
+    return pcs.size >= 3 && rules.size === r.settings.length;
+  });
+  c.time_moves = Object.values(W).every(r =>
+    r.scrub.before !== r.scrub.after && r.play.b > r.play.a);
+  return c;
+}
+
+const MUTANTS = {
+  // the header lies about how many marks the payload holds
+  mark_count_halved: h => h.replace(/"marks":(\d+),"stride"/, (m, n) =>
+    `"marks":${Math.floor(+n / 2)},"stride"`),
+  // one swing entry is inflated, so the card and its own table disagree
+  swing_table_corrupted: h => h.replace(/"swing":\[\[\[\[/, '"swing":[[[[9999,'),
+  // the season control is disconnected: time stops moving
+  time_frozen: h => h.replace(
+    "sSeason.addEventListener('input', () => {",
+    "sSeason.addEventListener('input', () => { if (1) return;"),
+  // relief collapses: the object is a flat sheet with almost no ink
+  object_not_drawn: h => h.replace('gl.drawElementsInstanced(gl.TRIANGLES, box.i.length, gl.UNSIGNED_SHORT, 0, N);',
+    'gl.drawElementsInstanced(gl.TRIANGLES, box.i.length, gl.UNSIGNED_SHORT, 0, 1);'),
+};
+
+(async () => {
+  const html = fs.readFileSync(PAGE, 'utf8');
+  const hdr = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'marks.json'), 'utf8'));
+  // Expose the embedded data so the page's own numbers can be checked against
+  // the table they are drawn from. The whole call has to be rewritten, not just
+  // its opening: replacing "start(" alone leaves "window.__D={...});" behind,
+  // which is a syntax error, and the page then silently never starts.
+  const call = /<script>start\((.*)\);<\/script>/s;
+  if (!call.test(html)) { console.error('could not find the start() call'); process.exit(2); }
+  const basePath = path.join(TMP, 'base.html');
+  fs.writeFileSync(basePath, html.replace(call,
+    (m, d) => `<script>window.__D=${d};start(window.__D);</script>`));
+
+  const browser = await chromium.launch({ args: GL });
+  const base = await probe(browser, basePath, WIDTHS);
+  base.expectMarks = hdr.marks; base.expectWidths = WIDTHS.length;
+  const bv = judge(base);
+  console.log('baseline:', JSON.stringify(bv));
+  for (const [t, r] of Object.entries(base.widths))
+    console.log(`  ${t}: ink ${r.measured.ink.toFixed(3)} fill ` +
+                `${r.measured.fillX.toFixed(2)}x${r.measured.fillY.toFixed(2)} ` +
+                `clipped ${r.measured.clipped} overflow ${r.overflow}`);
+  if (base.errors.length) console.log('  errors:', base.errors.slice(0, 6));
+
+  let missed = [];
+  for (const [name, fn] of Object.entries(MUTANTS)) {
+    const f = path.join(TMP, `${name}.html`);
+    const src = fs.readFileSync(basePath, 'utf8');
+    const mutated = fn(src);
+    if (mutated === src) { console.log(`control ${name}: DID NOT APPLY`); missed.push(name); continue; }
+    fs.writeFileSync(f, mutated);
+    const r = await probe(browser, f, [WIDTHS[0]]);
+    r.expectMarks = hdr.marks; r.expectWidths = 1;
+    const cv = judge(r);
+    const broke = Object.keys(bv).filter(k => bv[k] && !cv[k]);
+    const blind = Object.keys(bv).filter(k => bv[k] && cv[k]);
+    console.log(`control ${name}: breaks [${broke.join(', ') || 'NOTHING'}];` +
+                ` does not break [${blind.join(', ')}]`);
+    if (!broke.length) missed.push(name);
+  }
+  await browser.close();
+
+  const failed = Object.keys(bv).filter(k => !bv[k]);
+  console.log('\nbaseline failures:', failed.length ? failed.join(', ') : 'none');
+  console.log('controls nothing noticed:', missed.length ? missed.join(', ') : 'none');
+  fs.rmSync(TMP, { recursive: true, force: true });
+  process.exit(failed.length || missed.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

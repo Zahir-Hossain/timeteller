@@ -1,0 +1,58 @@
+{
+ "marks": 97215,
+ "stride": 21,
+ "season_slots": 34,
+ "block_cells": 3,
+ "block_m": 90,
+ "grid_blocks": [
+  589,
+  626
+ ],
+ "unmeasured": 15,
+ "min_valid_cells": 5,
+ "selection": "persistence >= 0.4 at MNDWI > -0.10 in the early or late nine-season window",
+ "origin_utm": [
+  209055.0,
+  2663835.0
+ ],
+ "centre_utm": [
+  236377.4,
+  2635628.6
+ ],
+ "years": [
+  1990,
+  1991,
+  1992,
+  1993,
+  1994,
+  1995,
+  1996,
+  1997,
+  1998,
+  1999,
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2006,
+  2007,
+  2009,
+  2010,
+  2011,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "layout": "u16 col, u16 row, then 17 bytes of 4-bit per-season values"
+}
