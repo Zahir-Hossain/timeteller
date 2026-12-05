@@ -10,7 +10,7 @@ the file. Open `index.html` in a browser.
 | `dhaka/` | Dhaka's built-up growth, 2017–2023 | Impact Observatory annual land cover | [artifact](https://claude.ai/artifact/DPB5gRdqjv3gweUnws2qbL) |
 | `guests/` | Six migratory bird species in Bangladesh | GBIF occurrence records | [artifact](https://claude.ai/artifact/JAaYXpa2C3Ub9T23fow21h) |
 | `chars/` | The islands of the Jamuna, 35 dry seasons 1988–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/8G4BcnS7EoeBLvbNaUERTk) |
-| `dhaka-water/` | Dhaka's water, 33 dry seasons 1990–2026 | Landsat Collection 2 L2 | __DW_ARTIFACT__ |
+| `dhaka-water/` | Dhaka's water, 33 dry seasons 1990–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/E9iwqpCiAwUvfGfi9hwQE5) |
 
 Scientific method, scene identifiers, threshold sensitivity and known limits for
 each chapter are recorded in the project documentation, not duplicated here. Each
