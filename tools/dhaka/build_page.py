@@ -191,6 +191,23 @@ def main():
         "payload": base64.b64encode(blob).decode(),
     }
 
+    # the span at the widest boundary, where the baseline is largest, and the
+    # gross turnover there -- both quoted on the page so the headline range is
+    # not read as the whole story
+    rlast = len(d["radii_km"]) - 1
+    wide = []
+    gross = []
+    for pi in range(len(d["persistence"])):
+        was = d["swing"][ti][pi][0][rlast]
+        now = d["swing"][ti][pi][1][rlast]
+        lost = d["swing"][ti][pi][2][rlast]
+        gained = d["swing"][ti][pi][3][rlast]
+        if was < 2.0:
+            continue
+        wide.append(100 * (now - was) / was)
+        gross.append(100 * (lost + gained) / was)
+    wide_was = max(d["swing"][ti][pi][0][rlast] for pi in range(len(d["persistence"])))
+
     sc = val["baseline"]["permanent_capture"]["per_season"][0]
     sub = {
         "RANGE_LO": f"{sgn(round(lo[0]))}%", "RANGE_HI": f"{sgn(round(hi[0]))}%",
@@ -198,6 +215,9 @@ def main():
         "SER_MIN": th(smin), "SER_MAX": th(smax),
         "SER_RATIO": f"{smax/smin:.1f}",
         "MATRIX": matrix(d, ti),
+        "WIDE_LO": f"{sgn(round(min(wide)))}%", "WIDE_HI": f"{sgn(round(max(wide)))}%",
+        "WIDE_WAS": th(wide_was, 0),
+        "GROSS_LO": f"{round(min(gross))}", "GROSS_HI": f"{round(max(gross))}",
         "EARLY": f'{d["early_window"][0]}&ndash;{d["early_window"][1]}',
         "LATE": f'{d["late_window"][0]}&ndash;{d["late_window"][1]}',
         "NSCENES": str(len(d["years"])), "NSKIP": str(len(d["skipped"])),
