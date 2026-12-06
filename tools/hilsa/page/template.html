@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Map of a Rule</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Bangladesh's six hilsa sanctuaries drawn on the real lower Meghna delta, and the calendar that closes them. A map of a rule, not of fish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#f2f0e8; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  --rule:#ddd8cc; --card:rgba(242,240,232,.92); --deep:#0e1a1f;
+  --s1:#c95538; --s2:#da9730; --s3:#2a7f6f; --s4:#415cae; --s5:#8b488c;
+  --kept:#0e3443; --open:#e4e0d4; --none:#1a2023;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.6vw,58px);
+  line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:20ch}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(23px,2.9vw,31px);
+  line-height:1.12;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;margin:0 0 10px}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-soft);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
+p{max-width:68ch}
+a{color:var(--kept);text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* ---- the stage ---- */
+#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(8px,1.4vw,14px)}
+.frame{position:relative;width:100%;height:clamp(380px,62vh,720px);
+  background:var(--page);border:1px solid var(--rule);overflow:hidden}
+/* The subject is square and the page is wide, so a letterboxed stage leaves the
+   object small with empty page on both sides. Above 900px the stage is given a
+   height near its own width instead. */
+@media (min-width:900px){.frame{height:min(74vh,54vw)}}
+@media (max-width:720px){.frame{height:clamp(400px,58vh,560px)}}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.card{position:absolute;top:16px;left:16px;max-width:min(372px,calc(100% - 32px));
+  background:var(--card);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  border:1px solid var(--rule);padding:16px 18px 15px}
+.card .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 8px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#bigpc{font-family:var(--serif);font-size:clamp(40px,6.4vw,62px);line-height:.92;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#bigpc[data-sign=down]{color:#9a6a1c}
+#bigpc[data-sign=up]{color:var(--gained)}
+#bigwhat{font-family:var(--serif);font-size:clamp(15px,1.8vw,19px);color:var(--ink-soft);
+  max-width:15ch;line-height:1.12}
+#rRule{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-faint);
+  margin:11px 0 0;line-height:1.75;white-space:pre-line}
+.tally{display:grid;grid-template-columns:repeat(3,auto);gap:4px 16px;margin:12px 0 0;
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.tally b{display:block;font-weight:500;color:var(--ink);font-size:13.5px;
+  font-variant-numeric:tabular-nums}
+.tally i{font-style:normal;display:inline-block;width:8px;height:8px;margin-right:5px;
+  vertical-align:1px}
+.cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;color:var(--ink-faint);
+  margin:9px 0 0;line-height:1.55}
+/* Monospace is for short metadata. A whole explanatory sentence set in 10.5px
+   mono at a 68ch measure is cramped and slow to read, which is the opposite of
+   what a caption is for, so the longer notes are sans. */
+.note{font-size:13.5px;line-height:1.62;color:var(--ink-soft);max-width:74ch;margin:10px 0 0}
+.note b{color:var(--ink);font-weight:500}
+#busy{position:absolute;right:16px;top:16px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+  background:var(--card);border:1px solid var(--rule);padding:5px 9px}
+#nogl{padding:28px;border:1px solid var(--rule);font-family:var(--mono);font-size:12.5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;color:var(--ink-soft);margin:10px 0 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;display:block}
+
+/* ---- controls ---- */
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;
+  border:1px solid var(--rule);border-top:0;padding:18px;background:#efece3}
+@media (max-width:760px){.controls{grid-template-columns:1fr;gap:16px}}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:7px}
+.ctl label b{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);
+  text-transform:none;font-weight:500;font-variant-numeric:tabular-nums}
+.ctl p{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-faint);max-width:40ch}
+input[type=range]{width:100%;margin:0;accent-color:#2d4f58;height:22px}
+#seasonrow{display:flex;align-items:center;gap:14px;border:1px solid var(--rule);
+  border-top:0;padding:14px 18px;background:#efece3;flex-wrap:wrap}
+#seasonrow[data-active=false]{opacity:.72}
+#seasonrow input{flex:1 1 220px;min-width:160px}
+button{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+  background:#1f3740;color:#f2f0e8;border:1px solid #1f3740;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--page);color:#1f3740}
+button:focus-visible,input:focus-visible{outline:2px solid #2d4f58;outline-offset:2px}
+.scrubmeta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;min-width:8ch}
+
+/* ---- the series ---- */
+.serieswrap{border:1px solid var(--rule);border-top:0;padding:16px 18px 10px;background:var(--page)}
+#spark{display:block;width:100%;height:auto;overflow:visible}
+#spark .sb{fill:#c6c2b4}
+#spark .sc{fill:#1f3740}
+#spark .sa{stroke:var(--rule);stroke-width:1}
+#spark .sx{font-family:var(--mono);font-size:8.5px;fill:#a3a79f;text-anchor:middle}
+.seriestop{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  flex-wrap:wrap;margin-bottom:6px}
+
+/* ---- the matrix ---- */
+.matrix{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;
+  font-variant-numeric:tabular-nums;margin:6px 0 0}
+.matrix th{font-weight:500;color:var(--ink-faint);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;padding:7px 6px;text-align:right;white-space:nowrap}
+.matrix th:first-child{text-align:left}
+.matrix td{padding:7px 6px;text-align:right;border-top:1px solid var(--rule)}
+.matrix td:first-child{text-align:left;color:var(--ink-soft);white-space:nowrap}
+.matrix td.v{font-weight:500}
+.mscroll{overflow-x:auto}
+
+section{padding-block:clamp(26px,4vw,46px);border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+dl{margin:0}
+dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-faint);margin:16px 0 4px}
+dt:first-child{margin-top:0}
+dd{margin:0;font-size:14.5px;color:var(--ink-soft)}
+dd b{color:var(--ink);font-weight:500}
+ul{padding-left:19px;max-width:68ch}
+li{margin-bottom:9px;color:var(--ink-soft)}
+li b,p b{color:var(--ink);font-weight:500}
+.tick{font-family:var(--mono);font-size:12px}
+.ok{color:#2d6a4f}
+footer{padding-block:34px;border-top:1px solid var(--rule);font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- chapter six ---- */
+#bignum{font-family:var(--serif);font-size:clamp(44px,7vw,68px);line-height:.9;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#bignum[data-zero=true]{color:var(--ink-faint)}
+#bigof{font-family:var(--serif);font-size:clamp(15px,1.8vw,19px);color:var(--ink-soft);
+  max-width:13ch;line-height:1.12}
+#rDate{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink)}
+#rWhich{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:10px 0 0;max-width:32ch}
+#rBrood{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:#8a5a20;
+  margin:9px 0 0;border-top:1px solid var(--rule);padding-top:8px;max-width:34ch}
+.stripwrap{border:1px solid var(--rule);border-top:0;padding:14px 18px 12px;background:var(--page)}
+#strip{display:block;width:100%;height:30px}
+.striplab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px}
+#dayrow{display:flex;align-items:center;gap:14px;border:1px solid var(--rule);
+  border-top:0;padding:14px 18px;background:#efece3;flex-wrap:wrap}
+#dayrow input{flex:1 1 240px;min-width:160px}
+.sancrow td:first-child i{display:inline-block;width:9px;height:9px;margin-right:7px}
+.unmapped td{color:var(--ink-faint);font-style:italic}
+/* The floating card is the house style and it works wherever there is room.
+   At 390px it covered three quarters of the stage and the subject was a
+   thumbnail underneath it, so below 620px the card stops floating and sits
+   under the map instead. */
+@media (max-width:620px){
+  .card{position:static;max-width:none;border:1px solid var(--rule);border-top:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  #stagewrap .frame{height:clamp(360px,52vh,460px)}
+  #rWhich{max-width:none}
+  #rBrood{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">TimeTeller &middot; Chapter six &middot; The lower Meghna, 1 March 2024</p>
+  <h1>A map of a rule</h1>
+  <p class="lede">Bangladesh protects its national fish by closing stretches of river on
+  dates fixed in law. There is no open record of where hilsa actually are, and this page
+  does not pretend otherwise. <strong>What it maps is the rule</strong>: six declared
+  sanctuaries, drawn onto the real river as a satellite saw it on the first day of the
+  closed season, and the calendar that switches them on and off. Scrub through the year.
+  For <strong>__ALLOPEN__ days of it</strong>, every sanctuary on this map is open.</p>
+</header>
+
+<div id="stagewrap">
+  <div class="frame">
+    <canvas id="stage" aria-label="The lower Meghna delta. Every 300-metre block of water in the frame is a mark; the blocks inside a hilsa sanctuary stand up on the days that sanctuary is closed to fishing."></canvas>
+  </div>
+  <div class="card">
+      <p class="k">On <span id="rDate">&mdash;</span></p>
+      <div class="big"><span id="bignum">&mdash;</span><span id="bigof"></span></div>
+      <p id="rWhich">&mdash;</p>
+      <p class="cap"><span id="rArea">&mdash;</span> km&sup2; of river closed today &middot;
+      <span id="rTotal">&mdash;</span> km&sup2; in a sanctuary at a
+      <span id="rRadius">&mdash;</span> corridor</p>
+      <p id="rBrood" hidden>Also in force: the 22-day brood closure, a different
+      instrument over the spawning grounds. Its boundary is not published in any
+      source used here, so it is not drawn.</p>
+    </div>
+  <div id="nogl" hidden style="margin-top:-1px">This browser has no WebGL2, so the map
+  cannot be drawn. Every figure, the calendar and the whole method are below in text.</div>
+  <noscript><div id="nogl" style="margin-top:-1px">This chapter is an interactive map and
+  needs JavaScript. The sanctuaries, the calendar and the method are below in text.</div></noscript>
+
+  <div id="dayrow">
+    <button id="bPlay" aria-pressed="false">Play</button>
+    <input type="range" id="cDay" min="1" max="365" step="1" value="60"
+           aria-label="Day of the year">
+    <span class="scrubmeta" id="rDate2"></span>
+  </div>
+
+  <div class="stripwrap">
+    <canvas id="strip" aria-label="The year, one column a day, coloured by how many sanctuaries are closed."></canvas>
+    <div class="striplab"><span>1 Jan</span><span>1 Apr</span><span>1 Jul</span><span>1 Oct</span><span>31 Dec</span></div>
+  </div>
+
+  <div class="controls" style="grid-template-columns:minmax(0,1fr)">
+    <div class="ctl">
+      <label for="cRadius">Corridor width <b id="vRadius"></b></label>
+      <input type="range" id="cRadius" min="0" max="3" step="1" value="1">
+      <p>How far from the route between the two published limits a piece of water may be,
+      measured through water, and still count as inside the sanctuary. This is the one free
+      parameter in the construction below, and it changes the protected area by a factor of
+      three. It is yours to move.</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--s1)"></i>Lower Meghna</span>
+    <span><i style="background:var(--s2)"></i>Shahbazpur Channel</span>
+    <span><i style="background:var(--s3)"></i>Tetulia</span>
+    <span><i style="background:var(--s4)"></i>Andharmanik</span>
+    <span><i style="background:var(--s5)"></i>Lower Padma</span>
+    <span><i style="background:var(--none)"></i>water in no sanctuary</span>
+  </div>
+  <p class="cap"><span id="marksn">&mdash;</span> marks, one per 300&nbsp;m block of water.
+  <b>Height is the number of days a year that water is closed to fishing &mdash; 61 or 92 &mdash;
+  and a reach stands up only on the days its closure is in force.</b> Height is not depth,
+  not catch, not fish. Colour is which sanctuary. The water is Landsat 9, 1 March 2024.</p>
+</div>
+
+<section>
+  <h2>What this is a map of</h2>
+  <div class="cols">
+    <div>
+      <p>A hilsa sanctuary is a stretch of river where fishing is banned for part of the
+      year. Bangladesh has six. They are declared under the Protection and Conservation of
+      Fish Act and its rules, and each is published the way a law publishes a place:
+      <b>as two named points and a length</b>. &ldquo;A 100&nbsp;km stretch of the lower
+      Meghna from Shatnol, Chandpur, to Char Alexander, Laxmipur.&rdquo;</p>
+      <p>No source found in this work publishes a sanctuary as a polygon. So the shape on
+      this map had to be <b>constructed</b> from those points and the river itself, and the
+      construction is described below rather than hidden. The one thing it is checked
+      against is the length the law states, which was never used to build it.</p>
+    </div>
+    <div>
+      <p><b>There is no fish in this chapter.</b> Hilsa telemetry for Bangladesh is not
+      openly published, and inventing a migration track to lay over a river would be the
+      kind of picture that looks like evidence and is not. The subject here is the
+      instrument: where the state has drawn its lines, how much river they enclose, and
+      when they are in force.</p>
+      <p>The strongest thing on the page is the calendar. Four sanctuaries close in
+      March and April. One, the Andharmanik, closes in November, December and January
+      instead. <b>On no day of the year is every sanctuary closed</b>, and for
+      <b>__ALLOPEN__ of the 365</b> none of them is.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The six sanctuaries</h2>
+  <div class="mscroll">
+  <table class="matrix">
+    <thead><tr><th>Sanctuary</th><th>Declared</th><th>Published</th><th>Measured</th>
+      <th>Area here</th><th>Mean width</th><th>Closed</th><th>Days&nbsp;a&nbsp;year</th></tr></thead>
+    <tbody>__SANCROWS__</tbody>
+  </table>
+  </div>
+  <p class="note">&ldquo;Measured&rdquo; is the length of the least-cost route through
+  water between the two published limits &mdash; a number this pipeline computes without
+  ever being told what the law says. Three of the four agree with the published length to
+  within three per cent. The fourth, the Shahbazpur Channel, comes out
+  __SHAHB__&nbsp;km against a published 90. <b>&ldquo;Area here&rdquo; depends on the
+  corridor width</b> and is quoted at __DEFRAD__&nbsp;km; move the slider and every one of
+  these changes.</p>
+  <p class="note"><b>Read the mean-width column before believing the areas.</b> A
+  corridor measured through water is the right idea for a river with banks and the wrong
+  idea at a river mouth, where the water opens out and the corridor becomes a half-disc
+  into the sea. That is why the Andharmanik &mdash; a river a few hundred metres across
+  whose published downstream limit IS the Bay of Bengal &mdash; carries a mean width of
+  several kilometres here. The construction is not mistaken about where that river is;
+  it is generous about where it ends. Narrow the corridor and the overhang narrows with
+  it.</p>
+</section>
+
+<section>
+  <h2>How the shape was constructed</h2>
+  <div class="cols">
+    <div>
+      <p>In one sentence: <b>the reach is the water you can get to from the route between
+      the two published limits without leaving the water.</b></p>
+      <p>A least-cost route is found from one limit to the other, where a step through
+      water costs one and a step over land costs __LANDCOST__. Then every water cell within
+      the chosen corridor width <i>of that route, measured through water</i>, is in the
+      sanctuary. The reach stops at each published limit by the same distance test
+      rather than by a direction, so it can overhang a limit by at most one corridor
+      width, and the construction asserts that a reach always survives its own cut.</p>
+      <p>Measuring through water is what does the work. Three kilometres across the Meghna
+      is three kilometres. A fish pond two hundred metres away across a field is
+      __PONDCOST__&nbsp;km away by this metric and is not in the sanctuary. The river&rsquo;s
+      own connectivity draws the line, not a shape imposed on it.</p>
+    </div>
+    <div>
+      <p><b>What was tried first, and why it was wrong.</b> The first construction was an
+      ellipse: every water cell whose distance to one limit plus distance to the other was
+      within five per cent of the direct route. It followed the right channels &mdash; the
+      map of it was correct in outline &mdash; but an ellipse&rsquo;s half-width grows as the
+      square root of its slack times its length, so the Meghna&rsquo;s came out 20&nbsp;km
+      wide and the Andharmanik&rsquo;s 6&nbsp;km. The Andharmanik is a river a few hundred
+      metres across. The ellipse returned 162&nbsp;km&sup2; for it: the river plus every
+      tidal flat and aquaculture pond in a 41&nbsp;&times;&nbsp;13&nbsp;km lobe.</p>
+      <p>It was not wrong about where the river is. It was wrong about what a river is.</p>
+      <p><b>The Padma is built differently</b>, because its source publishes four corner
+      points rather than two limits. It is the convex hull of those four points intersected
+      with water, and where a published shape meets a constructed one the published shape
+      wins.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How much it matters which corridor you choose</h2>
+  <div class="mscroll">
+  <table class="matrix">
+    <thead><tr><th>Water threshold</th>__RADHEAD__</tr></thead>
+    <tbody>__SENSROWS__</tbody>
+  </table>
+  </div>
+  <p class="note">Square kilometres inside a sanctuary, over four water-index thresholds
+  and four corridor widths. Across the whole table the answer runs from
+  <b>__SENSLO__</b> to <b>__SENSHI__</b> km&sup2;. Holding the corridor at
+  __DEFRAD__&nbsp;km, moving the threshold alone changes it by a factor of
+  <b>__THRSPREAD__</b>; holding the threshold at __DEFTHR__, moving the corridor alone
+  changes it by a factor of <b>__RADSPREAD__</b>. That is the honest state of the
+  question: the law gives two points and a length, and turning that into an area is a
+  decision, not a measurement.</p>
+  <p class="note">An earlier version of this table was <b>not monotone in the
+  threshold</b> &mdash; a looser threshold found more water and less sanctuary. That is
+  not a direction the world moves in, and it was the symptom of a real defect: the reach
+  was being cut off at each limit by a half-plane whose direction was estimated from the
+  route&rsquo;s first and last kilometre. A heading taken from one kilometre of a hundred
+  is noise, and at two thresholds it pointed the wrong way and cut the Meghna from
+  455&nbsp;km&sup2; to 23. The cut is now a distance test with no direction in it, and the
+  construction asserts that a reach always survives its own cut.</p>
+</section>
+
+<section>
+  <h2>What you must not conclude from this page</h2>
+  <ul>
+    <li><b>This is not a map of hilsa.</b> No fish position, track, count or density
+    appears anywhere on it. It is a map of where fishing is restricted and when.</li>
+    <li><b>The sanctuary outlines are a construction, not a gazetted boundary.</b> They are
+    this pipeline's best reading of two published coordinates and a river. A boundary used
+    for enforcement would have to come from the gazette, not from here.</li>
+    <li><b>The water is one day.</b> 1 March 2024. These channels move: chapter one of this
+    series measured the Jamuna's banks shifting more than a kilometre in 38 years, and its
+    area tripling between February and October of a single year. A sanctuary drawn on one
+    day's water is drawn on one day's water.</li>
+    <li><b>Closed does not mean unfished.</b> Nothing here measures compliance, enforcement,
+    or catch. Reporting in Bangladesh regularly describes fishing inside sanctuaries during
+    closures; this page has no way to see that and makes no claim either way.</li>
+    <li><b>The sixth sanctuary is not drawn</b>, and its months are blank, because no source
+    read here publishes a coordinate for either of its limits or states its closed season.
+    The gap is real and it is shown as a gap.</li>
+    <li><b>The brood closure is shown in time only.</b> It is a separate instrument over the
+    spawning grounds, a far larger area than the sanctuaries, and no source read here
+    publishes its boundary.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <dl>
+    <dt>The sanctuaries and their coordinates</dt>
+    <dd>Md Monirul Islam, Essam Yassin Mohammed and Liaquat Ali (2016), &ldquo;Economic
+    incentives for sustainable hilsa fishing in Bangladesh: An analysis of the legal and
+    institutional framework&rdquo;, <i>Marine Policy</i> 68: 8&ndash;22,
+    <a href="https://doi.org/10.1016/j.marpol.2016.02.005">doi:10.1016/j.marpol.2016.02.005</a>.
+    Open access, CC&nbsp;BY-NC-ND&nbsp;4.0. Its Table&nbsp;3 is the only source found here
+    that publishes coordinates for the reach limits, and every endpoint on this map is
+    transcribed from it.</dd>
+    <dt>The sixth sanctuary, and the brood closure's extension</dt>
+    <dd>Essam Yassin Mohammed, A.&nbsp;B.&nbsp;M. Mahfuzul Haque and Md. Nahiduzzaman (2024),
+    &ldquo;Impact evaluation of hilsa fishery restoration in Bangladesh: money well
+    spent?&rdquo;, <i>Frontiers in Marine Science</i> 11: 1437783,
+    <a href="https://doi.org/10.3389/fmars.2024.1437783">doi:10.3389/fmars.2024.1437783</a>.
+    Its Table&nbsp;1 gives S.R.O. No.&nbsp;268-Law/2018 of 10&nbsp;September&nbsp;2018 for the
+    Hizla&ndash;Mehendiganj sanctuary, and dates the brood closure's extension from 11 days
+    to 22 to 13&nbsp;September&nbsp;2016.</dd>
+    <dt>Imagery</dt>
+    <dd>__IMAGERY__ Landsat Collection&nbsp;2 Level-2 surface reflectance, USGS, no
+    restrictions on use, served through Microsoft Planetary Computer.</dd>
+    <dt>Index</dt>
+    <dd>MNDWI, (green&nbsp;&minus;&nbsp;SWIR)/(green&nbsp;+&nbsp;SWIR), Xu&nbsp;(2006),
+    at a threshold of __DEFTHR__. Chosen over NDWI because the sediment load of these
+    channels defeats NDWI against bright sand.</dd>
+    <dt>Code</dt>
+    <dd><span class="tick">tools/hilsa/</span> in this repository: the reach definitions,
+    the fetch, the construction, the checks and the page builder.</dd>
+  </dl>
+</section>
+
+<footer>
+  TimeTeller &middot; chapter six &middot; built with AI assistance and verified against
+  cited sources &middot; __NCHECK__
+</footer>
+
+</div>
+<script>__SHADER__</script>
+<script>__APP__</script>
+<script>start(__DATA__, "__BIN__");</script>
+</body>
+</html>

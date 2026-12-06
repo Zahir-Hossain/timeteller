@@ -84,3 +84,54 @@ jobs:
       - name: Built page checks at three widths
         run: node tools/dhaka/verify_page.cjs
 
+  chars:
+    name: Chars chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy rasterio pillow
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pipeline unit checks and measurement invariants
+        run: python3 tools/chars/test_chars.py
+      - name: Built page checks at three widths
+        run: node tools/chars/verify_page.cjs
+
+  hilsa:
+    name: Hilsa chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # As with the other chapters, the imagery cache is not in the repository:
+      # it is 74 MB of Landsat windows and it is rebuildable from a public
+      # archive. What runs here is everything that does not need it -- the unit
+      # checks against synthetic rasters, the invariants of the committed
+      # measurement files, and the built page at three widths. Each suite
+      # carries its own negative controls and exits non-zero if a control slips
+      # past every check.
+      #
+      # The page job is given 45 minutes because the subject is 129,625
+      # instanced marks and the runner has no GPU, so every frame is a software
+      # rasterisation. The suite waits on conditions rather than on the clock
+      # precisely because of that; see the header of verify_page.cjs.
+      - run: pip install numpy scipy scikit-image matplotlib pyproj pillow
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pipeline unit checks and controls
+        run: python3 tools/hilsa/test_hilsa.py
+      - name: Built page checks at three widths
+        run: node tools/hilsa/verify_page.cjs
