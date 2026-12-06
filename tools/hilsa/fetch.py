@@ -25,10 +25,14 @@ import os
 import urllib.request
 
 import numpy as np
-import rasterio
-from rasterio.windows import Window
 
 import grid
+
+# rasterio is imported lazily, inside the one function that reads a raster.
+# The unit suite imports measure -> fetch for the MNDWI helper and the module
+# constants and never opens a scene, so importing a 50 MB geospatial stack at
+# module scope made the whole suite refuse to start on a runner that had no
+# reason to install it. That is exactly how this job failed its first CI run.
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
@@ -56,6 +60,8 @@ def _items(ids):
 def _read_into(href, x0, y1, ncol, nrow, out, got):
     """Copy the frame window out of one asset. No resampling: the scene and the
     frame share the Collection 2 grid phase, so this is an integer offset."""
+    import rasterio
+    from rasterio.windows import Window
     with rasterio.open(href) as s:
         assert s.crs.to_string() == grid.CRS, f"{s.crs} != {grid.CRS}"
         assert s.res == (grid.RES, grid.RES), s.res

@@ -13,7 +13,19 @@
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
-const { chromium } = createRequire('/opt/npm-tools/x.js')('playwright');
+// Resolve playwright from this repository first and only then from a globally
+// installed copy. The hard-coded '/opt/npm-tools/x.js' that used to be here is
+// a path in one particular development sandbox; on a GitHub runner it does not
+// exist, so this file threw MODULE_NOT_FOUND before it ran a single check. The
+// suite had only ever been run by hand, in the one place where that path was
+// real, which is how a sandbox detail became a dependency.
+const { chromium } = (() => {
+  try { return require('playwright'); } catch (e) { /* not installed here */ }
+  for (const p of ['/opt/npm-tools/x.js', '/usr/lib/node_modules/x.js']) {
+    try { return createRequire(p)('playwright'); } catch (e) { /* try the next */ }
+  }
+  throw new Error('playwright not found: run `npm install` in the repository root');
+})();
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'chars', 'index.html');
