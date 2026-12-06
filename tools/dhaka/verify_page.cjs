@@ -94,24 +94,52 @@ async function probe(browser, file, widths) {
     }
 
     // --- the scrubber and play move time ---
+    //
+    // Both halves wait for the condition, not for the clock. Under
+    // --use-angle=swiftshader one frame of this page is a software
+    // rasterisation of every mark, and requestAnimationFrame then arrives in
+    // bursts with multi-second stalls between them. Counted here by wrapping
+    // rAF before any page script ran: 6 callbacks by t=1s, still 6 at t=3s,
+    // 12 at t=6s. The earlier version of these checks slept 220 ms and
+    // 1400 ms and then read the value, so the play half failed on every
+    // machine without a GPU -- including this repository's CI, where this
+    // suite had never once passed. That is a property of the rasteriser, not
+    // of the page: given six seconds the page reaches season 11 on its own.
+    //
+    // The poll interval is given explicitly because Playwright's default
+    // polling for waitForFunction is 'raf' -- the very clock that stalls.
+    // Polling on rAF to find out whether rAF is running cannot work.
+    const POLL = { polling: 250, timeout: 30000 };
+    const settle = (fn, arg, fallback) => p.waitForFunction(fn, arg, POLL)
+      .then(h => h.jsonValue()).catch(() => fallback);
+
     r.scrub = await p.evaluate(() => {
       const before = document.getElementById('sparkyear').textContent;
       const el = document.getElementById('cSeason');
       el.value = '20';
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      return new Promise(res => setTimeout(() =>
-        res({ before, after: document.getElementById('sparkyear').textContent }), 220));
+      return { before };
     });
+    r.scrub.after = await settle(
+      b => { const t = document.getElementById('sparkyear').textContent;
+             return t !== b ? t : false; },
+      r.scrub.before, r.scrub.before);
+
     r.play = await p.evaluate(() => {
       const el = document.getElementById('cSeason');
       el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true }));
-      document.getElementById('bPlay').click();
-      const a = +document.getElementById('cSeason').value;
-      return new Promise(res => setTimeout(() => {
-        const b = +document.getElementById('cSeason').value;
-        document.getElementById('bPlay').click();
-        res({ a, b });
-      }, 1400));
+      const btn = document.getElementById('bPlay');
+      btn.click();
+      return { a: +el.value, pressed: btn.getAttribute('aria-pressed') };
+    });
+    r.play.b = await settle(
+      a => { const v = +document.getElementById('cSeason').value;
+             return v > a ? v : false; },
+      r.play.a, r.play.a);
+    // leave the page paused so the next step is not racing the animation
+    await p.evaluate(() => {
+      const btn = document.getElementById('bPlay');
+      if (btn.getAttribute('aria-pressed') === 'true') btn.click();
     });
     out.widths[tag] = r;
     await ctx.close();
@@ -165,8 +193,12 @@ function judge(probeOut) {
     const rules = new Set(r.settings.map(s => s.rule));
     return pcs.size >= 3 && rules.size === r.settings.length;
   });
-  c.time_moves = Object.values(W).every(r =>
-    r.scrub.before !== r.scrub.after && r.play.b > r.play.a);
+  // Split in two, because the one combined check could not say which half
+  // had failed, and the two halves fail for unrelated reasons: the scrubber is
+  // an input listener and play is an animation loop.
+  c.scrub_moves_time = Object.values(W).every(r => r.scrub.before !== r.scrub.after);
+  c.play_advances_time = Object.values(W).every(r =>
+    r.play.pressed === 'true' && r.play.b > r.play.a);
   return c;
 }
 
@@ -176,10 +208,17 @@ const MUTANTS = {
     `"marks":${Math.floor(+n / 2)},"stride"`),
   // one swing entry is inflated, so the card and its own table disagree
   swing_table_corrupted: h => h.replace(/"swing":\[\[\[\[/, '"swing":[[[[9999,'),
-  // the season control is disconnected: time stops moving
+  // the season control is disconnected: dragging the scrubber does nothing.
+  // Note this leaves the play loop working, because play writes the slider and
+  // calls sparkMark itself -- so it is a control for the scrub half only.
   time_frozen: h => h.replace(
     "sSeason.addEventListener('input', () => {",
     "sSeason.addEventListener('input', () => { if (1) return;"),
+  // the play loop runs but the clock never advances: the button toggles to
+  // Pause, the page redraws, and the season stays where it was. Before this
+  // control existed nothing in this file tested the animation loop at all.
+  play_does_not_advance: h => h.replace(
+    'season += (t - last) / 1000 * 2.2;', 'season += 0;'),
   // relief collapses: the object is a flat sheet with almost no ink
   object_not_drawn: h => h.replace('gl.drawElementsInstanced(gl.TRIANGLES, box.i.length, gl.UNSIGNED_SHORT, 0, N);',
     'gl.drawElementsInstanced(gl.TRIANGLES, box.i.length, gl.UNSIGNED_SHORT, 0, 1);'),
