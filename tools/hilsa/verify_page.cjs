@@ -36,6 +36,11 @@ const POLL = { polling: 250, timeout: 30000 };
 
 const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/[\s,%]/g, ''));
 
+
+// 1 March (day 60) four reaches are closed; 1 June (day 152) none is; 1 December
+// (day 335) only the Andharmanik is.
+const DAYS = [60, 152, 335];
+
 // Playwright's default screenshot timeout is 30 s. On a runner with no GPU
 // every frame is a software rasterisation of tens of thousands of instanced
 // marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
@@ -44,11 +49,6 @@ const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/[\s,%]/g, ''
 // generous timeout for that reason -- the job's own timeout-minutes is the
 // real backstop.
 const SHOT_MS = 120000;
-
-
-// 1 March (day 60) four reaches are closed; 1 June (day 152) none is; 1 December
-// (day 335) only the Andharmanik is.
-const DAYS = [60, 152, 335];
 
 async function settle(p, fn, arg, fallback) {
   return p.waitForFunction(fn, arg, POLL).then(h => h.jsonValue()).catch(() => fallback);

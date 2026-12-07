@@ -27,14 +27,6 @@ const { chromium } = (() => {
   throw new Error('playwright not found: run `npm install` in the repository root');
 })();
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PAGE = path.join(ROOT, 'chapters', 'chars', 'index.html');
-const DATA = path.join(__dirname, 'data', 'chars.json');
-
-let runSeq = 0;
-const results = [];
-const check = (id, name, ok, detail = '') => {
-
 // Playwright's default screenshot timeout is 30 s. On a runner with no GPU
 // every frame is a software rasterisation of tens of thousands of instanced
 // marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
@@ -43,6 +35,14 @@ const check = (id, name, ok, detail = '') => {
 // generous timeout for that reason -- the job's own timeout-minutes is the
 // real backstop.
 const SHOT_MS = 120000;
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const PAGE = path.join(ROOT, 'chapters', 'chars', 'index.html');
+const DATA = path.join(__dirname, 'data', 'chars.json');
+
+let runSeq = 0;
+const results = [];
+const check = (id, name, ok, detail = '') => {
 
   results.push({ id, name, ok });
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${id} ${name}${detail ? '  -- ' + detail : ''}`);

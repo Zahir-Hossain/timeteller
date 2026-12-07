@@ -20,15 +20,6 @@
 
 'use strict';
 
-// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
-// every frame is a software rasterisation of tens of thousands of instanced
-// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
-// rather than a limit: this is what turned `main` red on 7 December 2026 with
-// no defect in the page at all. Every screenshot here carries an explicit,
-// generous timeout for that reason -- the job's own timeout-minutes is the
-// real backstop.
-const SHOT_MS = 120000;
-
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -58,6 +49,15 @@ function check(name, ok, detail) {
 // a background control run serve each other's HTML, and the failures look
 // exactly like real defects.
 let serial = 0;
+
+// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
+// every frame is a software rasterisation of tens of thousands of instanced
+// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
+// rather than a limit: this is what turned `main` red on 7 December 2026 with
+// no defect in the page at all. Every screenshot here carries an explicit,
+// generous timeout for that reason -- the job's own timeout-minutes is the
+// real backstop.
+const SHOT_MS = 120000;
 function stage(html) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `lights-${process.pid}-`));
   const p = path.join(dir, `page-${serial++}.html`);
