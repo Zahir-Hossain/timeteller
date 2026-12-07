@@ -34,6 +34,16 @@ const DATA = path.join(__dirname, 'data', 'chars.json');
 let runSeq = 0;
 const results = [];
 const check = (id, name, ok, detail = '') => {
+
+// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
+// every frame is a software rasterisation of tens of thousands of instanced
+// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
+// rather than a limit: this is what turned `main` red on 7 December 2026 with
+// no defect in the page at all. Every screenshot here carries an explicit,
+// generous timeout for that reason -- the job's own timeout-minutes is the
+// real backstop.
+const SHOT_MS = 120000;
+
   results.push({ id, name, ok });
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${id} ${name}${detail ? '  -- ' + detail : ''}`);
 };
@@ -127,7 +137,7 @@ async function run(html) {
       const r = document.getElementById('stage').getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y) };
     });
-    const png = await page.screenshot({ clip: box });
+    const png = await page.screenshot({ clip: box, timeout: SHOT_MS });
     const stats = await page.evaluate(async (b64) => {
       const img = new Image();
       img.src = 'data:image/png;base64,' + b64;
@@ -187,9 +197,9 @@ async function run(html) {
         const r = document.getElementById('stage').getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y) };
       });
-      const same1 = (await still.screenshot({ clip: sbox })).toString('base64');
+      const same1 = (await still.screenshot({ clip: sbox, timeout: SHOT_MS })).toString('base64');
       await still.waitForTimeout(900);
-      const same2 = (await still.screenshot({ clip: sbox })).toString('base64');
+      const same2 = (await still.screenshot({ clip: sbox, timeout: SHOT_MS })).toString('base64');
       check('P13', 'the camera is still under prefers-reduced-motion',
         same1 === same2, same1 === same2 ? '' : 'two shots of one season differ');
       // Order matters: moving the scrubber puts the page into one-season mode
@@ -208,7 +218,7 @@ async function run(html) {
         let prev = null;
         for (let i = 0; i < 12; i++) {
           await still.waitForTimeout(500);
-          const now = (await still.screenshot({ clip: sbox })).toString('base64');
+          const now = (await still.screenshot({ clip: sbox, timeout: SHOT_MS })).toString('base64');
           if (now === prev) return now;
           prev = now;
         }

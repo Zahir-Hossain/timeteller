@@ -20,6 +20,15 @@
 
 'use strict';
 
+// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
+// every frame is a software rasterisation of tens of thousands of instanced
+// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
+// rather than a limit: this is what turned `main` red on 7 December 2026 with
+// no defect in the page at all. Every screenshot here carries an explicit,
+// generous timeout for that reason -- the job's own timeout-minutes is the
+// real backstop.
+const SHOT_MS = 120000;
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -173,7 +182,7 @@ async function bare(page) {
   }, null, { timeout: 30000, polling: 100 });
   await page.waitForFunction(() => window.__draws.length > window.__mark + 1, null,
                              { timeout: 60000, polling: 100 });
-  const buf = await (await page.$('#frame')).screenshot();
+  const buf = await (await page.$('#frame')).screenshot({ timeout: SHOT_MS });
   await page.addStyleTag({ content: '.card,.legend,.readout{visibility:visible!important}' });
   return buf;
 }

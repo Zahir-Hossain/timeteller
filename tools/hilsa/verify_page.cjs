@@ -36,6 +36,16 @@ const POLL = { polling: 250, timeout: 30000 };
 
 const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/[\s,%]/g, ''));
 
+// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
+// every frame is a software rasterisation of tens of thousands of instanced
+// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
+// rather than a limit: this is what turned `main` red on 7 December 2026 with
+// no defect in the page at all. Every screenshot here carries an explicit,
+// generous timeout for that reason -- the job's own timeout-minutes is the
+// real backstop.
+const SHOT_MS = 120000;
+
+
 // 1 March (day 60) four reaches are closed; 1 June (day 152) none is; 1 December
 // (day 335) only the Andharmanik is.
 const DAYS = [60, 152, 335];
@@ -49,7 +59,7 @@ async function shoot(p, file) {
     document.querySelector('.card').style.visibility = 'hidden';
     document.getElementById('nogl').style.visibility = 'hidden';
   });
-  await p.locator('#stage').screenshot({ path: file });
+  await p.locator('#stage').screenshot({ path: file, timeout: SHOT_MS });
   await p.evaluate(() => {
     document.querySelector('.card').style.visibility = '';
     document.getElementById('nogl').style.visibility = '';

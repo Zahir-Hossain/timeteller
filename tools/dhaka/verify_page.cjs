@@ -28,6 +28,16 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dhaka-verify-'));
 const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/[ \s,%]/g, ''));
 const close = (a, b, tol) => Math.abs(a - b) <= tol;
 
+// Playwright's default screenshot timeout is 30 s. On a runner with no GPU
+// every frame is a software rasterisation of tens of thousands of instanced
+// marks, and a screenshot waits for a stable frame, so 30 s is a coin toss
+// rather than a limit: this is what turned `main` red on 7 December 2026 with
+// no defect in the page at all. Every screenshot here carries an explicit,
+// generous timeout for that reason -- the job's own timeout-minutes is the
+// real backstop.
+const SHOT_MS = 120000;
+
+
 // The baseline is probed at three widths because layout defects hide at
 // particular widths -- a legend clipped out of the figure in this repository's
 // chars chapter passed at 390 and 1440 and lived between 561 and 720. The
@@ -60,7 +70,7 @@ async function probe(browser, file, widths) {
     // --- the object actually drew, and is inside the frame ---
     await p.evaluate(() => { document.querySelector('.card').style.visibility = 'hidden'; });
     const shot = path.join(TMP, `cv-${path.basename(file, '.html')}-${tag}.png`);
-    await p.locator('#stage').screenshot({ path: shot });
+    await p.locator('#stage').screenshot({ path: shot, timeout: SHOT_MS });
     r.ink = await p.evaluate(async () => {
       const cv = document.getElementById('stage');
       const g = cv.getContext('webgl2', { preserveDrawingBuffer: true });
