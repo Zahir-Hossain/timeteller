@@ -135,3 +135,44 @@ jobs:
         run: python3 tools/hilsa/test_hilsa.py
       - name: Built page checks at three widths
         run: node tools/hilsa/verify_page.cjs
+
+  lights:
+    name: Night lights chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # The imagery cache is not in the repository: 23 MB of float arrays,
+      # rebuildable in about five minutes from NASA GIBS with
+      # `python3 tools/lights/fetch.py && python3 tools/lights/fetch.py noaa20`.
+      # So section E of the unit suite does not run here, and the suite SAYS SO
+      # loudly rather than quietly skipping -- it prints which checks did not
+      # run and what they would have covered.
+      #
+      # What does run, with no network at all: the published colour map and its
+      # inversion, the grid and the frame, the moon model against six dated
+      # eclipses, the national mask against two independent areas and four
+      # named places, the committed binary's layout, and section G -- every
+      # property the chapter actually claims, asserted against the measurement
+      # that ships. Section G cannot catch a fault in READING a tile. It can
+      # and does catch an analysis change that breaks the finding.
+      #
+      # Both suites carry negative controls and exit non-zero if a control is
+      # caught by nothing. 45 minutes because the page draws 71,491 instanced
+      # marks on a runner with no GPU; the page suite waits on conditions and
+      # never on the clock, for that reason.
+      - run: pip install numpy pillow
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pipeline unit checks and claims
+        run: python3 tools/lights/test_lights.py
+      - name: Unit negative controls
+        run: python3 tools/lights/test_lights.py --control
+      - name: Built page checks at three widths
+        run: node tools/lights/verify_page.cjs

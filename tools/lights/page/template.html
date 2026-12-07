@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Lights Came On Late</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Fifteen Januaries of VIIRS night lights over Bangladesh, measured on two satellites, against the country's own record of who had electricity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
+  /* the object's own ramp: slate for light already there, amber to pale gold
+     for light that arrived later. Mirrors the Dhaka chapter deliberately. */
+  --c1:#536f88; --c2:#c6813c; --c3:#ecba5c; --c4:#f9e6b0;
+  /* the chart's three series, validated for colour-vision separation
+     against this page's surface before being written down */
+  --snpp:#1d6fa8; --n20:#7a7a1a; --access:#a63f6e;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.5vw,57px);
+  line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:20ch}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-soft);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
+
+#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(30px,5vw,54px)}
+.frame{position:relative;width:100%;height:clamp(420px,70vh,700px);
+  background:var(--page);border:1px solid var(--rule);overflow:hidden}
+@media (max-width:720px){.frame{height:clamp(380px,52vh,520px)}}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.card{position:absolute;left:clamp(14px,3%,30px);top:clamp(14px,4%,34px);
+  width:min(320px,calc(100% - 28px));background:var(--card);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  border:1px solid var(--rule);padding:19px 21px 17px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(20px,2.4vw,26px);
+  line-height:1.12;margin:0 0 10px;letter-spacing:-.008em}
+.card p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.56}
+.readout{position:absolute;right:clamp(14px,3%,30px);top:clamp(14px,4%,34px);text-align:right;
+  max-width:calc(100% - 28px)}
+#year{font-family:var(--serif);font-size:clamp(34px,5vw,54px);line-height:1;
+  font-variant-numeric:tabular-nums;display:block}
+#yearnote{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
+  color:var(--ink-soft);display:block;margin-top:6px;white-space:pre-line}
+.legend{position:absolute;left:clamp(14px,3%,30px);bottom:clamp(14px,3%,26px);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--rule);padding:10px 12px;
+  max-width:min(320px,calc(100% - 28px))}
+.legend .bar{height:7px;margin:7px 0 6px;
+  background:linear-gradient(90deg,var(--c1) 0 8%,var(--c2) 8%,var(--c3),var(--c4))}
+.legend .ends{display:flex;justify-content:space-between}
+.legend b{display:block;font-weight:500;color:var(--ink);letter-spacing:.09em;
+  text-transform:uppercase;font-size:9.5px}
+@media (max-width:860px){.legend{display:none}}
+@media (max-width:720px){
+  .card{width:calc(100% - 28px)}
+  .readout{top:auto;bottom:clamp(12px,3%,22px);right:clamp(14px,3%,30px);text-align:right}
+  #year{font-size:clamp(30px,8vw,40px)}
+}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;
+  border-top:1px solid var(--rule);padding-top:16px}
+button{font-family:var(--sans);font-size:13px;color:var(--ink);background:transparent;
+  border:1px solid var(--rule);padding:7px 15px;cursor:pointer;
+  transition:background .15s,border-color .15s}
+button:hover{background:#ece7dc}
+button[aria-pressed=true]{background:var(--deep);color:var(--page);border-color:var(--deep)}
+button:focus-visible{outline:2px solid var(--snpp);outline-offset:2px}
+.seg{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.seg button{border:0}
+.ctl{display:flex;align-items:center;gap:9px}
+.ctl>span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-faint)}
+#timebar{flex:1 1 240px;min-width:200px}
+#scrub{width:100%;margin:0;accent-color:var(--deep)}
+#scrub:focus-visible{outline:2px solid var(--snpp);outline-offset:3px}
+
+section{padding-block:clamp(26px,4vw,46px);border-top:1px solid var(--rule)}
+h3{font-family:var(--serif);font-weight:400;font-size:clamp(23px,3vw,33px);
+  line-height:1.1;margin:0 0 18px;letter-spacing:-.01em;max-width:30ch}
+h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;margin:26px 0 10px}
+p{max-width:68ch}
+section p{color:var(--ink-soft)}
+section p strong{color:var(--ink);font-weight:500}
+.cols{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(272px,1fr))}
+.cols p{max-width:none}
+dl{margin:0;display:grid;gap:14px 26px;grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:3px}
+dd{margin:0;font-size:14px;color:var(--ink-soft)}
+dd b{font-family:var(--serif);font-size:25px;color:var(--ink);font-weight:400;
+  display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+
+#chartwrap{position:relative;margin-top:4px}
+#chart{position:relative}
+#chart svg{width:100%;height:auto;display:block;overflow:visible}
+#chart .grid{stroke:var(--rule);stroke-width:1}
+#chart .axis{stroke:var(--ink-faint);stroke-width:1}
+#chart .tick{font-family:var(--mono);font-size:9.5px;fill:var(--ink-faint);letter-spacing:.05em}
+#chart .slab{font-family:var(--sans);font-size:11.5px;font-weight:500}
+#chart .sval{font-family:var(--mono);font-size:10px;fill:var(--ink-faint)}
+#chart .hit{fill:transparent;cursor:crosshair}
+#chart .hit:focus-visible{fill:rgba(18,32,36,.10);outline:none}
+#tip{position:absolute;pointer-events:none;background:var(--deep);color:var(--page);
+  font-family:var(--mono);font-size:10.5px;line-height:1.5;padding:7px 9px;
+  white-space:pre-line;transform:translateY(-100%);z-index:5;max-width:230px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--rule);
+  font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+details{border-top:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft)}
+summary:focus-visible{outline:2px solid var(--snpp);outline-offset:3px}
+.note{font-family:var(--mono);font-size:10.5px;line-height:1.65;color:var(--ink-faint);
+  letter-spacing:.02em;max-width:76ch}
+a{color:var(--snpp);text-decoration-thickness:1px;text-underline-offset:2px}
+footer{padding-block:34px 60px;border-top:1px solid var(--rule)}
+#nogl{padding:28px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <p class="eyebrow">TimeTeller &middot; Chapter seven &middot; Bangladesh</p>
+  <h1>The lights came on late</h1>
+  <p class="lede">Between 2012 and 2021 Bangladesh connected a third of its people to
+  electricity. Seen from orbit, almost nothing happened. <strong>The light arrived
+  afterwards</strong> &mdash; and two satellites watching the same country cannot agree
+  on how much of it there is.</p>
+</header>
+
+<div id="stagewrap">
+  <div class="frame" id="frame">
+    <canvas id="stage" aria-label="Bangladesh as a field of columns, one per 1.3 kilometre block, rising where the Day/Night Band reports light above the chosen radiance"></canvas>
+    <div class="card">
+      <h2>__CARD_TITLE__</h2>
+      <p>__CARD_BODY__</p>
+    </div>
+    <div class="readout">
+      <span id="year">2012</span>
+      <span id="yearnote"></span>
+    </div>
+    <div class="legend">
+      <b>Colour &mdash; year first lit</b>
+      <div class="bar" role="presentation"></div>
+      <div class="ends"><span id="legendyears">2012 &rarr; 2026</span><span>never &middot; dark</span></div>
+      <b style="margin-top:9px">Height &mdash; radiance</b>
+      <div class="ends"><span>log scale &middot; 0 at the threshold</span></div>
+    </div>
+  </div>
+  <div id="nogl" hidden>This page draws __N_MARKS__ columns with WebGL&nbsp;2, which this
+  browser does not offer. Every number quoted below was measured before the page was
+  drawn, so the chart, the table and the method all still read correctly.</div>
+  <div class="controls">
+    <button id="play" aria-pressed="false">Play</button>
+    <div id="timebar">
+      <label class="sr" for="scrub">Year</label>
+      <input id="scrub" type="range" min="0" max="14" step="1" value="0">
+    </div>
+    <div class="ctl"><span>Satellite</span>
+      <div class="seg" role="group" aria-label="Satellite">
+        <button data-sat="snpp" aria-pressed="true">Suomi&nbsp;NPP</button>
+        <button data-sat="noaa20" aria-pressed="false">NOAA-20</button>
+      </div>
+    </div>
+    <div class="ctl"><span>Lit above</span>
+      <div class="seg" role="group" aria-label="Radiance threshold">__THR_BUTTONS__</div>
+    </div>
+  </div>
+</div>
+
+__BODY__
+
+</main>
+<script>__SHADER__</script>
+<script>__APP__</script>
+<script>__BOOT__</script>
+</body>
+</html>
