@@ -223,6 +223,12 @@ jobs:
   # failure, and closes it when a run passes everything. An open issue with
   # this title therefore always means the last run was red.
   #
+  # KNOWN LIMIT, and it bit immediately: this job cannot report its own
+  # failure. When the notifier itself fails, nothing opens an issue, and the
+  # only signal is the workflow's own red conclusion -- which is the signal
+  # this job exists because nobody reads. Keep this job boring: a checkout and
+  # one script whose logic is tested elsewhere by tools/test-ci-notify.sh.
+  #
   # `always()` so it runs after a failed job rather than being skipped with
   # it. Pull requests are excluded because their author is already watching
   # the checks. The logic lives in tools/ci-notify.sh so it can be tested; the
@@ -234,6 +240,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      # A `permissions` block REPLACES the default set rather than adding to
+      # it, so every permission not named here is `none`. The first version of
+      # this job named only `actions` and `issues`, which left `contents: none`
+      # and made actions/checkout fail on a private repository with
+      # "Repository not found" -- in the one job of six that declared
+      # permissions at all. Run 48141430902.
+      contents: read     # so actions/checkout can read this private repository
       actions: read      # to read this run's true per-job conclusions
       issues: write      # to open, comment on and close the failure report
     steps:
