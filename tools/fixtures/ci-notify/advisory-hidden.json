@@ -1,0 +1,75 @@
+{
+ "total_count": 6,
+ "jobs": [
+  {
+   "name": "deterministic checks",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/204828802",
+   "steps": [
+    {
+     "name": "run tests",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "Dhaka water chapter",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/354865378",
+   "steps": [
+    {
+     "name": "run tests",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "Chars chapter",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/933966262",
+   "steps": [
+    {
+     "name": "run tests",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "Hilsa chapter",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/635831653",
+   "steps": [
+    {
+     "name": "run tests",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "Night lights chapter",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/134971379",
+   "steps": [
+    {
+     "name": "run tests",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "live GIBS checks (advisory)",
+   "conclusion": "success",
+   "html_url": "https://github.com/o/r/actions/runs/1/job/850592732",
+   "steps": [
+    {
+     "name": "checkout",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fetch real tiles from NASA GIBS",
+     "conclusion": "failure"
+    }
+   ]
+  }
+ ]
+}

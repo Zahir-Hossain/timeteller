@@ -39,6 +39,8 @@ jobs:
         run: node tools/contrast.cjs
       - name: Pane label checks
         run: node tools/labels.cjs
+      - name: Failure-notifier checks and controls
+        run: bash tools/test-ci-notify.sh
 
   live:
     name: live GIBS checks (advisory)
@@ -176,3 +178,39 @@ jobs:
         run: python3 tools/lights/test_lights.py --control
       - name: Built page checks at three widths
         run: node tools/lights/verify_page.cjs
+
+  # WHY THIS JOB EXISTS. `main` was found red at the start of three
+  # consecutive overnight runs -- 5, 7 and 8 December 2026 -- each time for a
+  # different reason and each time with nobody having read the log. Twice the
+  # workflow summary said success while a job inside it had failed, because
+  # the live job carries continue-on-error. A weekly schedule only helps if
+  # somebody looks, so this makes the repository look: it opens an issue when
+  # any job in the run fails, comments on the same issue on each further
+  # failure, and closes it when a run passes everything. An open issue with
+  # this title therefore always means the last run was red.
+  #
+  # `always()` so it runs after a failed job rather than being skipped with
+  # it. Pull requests are excluded because their author is already watching
+  # the checks. The logic lives in tools/ci-notify.sh so it can be tested; the
+  # `deterministic checks` job above runs those tests on every push.
+  notify:
+    name: report failure
+    needs: [check, live, dhaka, chars, hilsa, lights]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read      # to read this run's true per-job conclusions
+      issues: write      # to open, comment on and close the failure report
+    steps:
+      - uses: actions/checkout@v5
+      - name: Open, update or close the failure report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          SELF_JOB: report failure
+        run: bash tools/ci-notify.sh
