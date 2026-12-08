@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- BEGIN when-css --><style>
+/* --- when-sections --- */
+.chart{margin:26px 0 8px;padding:18px 14px 10px;background:var(--panel);
+  border:1px solid var(--rule);border-radius:10px}
+.chart svg{display:block;overflow:visible}
+.chart figcaption{margin-top:14px;font-size:12.5px;line-height:1.55;
+  color:var(--ink-faint);font-family:var(--sans)}
+.chart .narrow{display:none}
+@media (max-width:560px){.chart{padding:12px 8px 8px}
+  .chart figcaption{font-size:12px}
+  .chart .wide{display:none}
+  .chart .narrow{display:block}}
+/* --- end when-sections --- */
+</style><!-- END when-css --></head><body>
 <title>Where the Jamuna Went</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -7,7 +20,15 @@
    intent — this is a night-ground Earth view, not a document. */
 :root {
   --ground:#0e0d10; --panel:#16151a; --rule:#2b2a2e;
-  --ink:#e8e2d4; --ink-soft:#8d8678; --ink-faint:#5f5a52;
+  --ink:#e8e2d4; --ink-soft:#9a9283; --ink-faint:#918a7d;
+  /* --ink-soft was #8d8678 and --ink-faint #5f5a52, which is 2.83:1 on the page ground and
+     2.66:1 on a panel -- below WCAG AA for normal text, and it carries
+     every table header, caption and chart axis label on this page.
+     #918a7d keeps the same warm grey and measures 5.66:1, 5.31:1 and 4.60:1
+     against the page ground, a panel and a selected tab -- the third of
+     which the first attempt at this fix missed, because only the selected
+     tab carries that background and only the page suite looked.
+     tools/jamuna/verify_page.cjs now audits this page for AA. */
   --left:#d9a441;     /* river in 1988, land now */
   --came:#7ba0aa;     /* land in 1988, river now */
   --stayed:#e8e2d4;   /* river on both dates */
@@ -127,11 +148,61 @@ footer{border-top:1px solid var(--rule);padding-top:22px;font-size:12.5px;color:
 
   <div class="figs">
     <div class="fig"><b>11%</b><small>of the two channels' combined area is river on both dates. The rest changed sides.</small></div>
-    <div class="fig"><b>6.6 → 4.2 km</b><small>median width of the active belt across 38 transects, 900 m apart.</small></div>
-    <div class="fig"><b>1.4 km</b><small>median westward move of the east bank in 38 years, about 36 m a year.</small></div>
+    <div class="fig"><b>6.6 → 4.2 km</b><small>median width of the active belt across 38 transects, 900 m apart — on one of the two satellites. The other says it widened. See <em>What one day of difference does</em>.</small></div>
+    <div class="fig"><b>half by 1990</b><small>of the February 1988 channel was gone within two years. 83% of its whole 38-year loss had happened by 1994.</small></div>
     <div class="fig"><b>2.6×</b><small>more water in October 2026 than in February 2026. Same river, same year.</small></div>
   </div>
 
+<!-- BEGIN when-section -->
+  <section>
+    <h2>When it moved</h2>
+    <p>Chapter one compared two Februaries and said plainly that nothing in it
+    said <em>when</em> the river moved. It does now, from the same scene:
+    <strong>35 cloud-free dry seasons</strong> of Landsat
+    between 1988 and 2026, read on the same 30&nbsp;m grid over the same window.
+    Four years have no usable scene and are absent rather than interpolated.</p>
+
+    <p>The question is answered without using a bank at all, because a bank turns
+    out not to be measurable here — see below. What is measured instead is area:
+    how much of the February 1988 channel is still channel in each later season.</p>
+
+    <figure class="chart">
+      <div class="wide"><svg viewBox="0 0 618 300" width="100%" role="img" aria-label="Share of the February 1988 channel that is still channel in each later dry season. It falls from 100% to 60% in one year and 45% in two, then drifts slowly to 20% by 2026."><title>The 1988 channel, year by year</title><line x1="52" y1="260.0" x2="604" y2="260.0" stroke="var(--rule)" stroke-width="1"/><text x="45" y="264.0" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">0%</text><line x1="52" y1="199.5" x2="604" y2="199.5" stroke="var(--rule)" stroke-width="1"/><text x="45" y="203.5" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">25%</text><line x1="52" y1="139.0" x2="604" y2="139.0" stroke="var(--rule)" stroke-width="1"/><text x="45" y="143.0" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">50%</text><line x1="52" y1="78.5" x2="604" y2="78.5" stroke="var(--rule)" stroke-width="1"/><text x="45" y="82.5" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">75%</text><line x1="52" y1="18.0" x2="604" y2="18.0" stroke="var(--rule)" stroke-width="1"/><text x="45" y="22.0" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">100%</text><text x="52.0" y="278" text-anchor="start" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">1988</text><text x="153.7" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">1995</text><text x="226.3" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2000</text><text x="298.9" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2005</text><text x="371.6" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2010</text><text x="444.2" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2015</text><text x="516.8" y="278" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2020</text><text x="604.0" y="278" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">2026</text><polyline points="52.0,18.0 66.5,113.6 81.1,151.7 110.1,176.8 124.6,171.4 139.2,180.4 153.7,193.2 168.2,181.4 182.7,185.9 197.3,195.9 211.8,200.5 226.3,208.4 240.8,193.5 255.4,205.3 269.9,194.4 284.4,188.2 298.9,198.3 313.5,199.1 342.5,200.5 357.1,201.8 371.6,196.9 386.1,185.1 429.7,194.0 444.2,199.3 458.7,194.5 473.3,197.6 487.8,196.2 502.3,202.5 516.8,201.1 531.4,197.8 545.9,205.8 560.4,202.5 574.9,211.3 589.5,208.0 604.0,212.7" fill="none" stroke="var(--came)" stroke-width="1.8"/><circle cx="52.0" cy="18.0" r="2.6" fill="var(--came)"/><circle cx="66.5" cy="113.6" r="2.6" fill="var(--came)"/><circle cx="81.1" cy="151.7" r="2.6" fill="var(--came)"/><circle cx="110.1" cy="176.8" r="2.6" fill="var(--came)"/><circle cx="124.6" cy="171.4" r="2.6" fill="var(--came)"/><circle cx="139.2" cy="180.4" r="2.6" fill="var(--came)"/><circle cx="153.7" cy="193.2" r="2.6" fill="var(--came)"/><circle cx="168.2" cy="181.4" r="2.6" fill="var(--came)"/><circle cx="182.7" cy="185.9" r="2.6" fill="var(--came)"/><circle cx="197.3" cy="195.9" r="2.6" fill="var(--came)"/><circle cx="211.8" cy="200.5" r="2.6" fill="var(--came)"/><circle cx="226.3" cy="208.4" r="2.6" fill="var(--came)"/><circle cx="240.8" cy="193.5" r="2.6" fill="var(--came)"/><circle cx="255.4" cy="205.3" r="2.6" fill="var(--came)"/><circle cx="269.9" cy="194.4" r="2.6" fill="var(--came)"/><circle cx="284.4" cy="188.2" r="2.6" fill="var(--came)"/><circle cx="298.9" cy="198.3" r="2.6" fill="var(--came)"/><circle cx="313.5" cy="199.1" r="2.6" fill="var(--came)"/><circle cx="342.5" cy="200.5" r="2.6" fill="var(--came)"/><circle cx="357.1" cy="201.8" r="2.6" fill="var(--came)"/><circle cx="371.6" cy="196.9" r="2.6" fill="var(--came)"/><circle cx="386.1" cy="185.1" r="2.6" fill="var(--came)"/><circle cx="429.7" cy="194.0" r="2.6" fill="var(--came)"/><circle cx="444.2" cy="199.3" r="2.6" fill="var(--came)"/><circle cx="458.7" cy="194.5" r="2.6" fill="var(--came)"/><circle cx="473.3" cy="197.6" r="2.6" fill="var(--came)"/><circle cx="487.8" cy="196.2" r="2.6" fill="var(--came)"/><circle cx="502.3" cy="202.5" r="2.6" fill="var(--came)"/><circle cx="516.8" cy="201.1" r="2.6" fill="var(--came)"/><circle cx="531.4" cy="197.8" r="2.6" fill="var(--came)"/><circle cx="545.9" cy="205.8" r="2.6" fill="var(--came)"/><circle cx="560.4" cy="202.5" r="2.6" fill="var(--came)"/><circle cx="574.9" cy="211.3" r="2.6" fill="var(--came)"/><circle cx="589.5" cy="208.0" r="2.6" fill="var(--came)"/><circle cx="604.0" cy="212.7" r="2.6" fill="var(--came)"/><line x1="81.1" y1="151.7" x2="81.1" y2="260.0" stroke="var(--left)" stroke-width="1" stroke-dasharray="3 3"/><text x="87.1" y="231.0" font-size="12" font-family="var(--mono)" fill="var(--left)">half gone by 1990</text></svg></div><div class="narrow"><svg viewBox="0 0 340 230" width="100%" role="img" aria-label="Share of the February 1988 channel that is still channel in each later dry season. It falls from 100% to 60% in one year and 45% in two, then drifts slowly to 20% by 2026."><title>The 1988 channel, year by year</title><line x1="40" y1="196.0" x2="330" y2="196.0" stroke="var(--rule)" stroke-width="1"/><text x="33" y="200.0" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">0%</text><line x1="40" y1="151.0" x2="330" y2="151.0" stroke="var(--rule)" stroke-width="1"/><text x="33" y="155.0" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">25%</text><line x1="40" y1="106.0" x2="330" y2="106.0" stroke="var(--rule)" stroke-width="1"/><text x="33" y="110.0" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">50%</text><line x1="40" y1="61.0" x2="330" y2="61.0" stroke="var(--rule)" stroke-width="1"/><text x="33" y="65.0" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">75%</text><line x1="40" y1="16.0" x2="330" y2="16.0" stroke="var(--rule)" stroke-width="1"/><text x="33" y="20.0" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">100%</text><text x="40.0" y="214" text-anchor="start" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">1988</text><text x="131.6" y="214" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">2000</text><text x="230.8" y="214" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">2013</text><text x="330.0" y="214" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ink-faint)">2026</text><polyline points="40.0,16.0 47.6,87.1 55.3,115.5 70.5,134.1 78.2,130.1 85.8,136.8 93.4,146.3 101.1,137.5 108.7,140.9 116.3,148.3 123.9,151.7 131.6,157.6 139.2,146.6 146.8,155.3 154.5,147.2 162.1,142.6 169.7,150.1 177.4,150.7 192.6,151.8 200.3,152.7 207.9,149.1 215.5,140.3 238.4,146.9 246.1,150.9 253.7,147.3 261.3,149.6 268.9,148.6 276.6,153.2 284.2,152.2 291.8,149.7 299.5,155.7 307.1,153.2 314.7,159.8 322.4,157.3 330.0,160.8" fill="none" stroke="var(--came)" stroke-width="1.8"/><circle cx="40.0" cy="16.0" r="2.0" fill="var(--came)"/><circle cx="47.6" cy="87.1" r="2.0" fill="var(--came)"/><circle cx="55.3" cy="115.5" r="2.0" fill="var(--came)"/><circle cx="70.5" cy="134.1" r="2.0" fill="var(--came)"/><circle cx="78.2" cy="130.1" r="2.0" fill="var(--came)"/><circle cx="85.8" cy="136.8" r="2.0" fill="var(--came)"/><circle cx="93.4" cy="146.3" r="2.0" fill="var(--came)"/><circle cx="101.1" cy="137.5" r="2.0" fill="var(--came)"/><circle cx="108.7" cy="140.9" r="2.0" fill="var(--came)"/><circle cx="116.3" cy="148.3" r="2.0" fill="var(--came)"/><circle cx="123.9" cy="151.7" r="2.0" fill="var(--came)"/><circle cx="131.6" cy="157.6" r="2.0" fill="var(--came)"/><circle cx="139.2" cy="146.6" r="2.0" fill="var(--came)"/><circle cx="146.8" cy="155.3" r="2.0" fill="var(--came)"/><circle cx="154.5" cy="147.2" r="2.0" fill="var(--came)"/><circle cx="162.1" cy="142.6" r="2.0" fill="var(--came)"/><circle cx="169.7" cy="150.1" r="2.0" fill="var(--came)"/><circle cx="177.4" cy="150.7" r="2.0" fill="var(--came)"/><circle cx="192.6" cy="151.8" r="2.0" fill="var(--came)"/><circle cx="200.3" cy="152.7" r="2.0" fill="var(--came)"/><circle cx="207.9" cy="149.1" r="2.0" fill="var(--came)"/><circle cx="215.5" cy="140.3" r="2.0" fill="var(--came)"/><circle cx="238.4" cy="146.9" r="2.0" fill="var(--came)"/><circle cx="246.1" cy="150.9" r="2.0" fill="var(--came)"/><circle cx="253.7" cy="147.3" r="2.0" fill="var(--came)"/><circle cx="261.3" cy="149.6" r="2.0" fill="var(--came)"/><circle cx="268.9" cy="148.6" r="2.0" fill="var(--came)"/><circle cx="276.6" cy="153.2" r="2.0" fill="var(--came)"/><circle cx="284.2" cy="152.2" r="2.0" fill="var(--came)"/><circle cx="291.8" cy="149.7" r="2.0" fill="var(--came)"/><circle cx="299.5" cy="155.7" r="2.0" fill="var(--came)"/><circle cx="307.1" cy="153.2" r="2.0" fill="var(--came)"/><circle cx="314.7" cy="159.8" r="2.0" fill="var(--came)"/><circle cx="322.4" cy="157.3" r="2.0" fill="var(--came)"/><circle cx="330.0" cy="160.8" r="2.0" fill="var(--came)"/><line x1="55.3" y1="115.5" x2="55.3" y2="196.0" stroke="var(--left)" stroke-width="1" stroke-dasharray="3 3"/><text x="61.3" y="174.4" font-size="11" font-family="var(--mono)" fill="var(--left)">half gone by 1990</text></svg></div>
+      <figcaption>Share of the February 1988 channel that is still channel.
+      Points are the 35 measured seasons; the four
+      missing years leave gaps in the line rather than guesses.</figcaption>
+    </figure>
+
+    <p>It went almost at once. <strong>39% of the
+    1988 channel was gone within a year</strong> and it was
+    <strong>half gone by 1990</strong>.
+    <strong>83% of everything it would lose
+    in 38 years had been lost by 1994</strong> — in the first sixth of the record.
+    After that it wobbles — it is
+    37% in 1993, higher than 1992 — and drifts
+    slowly to 20% by 2026, but it never again comes
+    near the 61% of its first year. The cliff is
+    over and nothing like it happens again.</p>
+
+    <div class="callout">
+      <p>So the river is not drifting steadily away from 1988. It rearranges
+      itself almost as hard every single year as it did in the first one — the
+      overlap between consecutive dry seasons is
+      <strong>45%</strong> at the median and never leaves
+      36–58%, with a slight upward
+      drift over the record (r&nbsp;=&nbsp;+0.60). A river that
+      churns that much that often stops resembling any particular earlier year
+      within about two, and then cannot get any less like it.</p>
+      <p>Which means the famous number is a plateau, not a journey. Comparing
+      1988 with <em>any</em> February from 1992 onward gives an overlap between
+      12% and
+      19%. Four years of river took it from
+      everything to 19%; the next thirty-four
+      took it from 19% to
+      12%.</p>
+    </div>
+  </section>
+<!-- END when-section -->
   <section>
     <h2>The season moves the bank further than the decades do</h2>
     <p>The east bank of this reach moved about
@@ -165,6 +236,81 @@ footer{border-top:1px solid var(--rule);padding-top:22px;font-size:12.5px;color:
     The east bank reads −1.4&nbsp;km at four of the five and +0.6&nbsp;km at the fifth.</p>
   </section>
 
+<!-- BEGIN fragility-section -->
+  <section>
+    <h2>What one day of difference does</h2>
+    <p>The threshold table above asks how much of the result is the water cut.
+    There is a larger question underneath it, and the answer is uncomfortable.</p>
+
+    <p>Two satellites photographed this reach a day apart in February 2026:
+    Sentinel-2 on the 17th, which is the image at the top of this page, and
+    Landsat&nbsp;8 on the 18th. They agree on
+    <strong>89% of the channel
+    area</strong>. Asked where its east edge is, they disagree by
+    <strong>4.3&nbsp;km</strong>.</p>
+
+    <figure class="chart">
+      <div class="wide"><svg viewBox="0 0 618 190" width="100%" role="img" aria-label="Where the east bank is in February 2026 according to four readings of two satellites. The answers run from 15.66 to 20.01 kilometres, and the 1988 bank at 17.61 kilometres lies among them."><title>Four answers for one bank</title><line x1="285.9" y1="20" x2="285.9" y2="182" stroke="var(--left)" stroke-width="1.5"/><text x="285.9" y="14" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--left)">1988 bank &#160;17.61 km</text><line x1="285.9" y1="52.3" x2="532.2" y2="52.3" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="532.2" cy="52.3" r="4.2" fill="var(--came)"/><text x="14" y="43.3" font-size="11.0" fill="var(--ink-soft)">Landsat 8, 18 Feb 2026, native 30 m<tspan fill="var(--ink)" font-family="var(--mono)" font-size="11.5">&#160;&#160;20.01 km, 2400 m east</tspan></text><line x1="285.9" y1="88.3" x2="85.8" y2="88.3" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="85.8" cy="88.3" r="4.2" fill="var(--came)"/><text x="14" y="79.3" font-size="11.0" fill="var(--ink-soft)">Sentinel-2, bands averaged to 30 m<tspan fill="var(--ink)" font-family="var(--mono)" font-size="11.5">&#160;&#160;15.66 km, 1950 m west</tspan></text><line x1="285.9" y1="124.3" x2="316.7" y2="124.3" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="316.7" cy="124.3" r="4.2" fill="var(--came)"/><text x="14" y="115.3" font-size="11.0" fill="var(--ink-soft)">Sentinel-2, any of nine 10 m cells wet<tspan fill="var(--ink)" font-family="var(--mono)" font-size="11.5">&#160;&#160;17.91 km, 300 m east</tspan></text><line x1="285.9" y1="160.3" x2="87.4" y2="160.3" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="87.4" cy="160.3" r="4.2" fill="var(--came)"/><text x="14" y="151.3" font-size="11.0" fill="var(--ink-soft)">Sentinel-2, five of nine 10 m cells wet<tspan fill="var(--ink)" font-family="var(--mono)" font-size="11.5">&#160;&#160;15.68 km, 1935 m west</tspan></text></svg></div><div class="narrow"><svg viewBox="0 0 340 206" width="100%" role="img" aria-label="Where the east bank is in February 2026 according to four readings of two satellites. The answers run from 15.66 to 20.01 kilometres, and the 1988 bank at 17.61 kilometres lies among them."><title>Four answers for one bank</title><line x1="157.8" y1="20" x2="157.8" y2="198" stroke="var(--left)" stroke-width="1.5"/><text x="157.8" y="14" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--left)">1988 bank &#160;17.61 km</text><line x1="157.8" y1="54.8" x2="288.0" y2="54.8" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="288.0" cy="54.8" r="4.2" fill="var(--came)"/><text x="14" y="45.8" font-size="9.5" fill="var(--ink-soft)">Landsat 8, 30 m<tspan fill="var(--ink)" font-family="var(--mono)" font-size="10">&#160;&#160;20.01 km, 2400 m east</tspan></text><line x1="157.8" y1="94.8" x2="52.0" y2="94.8" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="52.0" cy="94.8" r="4.2" fill="var(--came)"/><text x="14" y="85.8" font-size="9.5" fill="var(--ink-soft)">S-2, averaged to 30 m<tspan fill="var(--ink)" font-family="var(--mono)" font-size="10">&#160;&#160;15.66 km, 1950 m west</tspan></text><line x1="157.8" y1="134.8" x2="174.1" y2="134.8" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="174.1" cy="134.8" r="4.2" fill="var(--came)"/><text x="14" y="125.8" font-size="9.5" fill="var(--ink-soft)">S-2, any of nine<tspan fill="var(--ink)" font-family="var(--mono)" font-size="10">&#160;&#160;17.91 km, 300 m east</tspan></text><line x1="157.8" y1="174.8" x2="52.8" y2="174.8" stroke="var(--came)" stroke-width="1" opacity=".45"/><circle cx="52.8" cy="174.8" r="4.2" fill="var(--came)"/><text x="14" y="165.8" font-size="9.5" fill="var(--ink-soft)">S-2, five of nine<tspan fill="var(--ink)" font-family="var(--mono)" font-size="10">&#160;&#160;15.68 km, 1935 m west</tspan></text></svg></div>
+      <figcaption>The median east bank in February 2026, from two satellites and
+      three rules for putting a 10&nbsp;m image onto a 30&nbsp;m grid. The amber
+      line is where the bank was in 1988, so a marker to its left is a westward
+      move over 38 years and a marker to its right an eastward one.</figcaption>
+    </figure>
+
+    <p>So the 38-year displacement of this bank is
+    <strong>-1,950&nbsp;m or +2,400&nbsp;m</strong>
+    depending on choices that have nothing to do with the river — a span of
+    <strong>4.3&nbsp;km</strong>, which is
+    3.2 times the displacement itself. The
+    sign is not determined by the data.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>2026 image, and how it was gridded</th><th>km²</th>
+        <th>Belt</th><th>East bank</th><th>Overlap</th></tr></thead>
+        <tbody>
+        <tr><td>Landsat 8, 18 Feb, native 30 m</td>
+            <td class="n">69.8</td>
+            <td class="n">8.78 km</td>
+            <td class="n">+2,400 m</td>
+            <td class="n">11.9%</td></tr>
+        <tr><td>Sentinel-2, 17 Feb, bands averaged to 30 m</td>
+            <td class="n">62.6</td>
+            <td class="n">4.12 km</td>
+            <td class="n">-1,950 m</td>
+            <td class="n">11.1%</td></tr><tr><td>Sentinel-2, 17 Feb, 10 m, any of nine wet</td>
+            <td class="n">69.7</td>
+            <td class="n">4.75 km</td>
+            <td class="n">+300 m</td>
+            <td class="n">11.5%</td></tr><tr><td>Sentinel-2, 17 Feb, 10 m, five of nine wet</td>
+            <td class="n">63.3</td>
+            <td class="n">4.12 km</td>
+            <td class="n">-1,935 m</td>
+            <td class="n">11.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:16px;font-size:13px;color:var(--ink-faint)">The channel
+    area and the overlap are steady across all four — 11.1 to
+    11.9% overlap, which is why the
+    12% at the top of this page is trustworthy and the
+    bank numbers are not. A 30&nbsp;m pixel straddling a channel thread ten metres
+    wide reads as water; the three 10&nbsp;m pixels under it resolve one wet and
+    two dry, and a majority rule throws the thread away. On a braided river almost
+    the whole bank is made of threads like that.</p>
+
+    <div class="callout">
+      <p>This page used to report the east bank as having moved
+      <strong>1.4&nbsp;km west</strong>, about
+      36&nbsp;m a year, and the belt as narrowing from 6.6 to
+      4.2&nbsp;km. Both were computed correctly from the Sentinel-2 image and both
+      are reproduced exactly by the first Sentinel-2 row above. Neither was wrong
+      arithmetic. They were confident answers to a question this imagery cannot
+      settle, and that is the more interesting failure, so they are kept here
+      instead of being quietly removed.</p>
+    </div>
+  </section>
+<!-- END fragility-section -->
   <section>
     <h2>Method</h2>
     <p>Water is the modified normalised difference water index, (green − SWIR) / (green + SWIR),
@@ -190,8 +336,7 @@ footer{border-top:1px solid var(--rule);padding-top:22px;font-size:12.5px;color:
   <section>
     <h2>What this does not show</h2>
     <ul class="limits">
-      <li>Two dates are two dates. The river did not travel smoothly from one to the other, and
-      nothing here says when it moved.</li>
+      <li>Two dates are two dates, and the river did not travel smoothly from one to the other. <em>When it moved</em> above answers that from 35 seasons; <em>What one day of difference does</em> shows which of this page&rsquo;s figures survive the question and which do not.</li>
       <li>A bank on one February is not the bank. It is the edge of the water at one discharge,
       and the table above shows what a different threshold does to it.</li>
       <li>Single transects on a braided river can jump between anabranches, so the distribution

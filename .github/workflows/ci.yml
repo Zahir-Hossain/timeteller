@@ -179,6 +179,40 @@ jobs:
       - name: Built page checks at three widths
         run: node tools/lights/verify_page.cjs
 
+  jamuna:
+    name: Jamuna "when" chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # Unlike every other chapter here, this one's imagery IS in the
+      # repository -- it is tools/chars/cache, already committed -- so the
+      # whole measurement runs on the runner with no network at all, and
+      # section E of the unit suite recomputes two seasons from the imagery
+      # and compares them with the committed data. A change to the
+      # measurement code that nobody reran the pipeline for fails here.
+      #
+      # The Sentinel-2 stage (tools/jamuna/fetch_s2.py) is NOT run: it needs
+      # the network, and its 29 kB of masks are committed. Section D checks
+      # those masks' invariants instead.
+      #
+      # Both suites carry negative controls, each control runs in its own
+      # process, and either suite exits non-zero if a control is caught by
+      # nothing.
+      - run: pip install numpy scipy rasterio
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Measurement checks and controls
+        run: python3 tools/jamuna/test_jamuna.py --controls
+      - name: Built page checks at three widths, with controls
+        run: node tools/jamuna/verify_page.cjs --controls
+
   # WHY THIS JOB EXISTS. `main` was found red at the start of three
   # consecutive overnight runs -- 5, 7 and 8 December 2026 -- each time for a
   # different reason and each time with nobody having read the log. Twice the
@@ -195,7 +229,7 @@ jobs:
   # `deterministic checks` job above runs those tests on every push.
   notify:
     name: report failure
-    needs: [check, live, dhaka, chars, hilsa, lights]
+    needs: [check, live, dhaka, chars, hilsa, lights, jamuna]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
