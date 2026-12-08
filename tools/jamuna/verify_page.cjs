@@ -217,7 +217,13 @@ const CONTROLS = {
       m => { let i = 0; return m.replace(/<circle [^>]*\/>/g, s => (i++ % 2 ? '' : s)); })],
   contrast_token_reverted: [
     'the --ink-faint token put back to the value that fails WCAG AA',
-    h => h.replace('--ink-faint:#8a8377', '--ink-faint:#5f5a52')],
+    // Matched by pattern, not by the literal current value. The first version
+    // of this control hard-coded the hex the token had when it was written;
+    // the token was then tuned again and the mutation silently matched
+    // nothing. The harness caught it -- it reports a control whose mutation
+    // changes no bytes as dead -- but only on the runner, because the control
+    // was added and `--controls` was never re-run locally before pushing.
+    h => h.replace(/--ink-faint:#[0-9a-fA-F]{6}/, '--ink-faint:#5f5a52')],
   old_headline_restored: [
     'the contested bank figure put back as a headline figure',
     h => h.replace(/<div class="fig"><b>half by \d+<\/b><small>[\s\S]*?<\/small><\/div>/,
