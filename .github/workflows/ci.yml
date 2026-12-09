@@ -23,7 +23,7 @@ jobs:
   check:
     name: deterministic checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       LIVE: '0'
     steps:
@@ -35,8 +35,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Behaviour and instrument checks (no network)
         run: node tools/verify.cjs
-      - name: Contrast audit
+      - name: Contrast audit (product page)
         run: node tools/contrast.cjs
+      - name: Contrast audit (every chapter page, three widths)
+        run: node tools/contrast-chapters.cjs
       - name: Pane label checks
         run: node tools/labels.cjs
       - name: Failure-notifier checks and controls
