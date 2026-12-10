@@ -115,6 +115,10 @@ async function runControls() {
   const br = await chromium.launch();
   let bad = 0, thin = 0;
   const WIDTHS = [[1440,1000,'1440'],[834,1112,'834'],[390,844,'390']];
+  // Overridable so a negative control can force the wait to time out and
+  // check that a timed-out wait is reported rather than swallowed.
+  const WAIT_TIMEOUT_MS = Number(process.env.WAIT_TIMEOUT_MS || 60000);
+  const WAIT_STABLE_TICKS = Number(process.env.WAIT_STABLE_TICKS || 3);
   for (const ch of chapters) {
     for (const [w,h,tag] of WIDTHS) {
       const ctx = await br.newContext({ viewport:{width:w,height:h}, deviceScaleFactor:1 });
@@ -124,14 +128,26 @@ async function runControls() {
       await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
       await pg.goto(`http://127.0.0.1:${port}/chapters/${ch}/index.html`, { waitUntil:'domcontentloaded' });
       // Wait for the condition, not the clock: text nodes stop appearing.
+      let settled = true;
       try {
-        await pg.waitForFunction(() => {
+        // `ticks` is passed as an argument: the predicate runs in the page,
+        // where a Node-side constant does not exist.
+        await pg.waitForFunction((ticks) => {
           const n = document.querySelectorAll('body *').length;
           if (window.__last === n) { window.__stable = (window.__stable||0)+1; } else { window.__stable = 0; }
-          window.__last = n; return window.__stable >= 3;
-        }, null, { timeout: 60000, polling: 300 });
-      } catch { /* fall through and audit what is there */ }
+          window.__last = n; return window.__stable >= ticks;
+        }, WAIT_STABLE_TICKS, { timeout: WAIT_TIMEOUT_MS, polling: 300 });
+      } catch { settled = false; }
       const a = await pg.evaluate(AUDIT, { skipSelectors: [] });
+      // A timed-out wait is not a settled page. Swallowing it made an audit
+      // taken too early indistinguishable from a clean one, and the thin-page
+      // floor is far too loose to tell them apart: a control that audited the
+      // top-level page immediately after domcontentloaded still measured 220
+      // of 222 text nodes.
+      if (!settled) {
+        console.log(`${ch} @${tag}px: WAIT DID NOT SETTLE in ${WAIT_TIMEOUT_MS} ms — the audit below was taken on an unfinished page, treat as BROKEN`);
+        bad++;
+      }
       const flag = a.measured < 25 ? '  MEASURED TOO LITTLE — treat as BROKEN' : '';
       if (a.measured < 25) thin++;
       console.log(`${ch} @${tag}px: ${a.measured} text nodes, ${a.fails.length} below AA${flag}`);
