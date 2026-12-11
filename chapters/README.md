@@ -12,7 +12,7 @@ the file. Open `index.html` in a browser.
 | `chars/` | The islands of the Jamuna, 35 dry seasons 1988–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/8G4BcnS7EoeBLvbNaUERTk) |
 | `dhaka-water/` | Dhaka's water, 33 dry seasons 1990–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/E9iwqpCiAwUvfGfi9hwQE5) |
 | `hilsa/` | Bangladesh's hilsa sanctuaries and the calendar that closes them | Landsat 9, 1 March 2024 | [artifact](https://claude.ai/artifact/8VATNZ6SsX6RmhjXjL7fTu) |
-| `lights/` | Bangladesh at night, 15 Januaries 2012–2026, on two satellites | VIIRS Day/Night Band via NASA GIBS | pending |
+| `lights/` | Bangladesh at night, 15 Januaries 2012–2026, on two satellites | VIIRS Day/Night Band via NASA GIBS | [artifact](https://claude.ai/artifact/Y3FcBTKtQWFDipfZ7Mrvuw) |
 
 Scientific method, scene identifiers, threshold sensitivity and known limits for
 each chapter are recorded in the project documentation, not duplicated here. Each
@@ -33,6 +33,11 @@ idempotently. Those sections also correct one of the page's original headline
 figures — see `tools/jamuna/README.md` for what was found and why the original
 figure is kept on the page rather than removed.
 
+Every artifact above was republished from this repository on 12 December 2026, so
+each link now serves the file beside it. They had been a commit behind since
+`c116bcd` raised the faint-ink token on every chapter, which means the pages
+anyone opened to review them still had text below WCAG AA.
+
 ## Provenance of the first three files
 
 The first three files were recovered from the published artifacts, which were the only
@@ -42,6 +47,13 @@ artifact service injects ahead of each page's own `<head>`. Every page overrides
 so it is inert, but it is not code anybody here wrote and it is left in place rather
 than hand-edited, so that the file in the repository is byte-for-byte the page that
 was reviewed.
+
+Publishing adds that skeleton to any page that does not already carry one, so the
+served form of every chapter now has it. That was measured rather than assumed on
+12 December: rendered in the published shape, each page keeps its own title, `lang`,
+viewport and fonts, lays out at 390 px with no overflow, and the contrast audit over
+all seven pages at three widths reports **0 text nodes below AA** on the wrapped form
+as well as on the file.
 
 The Python pipelines that produced the Jamuna and Dhaka measurements did not survive
 the same sandbox and are **not** in this repository. `tools/chars/` holds a later,
