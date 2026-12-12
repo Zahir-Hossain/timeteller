@@ -181,6 +181,44 @@ jobs:
       - name: Built page checks at three widths
         run: node tools/lights/verify_page.cjs
 
+  sundarbans:
+    name: Sundarbans chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # This chapter's cache IS in the repository -- 13 MB of per-epoch water
+      # and observation counts, not imagery -- so the whole measurement runs
+      # here with no network at all, and the committed data/ is recomputed and
+      # compared byte for byte. A change to the analysis that moves a number
+      # shows up as a diff rather than as a silent disagreement between the
+      # page and the pipeline that made it.
+      #
+      # 45 minutes because the page draws 90,885 instanced marks on a runner
+      # with no GPU, so every frame is a software rasterisation. The page suite
+      # waits on conditions and never on the clock, for that reason.
+      - run: pip install numpy scipy rasterio
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pipeline unit checks
+        run: python3 tools/sundarbans/test_sundarbans.py
+      - name: Unit negative controls
+        run: python3 tools/sundarbans/test_sundarbans.py --controls
+      - name: Recompute every number from the committed cache
+        run: |
+          python3 tools/sundarbans/analyse.py
+          git diff --exit-code -- tools/sundarbans/data
+      - name: Rebuild the page, which asserts the claims its prose makes
+        run: python3 tools/sundarbans/build_page.py
+      - name: Built page checks at three widths
+        run: node tools/sundarbans/verify_page.cjs
+
   jamuna:
     name: Jamuna "when" chapter
     runs-on: ubuntu-latest
@@ -237,7 +275,7 @@ jobs:
   # `deterministic checks` job above runs those tests on every push.
   notify:
     name: report failure
-    needs: [check, live, dhaka, chars, hilsa, lights, jamuna]
+    needs: [check, live, dhaka, chars, hilsa, lights, sundarbans, jamuna]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

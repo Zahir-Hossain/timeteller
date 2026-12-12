@@ -1,0 +1,1895 @@
+{
+ "epochs": [
+  {
+   "a": 1988,
+   "b": 1992,
+   "label": "1988\u20131992",
+   "scenes": [
+    {
+     "id": "LT05_L2SP_137045_19880102_02_T1",
+     "date": "1988-01-02",
+     "platform": "landsat-5",
+     "cloud": 1.0,
+     "valid_pct": 99.929,
+     "slc_off": false,
+     "wet_pct_at_0": 42.3
+    },
+    {
+     "id": "LT05_L2SP_137045_19880219_02_T1",
+     "date": "1988-02-19",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.987,
+     "slc_off": false,
+     "wet_pct_at_0": 41.74
+    },
+    {
+     "id": "LT04_L2SP_137045_19890112_02_T1",
+     "date": "1989-01-12",
+     "platform": "landsat-4",
+     "cloud": 0.0,
+     "valid_pct": 99.732,
+     "slc_off": false,
+     "wet_pct_at_0": 40.61
+    },
+    {
+     "id": "LT04_L2SP_137045_19890128_02_T1",
+     "date": "1989-01-28",
+     "platform": "landsat-4",
+     "cloud": 0.0,
+     "valid_pct": 99.541,
+     "slc_off": false,
+     "wet_pct_at_0": 40.43
+    },
+    {
+     "id": "LT05_L2SP_137045_19910126_02_T1",
+     "date": "1991-01-26",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.952,
+     "slc_off": false,
+     "wet_pct_at_0": 41.53
+    },
+    {
+     "id": "LT05_L2SP_137045_19910211_02_T1",
+     "date": "1991-02-11",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 41.52
+    },
+    {
+     "id": "LT05_L2SP_137045_19920129_02_T1",
+     "date": "1992-01-29",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.723,
+     "slc_off": false,
+     "wet_pct_at_0": 49.2
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 12,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-4",
+    "landsat-5"
+   ],
+   "obs_median": 7,
+   "obs_min": 3,
+   "unmeasured_km2": 0.19,
+   "uncertain_km2": 519.28
+  },
+  {
+   "a": 1993,
+   "b": 1997,
+   "label": "1993\u20131997",
+   "scenes": [
+    {
+     "id": "LT05_L2SP_137045_19930115_02_T1",
+     "date": "1993-01-15",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.878,
+     "slc_off": false,
+     "wet_pct_at_0": 41.7
+    },
+    {
+     "id": "LT05_L2SP_137045_19940118_02_T1",
+     "date": "1994-01-18",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.529,
+     "slc_off": false,
+     "wet_pct_at_0": 40.7
+    },
+    {
+     "id": "LT05_L2SP_137045_19950105_02_T1",
+     "date": "1995-01-05",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.801,
+     "slc_off": false,
+     "wet_pct_at_0": 40.66
+    },
+    {
+     "id": "LT05_L2SP_137045_19950121_02_T1",
+     "date": "1995-01-21",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.995,
+     "slc_off": false,
+     "wet_pct_at_0": 54.93
+    },
+    {
+     "id": "LT05_L2SP_137045_19950310_02_T1",
+     "date": "1995-03-10",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.778,
+     "slc_off": false,
+     "wet_pct_at_0": 40.39
+    },
+    {
+     "id": "LT05_L2SP_137045_19960209_02_T1",
+     "date": "1996-02-09",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.999,
+     "slc_off": false,
+     "wet_pct_at_0": 41.22
+    },
+    {
+     "id": "LT05_L2SP_137045_19970126_02_T1",
+     "date": "1997-01-26",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.695,
+     "slc_off": false,
+     "wet_pct_at_0": 41.41
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 7,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-5"
+   ],
+   "obs_median": 7,
+   "obs_min": 2,
+   "unmeasured_km2": 3.86,
+   "uncertain_km2": 800.91
+  },
+  {
+   "a": 1998,
+   "b": 2002,
+   "label": "1998\u20132002",
+   "scenes": [
+    {
+     "id": "LT05_L2SP_137045_19980302_02_T1",
+     "date": "1998-03-02",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.999,
+     "slc_off": false,
+     "wet_pct_at_0": 41.02
+    },
+    {
+     "id": "LT05_L2SP_137045_19990116_02_T1",
+     "date": "1999-01-16",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.928,
+     "slc_off": false,
+     "wet_pct_at_0": 42.01
+    },
+    {
+     "id": "LT05_L2SP_137045_19990201_02_T1",
+     "date": "1999-02-01",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.94,
+     "slc_off": false,
+     "wet_pct_at_0": 41.73
+    },
+    {
+     "id": "LT05_L2SP_137045_20000119_02_T1",
+     "date": "2000-01-19",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.938,
+     "slc_off": false,
+     "wet_pct_at_0": 41.76
+    },
+    {
+     "id": "LE07_L2SP_137045_20000228_02_T1",
+     "date": "2000-02-28",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 99.2,
+     "slc_off": false,
+     "wet_pct_at_0": 40.73
+    },
+    {
+     "id": "LT05_L2SP_137045_20010121_02_T1",
+     "date": "2001-01-21",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.985,
+     "slc_off": false,
+     "wet_pct_at_0": 41.8
+    },
+    {
+     "id": "LE07_L2SP_137045_20020201_02_T1",
+     "date": "2002-02-01",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 99.967,
+     "slc_off": false,
+     "wet_pct_at_0": 40.79
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 14,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-5",
+    "landsat-7"
+   ],
+   "obs_median": 7,
+   "obs_min": 2,
+   "unmeasured_km2": 1.07,
+   "uncertain_km2": 155.24
+  },
+  {
+   "a": 2003,
+   "b": 2007,
+   "label": "2003\u20132007",
+   "scenes": [
+    {
+     "id": "LE07_L2SP_137045_20030119_02_T1",
+     "date": "2003-01-19",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 99.936,
+     "slc_off": false,
+     "wet_pct_at_0": 41.59
+    },
+    {
+     "id": "LE07_L2SP_137045_20030220_02_T1",
+     "date": "2003-02-20",
+     "platform": "landsat-7",
+     "cloud": 1.0,
+     "valid_pct": 99.999,
+     "slc_off": false,
+     "wet_pct_at_0": 40.88
+    },
+    {
+     "id": "LT05_L2SP_137045_20040215_02_T1",
+     "date": "2004-02-15",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 41.03
+    },
+    {
+     "id": "LT05_L2SP_137045_20050116_02_T1",
+     "date": "2005-01-16",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.869,
+     "slc_off": false,
+     "wet_pct_at_0": 48.0
+    },
+    {
+     "id": "LT05_L2SP_137045_20050305_02_T1",
+     "date": "2005-03-05",
+     "platform": "landsat-5",
+     "cloud": 3.0,
+     "valid_pct": 99.496,
+     "slc_off": false,
+     "wet_pct_at_0": 41.16
+    },
+    {
+     "id": "LT05_L2SP_137045_20060308_02_T1",
+     "date": "2006-03-08",
+     "platform": "landsat-5",
+     "cloud": 8.0,
+     "valid_pct": 86.49,
+     "slc_off": false,
+     "wet_pct_at_0": 43.76
+    },
+    {
+     "id": "LT05_L2SP_137045_20070223_02_T1",
+     "date": "2007-02-23",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 40.97
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 18,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-5",
+    "landsat-7"
+   ],
+   "obs_median": 7,
+   "obs_min": 3,
+   "unmeasured_km2": 0.27,
+   "uncertain_km2": 436.97
+  },
+  {
+   "a": 2008,
+   "b": 2012,
+   "label": "2008\u20132012",
+   "scenes": [
+    {
+     "id": "LE07_L2SP_137045_20080117_02_T1",
+     "date": "2008-01-17",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 76.864,
+     "slc_off": true,
+     "wet_pct_at_0": 42.61
+    },
+    {
+     "id": "LE07_L2SP_137045_20080202_02_T1",
+     "date": "2008-02-02",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 76.25,
+     "slc_off": true,
+     "wet_pct_at_0": 42.54
+    },
+    {
+     "id": "LT05_L2SP_137045_20090228_02_T1",
+     "date": "2009-02-28",
+     "platform": "landsat-5",
+     "cloud": 6.0,
+     "valid_pct": 99.983,
+     "slc_off": false,
+     "wet_pct_at_0": 42.14
+    },
+    {
+     "id": "LT05_L2SP_137045_20100130_02_T1",
+     "date": "2010-01-30",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.987,
+     "slc_off": false,
+     "wet_pct_at_0": 46.93
+    },
+    {
+     "id": "LT05_L2SP_137045_20110117_02_T1",
+     "date": "2011-01-17",
+     "platform": "landsat-5",
+     "cloud": 1.0,
+     "valid_pct": 99.318,
+     "slc_off": false,
+     "wet_pct_at_0": 51.76
+    },
+    {
+     "id": "LT05_L2SP_137045_20110202_02_T1",
+     "date": "2011-02-02",
+     "platform": "landsat-5",
+     "cloud": 0.0,
+     "valid_pct": 99.832,
+     "slc_off": false,
+     "wet_pct_at_0": 42.43
+    },
+    {
+     "id": "LE07_L2SP_137045_20120128_02_T1",
+     "date": "2012-01-28",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 74.853,
+     "slc_off": true,
+     "wet_pct_at_0": 42.54
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 23,
+   "n_slc_off": 3,
+   "platforms": [
+    "landsat-5",
+    "landsat-7"
+   ],
+   "obs_median": 6,
+   "obs_min": 2,
+   "unmeasured_km2": 7.22,
+   "uncertain_km2": 655.07
+  },
+  {
+   "a": 2013,
+   "b": 2017,
+   "label": "2013\u20132017",
+   "scenes": [
+    {
+     "id": "LE07_L2SP_137045_20130130_02_T1",
+     "date": "2013-01-30",
+     "platform": "landsat-7",
+     "cloud": 0.0,
+     "valid_pct": 75.197,
+     "slc_off": true,
+     "wet_pct_at_0": 45.16
+    },
+    {
+     "id": "LC08_L2SP_137045_20140125_02_T1",
+     "date": "2014-01-25",
+     "platform": "landsat-8",
+     "cloud": 0.01,
+     "valid_pct": 99.987,
+     "slc_off": false,
+     "wet_pct_at_0": 41.25
+    },
+    {
+     "id": "LC08_L2SP_137045_20150128_02_T1",
+     "date": "2015-01-28",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 99.998,
+     "slc_off": false,
+     "wet_pct_at_0": 41.39
+    },
+    {
+     "id": "LC08_L2SP_137045_20160115_02_T1",
+     "date": "2016-01-15",
+     "platform": "landsat-8",
+     "cloud": 0.02,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 41.58
+    },
+    {
+     "id": "LC08_L2SP_137045_20160216_02_T1",
+     "date": "2016-02-16",
+     "platform": "landsat-8",
+     "cloud": 0.14,
+     "valid_pct": 96.729,
+     "slc_off": false,
+     "wet_pct_at_0": 42.72
+    },
+    {
+     "id": "LC08_L2SP_137045_20170117_02_T1",
+     "date": "2017-01-17",
+     "platform": "landsat-8",
+     "cloud": 0.1,
+     "valid_pct": 99.961,
+     "slc_off": false,
+     "wet_pct_at_0": 41.62
+    },
+    {
+     "id": "LC08_L2SP_137045_20170202_02_T1",
+     "date": "2017-02-02",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 42.17
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 26,
+   "n_slc_off": 1,
+   "platforms": [
+    "landsat-7",
+    "landsat-8"
+   ],
+   "obs_median": 7,
+   "obs_min": 3,
+   "unmeasured_km2": 0.05,
+   "uncertain_km2": 174.55
+  },
+  {
+   "a": 2018,
+   "b": 2022,
+   "label": "2018\u20132022",
+   "scenes": [
+    {
+     "id": "LC08_L2SP_137045_20180104_02_T1",
+     "date": "2018-01-04",
+     "platform": "landsat-8",
+     "cloud": 0.1,
+     "valid_pct": 99.94,
+     "slc_off": false,
+     "wet_pct_at_0": 42.42
+    },
+    {
+     "id": "LC08_L2SP_137045_20190123_02_T1",
+     "date": "2019-01-23",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 99.991,
+     "slc_off": false,
+     "wet_pct_at_0": 42.23
+    },
+    {
+     "id": "LC08_L2SP_137045_20200126_02_T1",
+     "date": "2020-01-26",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 42.47
+    },
+    {
+     "id": "LC08_L2SP_137045_20200211_02_T1",
+     "date": "2020-02-11",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 42.14
+    },
+    {
+     "id": "LC08_L2SP_137045_20210112_02_T1",
+     "date": "2021-01-12",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 99.985,
+     "slc_off": false,
+     "wet_pct_at_0": 43.76
+    },
+    {
+     "id": "LC08_L2SP_137045_20220131_02_T1",
+     "date": "2022-01-31",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 42.79
+    },
+    {
+     "id": "LC09_L2SP_137045_20220208_02_T1",
+     "date": "2022-02-08",
+     "platform": "landsat-9",
+     "cloud": 0.01,
+     "valid_pct": 99.995,
+     "slc_off": false,
+     "wet_pct_at_0": 41.83
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 30,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-8",
+    "landsat-9"
+   ],
+   "obs_median": 7,
+   "obs_min": 4,
+   "unmeasured_km2": 0.0,
+   "uncertain_km2": 149.11
+  },
+  {
+   "a": 2023,
+   "b": 2026,
+   "label": "2023\u20132026",
+   "scenes": [
+    {
+     "id": "LC09_L2SP_137045_20230126_02_T1",
+     "date": "2023-01-26",
+     "platform": "landsat-9",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 46.14
+    },
+    {
+     "id": "LC08_L2SP_137045_20230203_02_T1",
+     "date": "2023-02-03",
+     "platform": "landsat-8",
+     "cloud": 0.02,
+     "valid_pct": 99.992,
+     "slc_off": false,
+     "wet_pct_at_0": 42.45
+    },
+    {
+     "id": "LC08_L2SP_137045_20240105_02_T1",
+     "date": "2024-01-05",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 41.78
+    },
+    {
+     "id": "LC08_L2SP_137045_20240309_02_T1",
+     "date": "2024-03-09",
+     "platform": "landsat-8",
+     "cloud": 0.06,
+     "valid_pct": 99.827,
+     "slc_off": false,
+     "wet_pct_at_0": 42.32
+    },
+    {
+     "id": "LC08_L2SP_137045_20250208_02_T1",
+     "date": "2025-02-08",
+     "platform": "landsat-8",
+     "cloud": 0.07,
+     "valid_pct": 99.949,
+     "slc_off": false,
+     "wet_pct_at_0": 42.07
+    },
+    {
+     "id": "LC09_L2SP_137045_20260118_02_T1",
+     "date": "2026-01-18",
+     "platform": "landsat-9",
+     "cloud": 0.0,
+     "valid_pct": 99.991,
+     "slc_off": false,
+     "wet_pct_at_0": 42.84
+    },
+    {
+     "id": "LC08_L2SP_137045_20260126_02_T1",
+     "date": "2026-01-26",
+     "platform": "landsat-8",
+     "cloud": 0.0,
+     "valid_pct": 100.0,
+     "slc_off": false,
+     "wet_pct_at_0": 42.75
+    }
+   ],
+   "n_scenes": 7,
+   "n_usable_candidates": 23,
+   "n_slc_off": 0,
+   "platforms": [
+    "landsat-8",
+    "landsat-9"
+   ],
+   "obs_median": 7,
+   "obs_min": 3,
+   "unmeasured_km2": 0.29,
+   "uncertain_km2": 295.14
+  }
+ ],
+ "settings": [
+  {
+   "mndwi": -0.1,
+   "tau": 0.25,
+   "land_km2": [
+    3077.51,
+    3077.44,
+    3083.44,
+    3076.22,
+    3024.7,
+    3031.72,
+    2995.33,
+    3015.74
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -61.82,
+   "lost_km2": 137.28,
+   "gained_km2": 75.46,
+   "stable_land_km2": 2940.23,
+   "lost_by_epoch_km2": [
+    0.0,
+    26.95,
+    40.27,
+    59.67,
+    105.91,
+    111.32,
+    138.65,
+    137.28
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    26.81,
+    46.14,
+    58.33,
+    53.08,
+    65.48,
+    56.42,
+    75.46
+   ],
+   "gross_km2": 212.74,
+   "gross_over_net": 3.4
+  },
+  {
+   "mndwi": -0.1,
+   "tau": 0.35,
+   "land_km2": [
+    3052.01,
+    3054.43,
+    3061.21,
+    3053.61,
+    2980.54,
+    3008.6,
+    2971.91,
+    2988.75
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -63.3,
+   "lost_km2": 136.19,
+   "gained_km2": 72.89,
+   "stable_land_km2": 2915.81,
+   "lost_by_epoch_km2": [
+    0.0,
+    27.29,
+    39.13,
+    58.83,
+    116.69,
+    109.81,
+    135.43,
+    136.19
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    29.65,
+    48.29,
+    60.38,
+    45.2,
+    66.35,
+    55.29,
+    72.89
+   ],
+   "gross_km2": 209.08,
+   "gross_over_net": 3.3
+  },
+  {
+   "mndwi": -0.1,
+   "tau": 0.45,
+   "land_km2": [
+    3023.78,
+    3024.67,
+    3032.79,
+    3040.23,
+    2947.29,
+    2986.24,
+    2952.11,
+    2952.51
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -71.29,
+   "lost_km2": 139.66,
+   "gained_km2": 68.37,
+   "stable_land_km2": 2884.11,
+   "lost_by_epoch_km2": [
+    0.0,
+    32.7,
+    39.51,
+    53.48,
+    120.1,
+    108.47,
+    130.41,
+    139.66
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    33.55,
+    48.49,
+    69.89,
+    43.6,
+    70.9,
+    58.71,
+    68.37
+   ],
+   "gross_km2": 208.03,
+   "gross_over_net": 2.9
+  },
+  {
+   "mndwi": -0.1,
+   "tau": 0.55,
+   "land_km2": [
+    3022.3,
+    3023.38,
+    3031.87,
+    3031.36,
+    2907.84,
+    2976.58,
+    2951.99,
+    2951.34
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -70.98,
+   "lost_km2": 139.08,
+   "gained_km2": 68.09,
+   "stable_land_km2": 2883.21,
+   "lost_by_epoch_km2": [
+    0.0,
+    32.59,
+    39.15,
+    57.36,
+    150.63,
+    113.5,
+    129.57,
+    139.08
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    33.64,
+    48.7,
+    66.38,
+    36.15,
+    67.75,
+    59.23,
+    68.09
+   ],
+   "gross_km2": 207.17,
+   "gross_over_net": 2.9
+  },
+  {
+   "mndwi": -0.1,
+   "tau": 0.65,
+   "land_km2": [
+    2980.24,
+    2975.16,
+    3008.11,
+    3015.09,
+    2642.7,
+    2916.52,
+    2927.64,
+    2903.22
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -77.04,
+   "lost_km2": 151.72,
+   "gained_km2": 74.68,
+   "stable_land_km2": 2828.51,
+   "lost_by_epoch_km2": [
+    0.0,
+    44.42,
+    38.04,
+    52.47,
+    377.74,
+    141.43,
+    124.0,
+    151.72
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    39.3,
+    65.88,
+    87.28,
+    40.19,
+    77.68,
+    71.38,
+    74.68
+   ],
+   "gross_km2": 226.4,
+   "gross_over_net": 2.9
+  },
+  {
+   "mndwi": -0.1,
+   "tau": 0.75,
+   "land_km2": [
+    2898.81,
+    2829.66,
+    2980.37,
+    2971.23,
+    1297.64,
+    2765.72,
+    2889.52,
+    2636.48
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -262.34,
+   "lost_km2": 347.61,
+   "gained_km2": 85.27,
+   "stable_land_km2": 2551.19,
+   "lost_by_epoch_km2": [
+    0.0,
+    120.97,
+    35.78,
+    54.79,
+    1625.25,
+    231.14,
+    119.04,
+    347.61
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    51.81,
+    117.32,
+    127.19,
+    24.07,
+    98.03,
+    109.73,
+    85.27
+   ],
+   "gross_km2": 432.88,
+   "gross_over_net": 1.7
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.25,
+   "land_km2": [
+    3114.76,
+    3120.77,
+    3119.71,
+    3116.7,
+    3074.37,
+    3092.17,
+    3048.13,
+    3060.31
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -54.51,
+   "lost_km2": 131.01,
+   "gained_km2": 76.5,
+   "stable_land_km2": 2983.74,
+   "lost_by_epoch_km2": [
+    0.0,
+    23.61,
+    39.74,
+    57.47,
+    95.28,
+    97.57,
+    128.92,
+    131.01
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    29.54,
+    44.62,
+    59.33,
+    54.84,
+    74.91,
+    62.23,
+    76.5
+   ],
+   "gross_km2": 207.51,
+   "gross_over_net": 3.8
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.35,
+   "land_km2": [
+    3092.64,
+    3103.69,
+    3097.75,
+    3096.58,
+    3048.15,
+    3078.2,
+    3033.53,
+    3044.33
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -48.37,
+   "lost_km2": 126.57,
+   "gained_km2": 78.2,
+   "stable_land_km2": 2966.06,
+   "lost_by_epoch_km2": [
+    0.0,
+    20.2,
+    38.08,
+    55.25,
+    97.57,
+    92.91,
+    123.06,
+    126.57
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    31.16,
+    43.13,
+    59.12,
+    53.04,
+    78.4,
+    63.89,
+    78.2
+   ],
+   "gross_km2": 204.77,
+   "gross_over_net": 4.2
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.45,
+   "land_km2": [
+    3073.97,
+    3088.29,
+    3070.17,
+    3085.8,
+    3031.02,
+    3067.46,
+    3022.72,
+    3028.28
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -45.74,
+   "lost_km2": 125.0,
+   "gained_km2": 79.26,
+   "stable_land_km2": 2948.96,
+   "lost_by_epoch_km2": [
+    0.0,
+    19.38,
+    41.39,
+    51.55,
+    96.11,
+    89.4,
+    118.56,
+    125.0
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    33.63,
+    37.56,
+    63.32,
+    53.14,
+    82.82,
+    67.27,
+    79.26
+   ],
+   "gross_km2": 204.26,
+   "gross_over_net": 4.5
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.55,
+   "land_km2": [
+    3072.46,
+    3086.51,
+    3069.25,
+    3078.07,
+    3014.59,
+    3062.99,
+    3022.52,
+    3027.27
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -45.24,
+   "lost_km2": 124.41,
+   "gained_km2": 79.17,
+   "stable_land_km2": 2948.04,
+   "lost_by_epoch_km2": [
+    0.0,
+    19.36,
+    41.05,
+    55.01,
+    106.09,
+    90.99,
+    117.76,
+    124.41
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    33.34,
+    37.81,
+    60.57,
+    48.2,
+    81.47,
+    67.78,
+    79.17
+   ],
+   "gross_km2": 203.58,
+   "gross_over_net": 4.5
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.65,
+   "land_km2": [
+    3050.89,
+    3066.99,
+    3051.26,
+    3067.48,
+    2978.2,
+    3050.55,
+    3009.26,
+    3005.33
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -45.6,
+   "lost_km2": 124.42,
+   "gained_km2": 78.82,
+   "stable_land_km2": 2926.46,
+   "lost_by_epoch_km2": [
+    0.0,
+    20.14,
+    40.41,
+    50.91,
+    119.83,
+    87.02,
+    113.8,
+    124.42
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    36.19,
+    40.75,
+    67.45,
+    47.12,
+    86.62,
+    72.13,
+    78.82
+   ],
+   "gross_km2": 203.24,
+   "gross_over_net": 4.5
+  },
+  {
+   "mndwi": 0.0,
+   "tau": 0.75,
+   "land_km2": [
+    3016.79,
+    3033.97,
+    3031.51,
+    3040.69,
+    2847.88,
+    3023.07,
+    2988.2,
+    2964.5
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -52.31,
+   "lost_km2": 131.72,
+   "gained_km2": 79.4,
+   "stable_land_km2": 2885.07,
+   "lost_by_epoch_km2": [
+    0.0,
+    26.23,
+    40.17,
+    52.62,
+    202.29,
+    87.44,
+    111.71,
+    131.72
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    43.37,
+    54.86,
+    76.48,
+    33.38,
+    93.67,
+    83.08,
+    79.4
+   ],
+   "gross_km2": 211.12,
+   "gross_over_net": 4.0
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.25,
+   "land_km2": [
+    3144.46,
+    3152.43,
+    3147.18,
+    3149.17,
+    3105.07,
+    3127.47,
+    3075.13,
+    3095.19
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -49.35,
+   "lost_km2": 125.33,
+   "gained_km2": 75.98,
+   "stable_land_km2": 3019.13,
+   "lost_by_epoch_km2": [
+    0.0,
+    23.11,
+    40.9,
+    55.94,
+    92.12,
+    92.5,
+    128.77,
+    125.33
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    30.96,
+    43.53,
+    60.56,
+    52.67,
+    75.42,
+    59.36,
+    75.98
+   ],
+   "gross_km2": 201.31,
+   "gross_over_net": 4.1
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.35,
+   "land_km2": [
+    3121.05,
+    3137.22,
+    3124.07,
+    3130.3,
+    3083.19,
+    3114.35,
+    3063.0,
+    3078.98
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -42.14,
+   "lost_km2": 120.38,
+   "gained_km2": 78.24,
+   "stable_land_km2": 3000.66,
+   "lost_by_epoch_km2": [
+    0.0,
+    18.36,
+    37.96,
+    52.3,
+    91.14,
+    86.63,
+    120.58,
+    120.38
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    34.42,
+    40.91,
+    61.47,
+    53.23,
+    79.85,
+    62.46,
+    78.24
+   ],
+   "gross_km2": 198.62,
+   "gross_over_net": 4.7
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.45,
+   "land_km2": [
+    3105.67,
+    3125.41,
+    3095.21,
+    3119.72,
+    3069.57,
+    3104.77,
+    3054.65,
+    3064.12
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -41.6,
+   "lost_km2": 120.2,
+   "gained_km2": 78.6,
+   "stable_land_km2": 2985.46,
+   "lost_by_epoch_km2": [
+    0.0,
+    16.99,
+    43.55,
+    49.57,
+    90.02,
+    84.67,
+    116.6,
+    120.2
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    36.64,
+    33.05,
+    63.54,
+    53.88,
+    83.69,
+    65.52,
+    78.6
+   ],
+   "gross_km2": 198.8,
+   "gross_over_net": 4.8
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.55,
+   "land_km2": [
+    3103.96,
+    3123.44,
+    3094.33,
+    3112.82,
+    3056.74,
+    3100.91,
+    3054.38,
+    3063.11
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -40.9,
+   "lost_km2": 119.51,
+   "gained_km2": 78.6,
+   "stable_land_km2": 2984.45,
+   "lost_by_epoch_km2": [
+    0.0,
+    16.87,
+    42.99,
+    52.54,
+    97.45,
+    85.9,
+    115.67,
+    119.51
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    36.26,
+    33.32,
+    61.32,
+    50.19,
+    82.77,
+    66.03,
+    78.6
+   ],
+   "gross_km2": 198.11,
+   "gross_over_net": 4.8
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.65,
+   "land_km2": [
+    3086.47,
+    3110.56,
+    3078.24,
+    3102.34,
+    3041.1,
+    3092.54,
+    3044.32,
+    3046.62
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -39.9,
+   "lost_km2": 118.61,
+   "gained_km2": 78.71,
+   "stable_land_km2": 2967.85,
+   "lost_by_epoch_km2": [
+    0.0,
+    15.16,
+    41.47,
+    48.64,
+    95.58,
+    81.54,
+    111.5,
+    118.61
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    39.16,
+    33.21,
+    64.44,
+    50.17,
+    87.54,
+    69.29,
+    78.71
+   ],
+   "gross_km2": 197.32,
+   "gross_over_net": 4.9
+  },
+  {
+   "mndwi": 0.1,
+   "tau": 0.75,
+   "land_km2": [
+    3064.1,
+    3091.89,
+    3061.4,
+    3078.49,
+    3006.18,
+    3077.92,
+    3028.97,
+    3027.82
+   ],
+   "comparable_km2": 5246.92,
+   "net_km2": -36.33,
+   "lost_km2": 119.73,
+   "gained_km2": 83.41,
+   "stable_land_km2": 2944.36,
+   "lost_by_epoch_km2": [
+    0.0,
+    16.45,
+    41.78,
+    50.68,
+    104.56,
+    80.22,
+    110.28,
+    119.73
+   ],
+   "gained_by_epoch_km2": [
+    0.0,
+    44.16,
+    39.05,
+    65.01,
+    46.62,
+    93.99,
+    75.1,
+    83.41
+   ],
+   "gross_km2": 203.14,
+   "gross_over_net": 5.6
+  }
+ ],
+ "bands": [
+  {
+   "band": 0,
+   "from_km": 0.0,
+   "to_km": 10.0,
+   "area_km2": 599.4,
+   "land_first_km2": 0.0,
+   "land_last_km2": 0.0,
+   "lost_km2": 0.0,
+   "gained_km2": 0.0,
+   "net_km2": 0.0,
+   "obs_mean_min": 6.41,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 0,
+   "lost_fill_median": null,
+   "lost_px": 0,
+   "lost_within_30m_pct": null,
+   "lost_within_90m_pct": null,
+   "lost_within_300m_pct": null,
+   "lost_dist_median_m": null
+  },
+  {
+   "band": 1,
+   "from_km": 10.0,
+   "to_km": 20.0,
+   "area_km2": 597.6,
+   "land_first_km2": 138.8,
+   "land_last_km2": 133.53,
+   "lost_km2": 16.22,
+   "gained_km2": 10.94,
+   "net_km2": -5.27,
+   "obs_mean_min": 6.36,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 15,
+   "lost_fill_median": 0.19,
+   "lost_px": 18023,
+   "lost_within_30m_pct": 16.2,
+   "lost_within_90m_pct": 42.3,
+   "lost_within_300m_pct": 90.5,
+   "lost_dist_median_m": 120.0
+  },
+  {
+   "band": 2,
+   "from_km": 20.0,
+   "to_km": 30.0,
+   "area_km2": 597.6,
+   "land_first_km2": 286.62,
+   "land_last_km2": 284.68,
+   "lost_km2": 17.24,
+   "gained_km2": 15.3,
+   "net_km2": -1.94,
+   "obs_mean_min": 6.33,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 26,
+   "lost_fill_median": 0.191,
+   "lost_px": 19156,
+   "lost_within_30m_pct": 24.0,
+   "lost_within_90m_pct": 53.7,
+   "lost_within_300m_pct": 93.6,
+   "lost_dist_median_m": 84.9
+  },
+  {
+   "band": 3,
+   "from_km": 30.0,
+   "to_km": 40.0,
+   "area_km2": 599.4,
+   "land_first_km2": 390.49,
+   "land_last_km2": 386.62,
+   "lost_km2": 15.88,
+   "gained_km2": 12.01,
+   "net_km2": -3.87,
+   "obs_mean_min": 6.3,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 33,
+   "lost_fill_median": 0.116,
+   "lost_px": 17646,
+   "lost_within_30m_pct": 31.0,
+   "lost_within_90m_pct": 63.7,
+   "lost_within_300m_pct": 96.7,
+   "lost_dist_median_m": 67.1
+  },
+  {
+   "band": 4,
+   "from_km": 40.0,
+   "to_km": 50.0,
+   "area_km2": 597.6,
+   "land_first_km2": 416.55,
+   "land_last_km2": 409.93,
+   "lost_km2": 13.34,
+   "gained_km2": 6.72,
+   "net_km2": -6.62,
+   "obs_mean_min": 6.27,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 27,
+   "lost_fill_median": 0.127,
+   "lost_px": 14822,
+   "lost_within_30m_pct": 33.5,
+   "lost_within_90m_pct": 62.8,
+   "lost_within_300m_pct": 93.0,
+   "lost_dist_median_m": 67.1
+  },
+  {
+   "band": 5,
+   "from_km": 50.0,
+   "to_km": 60.0,
+   "area_km2": 597.6,
+   "land_first_km2": 461.33,
+   "land_last_km2": 458.1,
+   "lost_km2": 15.09,
+   "gained_km2": 11.86,
+   "net_km2": -3.23,
+   "obs_mean_min": 6.24,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 38,
+   "lost_fill_median": 0.098,
+   "lost_px": 16763,
+   "lost_within_30m_pct": 38.0,
+   "lost_within_90m_pct": 68.5,
+   "lost_within_300m_pct": 97.0,
+   "lost_dist_median_m": 60.0
+  },
+  {
+   "band": 6,
+   "from_km": 60.0,
+   "to_km": 70.0,
+   "area_km2": 599.4,
+   "land_first_km2": 482.46,
+   "land_last_km2": 475.99,
+   "lost_km2": 15.62,
+   "gained_km2": 9.15,
+   "net_km2": -6.47,
+   "obs_mean_min": 6.2,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 30,
+   "lost_fill_median": 0.152,
+   "lost_px": 17361,
+   "lost_within_30m_pct": 30.4,
+   "lost_within_90m_pct": 58.0,
+   "lost_within_300m_pct": 93.5,
+   "lost_dist_median_m": 67.1
+  },
+  {
+   "band": 7,
+   "from_km": 70.0,
+   "to_km": 80.0,
+   "area_km2": 597.6,
+   "land_first_km2": 496.09,
+   "land_last_km2": 490.96,
+   "lost_km2": 13.65,
+   "gained_km2": 8.52,
+   "net_km2": -5.13,
+   "obs_mean_min": 6.16,
+   "obs_mean_max": 7.0,
+   "lost_parcels": 25,
+   "lost_fill_median": 0.076,
+   "lost_px": 15168,
+   "lost_within_30m_pct": 39.4,
+   "lost_within_90m_pct": 69.3,
+   "lost_within_300m_pct": 92.6,
+   "lost_dist_median_m": 60.0
+  },
+  {
+   "band": 8,
+   "from_km": 80.0,
+   "to_km": 87.7,
+   "area_km2": 461.21,
+   "land_first_km2": 401.61,
+   "land_last_km2": 388.42,
+   "lost_km2": 17.95,
+   "gained_km2": 4.76,
+   "net_km2": -13.19,
+   "obs_mean_min": 6.14,
+   "obs_mean_max": 6.99,
+   "lost_parcels": 45,
+   "lost_fill_median": 0.12,
+   "lost_px": 19946,
+   "lost_within_30m_pct": 27.0,
+   "lost_within_90m_pct": 48.3,
+   "lost_within_300m_pct": 78.7,
+   "lost_dist_median_m": 108.2
+  }
+ ],
+ "grid": {
+  "width": 1994,
+  "height": 2924,
+  "res_m": 30.0,
+  "epsg": 32646,
+  "obs_floor": 5,
+  "agg": 8,
+  "render_width": 249,
+  "render_height": 365,
+  "render_res_m": 240.0
+ },
+ "looks": {
+  "full_complement_km2": 1432.39,
+  "full_complement_share": 0.273,
+  "land_km2_all_pixels": [
+   3073.97,
+   3088.29,
+   3070.17,
+   3085.8,
+   3031.02,
+   3067.46,
+   3022.72,
+   3028.28
+  ],
+  "land_km2_full_complement": [
+   712.4,
+   714.4,
+   713.52,
+   715.24,
+   708.42,
+   712.09,
+   705.28,
+   705.77
+  ],
+  "net_km2_all_pixels": -45.74,
+  "net_km2_full_complement": -6.63,
+  "net_pct_all_pixels": -1.488,
+  "net_pct_full_complement": -0.931,
+  "obs_cap": [
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7
+  ]
+ },
+ "lost_parcels": {
+  "n_total": 9211,
+  "n_measured": 239,
+  "min_parcel_px": 56,
+  "min_parcel_ha": 5.04,
+  "fill_median_landward_70km_plus": 0.103,
+  "fill_median_seaward_under_50km": 0.147,
+  "n_landward": 70,
+  "n_seaward": 101
+ },
+ "monotonic_in_tau": true,
+ "monotonicity_violations": [],
+ "monotonic_in_mndwi": true,
+ "mndwi_monotonicity_violations": [],
+ "window_km2": 5247.4,
+ "scene_spread": {
+  "per_epoch": [
+   {
+    "epoch": "1988\u20131992",
+    "spread_pct": 8.77,
+    "spread_km2": 460.2,
+    "low": {
+     "pct": 40.43,
+     "date": "1989-01-28",
+     "platform": "landsat-4",
+     "id": "LT04_L2SP_137045_19890128_02_T1"
+    },
+    "high": {
+     "pct": 49.2,
+     "date": "1992-01-29",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_19920129_02_T1"
+    }
+   },
+   {
+    "epoch": "1993\u20131997",
+    "spread_pct": 14.54,
+    "spread_km2": 763.0,
+    "low": {
+     "pct": 40.39,
+     "date": "1995-03-10",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_19950310_02_T1"
+    },
+    "high": {
+     "pct": 54.93,
+     "date": "1995-01-21",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_19950121_02_T1"
+    }
+   },
+   {
+    "epoch": "1998\u20132002",
+    "spread_pct": 1.28,
+    "spread_km2": 67.2,
+    "low": {
+     "pct": 40.73,
+     "date": "2000-02-28",
+     "platform": "landsat-7",
+     "id": "LE07_L2SP_137045_20000228_02_T1"
+    },
+    "high": {
+     "pct": 42.01,
+     "date": "1999-01-16",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_19990116_02_T1"
+    }
+   },
+   {
+    "epoch": "2003\u20132007",
+    "spread_pct": 7.12,
+    "spread_km2": 373.6,
+    "low": {
+     "pct": 40.88,
+     "date": "2003-02-20",
+     "platform": "landsat-7",
+     "id": "LE07_L2SP_137045_20030220_02_T1"
+    },
+    "high": {
+     "pct": 48.0,
+     "date": "2005-01-16",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_20050116_02_T1"
+    }
+   },
+   {
+    "epoch": "2008\u20132012",
+    "spread_pct": 9.62,
+    "spread_km2": 504.8,
+    "low": {
+     "pct": 42.14,
+     "date": "2009-02-28",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_20090228_02_T1"
+    },
+    "high": {
+     "pct": 51.76,
+     "date": "2011-01-17",
+     "platform": "landsat-5",
+     "id": "LT05_L2SP_137045_20110117_02_T1"
+    }
+   },
+   {
+    "epoch": "2013\u20132017",
+    "spread_pct": 3.91,
+    "spread_km2": 205.2,
+    "low": {
+     "pct": 41.25,
+     "date": "2014-01-25",
+     "platform": "landsat-8",
+     "id": "LC08_L2SP_137045_20140125_02_T1"
+    },
+    "high": {
+     "pct": 45.16,
+     "date": "2013-01-30",
+     "platform": "landsat-7",
+     "id": "LE07_L2SP_137045_20130130_02_T1"
+    }
+   },
+   {
+    "epoch": "2018\u20132022",
+    "spread_pct": 1.93,
+    "spread_km2": 101.3,
+    "low": {
+     "pct": 41.83,
+     "date": "2022-02-08",
+     "platform": "landsat-9",
+     "id": "LC09_L2SP_137045_20220208_02_T1"
+    },
+    "high": {
+     "pct": 43.76,
+     "date": "2021-01-12",
+     "platform": "landsat-8",
+     "id": "LC08_L2SP_137045_20210112_02_T1"
+    }
+   },
+   {
+    "epoch": "2023\u20132026",
+    "spread_pct": 4.36,
+    "spread_km2": 228.8,
+    "low": {
+     "pct": 41.78,
+     "date": "2024-01-05",
+     "platform": "landsat-8",
+     "id": "LC08_L2SP_137045_20240105_02_T1"
+    },
+    "high": {
+     "pct": 46.14,
+     "date": "2023-01-26",
+     "platform": "landsat-9",
+     "id": "LC09_L2SP_137045_20230126_02_T1"
+    }
+   }
+  ],
+  "widest": {
+   "epoch": "1993\u20131997",
+   "spread_pct": 14.54,
+   "spread_km2": 763.0,
+   "low": {
+    "pct": 40.39,
+    "date": "1995-03-10",
+    "platform": "landsat-5",
+    "id": "LT05_L2SP_137045_19950310_02_T1"
+   },
+   "high": {
+    "pct": 54.93,
+    "date": "1995-01-21",
+    "platform": "landsat-5",
+    "id": "LT05_L2SP_137045_19950121_02_T1"
+   }
+  },
+  "widest_over_net": 16.7
+ },
+ "quality": {
+  "n_scenes_measured": 163,
+  "p50": 0.09,
+  "p90": 1.55,
+  "max": 80.46,
+  "refused": [
+   "LE07_L2SP_137045_20090119_02_T1",
+   "LE07_L2SP_137045_20120229_02_T1",
+   "LE07_L2SP_137045_20130114_02_T1",
+   "LE07_L2SP_137045_20160208_02_T1",
+   "LE07_L2SP_137045_20180112_02_T1",
+   "LE07_L2SP_137045_20190115_02_T1",
+   "LT05_L2SP_137045_20060204_02_T1",
+   "LT05_L2SP_137045_20070122_02_T1",
+   "LT05_L2SP_137045_20090111_02_T1",
+   "LT05_L2SP_137045_20100215_02_T1"
+  ],
+  "refused_detail": [
+   {
+    "id": "LE07_L2SP_137045_20090119_02_T1",
+    "land_wet_pct": 14.477,
+    "wet_pct": 61.59,
+    "cloud": 0.0,
+    "date": "2009-01-19",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LE07_L2SP_137045_20120229_02_T1",
+    "land_wet_pct": 27.78,
+    "wet_pct": 66.99,
+    "cloud": 4.0,
+    "date": "2012-02-29",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LE07_L2SP_137045_20130114_02_T1",
+    "land_wet_pct": 47.256,
+    "wet_pct": 83.0,
+    "cloud": 0.0,
+    "date": "2013-01-14",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LE07_L2SP_137045_20160208_02_T1",
+    "land_wet_pct": 71.679,
+    "wet_pct": 88.79,
+    "cloud": 3.0,
+    "date": "2016-02-08",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LE07_L2SP_137045_20180112_02_T1",
+    "land_wet_pct": 15.08,
+    "wet_pct": 61.49,
+    "cloud": 1.0,
+    "date": "2018-01-12",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LE07_L2SP_137045_20190115_02_T1",
+    "land_wet_pct": 80.46,
+    "wet_pct": 93.9,
+    "cloud": 0.0,
+    "date": "2019-01-15",
+    "platform": "landsat-7"
+   },
+   {
+    "id": "LT05_L2SP_137045_20060204_02_T1",
+    "land_wet_pct": 27.386,
+    "wet_pct": 73.89,
+    "cloud": 3.0,
+    "date": "2006-02-04",
+    "platform": "landsat-5"
+   },
+   {
+    "id": "LT05_L2SP_137045_20070122_02_T1",
+    "land_wet_pct": 22.496,
+    "wet_pct": 62.42,
+    "cloud": 5.0,
+    "date": "2007-01-22",
+    "platform": "landsat-5"
+   },
+   {
+    "id": "LT05_L2SP_137045_20090111_02_T1",
+    "land_wet_pct": 80.293,
+    "wet_pct": 95.06,
+    "cloud": 7.0,
+    "date": "2009-01-11",
+    "platform": "landsat-5"
+   },
+   {
+    "id": "LT05_L2SP_137045_20100215_02_T1",
+    "land_wet_pct": 45.031,
+    "wet_pct": 76.47,
+    "cloud": 3.0,
+    "date": "2010-02-15",
+    "platform": "landsat-5"
+   }
+  ]
+ }
+}
