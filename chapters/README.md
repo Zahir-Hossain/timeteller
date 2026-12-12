@@ -13,7 +13,7 @@ the file. Open `index.html` in a browser.
 | `dhaka-water/` | Dhaka's water, 33 dry seasons 1990–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/E9iwqpCiAwUvfGfi9hwQE5) |
 | `hilsa/` | Bangladesh's hilsa sanctuaries and the calendar that closes them | Landsat 9, 1 March 2024 | [artifact](https://claude.ai/artifact/8VATNZ6SsX6RmhjXjL7fTu) |
 | `lights/` | Bangladesh at night, 15 Januaries 2012–2026, on two satellites | VIIRS Day/Night Band via NASA GIBS | [artifact](https://claude.ai/artifact/Y3FcBTKtQWFDipfZ7Mrvuw) |
-| `sundarbans/` | The eastern Sundarbans: 56 scenes, eight epochs, 1988–2026 | Landsat Collection 2 L2 | pending |
+| `sundarbans/` | The eastern Sundarbans: 56 scenes, eight epochs, 1988–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/Cnif9KpcME3CgpnaT5wYye) |
 
 Scientific method, scene identifiers, threshold sensitivity and known limits for
 each chapter are recorded in the project documentation, not duplicated here. Each
