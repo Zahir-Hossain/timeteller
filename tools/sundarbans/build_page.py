@@ -383,6 +383,14 @@ resampling.</li>
 
     out = tmpl
     rep = {
+        "__SEARCH__": (
+            "An interactive 3D map of the eastern Sundarbans mangrove coast in "
+            "Bangladesh, measured from 56 Landsat satellite images between 1988 and "
+            "2026. Drag to turn the dark relief plate, play through eight five-year "
+            "epochs, and move two sliders that decide what counts as land and what "
+            "counts as water, watching the headline numbers change. It is a "
+            "data-journalism page in the style of a scientific instrument: pale paper, "
+            "one dark object, tables and method notes below."),
         "__TITLE__": "The Coast Is a Ledger",
         "__DESC__": (f"{n_scenes} cloud-free Landsat scenes, 1988 to 2026, over the "
                      f"eastern Sundarbans: {km2(gross,0)} of ground traded between land "
@@ -429,7 +437,7 @@ resampling.</li>
         "__DATA__": json.dumps(payload_js, separators=(",", ":")),
     }
     # __DATA__ last: the payload must not be scanned for other markers
-    for k in ["__TITLE__", "__DESC__", "__EYEBROW__", "__H1__", "__LEDE__",
+    for k in ["__TITLE__", "__DESC__", "__SEARCH__", "__EYEBROW__", "__H1__", "__LEDE__",
               "__CANVASALT__", "__CARDH__", "__CARDP__", "__EP0__", "__TICKS__",
               "__CTLNOTE__", "__FIGS__", "__BODY__", "__FOOTER__",
               "__SHADER__", "__APP__", "__DATA__"]:

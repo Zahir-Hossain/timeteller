@@ -10,8 +10,8 @@ reports which checks catch each break -- and, just as importantly, which checks
 do not, because a check that passes against a broken pipeline is not evidence
 that the pipeline works.
 """
-import itertools
 import sys
+import urllib.request
 
 import numpy as np
 from scipy import ndimage
@@ -271,13 +271,43 @@ TESTS = [t_grid_phase, t_mndwi, t_read_scene_masks, t_selection, t_quality_guard
          t_interpolation_guard]
 
 
+class NetworkUsed(RuntimeError):
+    pass
+
+
 def run():
+    """Run every check with the network removed.
+
+    This suite is meant to be offline, and on its first CI run it was not:
+    reading a fake raster still signed the href, which fetched a token from
+    Planetary Computer, and a 502 from that host failed the build. Replacing
+    ``urlopen`` with something that raises turns "these tests do not need the
+    network" from an intention into a check -- any test that reaches for it
+    fails here rather than on somebody else's bad afternoon.
+
+    Both stubs live here rather than inside the test that needs them. The
+    first version put the signing stub inside ``t_read_scene_masks``, and the
+    control that restores real signing was then caught by nothing, because
+    the test overwrote whatever the control had set: a control that fires
+    into a place the code under test immediately overwrites is not a control.
+    """
     FAILS.clear(); PASSES.clear()
-    for fn in TESTS:
-        try:
-            fn()
-        except Exception as e:                                  # noqa: BLE001
-            check(f"{fn.__name__} raised", False, f"{type(e).__name__}: {e}")
+    orig_urlopen = urllib.request.urlopen
+    orig_sign = fetch.sign
+    def no_network(*a, **k):
+        raise NetworkUsed("a test reached the network; these checks are offline")
+    urllib.request.urlopen = no_network
+    # Nothing in this suite reads a real asset, so there is nothing to sign.
+    fetch.sign = lambda href: href
+    try:
+        for fn in TESTS:
+            try:
+                fn()
+            except Exception as e:                              # noqa: BLE001
+                check(f"{fn.__name__} raised", False, f"{type(e).__name__}: {e}")
+    finally:
+        urllib.request.urlopen = orig_urlopen
+        fetch.sign = orig_sign
     return list(PASSES), list(FAILS)
 
 
@@ -327,6 +357,32 @@ def _c_qa_bits_ignored():
     return lambda: setattr(fetch, "read_scene", orig)
 
 
+def _c_network_allowed():
+    """Real href signing, which needs a token: the suite must notice.
+
+    This patches ``run`` rather than ``fetch.sign``, because ``run`` installs
+    the stub and would overwrite anything set beforehand.
+    """
+    orig = globals()["run"]
+    def broken():
+        FAILS.clear(); PASSES.clear()
+        orig_urlopen = urllib.request.urlopen
+        def no_network(*a, **k):
+            raise NetworkUsed("a test reached the network; these checks are offline")
+        urllib.request.urlopen = no_network
+        try:
+            for fn in TESTS:
+                try:
+                    fn()
+                except Exception as e:                          # noqa: BLE001
+                    check(f"{fn.__name__} raised", False, f"{type(e).__name__}: {e}")
+        finally:
+            urllib.request.urlopen = orig_urlopen
+        return list(PASSES), list(FAILS)
+    globals()["run"] = broken
+    return lambda: globals().__setitem__("run", orig)
+
+
 def _c_grid_phase_lost():
     import grid as G
     return _patch(G, "PHASE", 0.0)
@@ -362,6 +418,8 @@ CONTROLS = {
         _c_grid_phase_lost,
     "render grid built as a mean of per-pixel occurrences":
         _c_aggregation_mean_of_means,
+    "href signing restored inside a test (the suite reaches the network)":
+        _c_network_allowed,
 }
 
 
