@@ -84,10 +84,26 @@ async function stats(page) {
   const D = JSON.parse(fs.readFileSync(JSONF, 'utf8'));
   const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const errs = [];
-  for (const [w, h, tag] of [[1440, 1000, '1440'], [834, 1112, '834'], [390, 844, '390']]) {
+  // The fourth case is 390 px with the web fonts blocked. That is not a
+  // hypothetical: the CI runner does not reach Google Fonts, the fallback
+  // metrics make this page's header 25 px taller, and the figure went from 98%
+  // above the fold to 91.6% -- which failed there and passed here. A reader on
+  // a slow or filtered connection gets the same layout. Only the layout checks
+  // run for it; the pixel statistics would be measuring the same object twice.
+  for (const [w, h, tag, noFonts] of [[1440, 1000, '1440', false],
+                                      [834, 1112, '834', false],
+                                      [390, 844, '390', false],
+                                      [390, 844, '390-nofonts', true]]) {
     const page = await br.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => errs.push(`${tag}: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error') errs.push(`${tag}: ${m.text()}`); });
+    // On the fonts-blocked pass the aborted stylesheet request logs a console
+    // error of our own making, so console errors are not collected there --
+    // uncaught JavaScript errors still are, and the other three widths check
+    // console errors with every resource reachable, including this one.
+    if (!noFonts) {
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(`${tag}: ${m.text()}`); });
+    }
+    if (noFonts) await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await page.addInitScript(WRAP);
     await page.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
 
@@ -129,6 +145,7 @@ async function stats(page) {
     check(`P6/${tag} the figure is not mostly below the fold`,
       geo.visible >= 0.97, `${(100 * geo.visible).toFixed(0)}% visible`);
 
+    if (noFonts) { await page.close(); continue; }
     await page.addStyleTag({ content: '.card,.legend,.readout{visibility:hidden!important}' });
     await page.waitForTimeout(500);
     const s = await stats(page);

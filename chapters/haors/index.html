@@ -168,7 +168,14 @@ footer a{color:var(--ink-soft)}
    subject nowhere to be, so it becomes a standfirst above the figure and the
    object gets the whole frame. */
 @media (max-width:600px){
-  .frame{display:flex;flex-direction:column;padding:15px 15px 0;height:clamp(340px,48vh,420px)}
+  /* The figure has to clear the fold at 390 px EVEN IF THE WEB FONTS NEVER
+     ARRIVE. With fonts blocked the fallback metrics make this header 25 px
+     taller, which took the figure from 98% visible to 91.6% -- measured, and
+     it is what failed CI, whose runner does not reach Google Fonts. The frame
+     and the header are both tightened at phone width so there is headroom for
+     that difference rather than exactly none. */
+  header{padding-block:14px 10px}
+  .frame{display:flex;flex-direction:column;padding:13px 15px 0;height:clamp(300px,42vh,370px)}
   #stage{flex:1 1 0%;height:auto;min-height:0}
   .card{position:static;order:-1;width:auto;background:none;border:0;
     padding:0 0 11px;backdrop-filter:none;-webkit-backdrop-filter:none;flex:0 0 auto}
