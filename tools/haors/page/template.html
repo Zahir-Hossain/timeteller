@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="__DESC__">
+<meta name="claude:search" content="__SEARCH__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
+  --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
+  --water:#141d1f; --stable:#4a5f5c; --lost:#b1762a; --gained:#2f6f9e; --unmeas:#8e8b81;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--ink-faint);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.5vw,57px);
+  line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:21ch}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-soft);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
+
+/* ---- the stage: one dark object on a pale page ---- */
+#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(30px,5vw,54px)}
+.frame{position:relative;width:100%;height:clamp(380px,62vh,720px);
+  background:var(--page);border:1px solid var(--rule);overflow:hidden}
+@media (max-width:720px){.frame{height:clamp(420px,64vh,580px)}}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.card{position:absolute;left:clamp(14px,3%,30px);top:clamp(14px,4%,34px);
+  width:min(318px,calc(100% - 28px));background:var(--card);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  border:1px solid var(--rule);padding:19px 21px 17px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(21px,2.5vw,27px);
+  line-height:1.12;margin:0 0 10px;letter-spacing:-.008em}
+.card p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.56}
+/* The readout gets the same translucent ground as the card and the legend, as a
+   layout rule and not a per-page judgement: on a narrow frame it sits over the
+   dark object, where monospace slate on near-black is unreadable -- and the
+   contrast auditor cannot see that, because it compares ink against the CSS
+   background, which is the pale frame and not the canvas underneath. */
+.readout{position:absolute;right:clamp(14px,3%,30px);top:clamp(14px,4%,34px);
+  text-align:right;background:var(--card);border:1px solid var(--rule);
+  padding:9px 11px 8px;
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#epoch{font-family:var(--serif);font-size:clamp(28px,4.2vw,45px);line-height:1;
+  font-variant-numeric:tabular-nums;display:block;white-space:nowrap}
+#epochnote,#ledger{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;
+  color:var(--ink-soft);display:block;margin-top:6px}
+#ledger{color:var(--ink);margin-top:3px}
+.legend{position:absolute;left:clamp(14px,3%,30px);bottom:clamp(14px,3%,26px);
+  font-family:var(--mono);font-size:10px;letter-spacing:.055em;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--rule);padding:10px 12px;
+  max-width:min(330px,calc(100% - 28px))}
+.legend b{display:block;font-weight:500;color:var(--ink);letter-spacing:.09em;
+  text-transform:uppercase;font-size:9.5px;margin-bottom:7px}
+.keys{display:grid;grid-template-columns:auto auto;gap:3px 12px}
+.hnote{margin-top:7px;max-width:36ch}
+.compassrow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.compassrow i{width:12px;height:12px;flex:0 0 12px;
+  background:var(--ink-soft);display:block;
+  clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.keys span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.keys i{width:11px;height:11px;flex:0 0 11px;border:1px solid var(--rule)}
+.ramp{height:8px;margin:2px 0 5px;
+  background:linear-gradient(90deg,#5c6f68,#357080,#15232e)}
+.ramp-swing{background:linear-gradient(90deg,#4a5f5c,#b1762a,#cda347)}
+.ends{display:flex;justify-content:space-between;gap:14px}
+.ends span:last-child{text-align:right}
+#stagewrap[data-mode="1"] .m0{display:none}
+#stagewrap:not([data-mode="1"]) .m1{display:none}
+
+/* ---- controls ---- */
+.controls{display:flex;flex-wrap:wrap;gap:13px 18px;align-items:center;
+  border-top:1px solid var(--rule);padding-top:16px}
+button{font-family:var(--sans);font-size:13px;color:var(--ink);background:transparent;
+  border:1px solid var(--rule);padding:7px 15px;cursor:pointer;
+  transition:background .15s,border-color .15s}
+button:hover{background:#ece7dc}
+button[aria-pressed=true]{background:var(--deep);color:var(--page);border-color:var(--deep)}
+button:focus-visible{outline:2px solid var(--gained);outline-offset:2px}
+.seg{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.seg button{border:0;padding:7px 13px}
+.knob{flex:1 1 210px;min-width:180px}
+.knob label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:3px}
+.knob label b{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;margin:0;accent-color:var(--deep)}
+input[type=range]:focus-visible{outline:2px solid var(--gained);outline-offset:3px}
+#timebar{flex:1 1 230px;min-width:190px}
+/* The ticks are the six months of the season. They are <span>s carrying their
+   own label, so they need to be laid out as flex items -- the first version of
+   this rule styled <i> and the labels rendered as one run of text,
+   "OctNovDecJanFebMar". */
+.ticks{display:flex;gap:1px;margin-top:5px}
+.ticks span{flex:1 1 0;min-width:0;font-family:var(--mono);font-size:9px;
+  letter-spacing:.06em;color:var(--ink-faint);border-top:2px solid var(--rule);
+  padding-top:3px}
+.ctl-note{font-family:var(--mono);font-size:10px;letter-spacing:.055em;
+  color:var(--ink-faint);flex:1 1 100%;margin-top:-2px;line-height:1.7}
+
+/* ---- figures ---- */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin-block:clamp(32px,5vw,56px)}
+.fig{background:var(--page);padding:22px 20px}
+.fig b{display:block;font-family:var(--serif);font-weight:400;
+  font-size:clamp(30px,4.2vw,43px);line-height:1;letter-spacing:-.012em;
+  font-variant-numeric:tabular-nums}
+.fig small{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:9px;line-height:1.5}
+
+/* ---- prose ---- */
+section{margin-block:clamp(38px,6vw,68px);max-width:70ch}
+h2.sec{font-family:var(--serif);font-weight:400;font-size:clamp(25px,3.5vw,35px);
+  margin:0 0 16px;letter-spacing:-.008em;text-wrap:balance}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:600;margin:30px 0 10px}
+p{margin:0 0 15px}
+.callout{border-left:2px solid var(--gained);padding:3px 0 3px 20px;margin-block:24px}
+.callout p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);margin-block:20px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:430px}
+caption{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-faint);padding:11px 14px 0}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#ece7dc}
+ul{padding-left:20px;margin:0 0 15px}
+li{margin-bottom:8px;color:var(--ink-soft)}
+li strong{color:var(--ink);font-weight:500}
+.scenes{font-family:var(--mono);font-size:11px;color:var(--ink-faint);line-height:1.95;
+  word-break:break-all;columns:2;column-gap:28px}
+@media (max-width:620px){.scenes{columns:1}}
+footer{border-top:1px solid var(--rule);padding:26px 0 54px;font-size:12.5px;
+  color:var(--ink-faint);max-width:70ch}
+footer a{color:var(--ink-soft)}
+@media (max-width:860px){
+  .card{width:min(250px,60%);padding:15px 16px 13px}
+  .card h2{font-size:19px}
+  .card p{font-size:12px}
+  /* Below this width the readout sits over the dark object rather than over
+     the pale page, so it needs the same translucent ground the legend has. */
+  .readout{top:auto;bottom:clamp(12px,3%,22px);background:var(--card);
+    border:1px solid var(--rule);padding:9px 11px;
+    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  #epoch{font-size:27px}
+  .legend{max-width:52%;font-size:9px}
+  .keys{grid-template-columns:auto}
+  .hnote{display:none}
+}
+/* Below this width the floating card fills most of the frame and leaves the
+   subject nowhere to be, so it becomes a standfirst above the figure and the
+   object gets the whole frame. */
+@media (max-width:600px){
+  .frame{display:flex;flex-direction:column;padding:15px 15px 0;height:clamp(340px,48vh,420px)}
+  #stage{flex:1 1 0%;height:auto;min-height:0}
+  .card{position:static;order:-1;width:auto;background:none;border:0;
+    padding:0 0 11px;backdrop-filter:none;-webkit-backdrop-filter:none;flex:0 0 auto}
+  .card h2{font-size:21px;margin-bottom:7px}
+  .card p{font-size:12.5px;max-width:46ch}
+  /* The legend and the readout both sit at the foot of the frame on a phone,
+     so together they must not exceed its width: at 52% and 50% they overlapped
+     by 2% of the frame and the readout's text ran into the legend's. Each is
+     capped at half the frame less the gutter between them. */
+  .legend{left:15px;bottom:12px;max-width:calc(50% - 11px);padding:7px 9px;font-size:8.5px}
+  .legend i{width:9px;height:9px;flex:0 0 9px}
+  .readout{right:15px;top:auto;bottom:12px;max-width:calc(50% - 11px);padding:7px 9px}
+  #epoch{font-size:23px}
+  #epochnote,#ledger{font-size:9px}
+}
+#nogl{padding:28px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">__EYEBROW__</p>
+  <h1>__H1__</h1>
+  <p class="lede">__LEDE__</p>
+</header>
+
+<div id="stagewrap" data-mode="0">
+  <div id="figure">
+  <div class="frame">
+    <canvas id="stage" aria-label="__CANVASALT__"></canvas>
+    <div class="card">
+      <h2>__CARDH__</h2>
+      <p>__CARDP__</p>
+    </div>
+    <div class="readout" aria-live="polite">
+      <span id="epoch">__EP0__</span>
+      <span id="epochnote"></span>
+      <span id="ledger"></span>
+    </div>
+    <div class="legend">
+      <b>Colour</b>
+      <div class="m0">
+        <div class="ramp ramp-swing"></div>
+        <div class="ends"><span>same all season</span><span>gone by March</span></div>
+        <div class="keys" style="margin-top:5px">
+          <span><i style="background:var(--gained)"></i>wetter in March</span>
+          <span><i style="background:var(--unmeas)"></i>too few looks</span>
+        </div>
+      </div>
+      <div class="m1">
+        <div class="ramp"></div>
+        <div class="ends"><span>never water</span><span>always water</span></div>
+      </div>
+      <div class="hnote">Height: share of that month&rsquo;s observations the cell
+        <em>was</em> water, so the surface rises and falls with the water.
+        Not a depth &mdash; no depth was measured.</div>
+      <div class="compassrow"><i id="compass" aria-hidden="true"></i><span>north</span></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="play" aria-pressed="false">Play</button>
+    <div id="timebar">
+      <input id="scrub" type="range" min="0" max="5" step="1" value="0"
+             aria-label="Month of the drawdown season">
+      <div class="ticks" aria-hidden="true">__TICKS__</div>
+    </div>
+    <div class="seg" role="group" aria-label="What colour shows">
+      <button data-mode="0" aria-pressed="true">The swing</button>
+      <button data-mode="1" aria-pressed="false">How wet now</button>
+    </div>
+    <div class="knob" style="flex:0 0 auto;min-width:0">
+      <label>Water index cut-off <b id="cutout">+0.00</b></label>
+      <div class="seg" role="group" aria-label="MNDWI cut-off">
+        <button data-layer="0" aria-pressed="false">&minus;0.10</button>
+        <button data-layer="1" aria-pressed="true">0.00</button>
+        <button data-layer="2" aria-pressed="false">+0.10</button>
+      </div>
+    </div>
+    <p class="ctl-note">__CTLNOTE__</p>
+  </div>
+  </div>
+  <div id="nogl" hidden></div>
+</div>
+
+<div class="figs">__FIGS__</div>
+
+__BODY__
+
+<footer>
+  <p>__FOOTER__</p>
+</footer>
+</div>
+<script>
+__SHADER__
+__APP__
+start(__DATA__);
+</script>
+</body>
+</html>

@@ -1,0 +1,5992 @@
+[
+ {
+  "id": "LT05_L2SP_136043_19880111_02_T1",
+  "date": "1988-01-11",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1987,
+  "doy": 102,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19880228_02_T1",
+  "date": "1988-02-28",
+  "platform": "landsat-5",
+  "cloud": 49.0,
+  "season": 1987,
+  "doy": 150,
+  "slc_off": false,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19881009_02_T1",
+  "date": "1988-10-09",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 1988,
+  "doy": 8,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19881025_02_T1",
+  "date": "1988-10-25",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 1988,
+  "doy": 24,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19881110_02_T1",
+  "date": "1988-11-10",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1988,
+  "doy": 40,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19881126_02_T1",
+  "date": "1988-11-26",
+  "platform": "landsat-5",
+  "cloud": 14.0,
+  "season": 1988,
+  "doy": 56,
+  "slc_off": false,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19881212_02_T1",
+  "date": "1988-12-12",
+  "platform": "landsat-5",
+  "cloud": 16.0,
+  "season": 1988,
+  "doy": 72,
+  "slc_off": false,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19881228_02_T1",
+  "date": "1988-12-28",
+  "platform": "landsat-5",
+  "cloud": 53.0,
+  "season": 1988,
+  "doy": 88,
+  "slc_off": false,
+  "excluded": "cloud cover 53.0% over the 10% limit"
+ },
+ {
+  "id": "LT04_L2SP_136043_19890105_02_T1",
+  "date": "1989-01-05",
+  "platform": "landsat-4",
+  "cloud": 9.0,
+  "season": 1988,
+  "doy": 96,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19890113_02_T1",
+  "date": "1989-01-13",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1988,
+  "doy": 104,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT04_L2SP_136043_19890121_02_T1",
+  "date": "1989-01-21",
+  "platform": "landsat-4",
+  "cloud": 3.0,
+  "season": 1988,
+  "doy": 112,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT04_L2SP_136043_19890222_02_T1",
+  "date": "1989-02-22",
+  "platform": "landsat-4",
+  "cloud": 11.0,
+  "season": 1988,
+  "doy": 144,
+  "slc_off": false,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19890318_02_T1",
+  "date": "1989-03-18",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1988,
+  "doy": 168,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19891028_02_T1",
+  "date": "1989-10-28",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 1989,
+  "doy": 27,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19891113_02_T1",
+  "date": "1989-11-13",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 1989,
+  "doy": 43,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19891129_02_T1",
+  "date": "1989-11-29",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1989,
+  "doy": 59,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19891215_02_T1",
+  "date": "1989-12-15",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1989,
+  "doy": 75,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19891231_02_T1",
+  "date": "1989-12-31",
+  "platform": "landsat-5",
+  "cloud": 7.0,
+  "season": 1989,
+  "doy": 91,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19900116_02_T1",
+  "date": "1990-01-16",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1989,
+  "doy": 107,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19900217_02_T1",
+  "date": "1990-02-17",
+  "platform": "landsat-5",
+  "cloud": 27.0,
+  "season": 1989,
+  "doy": 139,
+  "slc_off": false,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19900305_02_T1",
+  "date": "1990-03-05",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1989,
+  "doy": 155,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19901031_02_T1",
+  "date": "1990-10-31",
+  "platform": "landsat-5",
+  "cloud": 6.0,
+  "season": 1990,
+  "doy": 30,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19901218_02_T2",
+  "date": "1990-12-18",
+  "platform": "landsat-5",
+  "cloud": 100.0,
+  "season": 1990,
+  "doy": 78,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19910204_02_T2",
+  "date": "1991-02-04",
+  "platform": "landsat-5",
+  "cloud": 41.0,
+  "season": 1990,
+  "doy": 126,
+  "slc_off": false,
+  "excluded": "cloud cover 41.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19910308_02_T1",
+  "date": "1991-03-08",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1990,
+  "doy": 158,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19910324_02_T1",
+  "date": "1991-03-24",
+  "platform": "landsat-5",
+  "cloud": 74.0,
+  "season": 1990,
+  "doy": 174,
+  "slc_off": false,
+  "excluded": "cloud cover 74.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19911018_02_T1",
+  "date": "1991-10-18",
+  "platform": "landsat-5",
+  "cloud": 23.0,
+  "season": 1991,
+  "doy": 17,
+  "slc_off": false,
+  "excluded": "cloud cover 23.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19911103_02_T1",
+  "date": "1991-11-03",
+  "platform": "landsat-5",
+  "cloud": 49.0,
+  "season": 1991,
+  "doy": 33,
+  "slc_off": false,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19911119_02_T1",
+  "date": "1991-11-19",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1991,
+  "doy": 49,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19911205_02_T1",
+  "date": "1991-12-05",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1991,
+  "doy": 65,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19920106_02_T1",
+  "date": "1992-01-06",
+  "platform": "landsat-5",
+  "cloud": 26.0,
+  "season": 1991,
+  "doy": 97,
+  "slc_off": false,
+  "excluded": "cloud cover 26.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19920122_02_T1",
+  "date": "1992-01-22",
+  "platform": "landsat-5",
+  "cloud": 64.0,
+  "season": 1991,
+  "doy": 113,
+  "slc_off": false,
+  "excluded": "cloud cover 64.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19920223_02_T1",
+  "date": "1992-02-23",
+  "platform": "landsat-5",
+  "cloud": 47.0,
+  "season": 1991,
+  "doy": 145,
+  "slc_off": false,
+  "excluded": "cloud cover 47.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19920310_02_T1",
+  "date": "1992-03-10",
+  "platform": "landsat-5",
+  "cloud": 21.0,
+  "season": 1991,
+  "doy": 161,
+  "slc_off": false,
+  "excluded": "cloud cover 21.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19920326_02_T1",
+  "date": "1992-03-26",
+  "platform": "landsat-5",
+  "cloud": 28.0,
+  "season": 1991,
+  "doy": 177,
+  "slc_off": false,
+  "excluded": "cloud cover 28.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19921004_02_T1",
+  "date": "1992-10-04",
+  "platform": "landsat-5",
+  "cloud": 37.0,
+  "season": 1992,
+  "doy": 3,
+  "slc_off": false,
+  "excluded": "cloud cover 37.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19921020_02_T1",
+  "date": "1992-10-20",
+  "platform": "landsat-5",
+  "cloud": 73.0,
+  "season": 1992,
+  "doy": 19,
+  "slc_off": false,
+  "excluded": "cloud cover 73.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19921207_02_T1",
+  "date": "1992-12-07",
+  "platform": "landsat-5",
+  "cloud": 7.0,
+  "season": 1992,
+  "doy": 67,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19930124_02_T1",
+  "date": "1993-01-24",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 1992,
+  "doy": 115,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19930209_02_T1",
+  "date": "1993-02-09",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 1992,
+  "doy": 131,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19930225_02_T1",
+  "date": "1993-02-25",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1992,
+  "doy": 147,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19930313_02_T1",
+  "date": "1993-03-13",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 1992,
+  "doy": 163,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19930329_02_T1",
+  "date": "1993-03-29",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1992,
+  "doy": 179,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19931108_02_T1",
+  "date": "1993-11-08",
+  "platform": "landsat-5",
+  "cloud": 9.0,
+  "season": 1993,
+  "doy": 38,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19931124_02_T1",
+  "date": "1993-11-24",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1993,
+  "doy": 54,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19931210_02_T1",
+  "date": "1993-12-10",
+  "platform": "landsat-5",
+  "cloud": 5.0,
+  "season": 1993,
+  "doy": 70,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19931226_02_T1",
+  "date": "1993-12-26",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1993,
+  "doy": 86,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19940316_02_T1",
+  "date": "1994-03-16",
+  "platform": "landsat-5",
+  "cloud": 65.0,
+  "season": 1993,
+  "doy": 166,
+  "slc_off": false,
+  "excluded": "cloud cover 65.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19941010_02_T1",
+  "date": "1994-10-10",
+  "platform": "landsat-5",
+  "cloud": 100.0,
+  "season": 1994,
+  "doy": 9,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19941026_02_T1",
+  "date": "1994-10-26",
+  "platform": "landsat-5",
+  "cloud": 9.0,
+  "season": 1994,
+  "doy": 25,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19941111_02_T1",
+  "date": "1994-11-11",
+  "platform": "landsat-5",
+  "cloud": 39.0,
+  "season": 1994,
+  "doy": 41,
+  "slc_off": false,
+  "excluded": "cloud cover 39.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19941127_02_T1",
+  "date": "1994-11-27",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1994,
+  "doy": 57,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19941213_02_T1",
+  "date": "1994-12-13",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1994,
+  "doy": 73,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19941229_02_T1",
+  "date": "1994-12-29",
+  "platform": "landsat-5",
+  "cloud": 64.0,
+  "season": 1994,
+  "doy": 89,
+  "slc_off": false,
+  "excluded": "cloud cover 64.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19950114_02_T1",
+  "date": "1995-01-14",
+  "platform": "landsat-5",
+  "cloud": 22.0,
+  "season": 1994,
+  "doy": 105,
+  "slc_off": false,
+  "excluded": "cloud cover 22.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19950130_02_T1",
+  "date": "1995-01-30",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1994,
+  "doy": 121,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19950215_02_T1",
+  "date": "1995-02-15",
+  "platform": "landsat-5",
+  "cloud": 26.0,
+  "season": 1994,
+  "doy": 137,
+  "slc_off": false,
+  "excluded": "cloud cover 26.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19950319_02_T1",
+  "date": "1995-03-19",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 1994,
+  "doy": 169,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19951013_02_T2",
+  "date": "1995-10-13",
+  "platform": "landsat-5",
+  "cloud": 7.0,
+  "season": 1995,
+  "doy": 12,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19951216_02_T1",
+  "date": "1995-12-16",
+  "platform": "landsat-5",
+  "cloud": 21.0,
+  "season": 1995,
+  "doy": 76,
+  "slc_off": false,
+  "excluded": "cloud cover 21.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19960117_02_T1",
+  "date": "1996-01-17",
+  "platform": "landsat-5",
+  "cloud": 37.0,
+  "season": 1995,
+  "doy": 108,
+  "slc_off": false,
+  "excluded": "cloud cover 37.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19960202_02_T1",
+  "date": "1996-02-02",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1995,
+  "doy": 124,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19960218_02_T1",
+  "date": "1996-02-18",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1995,
+  "doy": 140,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19960305_02_T1",
+  "date": "1996-03-05",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1995,
+  "doy": 156,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19961015_02_T1",
+  "date": "1996-10-15",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 1996,
+  "doy": 14,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19961031_02_T1",
+  "date": "1996-10-31",
+  "platform": "landsat-5",
+  "cloud": 75.0,
+  "season": 1996,
+  "doy": 30,
+  "slc_off": false,
+  "excluded": "cloud cover 75.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19961202_02_T1",
+  "date": "1996-12-02",
+  "platform": "landsat-5",
+  "cloud": 33.0,
+  "season": 1996,
+  "doy": 62,
+  "slc_off": false,
+  "excluded": "cloud cover 33.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19970103_02_T1",
+  "date": "1997-01-03",
+  "platform": "landsat-5",
+  "cloud": 39.0,
+  "season": 1996,
+  "doy": 94,
+  "slc_off": false,
+  "excluded": "cloud cover 39.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19970119_02_T1",
+  "date": "1997-01-19",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1996,
+  "doy": 110,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19970204_02_T2",
+  "date": "1997-02-04",
+  "platform": "landsat-5",
+  "cloud": 100.0,
+  "season": 1996,
+  "doy": 126,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19970220_02_T2",
+  "date": "1997-02-20",
+  "platform": "landsat-5",
+  "cloud": 100.0,
+  "season": 1996,
+  "doy": 142,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19970324_02_T1",
+  "date": "1997-03-24",
+  "platform": "landsat-5",
+  "cloud": 11.0,
+  "season": 1996,
+  "doy": 174,
+  "slc_off": false,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19971002_02_T1",
+  "date": "1997-10-02",
+  "platform": "landsat-5",
+  "cloud": 32.0,
+  "season": 1997,
+  "doy": 1,
+  "slc_off": false,
+  "excluded": "cloud cover 32.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19971018_02_T1",
+  "date": "1997-10-18",
+  "platform": "landsat-5",
+  "cloud": 5.0,
+  "season": 1997,
+  "doy": 17,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19971103_02_T1",
+  "date": "1997-11-03",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1997,
+  "doy": 33,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19980106_02_T1",
+  "date": "1998-01-06",
+  "platform": "landsat-5",
+  "cloud": 62.0,
+  "season": 1997,
+  "doy": 97,
+  "slc_off": false,
+  "excluded": "cloud cover 62.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19980122_02_T1",
+  "date": "1998-01-22",
+  "platform": "landsat-5",
+  "cloud": 46.0,
+  "season": 1997,
+  "doy": 113,
+  "slc_off": false,
+  "excluded": "cloud cover 46.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19980207_02_T1",
+  "date": "1998-02-07",
+  "platform": "landsat-5",
+  "cloud": 73.0,
+  "season": 1997,
+  "doy": 129,
+  "slc_off": false,
+  "excluded": "cloud cover 73.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19980223_02_T1",
+  "date": "1998-02-23",
+  "platform": "landsat-5",
+  "cloud": 78.0,
+  "season": 1997,
+  "doy": 145,
+  "slc_off": false,
+  "excluded": "cloud cover 78.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19980311_02_T1",
+  "date": "1998-03-11",
+  "platform": "landsat-5",
+  "cloud": 61.0,
+  "season": 1997,
+  "doy": 161,
+  "slc_off": false,
+  "excluded": "cloud cover 61.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19980327_02_T1",
+  "date": "1998-03-27",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 1997,
+  "doy": 177,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19981005_02_T1",
+  "date": "1998-10-05",
+  "platform": "landsat-5",
+  "cloud": 10.0,
+  "season": 1998,
+  "doy": 4,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19981021_02_T1",
+  "date": "1998-10-21",
+  "platform": "landsat-5",
+  "cloud": 80.0,
+  "season": 1998,
+  "doy": 20,
+  "slc_off": false,
+  "excluded": "cloud cover 80.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19981208_02_T1",
+  "date": "1998-12-08",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1998,
+  "doy": 68,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19981224_02_T1",
+  "date": "1998-12-24",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1998,
+  "doy": 84,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19990109_02_T1",
+  "date": "1999-01-09",
+  "platform": "landsat-5",
+  "cloud": 6.0,
+  "season": 1998,
+  "doy": 100,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19990125_02_T1",
+  "date": "1999-01-25",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1998,
+  "doy": 116,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19990226_02_T1",
+  "date": "1999-02-26",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1998,
+  "doy": 148,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19990314_02_T1",
+  "date": "1999-03-14",
+  "platform": "landsat-5",
+  "cloud": 12.0,
+  "season": 1998,
+  "doy": 164,
+  "slc_off": false,
+  "excluded": "cloud cover 12.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19990330_02_T1",
+  "date": "1999-03-30",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1998,
+  "doy": 180,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19991008_02_T1",
+  "date": "1999-10-08",
+  "platform": "landsat-5",
+  "cloud": 97.0,
+  "season": 1999,
+  "doy": 7,
+  "slc_off": false,
+  "excluded": "cloud cover 97.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19991024_02_T1",
+  "date": "1999-10-24",
+  "platform": "landsat-5",
+  "cloud": 14.0,
+  "season": 1999,
+  "doy": 23,
+  "slc_off": false,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_19991101_02_T1",
+  "date": "1999-11-01",
+  "platform": "landsat-7",
+  "cloud": 62.0,
+  "season": 1999,
+  "doy": 31,
+  "slc_off": false,
+  "excluded": "cloud cover 62.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_19991109_02_T1",
+  "date": "1999-11-09",
+  "platform": "landsat-5",
+  "cloud": 31.0,
+  "season": 1999,
+  "doy": 39,
+  "slc_off": false,
+  "excluded": "cloud cover 31.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_19991117_02_T1",
+  "date": "1999-11-17",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 1999,
+  "doy": 47,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19991125_02_T1",
+  "date": "1999-11-25",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 1999,
+  "doy": 55,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19991211_02_T1",
+  "date": "1999-12-11",
+  "platform": "landsat-5",
+  "cloud": 89.0,
+  "season": 1999,
+  "doy": 71,
+  "slc_off": false,
+  "excluded": "cloud cover 89.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_19991219_02_T1",
+  "date": "1999-12-19",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 1999,
+  "doy": 79,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_19991227_02_T1",
+  "date": "1999-12-27",
+  "platform": "landsat-5",
+  "cloud": 18.0,
+  "season": 1999,
+  "doy": 87,
+  "slc_off": false,
+  "excluded": "cloud cover 18.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20000112_02_T1",
+  "date": "2000-01-12",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1999,
+  "doy": 103,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20000128_02_T1",
+  "date": "2000-01-28",
+  "platform": "landsat-5",
+  "cloud": 57.0,
+  "season": 1999,
+  "doy": 119,
+  "slc_off": false,
+  "excluded": "cloud cover 57.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20000205_02_T1",
+  "date": "2000-02-05",
+  "platform": "landsat-7",
+  "cloud": 84.0,
+  "season": 1999,
+  "doy": 127,
+  "slc_off": false,
+  "excluded": "cloud cover 84.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20000213_02_T1",
+  "date": "2000-02-13",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 1999,
+  "doy": 135,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20000221_02_T2",
+  "date": "2000-02-21",
+  "platform": "landsat-7",
+  "cloud": 98.0,
+  "season": 1999,
+  "doy": 143,
+  "slc_off": false,
+  "excluded": "cloud cover 98.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20000229_02_T1",
+  "date": "2000-02-29",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 1999,
+  "doy": 151,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20000308_02_T2",
+  "date": "2000-03-08",
+  "platform": "landsat-7",
+  "cloud": 97.0,
+  "season": 1999,
+  "doy": 159,
+  "slc_off": false,
+  "excluded": "cloud cover 97.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20000316_02_T1",
+  "date": "2000-03-16",
+  "platform": "landsat-5",
+  "cloud": 12.0,
+  "season": 1999,
+  "doy": 167,
+  "slc_off": false,
+  "excluded": "cloud cover 12.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20000324_02_T1",
+  "date": "2000-03-24",
+  "platform": "landsat-7",
+  "cloud": 7.0,
+  "season": 1999,
+  "doy": 175,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20001010_02_T1",
+  "date": "2000-10-10",
+  "platform": "landsat-5",
+  "cloud": 25.0,
+  "season": 2000,
+  "doy": 9,
+  "slc_off": false,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20001018_02_T1",
+  "date": "2000-10-18",
+  "platform": "landsat-7",
+  "cloud": 11.0,
+  "season": 2000,
+  "doy": 17,
+  "slc_off": false,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20001026_02_T1",
+  "date": "2000-10-26",
+  "platform": "landsat-5",
+  "cloud": 48.0,
+  "season": 2000,
+  "doy": 25,
+  "slc_off": false,
+  "excluded": "cloud cover 48.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20001111_02_T1",
+  "date": "2000-11-11",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2000,
+  "doy": 41,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20001119_02_T1",
+  "date": "2000-11-19",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2000,
+  "doy": 49,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20001127_02_T1",
+  "date": "2000-11-27",
+  "platform": "landsat-5",
+  "cloud": 16.0,
+  "season": 2000,
+  "doy": 57,
+  "slc_off": false,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20001213_02_T1",
+  "date": "2000-12-13",
+  "platform": "landsat-5",
+  "cloud": 5.0,
+  "season": 2000,
+  "doy": 73,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20001221_02_T1",
+  "date": "2000-12-21",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2000,
+  "doy": 81,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20001229_02_T1",
+  "date": "2000-12-29",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2000,
+  "doy": 89,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20010114_02_T1",
+  "date": "2001-01-14",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 2000,
+  "doy": 105,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20010130_02_T1",
+  "date": "2001-01-30",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2000,
+  "doy": 121,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20010207_02_T1",
+  "date": "2001-02-07",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2000,
+  "doy": 129,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20010303_02_T1",
+  "date": "2001-03-03",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2000,
+  "doy": 153,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20010319_02_T1",
+  "date": "2001-03-19",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2000,
+  "doy": 169,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20010327_02_T1",
+  "date": "2001-03-27",
+  "platform": "landsat-7",
+  "cloud": 49.0,
+  "season": 2000,
+  "doy": 177,
+  "slc_off": false,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20011021_02_T1",
+  "date": "2001-10-21",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2001,
+  "doy": 20,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20011208_02_T1",
+  "date": "2001-12-08",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2001,
+  "doy": 68,
+  "slc_off": false,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20020109_02_T1",
+  "date": "2002-01-09",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2001,
+  "doy": 100,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20020226_02_T1",
+  "date": "2002-02-26",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2001,
+  "doy": 148,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20020330_02_T1",
+  "date": "2002-03-30",
+  "platform": "landsat-7",
+  "cloud": 27.0,
+  "season": 2001,
+  "doy": 180,
+  "slc_off": false,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20021008_02_T1",
+  "date": "2002-10-08",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2002,
+  "doy": 7,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20021024_02_T1",
+  "date": "2002-10-24",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2002,
+  "doy": 23,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20021109_02_T1",
+  "date": "2002-11-09",
+  "platform": "landsat-7",
+  "cloud": 16.0,
+  "season": 2002,
+  "doy": 39,
+  "slc_off": false,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20021211_02_T1",
+  "date": "2002-12-11",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2002,
+  "doy": 71,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20021227_02_T1",
+  "date": "2002-12-27",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2002,
+  "doy": 87,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20030128_02_T1",
+  "date": "2003-01-28",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2002,
+  "doy": 119,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20030301_02_T1",
+  "date": "2003-03-01",
+  "platform": "landsat-7",
+  "cloud": 16.0,
+  "season": 2002,
+  "doy": 151,
+  "slc_off": false,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20030317_02_T1",
+  "date": "2003-03-17",
+  "platform": "landsat-7",
+  "cloud": 30.0,
+  "season": 2002,
+  "doy": 167,
+  "slc_off": false,
+  "excluded": "cloud cover 30.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20031027_02_T1",
+  "date": "2003-10-27",
+  "platform": "landsat-7",
+  "cloud": 64.0,
+  "season": 2003,
+  "doy": 26,
+  "slc_off": true,
+  "excluded": "cloud cover 64.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20031112_02_T1",
+  "date": "2003-11-12",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2003,
+  "doy": 42,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20031120_02_T1",
+  "date": "2003-11-20",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2003,
+  "doy": 50,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20031128_02_T1",
+  "date": "2003-11-28",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2003,
+  "doy": 58,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20031206_02_T1",
+  "date": "2003-12-06",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 2003,
+  "doy": 66,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20031214_02_T1",
+  "date": "2003-12-14",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2003,
+  "doy": 74,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20031230_02_T1",
+  "date": "2003-12-30",
+  "platform": "landsat-7",
+  "cloud": 23.0,
+  "season": 2003,
+  "doy": 90,
+  "slc_off": true,
+  "excluded": "cloud cover 23.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20040115_02_T1",
+  "date": "2004-01-15",
+  "platform": "landsat-7",
+  "cloud": 7.0,
+  "season": 2003,
+  "doy": 106,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20040208_02_T1",
+  "date": "2004-02-08",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2003,
+  "doy": 130,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20040216_02_T1",
+  "date": "2004-02-16",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2003,
+  "doy": 138,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20040224_02_T1",
+  "date": "2004-02-24",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 2003,
+  "doy": 146,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20040303_02_T1",
+  "date": "2004-03-03",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2003,
+  "doy": 154,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20040319_02_T1",
+  "date": "2004-03-19",
+  "platform": "landsat-7",
+  "cloud": 28.0,
+  "season": 2003,
+  "doy": 170,
+  "slc_off": true,
+  "excluded": "cloud cover 28.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20040327_02_T1",
+  "date": "2004-03-27",
+  "platform": "landsat-5",
+  "cloud": 43.0,
+  "season": 2003,
+  "doy": 178,
+  "slc_off": false,
+  "excluded": "cloud cover 43.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20041005_02_T2",
+  "date": "2004-10-05",
+  "platform": "landsat-5",
+  "cloud": 100.0,
+  "season": 2004,
+  "doy": 4,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20041013_02_T1",
+  "date": "2004-10-13",
+  "platform": "landsat-7",
+  "cloud": 13.0,
+  "season": 2004,
+  "doy": 12,
+  "slc_off": true,
+  "excluded": "cloud cover 13.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20041021_02_T1",
+  "date": "2004-10-21",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2004,
+  "doy": 20,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20041029_02_T1",
+  "date": "2004-10-29",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2004,
+  "doy": 28,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20041106_02_T1",
+  "date": "2004-11-06",
+  "platform": "landsat-5",
+  "cloud": 7.0,
+  "season": 2004,
+  "doy": 36,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20041114_02_T1",
+  "date": "2004-11-14",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2004,
+  "doy": 44,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20041122_02_T1",
+  "date": "2004-11-22",
+  "platform": "landsat-5",
+  "cloud": 8.0,
+  "season": 2004,
+  "doy": 52,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20041130_02_T1",
+  "date": "2004-11-30",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2004,
+  "doy": 60,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20041208_02_T1",
+  "date": "2004-12-08",
+  "platform": "landsat-5",
+  "cloud": 41.0,
+  "season": 2004,
+  "doy": 68,
+  "slc_off": false,
+  "excluded": "cloud cover 41.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20041216_02_T1",
+  "date": "2004-12-16",
+  "platform": "landsat-7",
+  "cloud": 45.0,
+  "season": 2004,
+  "doy": 76,
+  "slc_off": true,
+  "excluded": "cloud cover 45.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20041224_02_T1",
+  "date": "2004-12-24",
+  "platform": "landsat-5",
+  "cloud": 26.0,
+  "season": 2004,
+  "doy": 84,
+  "slc_off": false,
+  "excluded": "cloud cover 26.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20050101_02_T1",
+  "date": "2005-01-01",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2004,
+  "doy": 92,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20050117_02_T1",
+  "date": "2005-01-17",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2004,
+  "doy": 108,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20050202_02_T1",
+  "date": "2005-02-02",
+  "platform": "landsat-7",
+  "cloud": 24.0,
+  "season": 2004,
+  "doy": 124,
+  "slc_off": true,
+  "excluded": "cloud cover 24.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20050210_02_T1",
+  "date": "2005-02-10",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2004,
+  "doy": 132,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20050218_02_T1",
+  "date": "2005-02-18",
+  "platform": "landsat-7",
+  "cloud": 68.0,
+  "season": 2004,
+  "doy": 140,
+  "slc_off": true,
+  "excluded": "cloud cover 68.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20050226_02_T1",
+  "date": "2005-02-26",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 2004,
+  "doy": 148,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20050314_02_T1",
+  "date": "2005-03-14",
+  "platform": "landsat-5",
+  "cloud": 30.0,
+  "season": 2004,
+  "doy": 164,
+  "slc_off": false,
+  "excluded": "cloud cover 30.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20050330_02_T1",
+  "date": "2005-03-30",
+  "platform": "landsat-5",
+  "cloud": 42.0,
+  "season": 2004,
+  "doy": 180,
+  "slc_off": false,
+  "excluded": "cloud cover 42.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20051008_02_T1",
+  "date": "2005-10-08",
+  "platform": "landsat-5",
+  "cloud": 9.0,
+  "season": 2005,
+  "doy": 7,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20051016_02_T1",
+  "date": "2005-10-16",
+  "platform": "landsat-7",
+  "cloud": 47.0,
+  "season": 2005,
+  "doy": 15,
+  "slc_off": true,
+  "excluded": "cloud cover 47.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20051024_02_T1",
+  "date": "2005-10-24",
+  "platform": "landsat-5",
+  "cloud": 73.0,
+  "season": 2005,
+  "doy": 23,
+  "slc_off": false,
+  "excluded": "cloud cover 73.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20051117_02_T1",
+  "date": "2005-11-17",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2005,
+  "doy": 47,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20051125_02_T1",
+  "date": "2005-11-25",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2005,
+  "doy": 55,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20060120_02_T1",
+  "date": "2006-01-20",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2005,
+  "doy": 111,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20060128_02_T1",
+  "date": "2006-01-28",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2005,
+  "doy": 119,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20060205_02_T1",
+  "date": "2006-02-05",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2005,
+  "doy": 127,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20060213_02_T1",
+  "date": "2006-02-13",
+  "platform": "landsat-5",
+  "cloud": 5.0,
+  "season": 2005,
+  "doy": 135,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20060221_02_T1",
+  "date": "2006-02-21",
+  "platform": "landsat-7",
+  "cloud": 50.0,
+  "season": 2005,
+  "doy": 143,
+  "slc_off": true,
+  "excluded": "cloud cover 50.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20060301_02_T1",
+  "date": "2006-03-01",
+  "platform": "landsat-5",
+  "cloud": 15.0,
+  "season": 2005,
+  "doy": 151,
+  "slc_off": false,
+  "excluded": "cloud cover 15.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20060309_02_T1",
+  "date": "2006-03-09",
+  "platform": "landsat-7",
+  "cloud": 9.0,
+  "season": 2005,
+  "doy": 159,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20060325_02_T1",
+  "date": "2006-03-25",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2005,
+  "doy": 175,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20061003_02_T1",
+  "date": "2006-10-03",
+  "platform": "landsat-7",
+  "cloud": 25.0,
+  "season": 2006,
+  "doy": 2,
+  "slc_off": true,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20061011_02_T1",
+  "date": "2006-10-11",
+  "platform": "landsat-5",
+  "cloud": 20.0,
+  "season": 2006,
+  "doy": 10,
+  "slc_off": false,
+  "excluded": "cloud cover 20.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20061027_02_T1",
+  "date": "2006-10-27",
+  "platform": "landsat-5",
+  "cloud": 6.0,
+  "season": 2006,
+  "doy": 26,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20061104_02_T1",
+  "date": "2006-11-04",
+  "platform": "landsat-7",
+  "cloud": 5.0,
+  "season": 2006,
+  "doy": 34,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20061112_02_T2",
+  "date": "2006-11-12",
+  "platform": "landsat-5",
+  "cloud": 18.0,
+  "season": 2006,
+  "doy": 42,
+  "slc_off": false,
+  "excluded": "cloud cover 18.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20061120_02_T1",
+  "date": "2006-11-20",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2006,
+  "doy": 50,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20061128_02_T1",
+  "date": "2006-11-28",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2006,
+  "doy": 58,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20061206_02_T1",
+  "date": "2006-12-06",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2006,
+  "doy": 66,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20061214_02_T1",
+  "date": "2006-12-14",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2006,
+  "doy": 74,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20061222_02_T1",
+  "date": "2006-12-22",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2006,
+  "doy": 82,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20061230_02_T1",
+  "date": "2006-12-30",
+  "platform": "landsat-5",
+  "cloud": 16.0,
+  "season": 2006,
+  "doy": 90,
+  "slc_off": false,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20070107_02_T1",
+  "date": "2007-01-07",
+  "platform": "landsat-7",
+  "cloud": 53.0,
+  "season": 2006,
+  "doy": 98,
+  "slc_off": true,
+  "excluded": "cloud cover 53.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20070115_02_T1",
+  "date": "2007-01-15",
+  "platform": "landsat-5",
+  "cloud": 13.0,
+  "season": 2006,
+  "doy": 106,
+  "slc_off": false,
+  "excluded": "cloud cover 13.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20070123_02_T1",
+  "date": "2007-01-23",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2006,
+  "doy": 114,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20070131_02_T1",
+  "date": "2007-01-31",
+  "platform": "landsat-5",
+  "cloud": 17.0,
+  "season": 2006,
+  "doy": 122,
+  "slc_off": false,
+  "excluded": "cloud cover 17.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20070216_02_T1",
+  "date": "2007-02-16",
+  "platform": "landsat-5",
+  "cloud": 10.0,
+  "season": 2006,
+  "doy": 138,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20070224_02_T1",
+  "date": "2007-02-24",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2006,
+  "doy": 146,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20070304_02_T1",
+  "date": "2007-03-04",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2006,
+  "doy": 154,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20070312_02_T1",
+  "date": "2007-03-12",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2006,
+  "doy": 162,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20070320_02_T1",
+  "date": "2007-03-20",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2006,
+  "doy": 170,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20070328_02_T1",
+  "date": "2007-03-28",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2006,
+  "doy": 178,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20071006_02_T1",
+  "date": "2007-10-06",
+  "platform": "landsat-7",
+  "cloud": 15.0,
+  "season": 2007,
+  "doy": 5,
+  "slc_off": true,
+  "excluded": "cloud cover 15.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20071022_02_T1",
+  "date": "2007-10-22",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2007,
+  "doy": 21,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20071107_02_T1",
+  "date": "2007-11-07",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2007,
+  "doy": 37,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20071123_02_T1",
+  "date": "2007-11-23",
+  "platform": "landsat-7",
+  "cloud": 5.0,
+  "season": 2007,
+  "doy": 53,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20071209_02_T1",
+  "date": "2007-12-09",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2007,
+  "doy": 69,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20071225_02_T1",
+  "date": "2007-12-25",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2007,
+  "doy": 85,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20080110_02_T1",
+  "date": "2008-01-10",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2007,
+  "doy": 101,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20080211_02_T1",
+  "date": "2008-02-11",
+  "platform": "landsat-7",
+  "cloud": 16.0,
+  "season": 2007,
+  "doy": 133,
+  "slc_off": true,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20080219_02_T1",
+  "date": "2008-02-19",
+  "platform": "landsat-5",
+  "cloud": 63.0,
+  "season": 2007,
+  "doy": 141,
+  "slc_off": false,
+  "excluded": "cloud cover 63.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20080227_02_T1",
+  "date": "2008-02-27",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2007,
+  "doy": 149,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20080306_02_T1",
+  "date": "2008-03-06",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2007,
+  "doy": 157,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20080314_02_T1",
+  "date": "2008-03-14",
+  "platform": "landsat-7",
+  "cloud": 73.0,
+  "season": 2007,
+  "doy": 165,
+  "slc_off": true,
+  "excluded": "cloud cover 73.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20080322_02_T1",
+  "date": "2008-03-22",
+  "platform": "landsat-5",
+  "cloud": 33.0,
+  "season": 2007,
+  "doy": 173,
+  "slc_off": false,
+  "excluded": "cloud cover 33.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20080330_02_T1",
+  "date": "2008-03-30",
+  "platform": "landsat-7",
+  "cloud": 25.0,
+  "season": 2007,
+  "doy": 181,
+  "slc_off": true,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20081016_02_T1",
+  "date": "2008-10-16",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 2008,
+  "doy": 15,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20081024_02_T2",
+  "date": "2008-10-24",
+  "platform": "landsat-7",
+  "cloud": 100.0,
+  "season": 2008,
+  "doy": 23,
+  "slc_off": true,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20081101_02_T1",
+  "date": "2008-11-01",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2008,
+  "doy": 31,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20081109_02_T1",
+  "date": "2008-11-09",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2008,
+  "doy": 39,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20081117_02_T1",
+  "date": "2008-11-17",
+  "platform": "landsat-5",
+  "cloud": 4.0,
+  "season": 2008,
+  "doy": 47,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20081125_02_T1",
+  "date": "2008-11-25",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2008,
+  "doy": 55,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20081203_02_T1",
+  "date": "2008-12-03",
+  "platform": "landsat-5",
+  "cloud": 23.0,
+  "season": 2008,
+  "doy": 63,
+  "slc_off": false,
+  "excluded": "cloud cover 23.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20081211_02_T1",
+  "date": "2008-12-11",
+  "platform": "landsat-7",
+  "cloud": 7.0,
+  "season": 2008,
+  "doy": 71,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20081219_02_T1",
+  "date": "2008-12-19",
+  "platform": "landsat-5",
+  "cloud": 10.0,
+  "season": 2008,
+  "doy": 79,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20081227_02_T1",
+  "date": "2008-12-27",
+  "platform": "landsat-7",
+  "cloud": 13.0,
+  "season": 2008,
+  "doy": 87,
+  "slc_off": true,
+  "excluded": "cloud cover 13.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20090104_02_T1",
+  "date": "2009-01-04",
+  "platform": "landsat-5",
+  "cloud": 23.0,
+  "season": 2008,
+  "doy": 95,
+  "slc_off": false,
+  "excluded": "cloud cover 23.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20090112_02_T1",
+  "date": "2009-01-12",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2008,
+  "doy": 103,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20090120_02_T1",
+  "date": "2009-01-20",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 2008,
+  "doy": 111,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20090128_02_T1",
+  "date": "2009-01-28",
+  "platform": "landsat-7",
+  "cloud": 25.0,
+  "season": 2008,
+  "doy": 119,
+  "slc_off": true,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20090205_02_T1",
+  "date": "2009-02-05",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2008,
+  "doy": 127,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20090213_02_T1",
+  "date": "2009-02-13",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2008,
+  "doy": 135,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20090221_02_T2",
+  "date": "2009-02-21",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2008,
+  "doy": 143,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20090301_02_T1",
+  "date": "2009-03-01",
+  "platform": "landsat-7",
+  "cloud": 32.0,
+  "season": 2008,
+  "doy": 151,
+  "slc_off": true,
+  "excluded": "cloud cover 32.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20090309_02_T1",
+  "date": "2009-03-09",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2008,
+  "doy": 159,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20090317_02_T1",
+  "date": "2009-03-17",
+  "platform": "landsat-7",
+  "cloud": 25.0,
+  "season": 2008,
+  "doy": 167,
+  "slc_off": true,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20090325_02_T1",
+  "date": "2009-03-25",
+  "platform": "landsat-5",
+  "cloud": 5.0,
+  "season": 2008,
+  "doy": 175,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20091003_02_T2",
+  "date": "2009-10-03",
+  "platform": "landsat-5",
+  "cloud": 92.0,
+  "season": 2009,
+  "doy": 2,
+  "slc_off": false,
+  "excluded": "cloud cover 92.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20091011_02_T1",
+  "date": "2009-10-11",
+  "platform": "landsat-7",
+  "cloud": 22.0,
+  "season": 2009,
+  "doy": 10,
+  "slc_off": true,
+  "excluded": "cloud cover 22.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20091019_02_T1",
+  "date": "2009-10-19",
+  "platform": "landsat-5",
+  "cloud": 20.0,
+  "season": 2009,
+  "doy": 18,
+  "slc_off": false,
+  "excluded": "cloud cover 20.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20091027_02_T1",
+  "date": "2009-10-27",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2009,
+  "doy": 26,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20091104_02_T1",
+  "date": "2009-11-04",
+  "platform": "landsat-5",
+  "cloud": 29.0,
+  "season": 2009,
+  "doy": 34,
+  "slc_off": false,
+  "excluded": "cloud cover 29.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20091120_02_T1",
+  "date": "2009-11-20",
+  "platform": "landsat-5",
+  "cloud": 6.0,
+  "season": 2009,
+  "doy": 50,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20091128_02_T1",
+  "date": "2009-11-28",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2009,
+  "doy": 58,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20091206_02_T1",
+  "date": "2009-12-06",
+  "platform": "landsat-5",
+  "cloud": 19.0,
+  "season": 2009,
+  "doy": 66,
+  "slc_off": false,
+  "excluded": "cloud cover 19.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20091214_02_T1",
+  "date": "2009-12-14",
+  "platform": "landsat-7",
+  "cloud": 19.0,
+  "season": 2009,
+  "doy": 74,
+  "slc_off": true,
+  "excluded": "cloud cover 19.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20091230_02_T1",
+  "date": "2009-12-30",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2009,
+  "doy": 90,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20100115_02_T1",
+  "date": "2010-01-15",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2009,
+  "doy": 106,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20100123_02_T1",
+  "date": "2010-01-23",
+  "platform": "landsat-5",
+  "cloud": 6.0,
+  "season": 2009,
+  "doy": 114,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20100131_02_T1",
+  "date": "2010-01-31",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2009,
+  "doy": 122,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20100208_02_T1",
+  "date": "2010-02-08",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2009,
+  "doy": 130,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20100216_02_T1",
+  "date": "2010-02-16",
+  "platform": "landsat-7",
+  "cloud": 38.0,
+  "season": 2009,
+  "doy": 138,
+  "slc_off": true,
+  "excluded": "cloud cover 38.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20100224_02_T1",
+  "date": "2010-02-24",
+  "platform": "landsat-5",
+  "cloud": 26.0,
+  "season": 2009,
+  "doy": 146,
+  "slc_off": false,
+  "excluded": "cloud cover 26.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20100304_02_T1",
+  "date": "2010-03-04",
+  "platform": "landsat-7",
+  "cloud": 46.0,
+  "season": 2009,
+  "doy": 154,
+  "slc_off": true,
+  "excluded": "cloud cover 46.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20100320_02_T1",
+  "date": "2010-03-20",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2009,
+  "doy": 170,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20101014_02_T1",
+  "date": "2010-10-14",
+  "platform": "landsat-7",
+  "cloud": 59.0,
+  "season": 2010,
+  "doy": 13,
+  "slc_off": true,
+  "excluded": "cloud cover 59.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20101022_02_T1",
+  "date": "2010-10-22",
+  "platform": "landsat-5",
+  "cloud": 92.0,
+  "season": 2010,
+  "doy": 21,
+  "slc_off": false,
+  "excluded": "cloud cover 92.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20101030_02_T1",
+  "date": "2010-10-30",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2010,
+  "doy": 29,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20101115_02_T1",
+  "date": "2010-11-15",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2010,
+  "doy": 45,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20101123_02_T1",
+  "date": "2010-11-23",
+  "platform": "landsat-5",
+  "cloud": 1.0,
+  "season": 2010,
+  "doy": 53,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20101201_02_T1",
+  "date": "2010-12-01",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2010,
+  "doy": 61,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20101217_02_T1",
+  "date": "2010-12-17",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 77,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20101225_02_T1",
+  "date": "2010-12-25",
+  "platform": "landsat-5",
+  "cloud": 3.0,
+  "season": 2010,
+  "doy": 85,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20110102_02_T1",
+  "date": "2011-01-02",
+  "platform": "landsat-7",
+  "cloud": 17.0,
+  "season": 2010,
+  "doy": 93,
+  "slc_off": true,
+  "excluded": "cloud cover 17.0% over the 10% limit"
+ },
+ {
+  "id": "LT05_L2SP_136043_20110110_02_T1",
+  "date": "2011-01-10",
+  "platform": "landsat-5",
+  "cloud": 25.0,
+  "season": 2010,
+  "doy": 101,
+  "slc_off": false,
+  "excluded": "cloud cover 25.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20110118_02_T1",
+  "date": "2011-01-18",
+  "platform": "landsat-7",
+  "cloud": 5.0,
+  "season": 2010,
+  "doy": 109,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20110126_02_T1",
+  "date": "2011-01-26",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 117,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20110203_02_T1",
+  "date": "2011-02-03",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 125,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20110211_02_T1",
+  "date": "2011-02-11",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 133,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20110219_02_T1",
+  "date": "2011-02-19",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2010,
+  "doy": 141,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20110227_02_T1",
+  "date": "2011-02-27",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 149,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20110307_02_T1",
+  "date": "2011-03-07",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2010,
+  "doy": 157,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20110323_02_T1",
+  "date": "2011-03-23",
+  "platform": "landsat-7",
+  "cloud": 40.0,
+  "season": 2010,
+  "doy": 173,
+  "slc_off": true,
+  "excluded": "cloud cover 40.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20111001_02_T1",
+  "date": "2011-10-01",
+  "platform": "landsat-7",
+  "cloud": 30.0,
+  "season": 2011,
+  "doy": 0,
+  "slc_off": true,
+  "excluded": "cloud cover 30.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20111017_02_T1",
+  "date": "2011-10-17",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2011,
+  "doy": 16,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20111025_02_T1",
+  "date": "2011-10-25",
+  "platform": "landsat-5",
+  "cloud": 2.0,
+  "season": 2011,
+  "doy": 24,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20111102_02_T1",
+  "date": "2011-11-02",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2011,
+  "doy": 32,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LT05_L2SP_136043_20111110_02_T1",
+  "date": "2011-11-10",
+  "platform": "landsat-5",
+  "cloud": 0.0,
+  "season": 2011,
+  "doy": 40,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20111118_02_T1",
+  "date": "2011-11-18",
+  "platform": "landsat-7",
+  "cloud": 11.0,
+  "season": 2011,
+  "doy": 48,
+  "slc_off": true,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20111204_02_T1",
+  "date": "2011-12-04",
+  "platform": "landsat-7",
+  "cloud": 75.0,
+  "season": 2011,
+  "doy": 64,
+  "slc_off": true,
+  "excluded": "cloud cover 75.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20111220_02_T1",
+  "date": "2011-12-20",
+  "platform": "landsat-7",
+  "cloud": 34.0,
+  "season": 2011,
+  "doy": 80,
+  "slc_off": true,
+  "excluded": "cloud cover 34.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20120105_02_T1",
+  "date": "2012-01-05",
+  "platform": "landsat-7",
+  "cloud": 29.0,
+  "season": 2011,
+  "doy": 96,
+  "slc_off": true,
+  "excluded": "cloud cover 29.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20120121_02_T1",
+  "date": "2012-01-21",
+  "platform": "landsat-7",
+  "cloud": 34.0,
+  "season": 2011,
+  "doy": 112,
+  "slc_off": true,
+  "excluded": "cloud cover 34.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20120206_02_T1",
+  "date": "2012-02-06",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2011,
+  "doy": 128,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20120222_02_T1",
+  "date": "2012-02-22",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2011,
+  "doy": 144,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20120309_02_T1",
+  "date": "2012-03-09",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2011,
+  "doy": 160,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20120325_02_T1",
+  "date": "2012-03-25",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2011,
+  "doy": 176,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20121019_02_T1",
+  "date": "2012-10-19",
+  "platform": "landsat-7",
+  "cloud": 18.0,
+  "season": 2012,
+  "doy": 18,
+  "slc_off": true,
+  "excluded": "cloud cover 18.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20121104_02_T2",
+  "date": "2012-11-04",
+  "platform": "landsat-7",
+  "cloud": 99.0,
+  "season": 2012,
+  "doy": 34,
+  "slc_off": true,
+  "excluded": "cloud cover 99.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20121120_02_T1",
+  "date": "2012-11-20",
+  "platform": "landsat-7",
+  "cloud": 44.0,
+  "season": 2012,
+  "doy": 50,
+  "slc_off": true,
+  "excluded": "cloud cover 44.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20121206_02_T1",
+  "date": "2012-12-06",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2012,
+  "doy": 66,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20121222_02_T1",
+  "date": "2012-12-22",
+  "platform": "landsat-7",
+  "cloud": 58.0,
+  "season": 2012,
+  "doy": 82,
+  "slc_off": true,
+  "excluded": "cloud cover 58.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20130107_02_T1",
+  "date": "2013-01-07",
+  "platform": "landsat-7",
+  "cloud": 50.0,
+  "season": 2012,
+  "doy": 98,
+  "slc_off": true,
+  "excluded": "cloud cover 50.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20130123_02_T1",
+  "date": "2013-01-23",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2012,
+  "doy": 114,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20130208_02_T1",
+  "date": "2013-02-08",
+  "platform": "landsat-7",
+  "cloud": 47.0,
+  "season": 2012,
+  "doy": 130,
+  "slc_off": true,
+  "excluded": "cloud cover 47.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20130224_02_T1",
+  "date": "2013-02-24",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2012,
+  "doy": 146,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20130312_02_T1",
+  "date": "2013-03-12",
+  "platform": "landsat-7",
+  "cloud": 48.0,
+  "season": 2012,
+  "doy": 162,
+  "slc_off": true,
+  "excluded": "cloud cover 48.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20130328_02_T1",
+  "date": "2013-03-28",
+  "platform": "landsat-7",
+  "cloud": 33.0,
+  "season": 2012,
+  "doy": 178,
+  "slc_off": true,
+  "excluded": "cloud cover 33.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20131014_02_T1",
+  "date": "2013-10-14",
+  "platform": "landsat-8",
+  "cloud": 66.69,
+  "season": 2013,
+  "doy": 13,
+  "slc_off": false,
+  "excluded": "cloud cover 66.7% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20131030_02_T1",
+  "date": "2013-10-30",
+  "platform": "landsat-8",
+  "cloud": 9.83,
+  "season": 2013,
+  "doy": 29,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20131107_02_T1",
+  "date": "2013-11-07",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2013,
+  "doy": 37,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20131115_02_T1",
+  "date": "2013-11-15",
+  "platform": "landsat-8",
+  "cloud": 0.75,
+  "season": 2013,
+  "doy": 45,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20131123_02_T1",
+  "date": "2013-11-23",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2013,
+  "doy": 53,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20131201_02_T1",
+  "date": "2013-12-01",
+  "platform": "landsat-8",
+  "cloud": 4.59,
+  "season": 2013,
+  "doy": 61,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20131209_02_T1",
+  "date": "2013-12-09",
+  "platform": "landsat-7",
+  "cloud": 61.0,
+  "season": 2013,
+  "doy": 69,
+  "slc_off": true,
+  "excluded": "cloud cover 61.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20131217_02_T1",
+  "date": "2013-12-17",
+  "platform": "landsat-8",
+  "cloud": 0.0,
+  "season": 2013,
+  "doy": 77,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20131225_02_T1",
+  "date": "2013-12-25",
+  "platform": "landsat-7",
+  "cloud": 28.0,
+  "season": 2013,
+  "doy": 85,
+  "slc_off": true,
+  "excluded": "cloud cover 28.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20140102_02_T1",
+  "date": "2014-01-02",
+  "platform": "landsat-8",
+  "cloud": 0.85,
+  "season": 2013,
+  "doy": 93,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20140110_02_T1",
+  "date": "2014-01-10",
+  "platform": "landsat-7",
+  "cloud": 30.0,
+  "season": 2013,
+  "doy": 101,
+  "slc_off": true,
+  "excluded": "cloud cover 30.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20140118_02_T1",
+  "date": "2014-01-18",
+  "platform": "landsat-8",
+  "cloud": 5.14,
+  "season": 2013,
+  "doy": 109,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20140126_02_T1",
+  "date": "2014-01-26",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2013,
+  "doy": 117,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20140203_02_T1",
+  "date": "2014-02-03",
+  "platform": "landsat-8",
+  "cloud": 25.33,
+  "season": 2013,
+  "doy": 125,
+  "slc_off": false,
+  "excluded": "cloud cover 25.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20140211_02_T1",
+  "date": "2014-02-11",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2013,
+  "doy": 133,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20140219_02_T1",
+  "date": "2014-02-19",
+  "platform": "landsat-8",
+  "cloud": 0.02,
+  "season": 2013,
+  "doy": 141,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20140227_02_T1",
+  "date": "2014-02-27",
+  "platform": "landsat-7",
+  "cloud": 5.0,
+  "season": 2013,
+  "doy": 149,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20140307_02_T1",
+  "date": "2014-03-07",
+  "platform": "landsat-8",
+  "cloud": 1.15,
+  "season": 2013,
+  "doy": 157,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20140315_02_T1",
+  "date": "2014-03-15",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2013,
+  "doy": 165,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20140323_02_T1",
+  "date": "2014-03-23",
+  "platform": "landsat-8",
+  "cloud": 5.68,
+  "season": 2013,
+  "doy": 173,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20141001_02_T1",
+  "date": "2014-10-01",
+  "platform": "landsat-8",
+  "cloud": 4.03,
+  "season": 2014,
+  "doy": 0,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20141009_02_T1",
+  "date": "2014-10-09",
+  "platform": "landsat-7",
+  "cloud": 7.0,
+  "season": 2014,
+  "doy": 8,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20141017_02_T1",
+  "date": "2014-10-17",
+  "platform": "landsat-8",
+  "cloud": 15.42,
+  "season": 2014,
+  "doy": 16,
+  "slc_off": false,
+  "excluded": "cloud cover 15.4% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20141025_02_T1",
+  "date": "2014-10-25",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2014,
+  "doy": 24,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20141102_02_T1",
+  "date": "2014-11-02",
+  "platform": "landsat-8",
+  "cloud": 8.1,
+  "season": 2014,
+  "doy": 32,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20141110_02_T1",
+  "date": "2014-11-10",
+  "platform": "landsat-7",
+  "cloud": 19.0,
+  "season": 2014,
+  "doy": 40,
+  "slc_off": true,
+  "excluded": "cloud cover 19.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20141118_02_T1",
+  "date": "2014-11-18",
+  "platform": "landsat-8",
+  "cloud": 1.44,
+  "season": 2014,
+  "doy": 48,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20141126_02_T1",
+  "date": "2014-11-26",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2014,
+  "doy": 56,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20141204_02_T1",
+  "date": "2014-12-04",
+  "platform": "landsat-8",
+  "cloud": 0.76,
+  "season": 2014,
+  "doy": 64,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20141212_02_T1",
+  "date": "2014-12-12",
+  "platform": "landsat-7",
+  "cloud": 55.0,
+  "season": 2014,
+  "doy": 72,
+  "slc_off": true,
+  "excluded": "cloud cover 55.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20141220_02_T1",
+  "date": "2014-12-20",
+  "platform": "landsat-8",
+  "cloud": 0.06,
+  "season": 2014,
+  "doy": 80,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20141228_02_T1",
+  "date": "2014-12-28",
+  "platform": "landsat-7",
+  "cloud": 31.0,
+  "season": 2014,
+  "doy": 88,
+  "slc_off": true,
+  "excluded": "cloud cover 31.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20150105_02_T1",
+  "date": "2015-01-05",
+  "platform": "landsat-8",
+  "cloud": 48.97,
+  "season": 2014,
+  "doy": 96,
+  "slc_off": false,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20150113_02_T1",
+  "date": "2015-01-13",
+  "platform": "landsat-7",
+  "cloud": 46.0,
+  "season": 2014,
+  "doy": 104,
+  "slc_off": true,
+  "excluded": "cloud cover 46.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20150121_02_T1",
+  "date": "2015-01-21",
+  "platform": "landsat-8",
+  "cloud": 35.31,
+  "season": 2014,
+  "doy": 112,
+  "slc_off": false,
+  "excluded": "cloud cover 35.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20150129_02_T1",
+  "date": "2015-01-29",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2014,
+  "doy": 120,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20150206_02_T1",
+  "date": "2015-02-06",
+  "platform": "landsat-8",
+  "cloud": 23.57,
+  "season": 2014,
+  "doy": 128,
+  "slc_off": false,
+  "excluded": "cloud cover 23.6% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20150214_02_T1",
+  "date": "2015-02-14",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2014,
+  "doy": 136,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20150222_02_T1",
+  "date": "2015-02-22",
+  "platform": "landsat-8",
+  "cloud": 50.72,
+  "season": 2014,
+  "doy": 144,
+  "slc_off": false,
+  "excluded": "cloud cover 50.7% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20150302_02_T1",
+  "date": "2015-03-02",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2014,
+  "doy": 152,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20150310_02_T1",
+  "date": "2015-03-10",
+  "platform": "landsat-8",
+  "cloud": 1.77,
+  "season": 2014,
+  "doy": 160,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20150318_02_T1",
+  "date": "2015-03-18",
+  "platform": "landsat-7",
+  "cloud": 29.0,
+  "season": 2014,
+  "doy": 168,
+  "slc_off": true,
+  "excluded": "cloud cover 29.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20150326_02_T1",
+  "date": "2015-03-26",
+  "platform": "landsat-8",
+  "cloud": 16.48,
+  "season": 2014,
+  "doy": 176,
+  "slc_off": false,
+  "excluded": "cloud cover 16.5% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20151004_02_T1",
+  "date": "2015-10-04",
+  "platform": "landsat-8",
+  "cloud": 24.05,
+  "season": 2015,
+  "doy": 3,
+  "slc_off": false,
+  "excluded": "cloud cover 24.1% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20151012_02_T1",
+  "date": "2015-10-12",
+  "platform": "landsat-7",
+  "cloud": 32.0,
+  "season": 2015,
+  "doy": 11,
+  "slc_off": true,
+  "excluded": "cloud cover 32.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20151020_02_T1",
+  "date": "2015-10-20",
+  "platform": "landsat-8",
+  "cloud": 7.63,
+  "season": 2015,
+  "doy": 19,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20151028_02_T1",
+  "date": "2015-10-28",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2015,
+  "doy": 27,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20151105_02_T1",
+  "date": "2015-11-05",
+  "platform": "landsat-8",
+  "cloud": 10.37,
+  "season": 2015,
+  "doy": 35,
+  "slc_off": false,
+  "excluded": "cloud cover 10.4% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20151113_02_T1",
+  "date": "2015-11-13",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2015,
+  "doy": 43,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20151121_02_T1",
+  "date": "2015-11-21",
+  "platform": "landsat-8",
+  "cloud": 0.02,
+  "season": 2015,
+  "doy": 51,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20151129_02_T1",
+  "date": "2015-11-29",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2015,
+  "doy": 59,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20151207_02_T1",
+  "date": "2015-12-07",
+  "platform": "landsat-8",
+  "cloud": 37.53,
+  "season": 2015,
+  "doy": 67,
+  "slc_off": false,
+  "excluded": "cloud cover 37.5% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20151215_02_T1",
+  "date": "2015-12-15",
+  "platform": "landsat-7",
+  "cloud": 27.0,
+  "season": 2015,
+  "doy": 75,
+  "slc_off": true,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20151223_02_T1",
+  "date": "2015-12-23",
+  "platform": "landsat-8",
+  "cloud": 0.21,
+  "season": 2015,
+  "doy": 83,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20151231_02_T1",
+  "date": "2015-12-31",
+  "platform": "landsat-7",
+  "cloud": 76.0,
+  "season": 2015,
+  "doy": 91,
+  "slc_off": true,
+  "excluded": "cloud cover 76.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20160108_02_T1",
+  "date": "2016-01-08",
+  "platform": "landsat-8",
+  "cloud": 1.3,
+  "season": 2015,
+  "doy": 99,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20160116_02_T1",
+  "date": "2016-01-16",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2015,
+  "doy": 107,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20160124_02_T1",
+  "date": "2016-01-24",
+  "platform": "landsat-8",
+  "cloud": 48.08,
+  "season": 2015,
+  "doy": 115,
+  "slc_off": false,
+  "excluded": "cloud cover 48.1% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20160201_02_T1",
+  "date": "2016-02-01",
+  "platform": "landsat-7",
+  "cloud": 41.0,
+  "season": 2015,
+  "doy": 123,
+  "slc_off": true,
+  "excluded": "cloud cover 41.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20160209_02_T1",
+  "date": "2016-02-09",
+  "platform": "landsat-8",
+  "cloud": 31.29,
+  "season": 2015,
+  "doy": 131,
+  "slc_off": false,
+  "excluded": "cloud cover 31.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20160217_02_T1",
+  "date": "2016-02-17",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2015,
+  "doy": 139,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20160225_02_T1",
+  "date": "2016-02-25",
+  "platform": "landsat-8",
+  "cloud": 59.49,
+  "season": 2015,
+  "doy": 147,
+  "slc_off": false,
+  "excluded": "cloud cover 59.5% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20160304_02_T1",
+  "date": "2016-03-04",
+  "platform": "landsat-7",
+  "cloud": 23.0,
+  "season": 2015,
+  "doy": 155,
+  "slc_off": true,
+  "excluded": "cloud cover 23.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20160312_02_T1",
+  "date": "2016-03-12",
+  "platform": "landsat-8",
+  "cloud": 60.93,
+  "season": 2015,
+  "doy": 163,
+  "slc_off": false,
+  "excluded": "cloud cover 60.9% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20160320_02_T1",
+  "date": "2016-03-20",
+  "platform": "landsat-7",
+  "cloud": 36.0,
+  "season": 2015,
+  "doy": 171,
+  "slc_off": true,
+  "excluded": "cloud cover 36.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20160328_02_T1",
+  "date": "2016-03-28",
+  "platform": "landsat-8",
+  "cloud": 39.89,
+  "season": 2015,
+  "doy": 179,
+  "slc_off": false,
+  "excluded": "cloud cover 39.9% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20161006_02_T1",
+  "date": "2016-10-06",
+  "platform": "landsat-8",
+  "cloud": 74.97,
+  "season": 2016,
+  "doy": 5,
+  "slc_off": false,
+  "excluded": "cloud cover 75.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20161014_02_T1",
+  "date": "2016-10-14",
+  "platform": "landsat-7",
+  "cloud": 47.0,
+  "season": 2016,
+  "doy": 13,
+  "slc_off": true,
+  "excluded": "cloud cover 47.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20161022_02_T1",
+  "date": "2016-10-22",
+  "platform": "landsat-8",
+  "cloud": 0.31,
+  "season": 2016,
+  "doy": 21,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20161030_02_T1",
+  "date": "2016-10-30",
+  "platform": "landsat-7",
+  "cloud": 27.0,
+  "season": 2016,
+  "doy": 29,
+  "slc_off": true,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20161107_02_T1",
+  "date": "2016-11-07",
+  "platform": "landsat-8",
+  "cloud": 89.13,
+  "season": 2016,
+  "doy": 37,
+  "slc_off": false,
+  "excluded": "cloud cover 89.1% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20161115_02_T1",
+  "date": "2016-11-15",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2016,
+  "doy": 45,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20161123_02_T1",
+  "date": "2016-11-23",
+  "platform": "landsat-8",
+  "cloud": 0.91,
+  "season": 2016,
+  "doy": 53,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20161201_02_T1",
+  "date": "2016-12-01",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2016,
+  "doy": 61,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20161209_02_T1",
+  "date": "2016-12-09",
+  "platform": "landsat-8",
+  "cloud": 0.02,
+  "season": 2016,
+  "doy": 69,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20161217_02_T1",
+  "date": "2016-12-17",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2016,
+  "doy": 77,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20161225_02_T1",
+  "date": "2016-12-25",
+  "platform": "landsat-8",
+  "cloud": 7.59,
+  "season": 2016,
+  "doy": 85,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170102_02_T1",
+  "date": "2017-01-02",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2016,
+  "doy": 93,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20170110_02_T1",
+  "date": "2017-01-10",
+  "platform": "landsat-8",
+  "cloud": 6.17,
+  "season": 2016,
+  "doy": 101,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170118_02_T1",
+  "date": "2017-01-18",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2016,
+  "doy": 109,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20170126_02_T1",
+  "date": "2017-01-26",
+  "platform": "landsat-8",
+  "cloud": 0.0,
+  "season": 2016,
+  "doy": 117,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170203_02_T1",
+  "date": "2017-02-03",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2016,
+  "doy": 125,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20170211_02_T1",
+  "date": "2017-02-11",
+  "platform": "landsat-8",
+  "cloud": 0.25,
+  "season": 2016,
+  "doy": 133,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170219_02_T1",
+  "date": "2017-02-19",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2016,
+  "doy": 141,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20170227_02_T1",
+  "date": "2017-02-27",
+  "platform": "landsat-8",
+  "cloud": 0.17,
+  "season": 2016,
+  "doy": 149,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170307_02_T1",
+  "date": "2017-03-07",
+  "platform": "landsat-7",
+  "cloud": 7.0,
+  "season": 2016,
+  "doy": 157,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20170315_02_T1",
+  "date": "2017-03-15",
+  "platform": "landsat-8",
+  "cloud": 3.29,
+  "season": 2016,
+  "doy": 165,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20170323_02_T1",
+  "date": "2017-03-23",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2016,
+  "doy": 173,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20171001_02_T1",
+  "date": "2017-10-01",
+  "platform": "landsat-7",
+  "cloud": 93.0,
+  "season": 2017,
+  "doy": 0,
+  "slc_off": true,
+  "excluded": "cloud cover 93.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20171009_02_T1",
+  "date": "2017-10-09",
+  "platform": "landsat-8",
+  "cloud": 48.57,
+  "season": 2017,
+  "doy": 8,
+  "slc_off": false,
+  "excluded": "cloud cover 48.6% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20171017_02_T1",
+  "date": "2017-10-17",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2017,
+  "doy": 16,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20171025_02_T1",
+  "date": "2017-10-25",
+  "platform": "landsat-8",
+  "cloud": 5.32,
+  "season": 2017,
+  "doy": 24,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20171102_02_T1",
+  "date": "2017-11-02",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2017,
+  "doy": 32,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20171110_02_T1",
+  "date": "2017-11-10",
+  "platform": "landsat-8",
+  "cloud": 0.66,
+  "season": 2017,
+  "doy": 40,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20171118_02_T1",
+  "date": "2017-11-18",
+  "platform": "landsat-7",
+  "cloud": 53.0,
+  "season": 2017,
+  "doy": 48,
+  "slc_off": true,
+  "excluded": "cloud cover 53.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20171126_02_T1",
+  "date": "2017-11-26",
+  "platform": "landsat-8",
+  "cloud": 10.26,
+  "season": 2017,
+  "doy": 56,
+  "slc_off": false,
+  "excluded": "cloud cover 10.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20171204_02_T1",
+  "date": "2017-12-04",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2017,
+  "doy": 64,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20171212_02_T1",
+  "date": "2017-12-12",
+  "platform": "landsat-8",
+  "cloud": 59.83,
+  "season": 2017,
+  "doy": 72,
+  "slc_off": false,
+  "excluded": "cloud cover 59.8% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20171220_02_T1",
+  "date": "2017-12-20",
+  "platform": "landsat-7",
+  "cloud": 5.0,
+  "season": 2017,
+  "doy": 80,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20171228_02_T1",
+  "date": "2017-12-28",
+  "platform": "landsat-8",
+  "cloud": 3.45,
+  "season": 2017,
+  "doy": 88,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20180105_02_T1",
+  "date": "2018-01-05",
+  "platform": "landsat-7",
+  "cloud": 28.0,
+  "season": 2017,
+  "doy": 96,
+  "slc_off": true,
+  "excluded": "cloud cover 28.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20180113_02_T1",
+  "date": "2018-01-13",
+  "platform": "landsat-8",
+  "cloud": 44.58,
+  "season": 2017,
+  "doy": 104,
+  "slc_off": false,
+  "excluded": "cloud cover 44.6% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20180121_02_T1",
+  "date": "2018-01-21",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2017,
+  "doy": 112,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20180129_02_T1",
+  "date": "2018-01-29",
+  "platform": "landsat-8",
+  "cloud": 0.12,
+  "season": 2017,
+  "doy": 120,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20180206_02_T1",
+  "date": "2018-02-06",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2017,
+  "doy": 128,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20180214_02_T1",
+  "date": "2018-02-14",
+  "platform": "landsat-8",
+  "cloud": 23.3,
+  "season": 2017,
+  "doy": 136,
+  "slc_off": false,
+  "excluded": "cloud cover 23.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20180222_02_T1",
+  "date": "2018-02-22",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2017,
+  "doy": 144,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20180302_02_T1",
+  "date": "2018-03-02",
+  "platform": "landsat-8",
+  "cloud": 4.24,
+  "season": 2017,
+  "doy": 152,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20180310_02_T1",
+  "date": "2018-03-10",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2017,
+  "doy": 160,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20180318_02_T1",
+  "date": "2018-03-18",
+  "platform": "landsat-8",
+  "cloud": 15.69,
+  "season": 2017,
+  "doy": 168,
+  "slc_off": false,
+  "excluded": "cloud cover 15.7% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20180326_02_T1",
+  "date": "2018-03-26",
+  "platform": "landsat-7",
+  "cloud": 62.0,
+  "season": 2017,
+  "doy": 176,
+  "slc_off": true,
+  "excluded": "cloud cover 62.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20181004_02_T1",
+  "date": "2018-10-04",
+  "platform": "landsat-7",
+  "cloud": 32.0,
+  "season": 2018,
+  "doy": 3,
+  "slc_off": true,
+  "excluded": "cloud cover 32.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20181012_02_T2",
+  "date": "2018-10-12",
+  "platform": "landsat-8",
+  "cloud": 99.98,
+  "season": 2018,
+  "doy": 11,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20181020_02_T1",
+  "date": "2018-10-20",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2018,
+  "doy": 19,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20181028_02_T2",
+  "date": "2018-10-28",
+  "platform": "landsat-8",
+  "cloud": 76.97,
+  "season": 2018,
+  "doy": 27,
+  "slc_off": false,
+  "excluded": "cloud cover 77.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20181105_02_T1",
+  "date": "2018-11-05",
+  "platform": "landsat-7",
+  "cloud": 27.0,
+  "season": 2018,
+  "doy": 35,
+  "slc_off": true,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20181113_02_T1",
+  "date": "2018-11-13",
+  "platform": "landsat-8",
+  "cloud": 5.1,
+  "season": 2018,
+  "doy": 43,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20181121_02_T1",
+  "date": "2018-11-21",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2018,
+  "doy": 51,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20181129_02_T1",
+  "date": "2018-11-29",
+  "platform": "landsat-8",
+  "cloud": 0.08,
+  "season": 2018,
+  "doy": 59,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20181207_02_T1",
+  "date": "2018-12-07",
+  "platform": "landsat-7",
+  "cloud": 17.0,
+  "season": 2018,
+  "doy": 67,
+  "slc_off": true,
+  "excluded": "cloud cover 17.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20181215_02_T1",
+  "date": "2018-12-15",
+  "platform": "landsat-8",
+  "cloud": 75.32,
+  "season": 2018,
+  "doy": 75,
+  "slc_off": false,
+  "excluded": "cloud cover 75.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20181223_02_T1",
+  "date": "2018-12-23",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2018,
+  "doy": 83,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20181231_02_T1",
+  "date": "2018-12-31",
+  "platform": "landsat-8",
+  "cloud": 0.06,
+  "season": 2018,
+  "doy": 91,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20190108_02_T1",
+  "date": "2019-01-08",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2018,
+  "doy": 99,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20190116_02_T1",
+  "date": "2019-01-16",
+  "platform": "landsat-8",
+  "cloud": 0.15,
+  "season": 2018,
+  "doy": 107,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20190124_02_T1",
+  "date": "2019-01-24",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2018,
+  "doy": 115,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20190201_02_T1",
+  "date": "2019-02-01",
+  "platform": "landsat-8",
+  "cloud": 1.72,
+  "season": 2018,
+  "doy": 123,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20190209_02_T1",
+  "date": "2019-02-09",
+  "platform": "landsat-7",
+  "cloud": 36.0,
+  "season": 2018,
+  "doy": 131,
+  "slc_off": true,
+  "excluded": "cloud cover 36.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20190217_02_T1",
+  "date": "2019-02-17",
+  "platform": "landsat-8",
+  "cloud": 87.96,
+  "season": 2018,
+  "doy": 139,
+  "slc_off": false,
+  "excluded": "cloud cover 88.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20190225_02_T2",
+  "date": "2019-02-25",
+  "platform": "landsat-7",
+  "cloud": 100.0,
+  "season": 2018,
+  "doy": 147,
+  "slc_off": true,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20190305_02_T1",
+  "date": "2019-03-05",
+  "platform": "landsat-8",
+  "cloud": 86.78,
+  "season": 2018,
+  "doy": 155,
+  "slc_off": false,
+  "excluded": "cloud cover 86.8% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20190313_02_T1",
+  "date": "2019-03-13",
+  "platform": "landsat-7",
+  "cloud": 14.0,
+  "season": 2018,
+  "doy": 163,
+  "slc_off": true,
+  "excluded": "cloud cover 14.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20190321_02_T1",
+  "date": "2019-03-21",
+  "platform": "landsat-8",
+  "cloud": 54.03,
+  "season": 2018,
+  "doy": 171,
+  "slc_off": false,
+  "excluded": "cloud cover 54.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20190329_02_T1",
+  "date": "2019-03-29",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2018,
+  "doy": 179,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20191007_02_T1",
+  "date": "2019-10-07",
+  "platform": "landsat-7",
+  "cloud": 53.0,
+  "season": 2019,
+  "doy": 6,
+  "slc_off": true,
+  "excluded": "cloud cover 53.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20191015_02_T1",
+  "date": "2019-10-15",
+  "platform": "landsat-8",
+  "cloud": 11.44,
+  "season": 2019,
+  "doy": 14,
+  "slc_off": false,
+  "excluded": "cloud cover 11.4% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20191023_02_T1",
+  "date": "2019-10-23",
+  "platform": "landsat-7",
+  "cloud": 15.0,
+  "season": 2019,
+  "doy": 22,
+  "slc_off": true,
+  "excluded": "cloud cover 15.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20191031_02_T1",
+  "date": "2019-10-31",
+  "platform": "landsat-8",
+  "cloud": 21.04,
+  "season": 2019,
+  "doy": 30,
+  "slc_off": false,
+  "excluded": "cloud cover 21.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20191108_02_T1",
+  "date": "2019-11-08",
+  "platform": "landsat-7",
+  "cloud": 49.0,
+  "season": 2019,
+  "doy": 38,
+  "slc_off": true,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20191116_02_T1",
+  "date": "2019-11-16",
+  "platform": "landsat-8",
+  "cloud": 3.15,
+  "season": 2019,
+  "doy": 46,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20191124_02_T1",
+  "date": "2019-11-24",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2019,
+  "doy": 54,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20191202_02_T1",
+  "date": "2019-12-02",
+  "platform": "landsat-8",
+  "cloud": 17.38,
+  "season": 2019,
+  "doy": 62,
+  "slc_off": false,
+  "excluded": "cloud cover 17.4% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20191210_02_T1",
+  "date": "2019-12-10",
+  "platform": "landsat-7",
+  "cloud": 27.0,
+  "season": 2019,
+  "doy": 70,
+  "slc_off": true,
+  "excluded": "cloud cover 27.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20191218_02_T1",
+  "date": "2019-12-18",
+  "platform": "landsat-8",
+  "cloud": 22.35,
+  "season": 2019,
+  "doy": 78,
+  "slc_off": false,
+  "excluded": "cloud cover 22.4% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20200103_02_T2",
+  "date": "2020-01-03",
+  "platform": "landsat-8",
+  "cloud": 54.13,
+  "season": 2019,
+  "doy": 94,
+  "slc_off": false,
+  "excluded": "cloud cover 54.1% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20200111_02_T1",
+  "date": "2020-01-11",
+  "platform": "landsat-7",
+  "cloud": 57.0,
+  "season": 2019,
+  "doy": 102,
+  "slc_off": true,
+  "excluded": "cloud cover 57.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20200119_02_T1",
+  "date": "2020-01-19",
+  "platform": "landsat-8",
+  "cloud": 1.06,
+  "season": 2019,
+  "doy": 110,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20200127_02_T1",
+  "date": "2020-01-27",
+  "platform": "landsat-7",
+  "cloud": 4.0,
+  "season": 2019,
+  "doy": 118,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20200204_02_T1",
+  "date": "2020-02-04",
+  "platform": "landsat-8",
+  "cloud": 0.79,
+  "season": 2019,
+  "doy": 126,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20200212_02_T1",
+  "date": "2020-02-12",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2019,
+  "doy": 134,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20200220_02_T1",
+  "date": "2020-02-20",
+  "platform": "landsat-8",
+  "cloud": 22.7,
+  "season": 2019,
+  "doy": 142,
+  "slc_off": false,
+  "excluded": "cloud cover 22.7% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20200228_02_T1",
+  "date": "2020-02-28",
+  "platform": "landsat-7",
+  "cloud": 11.0,
+  "season": 2019,
+  "doy": 150,
+  "slc_off": true,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20200307_02_T2",
+  "date": "2020-03-07",
+  "platform": "landsat-8",
+  "cloud": 100.0,
+  "season": 2019,
+  "doy": 158,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20200315_02_T1",
+  "date": "2020-03-15",
+  "platform": "landsat-7",
+  "cloud": 18.0,
+  "season": 2019,
+  "doy": 166,
+  "slc_off": true,
+  "excluded": "cloud cover 18.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20200323_02_T1",
+  "date": "2020-03-23",
+  "platform": "landsat-8",
+  "cloud": 21.92,
+  "season": 2019,
+  "doy": 174,
+  "slc_off": false,
+  "excluded": "cloud cover 21.9% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20201001_02_T1",
+  "date": "2020-10-01",
+  "platform": "landsat-8",
+  "cloud": 57.39,
+  "season": 2020,
+  "doy": 0,
+  "slc_off": false,
+  "excluded": "cloud cover 57.4% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20201009_02_T1",
+  "date": "2020-10-09",
+  "platform": "landsat-7",
+  "cloud": 15.0,
+  "season": 2020,
+  "doy": 8,
+  "slc_off": true,
+  "excluded": "cloud cover 15.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20201017_02_T1",
+  "date": "2020-10-17",
+  "platform": "landsat-8",
+  "cloud": 13.29,
+  "season": 2020,
+  "doy": 16,
+  "slc_off": false,
+  "excluded": "cloud cover 13.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20201025_02_T1",
+  "date": "2020-10-25",
+  "platform": "landsat-7",
+  "cloud": 68.0,
+  "season": 2020,
+  "doy": 24,
+  "slc_off": true,
+  "excluded": "cloud cover 68.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20201110_02_T1",
+  "date": "2020-11-10",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2020,
+  "doy": 40,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20201118_02_T1",
+  "date": "2020-11-18",
+  "platform": "landsat-8",
+  "cloud": 11.86,
+  "season": 2020,
+  "doy": 48,
+  "slc_off": false,
+  "excluded": "cloud cover 11.9% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20201126_02_T1",
+  "date": "2020-11-26",
+  "platform": "landsat-7",
+  "cloud": 37.0,
+  "season": 2020,
+  "doy": 56,
+  "slc_off": true,
+  "excluded": "cloud cover 37.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20201204_02_T1",
+  "date": "2020-12-04",
+  "platform": "landsat-8",
+  "cloud": 6.12,
+  "season": 2020,
+  "doy": 64,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20201212_02_T1",
+  "date": "2020-12-12",
+  "platform": "landsat-7",
+  "cloud": 66.0,
+  "season": 2020,
+  "doy": 72,
+  "slc_off": true,
+  "excluded": "cloud cover 66.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20201220_02_T1",
+  "date": "2020-12-20",
+  "platform": "landsat-8",
+  "cloud": 8.74,
+  "season": 2020,
+  "doy": 80,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20201228_02_T1",
+  "date": "2020-12-28",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2020,
+  "doy": 88,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20210105_02_T1",
+  "date": "2021-01-05",
+  "platform": "landsat-8",
+  "cloud": 0.13,
+  "season": 2020,
+  "doy": 96,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20210113_02_T1",
+  "date": "2021-01-13",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2020,
+  "doy": 104,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20210121_02_T1",
+  "date": "2021-01-21",
+  "platform": "landsat-8",
+  "cloud": 14.11,
+  "season": 2020,
+  "doy": 112,
+  "slc_off": false,
+  "excluded": "cloud cover 14.1% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20210129_02_T1",
+  "date": "2021-01-29",
+  "platform": "landsat-7",
+  "cloud": 43.0,
+  "season": 2020,
+  "doy": 120,
+  "slc_off": true,
+  "excluded": "cloud cover 43.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20210206_02_T1",
+  "date": "2021-02-06",
+  "platform": "landsat-8",
+  "cloud": 0.41,
+  "season": 2020,
+  "doy": 128,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20210214_02_T1",
+  "date": "2021-02-14",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2020,
+  "doy": 136,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20210222_02_T1",
+  "date": "2021-02-22",
+  "platform": "landsat-8",
+  "cloud": 0.0,
+  "season": 2020,
+  "doy": 144,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20210302_02_T1",
+  "date": "2021-03-02",
+  "platform": "landsat-7",
+  "cloud": 11.0,
+  "season": 2020,
+  "doy": 152,
+  "slc_off": true,
+  "excluded": "cloud cover 11.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20210310_02_T1",
+  "date": "2021-03-10",
+  "platform": "landsat-8",
+  "cloud": 17.17,
+  "season": 2020,
+  "doy": 160,
+  "slc_off": false,
+  "excluded": "cloud cover 17.2% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20210318_02_T1",
+  "date": "2021-03-18",
+  "platform": "landsat-7",
+  "cloud": 1.0,
+  "season": 2020,
+  "doy": 168,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20210326_02_T1",
+  "date": "2021-03-26",
+  "platform": "landsat-8",
+  "cloud": 24.86,
+  "season": 2020,
+  "doy": 176,
+  "slc_off": false,
+  "excluded": "cloud cover 24.9% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20211004_02_T1",
+  "date": "2021-10-04",
+  "platform": "landsat-8",
+  "cloud": 80.48,
+  "season": 2021,
+  "doy": 3,
+  "slc_off": false,
+  "excluded": "cloud cover 80.5% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20211012_02_T1",
+  "date": "2021-10-12",
+  "platform": "landsat-7",
+  "cloud": 16.0,
+  "season": 2021,
+  "doy": 11,
+  "slc_off": true,
+  "excluded": "cloud cover 16.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20211020_02_T1",
+  "date": "2021-10-20",
+  "platform": "landsat-8",
+  "cloud": 82.16,
+  "season": 2021,
+  "doy": 19,
+  "slc_off": false,
+  "excluded": "cloud cover 82.2% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20211028_02_T1",
+  "date": "2021-10-28",
+  "platform": "landsat-7",
+  "cloud": 77.0,
+  "season": 2021,
+  "doy": 27,
+  "slc_off": true,
+  "excluded": "cloud cover 77.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20211105_02_T1",
+  "date": "2021-11-05",
+  "platform": "landsat-8",
+  "cloud": 2.54,
+  "season": 2021,
+  "doy": 35,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20211113_02_T1",
+  "date": "2021-11-13",
+  "platform": "landsat-7",
+  "cloud": 80.0,
+  "season": 2021,
+  "doy": 43,
+  "slc_off": true,
+  "excluded": "cloud cover 80.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20211121_02_T1",
+  "date": "2021-11-21",
+  "platform": "landsat-8",
+  "cloud": 7.88,
+  "season": 2021,
+  "doy": 51,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20211124_02_T1",
+  "date": "2021-11-24",
+  "platform": "landsat-9",
+  "cloud": 0.29,
+  "season": 2021,
+  "doy": 54,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20211215_02_T1",
+  "date": "2021-12-15",
+  "platform": "landsat-9",
+  "cloud": 3.96,
+  "season": 2021,
+  "doy": 75,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20211223_02_T1",
+  "date": "2021-12-23",
+  "platform": "landsat-8",
+  "cloud": 17.28,
+  "season": 2021,
+  "doy": 83,
+  "slc_off": false,
+  "excluded": "cloud cover 17.3% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20211231_02_T1",
+  "date": "2021-12-31",
+  "platform": "landsat-9",
+  "cloud": 9.39,
+  "season": 2021,
+  "doy": 91,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20220108_02_T1",
+  "date": "2022-01-08",
+  "platform": "landsat-8",
+  "cloud": 0.0,
+  "season": 2021,
+  "doy": 99,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20220116_02_T1",
+  "date": "2022-01-16",
+  "platform": "landsat-9",
+  "cloud": 38.15,
+  "season": 2021,
+  "doy": 107,
+  "slc_off": false,
+  "excluded": "cloud cover 38.1% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20220201_02_T1",
+  "date": "2022-02-01",
+  "platform": "landsat-9",
+  "cloud": 19.03,
+  "season": 2021,
+  "doy": 123,
+  "slc_off": false,
+  "excluded": "cloud cover 19.0% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20220201_02_T1",
+  "date": "2022-02-01",
+  "platform": "landsat-7",
+  "cloud": 22.0,
+  "season": 2021,
+  "doy": 123,
+  "slc_off": true,
+  "excluded": "cloud cover 22.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20220209_02_T1",
+  "date": "2022-02-09",
+  "platform": "landsat-8",
+  "cloud": 4.34,
+  "season": 2021,
+  "doy": 131,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20220217_02_T1",
+  "date": "2022-02-17",
+  "platform": "landsat-9",
+  "cloud": 0.04,
+  "season": 2021,
+  "doy": 139,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20220217_02_T1",
+  "date": "2022-02-17",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2021,
+  "doy": 139,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20220225_02_T1",
+  "date": "2022-02-25",
+  "platform": "landsat-8",
+  "cloud": 56.6,
+  "season": 2021,
+  "doy": 147,
+  "slc_off": false,
+  "excluded": "cloud cover 56.6% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20220305_02_T1",
+  "date": "2022-03-05",
+  "platform": "landsat-9",
+  "cloud": 0.74,
+  "season": 2021,
+  "doy": 155,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20220313_02_T1",
+  "date": "2022-03-13",
+  "platform": "landsat-8",
+  "cloud": 15.04,
+  "season": 2021,
+  "doy": 163,
+  "slc_off": false,
+  "excluded": "cloud cover 15.0% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20220321_02_T1",
+  "date": "2022-03-21",
+  "platform": "landsat-9",
+  "cloud": 0.21,
+  "season": 2021,
+  "doy": 171,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20220321_02_T1",
+  "date": "2022-03-21",
+  "platform": "landsat-7",
+  "cloud": 0.0,
+  "season": 2021,
+  "doy": 171,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221007_02_T1",
+  "date": "2022-10-07",
+  "platform": "landsat-8",
+  "cloud": 15.36,
+  "season": 2022,
+  "doy": 6,
+  "slc_off": false,
+  "excluded": "cloud cover 15.4% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20221015_02_T1",
+  "date": "2022-10-15",
+  "platform": "landsat-9",
+  "cloud": 9.02,
+  "season": 2022,
+  "doy": 14,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221023_02_T2",
+  "date": "2022-10-23",
+  "platform": "landsat-8",
+  "cloud": 99.98,
+  "season": 2022,
+  "doy": 22,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20221031_02_T1",
+  "date": "2022-10-31",
+  "platform": "landsat-9",
+  "cloud": 1.85,
+  "season": 2022,
+  "doy": 30,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20221031_02_T1",
+  "date": "2022-10-31",
+  "platform": "landsat-7",
+  "cloud": 8.0,
+  "season": 2022,
+  "doy": 30,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221108_02_T1",
+  "date": "2022-11-08",
+  "platform": "landsat-8",
+  "cloud": 1.83,
+  "season": 2022,
+  "doy": 38,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20221116_02_T1",
+  "date": "2022-11-16",
+  "platform": "landsat-9",
+  "cloud": 1.01,
+  "season": 2022,
+  "doy": 46,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221124_02_T1",
+  "date": "2022-11-24",
+  "platform": "landsat-8",
+  "cloud": 3.23,
+  "season": 2022,
+  "doy": 54,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20221202_02_T1",
+  "date": "2022-12-02",
+  "platform": "landsat-9",
+  "cloud": 9.13,
+  "season": 2022,
+  "doy": 62,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221210_02_T1",
+  "date": "2022-12-10",
+  "platform": "landsat-8",
+  "cloud": 1.49,
+  "season": 2022,
+  "doy": 70,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20221218_02_T1",
+  "date": "2022-12-18",
+  "platform": "landsat-9",
+  "cloud": 4.8,
+  "season": 2022,
+  "doy": 78,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20221226_02_T1",
+  "date": "2022-12-26",
+  "platform": "landsat-8",
+  "cloud": 72.93,
+  "season": 2022,
+  "doy": 86,
+  "slc_off": false,
+  "excluded": "cloud cover 72.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20230103_02_T1",
+  "date": "2023-01-03",
+  "platform": "landsat-9",
+  "cloud": 0.3,
+  "season": 2022,
+  "doy": 94,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20230111_02_T1",
+  "date": "2023-01-11",
+  "platform": "landsat-8",
+  "cloud": 2.96,
+  "season": 2022,
+  "doy": 102,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20230119_02_T1",
+  "date": "2023-01-19",
+  "platform": "landsat-9",
+  "cloud": 0.1,
+  "season": 2022,
+  "doy": 110,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20230204_02_T1",
+  "date": "2023-02-04",
+  "platform": "landsat-9",
+  "cloud": 7.41,
+  "season": 2022,
+  "doy": 126,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20230212_02_T1",
+  "date": "2023-02-12",
+  "platform": "landsat-8",
+  "cloud": 28.75,
+  "season": 2022,
+  "doy": 134,
+  "slc_off": false,
+  "excluded": "cloud cover 28.8% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20230220_02_T1",
+  "date": "2023-02-20",
+  "platform": "landsat-9",
+  "cloud": 1.71,
+  "season": 2022,
+  "doy": 142,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20230308_02_T1",
+  "date": "2023-03-08",
+  "platform": "landsat-9",
+  "cloud": 11.76,
+  "season": 2022,
+  "doy": 158,
+  "slc_off": false,
+  "excluded": "cloud cover 11.8% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20230309_02_T1",
+  "date": "2023-03-09",
+  "platform": "landsat-7",
+  "cloud": 10.0,
+  "season": 2022,
+  "doy": 159,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20230316_02_T1",
+  "date": "2023-03-16",
+  "platform": "landsat-8",
+  "cloud": 13.47,
+  "season": 2022,
+  "doy": 166,
+  "slc_off": false,
+  "excluded": "cloud cover 13.5% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20230324_02_T1",
+  "date": "2023-03-24",
+  "platform": "landsat-9",
+  "cloud": 22.24,
+  "season": 2022,
+  "doy": 174,
+  "slc_off": false,
+  "excluded": "cloud cover 22.2% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20230326_02_T1",
+  "date": "2023-03-26",
+  "platform": "landsat-7",
+  "cloud": 36.0,
+  "season": 2022,
+  "doy": 176,
+  "slc_off": true,
+  "excluded": "cloud cover 36.0% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20231002_02_T1",
+  "date": "2023-10-02",
+  "platform": "landsat-9",
+  "cloud": 64.35,
+  "season": 2023,
+  "doy": 1,
+  "slc_off": false,
+  "excluded": "cloud cover 64.3% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20231003_02_T1",
+  "date": "2023-10-03",
+  "platform": "landsat-7",
+  "cloud": 63.0,
+  "season": 2023,
+  "doy": 2,
+  "slc_off": true,
+  "excluded": "cloud cover 63.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20231010_02_T1",
+  "date": "2023-10-10",
+  "platform": "landsat-8",
+  "cloud": 24.86,
+  "season": 2023,
+  "doy": 9,
+  "slc_off": false,
+  "excluded": "cloud cover 24.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20231018_02_T1",
+  "date": "2023-10-18",
+  "platform": "landsat-9",
+  "cloud": 6.55,
+  "season": 2023,
+  "doy": 17,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20231025_02_T2",
+  "date": "2023-10-25",
+  "platform": "landsat-7",
+  "cloud": 88.0,
+  "season": 2023,
+  "doy": 24,
+  "slc_off": true,
+  "excluded": "cloud cover 88.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20231026_02_T1",
+  "date": "2023-10-26",
+  "platform": "landsat-8",
+  "cloud": 49.68,
+  "season": 2023,
+  "doy": 25,
+  "slc_off": false,
+  "excluded": "cloud cover 49.7% over the 10% limit"
+ },
+ {
+  "id": "LE07_L2SP_136043_20231030_02_T1",
+  "date": "2023-10-30",
+  "platform": "landsat-7",
+  "cloud": 2.0,
+  "season": 2023,
+  "doy": 29,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20231103_02_T1",
+  "date": "2023-11-03",
+  "platform": "landsat-9",
+  "cloud": 5.83,
+  "season": 2023,
+  "doy": 33,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20231111_02_T1",
+  "date": "2023-11-11",
+  "platform": "landsat-8",
+  "cloud": 1.56,
+  "season": 2023,
+  "doy": 41,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20231119_02_T1",
+  "date": "2023-11-19",
+  "platform": "landsat-9",
+  "cloud": 7.11,
+  "season": 2023,
+  "doy": 49,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20231126_02_T1",
+  "date": "2023-11-26",
+  "platform": "landsat-7",
+  "cloud": 3.0,
+  "season": 2023,
+  "doy": 56,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20231127_02_T1",
+  "date": "2023-11-27",
+  "platform": "landsat-8",
+  "cloud": 7.96,
+  "season": 2023,
+  "doy": 57,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LE07_L2SP_136043_20231201_02_T1",
+  "date": "2023-12-01",
+  "platform": "landsat-7",
+  "cloud": 6.0,
+  "season": 2023,
+  "doy": 61,
+  "slc_off": true,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20231205_02_T1",
+  "date": "2023-12-05",
+  "platform": "landsat-9",
+  "cloud": 100.0,
+  "season": 2023,
+  "doy": 65,
+  "slc_off": false,
+  "excluded": "cloud cover 100.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20231213_02_T1",
+  "date": "2023-12-13",
+  "platform": "landsat-8",
+  "cloud": 56.79,
+  "season": 2023,
+  "doy": 73,
+  "slc_off": false,
+  "excluded": "cloud cover 56.8% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20231221_02_T1",
+  "date": "2023-12-21",
+  "platform": "landsat-9",
+  "cloud": 8.84,
+  "season": 2023,
+  "doy": 81,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20231229_02_T1",
+  "date": "2023-12-29",
+  "platform": "landsat-8",
+  "cloud": 3.54,
+  "season": 2023,
+  "doy": 89,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20240106_02_T1",
+  "date": "2024-01-06",
+  "platform": "landsat-9",
+  "cloud": 27.93,
+  "season": 2023,
+  "doy": 97,
+  "slc_off": false,
+  "excluded": "cloud cover 27.9% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20240114_02_T1",
+  "date": "2024-01-14",
+  "platform": "landsat-8",
+  "cloud": 44.32,
+  "season": 2023,
+  "doy": 105,
+  "slc_off": false,
+  "excluded": "cloud cover 44.3% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20240122_02_T1",
+  "date": "2024-01-22",
+  "platform": "landsat-9",
+  "cloud": 45.12,
+  "season": 2023,
+  "doy": 113,
+  "slc_off": false,
+  "excluded": "cloud cover 45.1% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20240130_02_T1",
+  "date": "2024-01-30",
+  "platform": "landsat-8",
+  "cloud": 0.46,
+  "season": 2023,
+  "doy": 121,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20240207_02_T1",
+  "date": "2024-02-07",
+  "platform": "landsat-9",
+  "cloud": 48.99,
+  "season": 2023,
+  "doy": 129,
+  "slc_off": false,
+  "excluded": "cloud cover 49.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20240215_02_T1",
+  "date": "2024-02-15",
+  "platform": "landsat-8",
+  "cloud": 14.88,
+  "season": 2023,
+  "doy": 137,
+  "slc_off": false,
+  "excluded": "cloud cover 14.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20240223_02_T2",
+  "date": "2024-02-23",
+  "platform": "landsat-9",
+  "cloud": 82.77,
+  "season": 2023,
+  "doy": 145,
+  "slc_off": false,
+  "excluded": "cloud cover 82.8% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20240302_02_T1",
+  "date": "2024-03-02",
+  "platform": "landsat-8",
+  "cloud": 0.03,
+  "season": 2023,
+  "doy": 153,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20240310_02_T1",
+  "date": "2024-03-10",
+  "platform": "landsat-9",
+  "cloud": 0.06,
+  "season": 2023,
+  "doy": 161,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20240318_02_T1",
+  "date": "2024-03-18",
+  "platform": "landsat-8",
+  "cloud": 29.74,
+  "season": 2023,
+  "doy": 169,
+  "slc_off": false,
+  "excluded": "cloud cover 29.7% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20240326_02_T1",
+  "date": "2024-03-26",
+  "platform": "landsat-9",
+  "cloud": 23.81,
+  "season": 2023,
+  "doy": 177,
+  "slc_off": false,
+  "excluded": "cloud cover 23.8% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20241004_02_T1",
+  "date": "2024-10-04",
+  "platform": "landsat-9",
+  "cloud": 82.38,
+  "season": 2024,
+  "doy": 3,
+  "slc_off": false,
+  "excluded": "cloud cover 82.4% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20241012_02_T1",
+  "date": "2024-10-12",
+  "platform": "landsat-8",
+  "cloud": 61.88,
+  "season": 2024,
+  "doy": 11,
+  "slc_off": false,
+  "excluded": "cloud cover 61.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20241020_02_T1",
+  "date": "2024-10-20",
+  "platform": "landsat-9",
+  "cloud": 15.09,
+  "season": 2024,
+  "doy": 19,
+  "slc_off": false,
+  "excluded": "cloud cover 15.1% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20241028_02_T1",
+  "date": "2024-10-28",
+  "platform": "landsat-8",
+  "cloud": 3.02,
+  "season": 2024,
+  "doy": 27,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20241105_02_T1",
+  "date": "2024-11-05",
+  "platform": "landsat-9",
+  "cloud": 30.51,
+  "season": 2024,
+  "doy": 35,
+  "slc_off": false,
+  "excluded": "cloud cover 30.5% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20241113_02_T1",
+  "date": "2024-11-13",
+  "platform": "landsat-8",
+  "cloud": 1.35,
+  "season": 2024,
+  "doy": 43,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20241121_02_T1",
+  "date": "2024-11-21",
+  "platform": "landsat-9",
+  "cloud": 21.44,
+  "season": 2024,
+  "doy": 51,
+  "slc_off": false,
+  "excluded": "cloud cover 21.4% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20241129_02_T1",
+  "date": "2024-11-29",
+  "platform": "landsat-8",
+  "cloud": 11.92,
+  "season": 2024,
+  "doy": 59,
+  "slc_off": false,
+  "excluded": "cloud cover 11.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20241207_02_T1",
+  "date": "2024-12-07",
+  "platform": "landsat-9",
+  "cloud": 17.8,
+  "season": 2024,
+  "doy": 67,
+  "slc_off": false,
+  "excluded": "cloud cover 17.8% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20241215_02_T1",
+  "date": "2024-12-15",
+  "platform": "landsat-8",
+  "cloud": 7.1,
+  "season": 2024,
+  "doy": 75,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20250108_02_T1",
+  "date": "2025-01-08",
+  "platform": "landsat-9",
+  "cloud": 42.23,
+  "season": 2024,
+  "doy": 99,
+  "slc_off": false,
+  "excluded": "cloud cover 42.2% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20250116_02_T1",
+  "date": "2025-01-16",
+  "platform": "landsat-8",
+  "cloud": 0.71,
+  "season": 2024,
+  "doy": 107,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20250124_02_T1",
+  "date": "2025-01-24",
+  "platform": "landsat-9",
+  "cloud": 31.46,
+  "season": 2024,
+  "doy": 115,
+  "slc_off": false,
+  "excluded": "cloud cover 31.5% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20250201_02_T1",
+  "date": "2025-02-01",
+  "platform": "landsat-8",
+  "cloud": 15.5,
+  "season": 2024,
+  "doy": 123,
+  "slc_off": false,
+  "excluded": "cloud cover 15.5% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20250209_02_T1",
+  "date": "2025-02-09",
+  "platform": "landsat-9",
+  "cloud": 0.0,
+  "season": 2024,
+  "doy": 131,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20250217_02_T1",
+  "date": "2025-02-17",
+  "platform": "landsat-8",
+  "cloud": 3.33,
+  "season": 2024,
+  "doy": 139,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20250225_02_T1",
+  "date": "2025-02-25",
+  "platform": "landsat-9",
+  "cloud": 0.01,
+  "season": 2024,
+  "doy": 147,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20250305_02_T1",
+  "date": "2025-03-05",
+  "platform": "landsat-8",
+  "cloud": 7.27,
+  "season": 2024,
+  "doy": 155,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20250313_02_T1",
+  "date": "2025-03-13",
+  "platform": "landsat-9",
+  "cloud": 24.44,
+  "season": 2024,
+  "doy": 163,
+  "slc_off": false,
+  "excluded": "cloud cover 24.4% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20250321_02_T2",
+  "date": "2025-03-21",
+  "platform": "landsat-8",
+  "cloud": 99.9,
+  "season": 2024,
+  "doy": 171,
+  "slc_off": false,
+  "excluded": "cloud cover 99.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20250329_02_T1",
+  "date": "2025-03-29",
+  "platform": "landsat-9",
+  "cloud": 20.02,
+  "season": 2024,
+  "doy": 179,
+  "slc_off": false,
+  "excluded": "cloud cover 20.0% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20251007_02_T1",
+  "date": "2025-10-07",
+  "platform": "landsat-9",
+  "cloud": 65.25,
+  "season": 2025,
+  "doy": 6,
+  "slc_off": false,
+  "excluded": "cloud cover 65.2% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20251015_02_T1",
+  "date": "2025-10-15",
+  "platform": "landsat-8",
+  "cloud": 7.12,
+  "season": 2025,
+  "doy": 14,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20251031_02_T1",
+  "date": "2025-10-31",
+  "platform": "landsat-8",
+  "cloud": 33.21,
+  "season": 2025,
+  "doy": 30,
+  "slc_off": false,
+  "excluded": "cloud cover 33.2% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20251108_02_T1",
+  "date": "2025-11-08",
+  "platform": "landsat-9",
+  "cloud": 6.25,
+  "season": 2025,
+  "doy": 38,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20251116_02_T1",
+  "date": "2025-11-16",
+  "platform": "landsat-8",
+  "cloud": 0.27,
+  "season": 2025,
+  "doy": 46,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20251124_02_T1",
+  "date": "2025-11-24",
+  "platform": "landsat-9",
+  "cloud": 5.63,
+  "season": 2025,
+  "doy": 54,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20251202_02_T1",
+  "date": "2025-12-02",
+  "platform": "landsat-8",
+  "cloud": 53.79,
+  "season": 2025,
+  "doy": 62,
+  "slc_off": false,
+  "excluded": "cloud cover 53.8% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20251210_02_T1",
+  "date": "2025-12-10",
+  "platform": "landsat-9",
+  "cloud": 0.41,
+  "season": 2025,
+  "doy": 70,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20251218_02_T1",
+  "date": "2025-12-18",
+  "platform": "landsat-8",
+  "cloud": 0.02,
+  "season": 2025,
+  "doy": 78,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20251226_02_T1",
+  "date": "2025-12-26",
+  "platform": "landsat-9",
+  "cloud": 36.59,
+  "season": 2025,
+  "doy": 86,
+  "slc_off": false,
+  "excluded": "cloud cover 36.6% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20260103_02_T1",
+  "date": "2026-01-03",
+  "platform": "landsat-8",
+  "cloud": 52.61,
+  "season": 2025,
+  "doy": 94,
+  "slc_off": false,
+  "excluded": "cloud cover 52.6% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20260111_02_T1",
+  "date": "2026-01-11",
+  "platform": "landsat-9",
+  "cloud": 30.44,
+  "season": 2025,
+  "doy": 102,
+  "slc_off": false,
+  "excluded": "cloud cover 30.4% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20260119_02_T1",
+  "date": "2026-01-19",
+  "platform": "landsat-8",
+  "cloud": 0.49,
+  "season": 2025,
+  "doy": 110,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20260127_02_T1",
+  "date": "2026-01-27",
+  "platform": "landsat-9",
+  "cloud": 0.19,
+  "season": 2025,
+  "doy": 118,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20260204_02_T1",
+  "date": "2026-02-04",
+  "platform": "landsat-8",
+  "cloud": 75.8,
+  "season": 2025,
+  "doy": 126,
+  "slc_off": false,
+  "excluded": "cloud cover 75.8% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20260212_02_T1",
+  "date": "2026-02-12",
+  "platform": "landsat-9",
+  "cloud": 0.1,
+  "season": 2025,
+  "doy": 134,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20260220_02_T1",
+  "date": "2026-02-20",
+  "platform": "landsat-8",
+  "cloud": 26.93,
+  "season": 2025,
+  "doy": 142,
+  "slc_off": false,
+  "excluded": "cloud cover 26.9% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20260228_02_T1",
+  "date": "2026-02-28",
+  "platform": "landsat-9",
+  "cloud": 4.5,
+  "season": 2025,
+  "doy": 150,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20260308_02_T1",
+  "date": "2026-03-08",
+  "platform": "landsat-8",
+  "cloud": 14.14,
+  "season": 2025,
+  "doy": 158,
+  "slc_off": false,
+  "excluded": "cloud cover 14.1% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20260316_02_T1",
+  "date": "2026-03-16",
+  "platform": "landsat-9",
+  "cloud": 64.02,
+  "season": 2025,
+  "doy": 166,
+  "slc_off": false,
+  "excluded": "cloud cover 64.0% over the 10% limit"
+ },
+ {
+  "id": "LC08_L2SP_136043_20260324_02_T1",
+  "date": "2026-03-24",
+  "platform": "landsat-8",
+  "cloud": 9.94,
+  "season": 2025,
+  "doy": 174,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20261002_02_T1",
+  "date": "2026-10-02",
+  "platform": "landsat-8",
+  "cloud": 69.63,
+  "season": 2026,
+  "doy": 1,
+  "slc_off": false,
+  "excluded": "cloud cover 69.6% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20261010_02_T1",
+  "date": "2026-10-10",
+  "platform": "landsat-9",
+  "cloud": 4.96,
+  "season": 2026,
+  "doy": 9,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20261018_02_T1",
+  "date": "2026-10-18",
+  "platform": "landsat-8",
+  "cloud": 4.04,
+  "season": 2026,
+  "doy": 17,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC09_L2SP_136043_20261026_02_T1",
+  "date": "2026-10-26",
+  "platform": "landsat-9",
+  "cloud": 5.88,
+  "season": 2026,
+  "doy": 25,
+  "slc_off": false,
+  "excluded": null
+ },
+ {
+  "id": "LC08_L2SP_136043_20261103_02_T1",
+  "date": "2026-11-03",
+  "platform": "landsat-8",
+  "cloud": 56.16,
+  "season": 2026,
+  "doy": 33,
+  "slc_off": false,
+  "excluded": "cloud cover 56.2% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20261111_02_T1",
+  "date": "2026-11-11",
+  "platform": "landsat-9",
+  "cloud": 32.36,
+  "season": 2026,
+  "doy": 41,
+  "slc_off": false,
+  "excluded": "cloud cover 32.4% over the 10% limit"
+ },
+ {
+  "id": "LC09_L2SP_136043_20261127_02_T1",
+  "date": "2026-11-27",
+  "platform": "landsat-9",
+  "cloud": 2.54,
+  "season": 2026,
+  "doy": 57,
+  "slc_off": false,
+  "excluded": null
+ }
+]

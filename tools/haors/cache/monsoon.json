@@ -1,0 +1,82 @@
+{
+ "from": 1988,
+ "to": 2026,
+ "path": "136",
+ "row": "043",
+ "scenes_total": 1179,
+ "with_cloud_metadata": 1179,
+ "buckets": {
+  "monsoon_jun_sep": {
+   "scenes": 380,
+   "cloud_le_5": 3,
+   "cloud_le_10": 15,
+   "cloud_le_20": 29,
+   "cloud_le_40": 54,
+   "per_5yr_epoch": [
+    1,
+    1,
+    0,
+    3,
+    0,
+    3,
+    2,
+    5
+   ],
+   "empty_epochs": 2
+  },
+  "pre_monsoon_apr_may": {
+   "scenes": 204,
+   "cloud_le_5": 23,
+   "cloud_le_10": 29,
+   "cloud_le_20": 52,
+   "cloud_le_40": 87,
+   "per_5yr_epoch": [
+    3,
+    3,
+    3,
+    2,
+    6,
+    3,
+    4,
+    5
+   ],
+   "empty_epochs": 0
+  },
+  "post_oct_nov": {
+   "scenes": 204,
+   "cloud_le_5": 72,
+   "cloud_le_10": 111,
+   "cloud_le_20": 137,
+   "cloud_le_40": 159,
+   "per_5yr_epoch": [
+    8,
+    8,
+    8,
+    18,
+    15,
+    22,
+    15,
+    17
+   ],
+   "empty_epochs": 0
+  },
+  "dry_dec_mar": {
+   "scenes": 391,
+   "cloud_le_5": 174,
+   "cloud_le_10": 211,
+   "cloud_le_20": 250,
+   "cloud_le_40": 317,
+   "per_5yr_epoch": [
+    12,
+    14,
+    24,
+    29,
+    32,
+    41,
+    34,
+    25
+   ],
+   "empty_epochs": 0
+  }
+ }
+}
