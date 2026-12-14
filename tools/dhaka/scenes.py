@@ -23,13 +23,18 @@ how many seasons a given cell held water, an absent season would be scored as
 "not water" unless it is excluded, so the scene is excluded instead.
 """
 import json
+import pathlib
+import sys
 import urllib.request
 from datetime import date
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
 
 from grid import FRAME_WGS84
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
-SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+COLLECTION = "landsat-c2-l2"
 
 PATH = "137"
 ROWS = ("043", "044")
@@ -42,18 +47,9 @@ TARGET = (2, 15)                      # tie-break: closest to mid-February
 # because a scene can be 20% cloudy over Comilla and perfectly clear over Dhaka.
 MAX_SCENE_CLOUD = 35.0
 
-_token = None
-
-
-def sas_token():
-    global _token
-    if _token is None:
-        _token = json.load(urllib.request.urlopen(SAS, timeout=60))["token"]
-    return _token
-
-
-def sign(href):
-    return f"{href}?{sas_token()}"
+def sign(href, force=False):
+    """Sign an asset href. See ``tools/pcsas.py`` for why ``force`` exists."""
+    return pcsas.sign(href, COLLECTION, force=force)
 
 
 def _post(body):

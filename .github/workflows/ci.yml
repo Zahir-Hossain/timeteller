@@ -44,6 +44,25 @@ jobs:
       - name: Failure-notifier checks and controls
         run: bash tools/test-ci-notify.sh
 
+  signing:
+    name: SAS signing module
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # tools/pcsas.py is the one piece of code shared by every pipeline here that
+    # reads Planetary Computer, so a regression in it is a regression in six
+    # chapters at once. It needs nothing but the standard library: no numpy, no
+    # rasterio, and no network -- `urlopen` is replaced for the whole suite with
+    # a fake minter, and anything reaching past it raises.
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Token, expiry and retry checks (no network, no dependencies)
+        run: python3 tools/test_pcsas.py
+      - name: Negative controls
+        run: python3 tools/test_pcsas.py --controls
+
   live:
     name: live GIBS checks (advisory)
     runs-on: ubuntu-latest
@@ -313,7 +332,7 @@ jobs:
   # `deterministic checks` job above runs those tests on every push.
   notify:
     name: report failure
-    needs: [check, live, dhaka, chars, hilsa, lights, sundarbans, haors, jamuna]
+    needs: [check, signing, live, dhaka, chars, hilsa, lights, sundarbans, haors, jamuna]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

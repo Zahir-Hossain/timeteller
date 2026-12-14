@@ -19,6 +19,8 @@ Two choices here are scientific, not conveniences:
   measured badly.
 """
 import json
+import pathlib
+import sys
 import urllib.request
 from datetime import date
 
@@ -27,10 +29,13 @@ import rasterio
 from rasterio.enums import Resampling
 from rasterio.windows import from_bounds
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
+
 from grid import EPSG, REACH_WGS84, grid, reach_utm
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
-SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+COLLECTION = "landsat-c2-l2"
 
 # Landsat Collection 2 Level-2 surface reflectance scaling (USGS DN -> reflectance)
 SR_SCALE, SR_OFFSET = 0.0000275, -0.2
@@ -40,18 +45,9 @@ DRY_FROM, DRY_TO = (1, 20), (3, 10)   # (month, day) inclusive window
 TARGET = (2, 15)                      # tie-break: closest to mid-February
 MAX_CLOUD = 10.0
 
-_token = None
-
-
-def sas_token():
-    global _token
-    if _token is None:
-        _token = json.load(urllib.request.urlopen(SAS, timeout=60))["token"]
-    return _token
-
-
-def sign(href):
-    return f"{href}?{sas_token()}"
+def sign(href, force=False):
+    """Sign an asset href. See ``tools/pcsas.py`` for why ``force`` exists."""
+    return pcsas.sign(href, COLLECTION, force=force)
 
 
 def _post(body):
@@ -100,7 +96,7 @@ def pick(year):
     return ok[0], [(c["id"], c["cloud"], usable(c)) for c in cs]
 
 
-def _band(href, transform, w, h):
+def _band(href, transform, w, h, force=False):
     """Read one band onto the fixed grid. Returns (values, valid).
 
     Every scene in this series is already EPSG:32645 at 30 m, which is the
@@ -111,7 +107,7 @@ def _band(href, transform, w, h):
     unresampled one.
     """
     l, b, r, t = reach_utm()
-    with rasterio.open(sign(href)) as src:
+    with rasterio.open(sign(href, force=force)) as src:
         if src.crs.to_epsg() != EPSG:
             raise RuntimeError(f"{href}: EPSG {src.crs.to_epsg()}, expected {EPSG}")
         if abs(src.res[0] - 30.0) > 1e-6 or abs(src.res[1] - 30.0) > 1e-6:
@@ -135,11 +131,21 @@ def _band(href, transform, w, h):
 
 
 def read_scene(item):
-    """Green, SWIR1 and QA for one scene on the fixed grid."""
+    """Green, SWIR1 and QA for one scene on the fixed grid.
+
+    All three bands are read under one ``with_retry``, so that a signature that
+    expires mid-scene costs a re-read of the whole scene rather than leaving two
+    bands signed by a dead token and one by a live one.
+    """
     transform, w, h = grid()
-    g, gv = _band(item["assets"]["green"]["href"], transform, w, h)
-    s, sv = _band(item["assets"]["swir16"]["href"], transform, w, h)
-    qa, _ = _band(item["assets"]["qa_pixel"]["href"], transform, w, h)
+    a = item["assets"]
+
+    def read3(force):
+        return (_band(a["green"]["href"], transform, w, h, force=force),
+                _band(a["swir16"]["href"], transform, w, h, force=force),
+                _band(a["qa_pixel"]["href"], transform, w, h, force=force))
+
+    (g, gv), (s, sv), (qa, _) = pcsas.with_retry(read3)
     green = g * SR_SCALE + SR_OFFSET
     swir = s * SR_SCALE + SR_OFFSET
     # qa_pixel bit 0 = fill, bit 3 = cloud, bit 4 = cloud shadow, bit 1 = dilated cloud

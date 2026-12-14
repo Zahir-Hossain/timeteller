@@ -27,6 +27,8 @@ recorded in ``timeteller/jamuna-chapter.md``.
 """
 import json
 import os
+import pathlib
+import sys
 import urllib.request
 
 import numpy as np
@@ -36,9 +38,13 @@ from rasterio.vrt import WarpedVRT
 from scipy import ndimage
 
 import scenes
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
+
 from grid import EPSG, FRAME_WGS84, grid
 
-SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/jrc-gsw"
+JRC_COLLECTION = "jrc-gsw"
 PERMANENT_PCT = 75
 EVER_PCT = 5
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,17 +58,21 @@ def _fetch():
     feats = json.load(urllib.request.urlopen(r, timeout=180))["features"]
     if not feats:
         raise RuntimeError("no jrc-gsw item covers the Dhaka frame")
-    tok = json.load(urllib.request.urlopen(SAS, timeout=60))["token"]
     transform, w, h = grid()
     acc = np.zeros((h, w), np.int16) - 1
     used = []
     for f in feats:
         href = f["assets"]["occurrence"]["href"]
-        with rasterio.open(f"{href}?{tok}") as src:
-            with WarpedVRT(src, crs=f"EPSG:{EPSG}", transform=transform,
-                           width=w, height=h,
-                           resampling=Resampling.nearest) as vrt:
-                occ = vrt.read(1, masked=True)
+
+        def read(force, href=href):
+            with rasterio.open(
+                    pcsas.sign(href, JRC_COLLECTION, force=force)) as src:
+                with WarpedVRT(src, crs=f"EPSG:{EPSG}", transform=transform,
+                               width=w, height=h,
+                               resampling=Resampling.nearest) as vrt:
+                    return vrt.read(1, masked=True)
+
+        occ = pcsas.with_retry(read)
         take = (~occ.mask) & (acc < 0) if np.ma.is_masked(occ) else (acc < 0)
         acc[take] = np.asarray(occ)[take]
         used.append(f["id"])

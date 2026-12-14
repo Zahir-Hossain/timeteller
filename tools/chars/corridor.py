@@ -27,6 +27,8 @@ contamination visible and measurable, which is what the diagnostics report.
 """
 import json
 import os
+import pathlib
+import sys
 import urllib.request
 
 import numpy as np
@@ -37,8 +39,12 @@ from rasterio.windows import from_bounds
 from scipy import ndimage
 
 import fetch
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
+
 from grid import EPSG, REACH_WGS84, grid, reach_utm
 
+JRC_COLLECTION = "jrc-gsw"
 OCCURRENCE_PCT = 10
 BUFFER_M = 600.0
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
@@ -53,17 +59,17 @@ def _fetch_occurrence():
     if not feats:
         raise RuntimeError("no jrc-gsw item covers the reach")
     href = feats[0]["assets"]["occurrence"]["href"]
-    tok = json.load(urllib.request.urlopen(
-        "https://planetarycomputer.microsoft.com/api/sas/v1/token/jrc-gsw",
-        timeout=60))["token"]
     transform, w, h = grid()
     l, b, r_, t = reach_utm()
-    with rasterio.open(f"{href}?{tok}") as src:
-        with WarpedVRT(src, crs=f"EPSG:{EPSG}", transform=transform,
-                       width=w, height=h,
-                       resampling=Resampling.nearest) as vrt:
-            occ = vrt.read(1)
-    return occ, feats[0]["id"]
+
+    def read(force):
+        with rasterio.open(pcsas.sign(href, JRC_COLLECTION, force=force)) as src:
+            with WarpedVRT(src, crs=f"EPSG:{EPSG}", transform=transform,
+                           width=w, height=h,
+                           resampling=Resampling.nearest) as vrt:
+                return vrt.read(1)
+
+    return pcsas.with_retry(read), feats[0]["id"]
 
 
 def build():

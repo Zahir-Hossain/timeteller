@@ -12,11 +12,17 @@ MNDWI of exactly 0.0 -- not water at a ``> 0`` threshold by a hair, and water at
 any negative one. Fill is therefore carried as its own validity mask and never
 allowed to reach the index.
 """
+import pathlib
+import sys
+
 import numpy as np
 import rasterio
 from rasterio.windows import from_bounds
 
 import scenes
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
 from grid import EPSG, RES, frame_utm, grid
 
 SR_SCALE, SR_OFFSET = 0.0000275, -0.2
@@ -36,10 +42,10 @@ MAX_CLOUD_FRAC = 0.300
 MIN_MEASURED_FRAC = 0.700
 
 
-def _band(href, w, h):
+def _band(href, w, h, force=False):
     """Read one band of one scene onto the fixed grid. Returns (DN, valid)."""
     l, b, r, t = frame_utm()
-    with rasterio.open(scenes.sign(href)) as src:
+    with rasterio.open(scenes.sign(href, force=force)) as src:
         if src.crs.to_epsg() != EPSG:
             raise RuntimeError(f"{href}: EPSG {src.crs.to_epsg()}, expected {EPSG}")
         if abs(src.res[0] - RES) > 1e-6 or abs(src.res[1] - RES) > 1e-6:
@@ -106,9 +112,19 @@ def read_pair(pair):
     rows = []
     for rec in pair["rows"]:                          # row 043 then row 044
         a = rec["item"]["assets"]
-        g, gv = _band(a["green"]["href"], w, h)
-        s, sv = _band(a["swir16"]["href"], w, h)
-        q, _ = _band(a["qa_pixel"]["href"], w, h)
+
+        def read3(force, a=a):
+            """One row's three bands, all signed by the same token.
+
+            Grouped so that a signature expiring part-way through a row costs a
+            re-read of that row rather than leaving two bands signed by a dead
+            token and one by a live one.
+            """
+            return (_band(a["green"]["href"], w, h, force=force),
+                    _band(a["swir16"]["href"], w, h, force=force),
+                    _band(a["qa_pixel"]["href"], w, h, force=force))
+
+        (g, gv), (s, sv), (q, _) = pcsas.with_retry(read3)
         rows.append((rec["row"], g, gv, s, sv, q))
     acc, covered, foots = merge_rows(rows, w, h)
     green = acc["green"] * SR_SCALE + SR_OFFSET

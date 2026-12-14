@@ -298,7 +298,7 @@ def run():
         raise NetworkUsed("a test reached the network; these checks are offline")
     urllib.request.urlopen = no_network
     # Nothing in this suite reads a real asset, so there is nothing to sign.
-    fetch.sign = lambda href: href
+    fetch.sign = lambda href, force=False: href
     try:
         for fn in TESTS:
             try:

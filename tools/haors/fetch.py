@@ -33,18 +33,21 @@ the drawdown that follows it.
 """
 import datetime as dt
 import json
-import time
-import urllib.parse
+import pathlib
+import sys
 import urllib.request
 
 import numpy as np
 import rasterio
 from rasterio.windows import from_bounds
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
+
 from grid import EPSG, PIXEL_KM2, window_utm
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
-SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+COLLECTION = "landsat-c2-l2"
 
 # Landsat Collection 2 Level-2 surface reflectance scaling (USGS DN -> reflectance)
 SR_SCALE, SR_OFFSET = 0.0000275, -0.2
@@ -94,37 +97,12 @@ EPOCHS = tuple((a, min(a + 4, 2026)) for a in range(1987, 2027, 5))
 # The SAS token Planetary Computer hands out is short-lived, and a full pass over
 # this series takes about half an hour -- long enough to outlive one. Caching it
 # for the life of the process is what killed the first full run at scene 141 of
-# 325: every read after the expiry failed with "TIFFReadEncodedTile() failed",
-# which looks like a corrupt file and is not one. The token carries its own
-# expiry in its `se=` field, so it is parsed and the token renewed ahead of it.
-_token = None
-_token_expires = 0.0
-TOKEN_MARGIN_S = 300        # renew this long before the stated expiry
-
-
-def _expiry_of(token):
-    """The `se=` expiry in a SAS token, as a POSIX timestamp, or 0 if absent."""
-    for part in token.split("&"):
-        if part.startswith("se="):
-            raw = urllib.parse.unquote(part[3:])
-            try:
-                return dt.datetime.fromisoformat(
-                    raw.replace("Z", "+00:00")).timestamp()
-            except ValueError:
-                return 0.0
-    return 0.0
-
-
-def sas_token(force=False):
-    global _token, _token_expires
-    if force or _token is None or time.time() > _token_expires - TOKEN_MARGIN_S:
-        _token = json.load(urllib.request.urlopen(SAS, timeout=60))["token"]
-        _token_expires = _expiry_of(_token) or (time.time() + 1800)
-    return _token
-
-
+# 325. The token logic that fixed it now lives in ``tools/pcsas.py``, shared with
+# every other pipeline here that reads this service, and that module's docstring
+# carries the full account.
 def sign(href, force=False):
-    return f"{href}?{sas_token(force=force)}"
+    """Sign an asset href. See ``tools/pcsas.py`` for why ``force`` exists."""
+    return pcsas.sign(href, COLLECTION, force=force)
 
 
 def season_of(datestr):
@@ -217,18 +195,16 @@ def read_scene(item):
             w = w.round_offsets().round_lengths()
             return ds.read(1, window=w)
 
-    def read3(force=False):
+    def read3(force):
         return (band("green", force), band("swir16", force),
                 band("qa_pixel", force))
 
-    try:
-        g_raw, s_raw, qa_raw = read3()
-    except Exception:                                           # noqa: BLE001
-        # One retry with a freshly minted token. An expired token presents as a
-        # tile-read failure, which is indistinguishable from a corrupt asset
-        # until you try again with a good one; if the retry fails too, the
-        # exception is allowed out rather than being recorded as a measurement.
-        g_raw, s_raw, qa_raw = read3(force=True)
+    # One retry with a freshly minted token, all three bands together. An
+    # expired signature presents as a tile-read failure, indistinguishable from
+    # a corrupt asset until you try again with a good one; if the retry fails
+    # too the original exception is allowed out rather than being recorded as a
+    # measurement.
+    g_raw, s_raw, qa_raw = pcsas.with_retry(read3)
 
     green = g_raw.astype(np.float32) * SR_SCALE + SR_OFFSET
     swir = s_raw.astype(np.float32) * SR_SCALE + SR_OFFSET

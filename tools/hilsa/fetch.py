@@ -22,9 +22,14 @@ repository:
 """
 import json
 import os
+import pathlib
+import sys
 import urllib.request
 
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pcsas
 
 import grid
 
@@ -35,7 +40,7 @@ import grid
 # reason to install it. That is exactly how this job failed its first CI run.
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
-SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+COLLECTION = "landsat-c2-l2"
 SCENES = ["LC09_L2SP_137044_20240301_02_T1", "LC09_L2SP_137045_20240301_02_T1"]
 CACHE = os.path.join(os.path.dirname(__file__), "cache")
 
@@ -45,8 +50,9 @@ QA_FILL = 1 << 0
 QA_CLOUD = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)   # dilated, cirrus, cloud, shadow
 
 
-def _token():
-    return json.load(urllib.request.urlopen(SAS, timeout=90))["token"]
+def sign(href, force=False):
+    """Sign an asset href. See ``tools/pcsas.py`` for why ``force`` exists."""
+    return pcsas.sign(href, COLLECTION, force=force)
 
 
 def _items(ids):
@@ -98,7 +104,6 @@ def load(verbose=True):
     qa = np.zeros((nrow, ncol), np.uint16)
     got = np.zeros((nrow, ncol), bool)      # a scene has already filled this cell
 
-    tok = _token()
     items = _items(SCENES)
     log = []
     for sid in SCENES:
@@ -110,10 +115,20 @@ def load(verbose=True):
         w = np.zeros((nrow, ncol), np.uint16)
         q = np.zeros((nrow, ncol), np.uint16)
         blank = np.zeros((nrow, ncol), bool)
-        sl = None
-        for asset, dst in (("green", g), ("swir16", w), ("qa_pixel", q)):
-            href = f["assets"][asset]["href"] + "?" + tok
-            sl = _read_into(href, x0, y1, ncol, nrow, dst, blank)
+        def read3(force, f=f, g=g, w=w, q=q, blank=blank):
+            """The scene's three bands, all signed by the same token.
+
+            Grouped so that a signature expiring part-way through a scene costs
+            a re-read of that scene rather than leaving two bands signed by a
+            dead token and one by a live one.
+            """
+            last = None
+            for asset, dst in (("green", g), ("swir16", w), ("qa_pixel", q)):
+                href = sign(f["assets"][asset]["href"], force=force)
+                last = _read_into(href, x0, y1, ncol, nrow, dst, blank)
+            return last
+
+        sl = pcsas.with_retry(read3)
         here = np.zeros((nrow, ncol), bool)
         if sl is not None:
             here[sl] = True
