@@ -1116,7 +1116,7 @@ async function start(DATA) {
     gl.uniform2f(U.uCentre, CX, CY);
     gl.uniform1f(U.uCell, CELL);
     gl.uniform1f(U.uVert, VERT_KM);
-    gl.uniform1f(U.uMonth, 3.0);
+    gl.uniform1f(U.uMonth, Math.max(0, Math.min(NS - 1, monthF)));
     gl.uniform1f(U.uLayer, layer);
     gl.uniform1f(U.uOnset, DATA.onset);
     gl.uniform1f(U.uMode, mode);
