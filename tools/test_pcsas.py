@@ -17,6 +17,7 @@ import sys
 import io
 import json
 import pathlib
+import time
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -50,6 +51,28 @@ TOKEN_PLAIN = "se=2026-12-14T21:11:32Z&sp=rl&sig=FAKEFAKEFAKE"
 TOKEN_NO_SE = "st=2026-12-14T20:11:32Z&sp=rl&sig=FAKEFAKEFAKE"
 TOKEN_BAD_SE = "se=not-a-timestamp&sp=rl&sig=FAKEFAKEFAKE"
 
+# TOKEN_ENCODED's expiry is a FIXED INSTANT, and the three checks that parse an
+# expiry want exactly that. Every other check reaches pcsas through ``sign`` or
+# ``with_retry``, which read the real clock -- so handing them a token with a
+# fixed expiry builds a test that passes until that instant and then fails for a
+# reason that is about the fixture and not the code.
+#
+# That is not hypothetical. This suite went green on 14 December 2026 and red on
+# the 15th, in CI, with ``t_one_round`` reporting six mints instead of two: the
+# stub token had expired overnight, so every call renewed. The default token is
+# therefore minted fresh, an hour ahead of whatever the clock says now.
+LIVE_TTL_S = 3600.0
+
+
+def live_token(ttl_s=LIVE_TTL_S):
+    """A stub token whose `se=` is ttl_s ahead of the real clock."""
+    import datetime as _dt
+    se = _dt.datetime.fromtimestamp(time.time() + ttl_s, _dt.timezone.utc)
+    return ("st=" + se.strftime("%Y-%m-%dT%H%%3A%M%%3A%SZ")
+            + "&se=" + se.strftime("%Y-%m-%dT%H%%3A%M%%3A%SZ")
+            + "&sp=rl&sv=2021-06-08&sr=c&sig=FAKEFAKEFAKE%3D")
+
+
 MINTED = []            # every collection a token was minted for, in order
 NEXT_TOKEN = [TOKEN_ENCODED]
 
@@ -62,8 +85,15 @@ def fake_minter(url, timeout=None):
     return io.BytesIO(json.dumps({"token": NEXT_TOKEN[0]}).encode())
 
 
-def fresh(token=TOKEN_ENCODED):
-    """Clear every cached token, counter and record, and set what is minted."""
+def fresh(token=None):
+    """Clear every cached token, counter and record, and set what is minted.
+
+    ``token=None`` means a token valid for the next hour of REAL time, which is
+    what the checks that go through ``sign`` and ``with_retry`` need. Pass a
+    literal only where the check is about that literal.
+    """
+    if token is None:
+        token = live_token()
     pcsas.reset()
     MINTED.clear()
     NEXT_TOKEN[0] = token
@@ -109,7 +139,7 @@ def t_constants_are_what_the_prose_says():
 
 def t_token_cached_while_valid():
     """One mint, however many times a valid token is asked for."""
-    fresh()
+    fresh(TOKEN_ENCODED)   # these literals are relative to T_EXPIRY
     # 1797280000 is 2692 s before the expiry: inside the token's life and
     # outside the 300 s renewal margin.
     toks = [pcsas.token("landsat-c2-l2", now=1797280000.0) for _ in range(5)]
@@ -127,7 +157,7 @@ def t_token_renewed_inside_the_margin():
     The literals bracket the documented 300 s margin from both sides, so a
     margin of 0 and a margin of an hour both fail this check.
     """
-    fresh()
+    fresh(TOKEN_ENCODED)   # these literals are relative to T_EXPIRY
     pcsas.token("landsat-c2-l2", now=T_EXPIRY - 301.0)
     before = len(MINTED)
     pcsas.token("landsat-c2-l2", now=T_EXPIRY - 299.0)
@@ -140,7 +170,7 @@ def t_token_renewed_inside_the_margin():
 
 def t_token_renewed_after_expiry():
     """Past the stated expiry, a new token is minted."""
-    fresh()
+    fresh(TOKEN_ENCODED)   # these literals are relative to T_EXPIRY
     pcsas.token("landsat-c2-l2", now=T_EXPIRY - 3000.0)
     pcsas.token("landsat-c2-l2", now=T_EXPIRY + 1.0)
     check("t_expired: a token past its se= is replaced", len(MINTED) == 2,
@@ -190,7 +220,7 @@ def t_unparsable_expiry_falls_back():
 
 def t_sign_appends_the_query():
     """Signing is href, then '?', then the token, and nothing else."""
-    fresh()
+    fresh(TOKEN_ENCODED)   # the check compares against this literal
     href = "https://landsateuwest.blob.core.windows.net/x/y_SR_B3.TIF"
     got = pcsas.sign(href, "landsat-c2-l2", force=True)
     check("t_sign: the signed href is href?token",
@@ -328,6 +358,25 @@ def t_tools_shadows_no_chapter_module():
           not clashes, str(clashes) if clashes else f"top-level: {sorted(top)}")
 
 
+def t_the_fixture_does_not_expire():
+    """The default stub token must still be alive by the real clock.
+
+    This check exists because the suite went green on 14 December 2026 and red
+    on the 15th without a line of code changing: the stub token's `se=` was a
+    fixed instant, it passed overnight, and every call through ``sign`` renewed.
+    A fixture with an expiry date is a test that fails on a schedule.
+    """
+    tok = live_token()
+    left = pcsas.expiry_of(tok) - time.time()
+    check("t_fixture: the default stub token is still valid by the real clock",
+          left > pcsas.MARGIN_S + 60.0, f"{left:.0f} s left, margin "
+          f"{pcsas.MARGIN_S:.0f} s")
+    # And the fixed literal must be the one that has expired, so that nothing
+    # silently starts depending on it again.
+    check("t_fixture: the fixed literal is kept only for the expiry checks",
+          pcsas.expiry_of(TOKEN_ENCODED) == T_EXPIRY)
+
+
 def t_reset_clears():
     """``reset`` forgets tokens and zeroes counters, so tests cannot leak."""
     fresh()
@@ -346,7 +395,8 @@ TESTS = [t_expiry_encoded, t_expiry_plain, t_expiry_absent_and_unparsable,
          t_with_retry_passes_through, t_with_retry_recovers,
          t_with_retry_raises_the_first_exception,
          t_one_retry_mints_one_token, t_a_later_retry_renews_again,
-         t_tools_shadows_no_chapter_module, t_reset_clears]
+         t_tools_shadows_no_chapter_module, t_the_fixture_does_not_expire,
+         t_reset_clears]
 
 
 def run():
