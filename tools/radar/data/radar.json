@@ -1,0 +1,696 @@
+{
+ "window": {
+  "wgs84": [
+   91.55,
+   24.25,
+   92.25,
+   24.85
+  ],
+  "res_m": 30.0,
+  "px": [
+   2382,
+   2234
+  ],
+  "area_km2": 4789.0,
+  "orbit": 41,
+  "orbit_state": "ascending",
+  "collection": "sentinel-1-rtc",
+  "polarization": "VV"
+ },
+ "display": {
+  "block": 8,
+  "cell_m": 240.0,
+  "rows": 279,
+  "cols": 297,
+  "cells": 82863,
+  "min_cell_obs": 8,
+  "scale": 250,
+  "unmeasured": 255,
+  "onset": 0.5
+ },
+ "months": [
+  {
+   "m": 4,
+   "label": "April",
+   "passes": 25,
+   "years": 11,
+   "monsoon": false
+  },
+  {
+   "m": 5,
+   "label": "May",
+   "passes": 27,
+   "years": 12,
+   "monsoon": false
+  },
+  {
+   "m": 6,
+   "label": "June",
+   "passes": 26,
+   "years": 12,
+   "monsoon": true
+  },
+  {
+   "m": 7,
+   "label": "July",
+   "passes": 26,
+   "years": 12,
+   "monsoon": true
+  },
+  {
+   "m": 8,
+   "label": "August",
+   "passes": 27,
+   "years": 12,
+   "monsoon": true
+  },
+  {
+   "m": 9,
+   "label": "September",
+   "passes": 28,
+   "years": 12,
+   "monsoon": true
+  },
+  {
+   "m": 10,
+   "label": "October",
+   "passes": 26,
+   "years": 11,
+   "monsoon": false
+  },
+  {
+   "m": 11,
+   "label": "November",
+   "passes": 28,
+   "years": 12,
+   "monsoon": false
+  },
+  {
+   "m": 12,
+   "label": "December",
+   "passes": 28,
+   "years": 13,
+   "monsoon": false
+  },
+  {
+   "m": 1,
+   "label": "January",
+   "passes": 27,
+   "years": 12,
+   "monsoon": false
+  },
+  {
+   "m": 2,
+   "label": "February",
+   "passes": 23,
+   "years": 12,
+   "monsoon": false
+  },
+  {
+   "m": 3,
+   "label": "March",
+   "passes": 24,
+   "years": 12,
+   "monsoon": false
+  }
+ ],
+ "catalogue": {
+  "scenes_returned": 340,
+  "passes": 316,
+  "accepted": 315,
+  "partly_observed": 1,
+  "failed": 0,
+  "min_valid": 0.999,
+  "first": "2014-11-01",
+  "last": "2026-12-11",
+  "platforms": [
+   "SENTINEL-1A",
+   "SENTINEL-1B",
+   "SENTINEL-1D"
+  ],
+  "two_slice_passes": 24
+ },
+ "settings": [
+  {
+   "db": -20.0,
+   "key": "w20",
+   "month_areas": {
+    "4": {
+     "dark_km2": 18.1,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 25.0
+    },
+    "5": {
+     "dark_km2": 54.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "6": {
+     "dark_km2": 111.3,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "7": {
+     "dark_km2": 133.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "8": {
+     "dark_km2": 107.3,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "9": {
+     "dark_km2": 87.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "10": {
+     "dark_km2": 74.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "11": {
+     "dark_km2": 64.8,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "12": {
+     "dark_km2": 44.0,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "1": {
+     "dark_km2": 20.0,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "2": {
+     "dark_km2": 14.8,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 23.0
+    },
+    "3": {
+     "dark_km2": 12.0,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 24.0
+    }
+   },
+   "peak_month": 7,
+   "trough_month": 3,
+   "peak_km2": 133.9,
+   "trough_km2": 12.0,
+   "ratio": 11.16,
+   "gross": {
+    "dries_km2": 123.2,
+    "wets_km2": 1.3,
+    "net_km2": 121.9,
+    "gross_km2": 124.5,
+    "gross_over_net": 1.02,
+    "unpaired_km2": 0.0
+   },
+   "monsoon_km2": 110.0,
+   "march_km2": 12.0
+  },
+  {
+   "db": -18.0,
+   "key": "w18",
+   "month_areas": {
+    "4": {
+     "dark_km2": 62.7,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 25.0
+    },
+    "5": {
+     "dark_km2": 150.8,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "6": {
+     "dark_km2": 338.0,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "7": {
+     "dark_km2": 340.7,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "8": {
+     "dark_km2": 283.2,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "9": {
+     "dark_km2": 232.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "10": {
+     "dark_km2": 201.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "11": {
+     "dark_km2": 145.7,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "12": {
+     "dark_km2": 104.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "1": {
+     "dark_km2": 56.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "2": {
+     "dark_km2": 41.2,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 23.0
+    },
+    "3": {
+     "dark_km2": 32.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 24.0
+    }
+   },
+   "peak_month": 7,
+   "trough_month": 3,
+   "peak_km2": 340.7,
+   "trough_km2": 32.6,
+   "ratio": 10.45,
+   "gross": {
+    "dries_km2": 310.6,
+    "wets_km2": 2.5,
+    "net_km2": 308.1,
+    "gross_km2": 313.1,
+    "gross_over_net": 1.02,
+    "unpaired_km2": 0.0
+   },
+   "monsoon_km2": 298.7,
+   "march_km2": 32.6
+  },
+  {
+   "db": -16.0,
+   "key": "w16",
+   "month_areas": {
+    "4": {
+     "dark_km2": 120.8,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 25.0
+    },
+    "5": {
+     "dark_km2": 278.0,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "6": {
+     "dark_km2": 603.4,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "7": {
+     "dark_km2": 601.7,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "8": {
+     "dark_km2": 510.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "9": {
+     "dark_km2": 402.1,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "10": {
+     "dark_km2": 342.4,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 26.0
+    },
+    "11": {
+     "dark_km2": 235.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "12": {
+     "dark_km2": 182.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 28.0
+    },
+    "1": {
+     "dark_km2": 116.9,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 27.0
+    },
+    "2": {
+     "dark_km2": 76.6,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 23.0
+    },
+    "3": {
+     "dark_km2": 59.3,
+     "observed_km2": 4789.2,
+     "unobserved_km2": 0.0,
+     "mean_obs": 24.0
+    }
+   },
+   "peak_month": 6,
+   "trough_month": 3,
+   "peak_km2": 603.4,
+   "trough_km2": 59.3,
+   "ratio": 10.18,
+   "gross": {
+    "dries_km2": 548.9,
+    "wets_km2": 4.8,
+    "net_km2": 544.1,
+    "gross_km2": 553.7,
+    "gross_over_net": 1.02,
+    "unpaired_km2": 0.0
+   },
+   "monsoon_km2": 529.5,
+   "march_km2": 59.3
+  }
+ ],
+ "widest_month_spread": {
+  "month": "2022-05",
+  "spread_km2": 523.6,
+  "days_apart": 12,
+  "low": {
+   "date": "2022-05-11",
+   "km2": 44.52
+  },
+  "high": {
+   "date": "2022-05-23",
+   "km2": 568.13
+  }
+ },
+ "default": {
+  "db": -18.0,
+  "month": 7
+ },
+ "area_agreement": {
+  "tight": {
+   "n_pairs": 35,
+   "dates": [
+    "2014-11-02",
+    "2014-12-20",
+    "2017-02-19",
+    "2017-03-15",
+    "2017-10-17",
+    "2017-11-10",
+    "2017-12-04",
+    "2017-12-28",
+    "2018-11-29",
+    "2018-12-23",
+    "2019-01-16",
+    "2019-03-29",
+    "2019-11-24",
+    "2020-02-04",
+    "2021-01-05",
+    "2021-02-22",
+    "2021-03-18",
+    "2021-11-24",
+    "2021-12-31",
+    "2022-02-17",
+    "2022-02-17",
+    "2022-10-15",
+    "2022-11-08",
+    "2022-12-02",
+    "2023-01-19",
+    "2023-11-03",
+    "2023-11-26",
+    "2023-11-27",
+    "2023-12-21",
+    "2024-10-28",
+    "2024-12-15",
+    "2025-02-25",
+    "2025-11-16",
+    "2025-12-10",
+    "2026-01-27"
+   ],
+   "w20@-0.10": {
+    "pearson_r": 0.4372,
+    "median_ratio_radar_over_optical": 0.079,
+    "median_optical_km2": 573.2,
+    "median_radar_km2": 36.8
+   },
+   "w20@+0.00": {
+    "pearson_r": 0.6321,
+    "median_ratio_radar_over_optical": 0.0939,
+    "median_optical_km2": 445.1,
+    "median_radar_km2": 36.8
+   },
+   "w20@+0.10": {
+    "pearson_r": 0.71,
+    "median_ratio_radar_over_optical": 0.1114,
+    "median_optical_km2": 368.3,
+    "median_radar_km2": 36.8
+   },
+   "w18@-0.10": {
+    "pearson_r": 0.4571,
+    "median_ratio_radar_over_optical": 0.1854,
+    "median_optical_km2": 573.2,
+    "median_radar_km2": 82.1
+   },
+   "w18@+0.00": {
+    "pearson_r": 0.6631,
+    "median_ratio_radar_over_optical": 0.2246,
+    "median_optical_km2": 445.1,
+    "median_radar_km2": 82.1
+   },
+   "w18@+0.10": {
+    "pearson_r": 0.7474,
+    "median_ratio_radar_over_optical": 0.2785,
+    "median_optical_km2": 368.3,
+    "median_radar_km2": 82.1
+   },
+   "w16@-0.10": {
+    "pearson_r": 0.4662,
+    "median_ratio_radar_over_optical": 0.3307,
+    "median_optical_km2": 573.2,
+    "median_radar_km2": 162.5
+   },
+   "w16@+0.00": {
+    "pearson_r": 0.6833,
+    "median_ratio_radar_over_optical": 0.4071,
+    "median_optical_km2": 445.1,
+    "median_radar_km2": 162.5
+   },
+   "w16@+0.10": {
+    "pearson_r": 0.7692,
+    "median_ratio_radar_over_optical": 0.4887,
+    "median_optical_km2": 368.3,
+    "median_radar_km2": 162.5
+   }
+  },
+  "near_only": {
+   "n_pairs": 42,
+   "dates": [
+    "2015-03-10",
+    "2015-11-29",
+    "2015-12-23",
+    "2016-11-23",
+    "2016-12-17",
+    "2017-01-10",
+    "2017-02-03",
+    "2017-02-27",
+    "2017-03-23",
+    "2017-10-25",
+    "2018-01-29",
+    "2018-10-20",
+    "2018-11-13",
+    "2018-12-31",
+    "2019-01-24",
+    "2020-01-19",
+    "2020-02-12",
+    "2020-12-20",
+    "2021-02-06",
+    "2021-11-21",
+    "2021-12-15",
+    "2022-01-08",
+    "2022-03-21",
+    "2022-03-21",
+    "2022-11-16",
+    "2022-12-10",
+    "2023-01-03",
+    "2023-02-20",
+    "2023-03-09",
+    "2023-10-18",
+    "2023-11-11",
+    "2023-12-29",
+    "2024-03-10",
+    "2025-01-16",
+    "2025-02-09",
+    "2025-03-05",
+    "2025-11-24",
+    "2025-12-18",
+    "2026-03-24",
+    "2026-10-10",
+    "2026-10-26",
+    "2026-11-27"
+   ],
+   "w20@-0.10": {
+    "pearson_r": 0.5814,
+    "median_ratio_radar_over_optical": 0.0704,
+    "median_optical_km2": 525.2,
+    "median_radar_km2": 26.1
+   },
+   "w20@+0.00": {
+    "pearson_r": 0.6175,
+    "median_ratio_radar_over_optical": 0.0956,
+    "median_optical_km2": 435.8,
+    "median_radar_km2": 26.1
+   },
+   "w20@+0.10": {
+    "pearson_r": 0.6692,
+    "median_ratio_radar_over_optical": 0.119,
+    "median_optical_km2": 365.3,
+    "median_radar_km2": 26.1
+   },
+   "w18@-0.10": {
+    "pearson_r": 0.6294,
+    "median_ratio_radar_over_optical": 0.2002,
+    "median_optical_km2": 525.2,
+    "median_radar_km2": 67.1
+   },
+   "w18@+0.00": {
+    "pearson_r": 0.6613,
+    "median_ratio_radar_over_optical": 0.241,
+    "median_optical_km2": 435.8,
+    "median_radar_km2": 67.1
+   },
+   "w18@+0.10": {
+    "pearson_r": 0.7109,
+    "median_ratio_radar_over_optical": 0.3288,
+    "median_optical_km2": 365.3,
+    "median_radar_km2": 67.1
+   },
+   "w16@-0.10": {
+    "pearson_r": 0.6639,
+    "median_ratio_radar_over_optical": 0.3222,
+    "median_optical_km2": 525.2,
+    "median_radar_km2": 137.0
+   },
+   "w16@+0.00": {
+    "pearson_r": 0.6982,
+    "median_ratio_radar_over_optical": 0.4012,
+    "median_optical_km2": 435.8,
+    "median_radar_km2": 137.0
+   },
+   "w16@+0.10": {
+    "pearson_r": 0.7476,
+    "median_ratio_radar_over_optical": 0.5152,
+    "median_optical_km2": 365.3,
+    "median_radar_km2": 137.0
+   }
+  }
+ },
+ "pixel_summary": {
+  "n_pairs": 32,
+  "rung": "-18 dB",
+  "mndwi": 0.0,
+  "median_optical_only_km2": 351.4,
+  "median_radar_only_km2": 1.1,
+  "median_both_water_km2": 78.0,
+  "pairs_optical_only_larger": 32,
+  "median_both_valid_km2": 4634.5,
+  "by_rung": {
+   "w20@-0.10": {
+    "median_optical_only_km2": 530.5,
+    "median_radar_only_km2": 0.1,
+    "median_both_water_km2": 30.4,
+    "median_disagreement_km2": 530.6
+   },
+   "w20@+0.00": {
+    "median_optical_only_km2": 421.4,
+    "median_radar_only_km2": 0.1,
+    "median_both_water_km2": 30.3,
+    "median_disagreement_km2": 421.6
+   },
+   "w20@+0.10": {
+    "median_optical_only_km2": 331.1,
+    "median_radar_only_km2": 0.3,
+    "median_both_water_km2": 30.1,
+    "median_disagreement_km2": 331.5
+   },
+   "w18@-0.10": {
+    "median_optical_only_km2": 471.9,
+    "median_radar_only_km2": 0.5,
+    "median_both_water_km2": 78.7,
+    "median_disagreement_km2": 473.2
+   },
+   "w18@+0.00": {
+    "median_optical_only_km2": 351.4,
+    "median_radar_only_km2": 1.1,
+    "median_both_water_km2": 78.0,
+    "median_disagreement_km2": 352.5
+   },
+   "w18@+0.10": {
+    "median_optical_only_km2": 269.6,
+    "median_radar_only_km2": 2.1,
+    "median_both_water_km2": 76.9,
+    "median_disagreement_km2": 272.6
+   },
+   "w16@-0.10": {
+    "median_optical_only_km2": 370.4,
+    "median_radar_only_km2": 3.7,
+    "median_both_water_km2": 139.3,
+    "median_disagreement_km2": 375.0
+   },
+   "w16@+0.00": {
+    "median_optical_only_km2": 285.1,
+    "median_radar_only_km2": 6.5,
+    "median_both_water_km2": 137.1,
+    "median_disagreement_km2": 291.9
+   },
+   "w16@+0.10": {
+    "median_optical_only_km2": 195.1,
+    "median_radar_only_km2": 10.4,
+    "median_both_water_km2": 134.1,
+    "median_disagreement_km2": 206.9
+   }
+  },
+  "closest_rung_at_mndwi_0": "w16@+0.00",
+  "closest_overall": "w16@+0.10"
+ }
+}

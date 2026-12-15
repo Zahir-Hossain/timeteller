@@ -1,0 +1,370 @@
+"""Negative controls for the radar pipeline's unit suite.
+
+Each control breaks the pipeline in one specific way, re-runs every check, and
+reports which checks the break does **not** fail -- because a check that passes
+against a broken pipeline is not evidence that the pipeline works.
+
+Each patch returns an undo, the baseline is re-run at the end and compared, and
+every file this harness rewrites on disk is verified by **SHA-256** before the
+report is printed. A control harness that cannot restore what it mutated
+reports the wrong answer confidently for everything after it.
+
+    python3 tools/radar/test_radar.py --controls
+"""
+import hashlib
+import os
+import pathlib
+
+import numpy as np
+
+import chart
+import fetch
+import grid
+import palette
+import summarise
+import test_radar as T
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def _sha(p):
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+
+
+# --------------------------------------------------------------- the grid
+
+def _c_grid_detached():
+    """The window stops being chapter nine's, so the comparison is of two places."""
+    orig = grid.WINDOW_WGS84
+    grid.WINDOW_WGS84 = (91.0, 24.0, 91.7, 24.6)
+    T_grid = __import__("grid")
+    T_grid.WINDOW_WGS84 = grid.WINDOW_WGS84
+
+    def undo():
+        grid.WINDOW_WGS84 = orig
+        T_grid.WINDOW_WGS84 = orig
+    return undo
+
+
+def _c_grid_phase_lost():
+    """Half a pixel off the Landsat Collection 2 grid."""
+    orig = grid.PHASE
+    grid.PHASE = 0.0
+    import importlib
+    hg = grid._hg if hasattr(grid, "_hg") else None
+    if hg is not None:
+        hg.PHASE = 0.0
+    return lambda: (setattr(grid, "PHASE", orig),
+                    setattr(hg, "PHASE", orig) if hg else None)
+
+
+def _c_resolution_changed():
+    """The grid stops being 30 m, so radar and optical pixels stop lining up."""
+    orig = grid.RES
+    grid.RES = 20.0
+    return lambda: setattr(grid, "RES", orig)
+
+
+# ------------------------------------------------------------ the decibels
+
+def _c_decibels_before_averaging():
+    """to_db stops being a log, which is the averaging-order claim inverted."""
+    orig = fetch.to_db
+
+    def bad(a, valid):
+        out = np.full(a.shape, np.nan, np.float32)
+        out[valid] = a[valid] * 10.0 - 20.0
+        return out
+    fetch.to_db = bad
+    T.fetch.to_db = bad
+    return lambda: (setattr(fetch, "to_db", orig),
+                    setattr(T.fetch, "to_db", orig))
+
+
+def _c_rungs_moved():
+    """The decibel ladder moves off the literature range."""
+    orig = fetch.THRESHOLDS_DB
+    fetch.THRESHOLDS_DB = (-30.0, -25.0, -5.0)
+    return lambda: setattr(fetch, "THRESHOLDS_DB", orig)
+
+
+def _c_default_rung_is_the_best_fitting_one():
+    """The page opens on the rung that agrees best with the optical record.
+
+    This is the control for the chapter's most important restraint: the default
+    is the middle of the literature range, NOT the rung tuned to reproduce the
+    other instrument.
+    """
+    orig = fetch.PRIMARY_DB
+    fetch.PRIMARY_DB = -16.0
+    return lambda: setattr(fetch, "PRIMARY_DB", orig)
+
+
+def _c_validity_floor_removed():
+    """A pass that saw a quarter of the window is accepted as a whole look."""
+    orig = fetch.MIN_VALID
+    fetch.MIN_VALID = 0.0
+    return lambda: setattr(fetch, "MIN_VALID", orig)
+
+
+def _c_one_orbit_abandoned():
+    """The check orbit is folded into the series, mixing two geometries."""
+    orig = (fetch.CHECK_ORBIT, fetch.CHECK_ORBIT_STATE)
+    fetch.CHECK_ORBIT, fetch.CHECK_ORBIT_STATE = fetch.ORBIT, fetch.ORBIT_STATE
+
+    def undo():
+        fetch.CHECK_ORBIT, fetch.CHECK_ORBIT_STATE = orig
+    return undo
+
+
+# ----------------------------------------------------------- the summary
+
+def _c_slices_split_into_passes():
+    """Two slices of one datatake become two separate looks at the basin."""
+    import accumulate
+    orig = accumulate.passes
+    accumulate.passes = lambda scenes: [[s] for s in scenes]
+    return lambda: setattr(accumulate, "passes", orig)
+
+
+def _c_unmeasured_becomes_dry():
+    """A cell with too few looks is drawn as dry instead of as a third answer."""
+    orig = summarise.UNMEASURED
+    summarise.UNMEASURED = 0
+    return lambda: setattr(summarise, "UNMEASURED", orig)
+
+
+def _c_cell_obs_floor_removed():
+    """One look is enough to colour a 240 m cell."""
+    orig = summarise.MIN_CELL_OBS
+    summarise.MIN_CELL_OBS = 0
+    return lambda: setattr(summarise, "MIN_CELL_OBS", orig)
+
+
+def _c_occurrence_thresholded():
+    """Area becomes a count of majority-wet pixels instead of a sum of occurrences."""
+    orig = summarise.month_areas
+
+    def bad(pooled, key):
+        out = {}
+        for m in summarise.MONTHS:
+            obs = pooled[f"n{m:02d}"].astype(np.int64)
+            wet = pooled[f"{key}{m:02d}"].astype(np.int64)
+            seen = obs > 0
+            occ = np.zeros(obs.shape, np.float64)
+            np.divide(wet, obs, out=occ, where=seen)
+            out[m] = {"dark_km2": round(float((occ >= 0.5).sum())
+                                        * grid.PIXEL_KM2, 1),
+                      "observed_km2": round(float(seen.sum())
+                                            * grid.PIXEL_KM2, 1),
+                      "unobserved_km2": round(float((~seen).sum())
+                                              * grid.PIXEL_KM2, 1),
+                      "mean_obs": 0.0}
+        return out
+    summarise.month_areas = bad
+    return lambda: setattr(summarise, "month_areas", orig)
+
+
+def _c_gross_collapsed_to_net():
+    """Only the net move is reported, so a basin that trades looks still."""
+    orig = summarise.gross
+
+    def bad(pooled, key, hi, lo):
+        g = orig(pooled, key, hi, lo)
+        g["wets_km2"] = 0.0
+        g["gross_km2"] = g["dries_km2"]
+        return g
+    summarise.gross = bad
+    return lambda: setattr(summarise, "gross", orig)
+
+
+def _c_unpaired_counted_as_dry():
+    """A month-pair a pixel was not seen in both of is counted as "did not move"."""
+    orig = summarise.gross
+
+    def bad(pooled, key, hi, lo):
+        g = orig(pooled, key, hi, lo)
+        g["unpaired_km2"] = 0.0
+        return g
+    summarise.gross = bad
+    return lambda: setattr(summarise, "gross", orig)
+
+
+# ------------------------------------------------------------- the palette
+
+def _c_palette_floor_removed():
+    """Every separation floor drops to zero, so the audit cannot fail."""
+    orig = list(palette.REQUIRED_PAIRS)
+    palette.REQUIRED_PAIRS = [(a, b, 0.0) for a, b, _ in orig]
+    return lambda: setattr(palette, "REQUIRED_PAIRS", orig)
+
+
+def _c_palette_contrast_floor_removed():
+    """The 3:1 contrast floor drops to 1:1."""
+    orig = palette.MIN_CONTRAST
+    palette.MIN_CONTRAST = 1.0
+    return lambda: setattr(palette, "MIN_CONTRAST", orig)
+
+
+def _c_palette_exempts_everything():
+    """Every mark is exempted from contrast, which is the audit giving up."""
+    orig = palette.CONTRAST_EXEMPT
+    palette.CONTRAST_EXEMPT = tuple(palette.MARKS)
+    return lambda: setattr(palette, "CONTRAST_EXEMPT", orig)
+
+
+def _c_shader_colour_drift():
+    """The shader's amber drifts away from the audited literal, ON DISK.
+
+    This is the control that must touch a file, because the defect it models is
+    a page and an audit that no longer describe the same colour. The file is
+    restored and its SHA-256 compared before the report is printed.
+    """
+    p = HERE / "page" / "shader.js"
+    before = p.read_text()
+    p.write_text(before.replace("vec3(0.694, 0.463, 0.165)",
+                                "vec3(0.700, 0.470, 0.170)"))
+    return lambda: p.write_text(before)
+
+
+def _c_shader_ramp_regains_a_third_stop():
+    """The ramp goes back to three stops, including the gold that fails 3:1."""
+    p = HERE / "page" / "shader.js"
+    before = p.read_text()
+    p.write_text(before.replace(
+        "  return mix(SLATE, AMBER, clamp(t, 0.0, 1.0));",
+        "  const vec3 GOLD = vec3(0.871, 0.737, 0.408);\n"
+        "  float u = clamp(t, 0.0, 1.0);\n"
+        "  return u < 0.5 ? mix(SLATE, AMBER, u / 0.5)\n"
+        "                 : mix(AMBER, GOLD, (u - 0.5) / 0.5);"))
+    return lambda: p.write_text(before)
+
+
+# --------------------------------------------------------------- the chart
+
+def _c_chart_labels_dropped():
+    """Series stop being labelled directly, leaving colour alone to say which."""
+    orig = chart.cycle
+
+    def bad(curves, wide=True):
+        out = orig(curves, wide)
+        for name in curves:
+            out = out.replace(f">{name}<", "><")
+        return out
+    chart.cycle = bad
+    return lambda: setattr(chart, "cycle", orig)
+
+
+def _c_chart_band_unlabelled():
+    """The monsoon band becomes decoration with nothing saying what it is."""
+    orig = chart.cycle
+    chart.cycle = lambda c, w=True: orig(c, w).replace("NO OPTICAL RECORD", "")
+    return lambda: setattr(chart, "cycle", orig)
+
+
+def _c_scatter_loses_its_reference_line():
+    """The 1:1 line goes, so the scatter stops saying how far from parity it is."""
+    orig = chart.agreement
+    chart.agreement = lambda p, r, w=True: orig(p, r, w).replace(">1:1<", "><")
+    return lambda: setattr(chart, "agreement", orig)
+
+
+# ----------------------------------------------------------- the committed
+
+def _c_committed_payload_truncated():
+    """The page's payload stops matching the metadata that describes it."""
+    p = HERE / "data" / "cells.u8"
+    before = p.read_bytes()
+    p.write_bytes(before[:-4096])
+    return lambda: p.write_bytes(before)
+
+
+def _c_network_allowed():
+    """The network stub is lifted, so a test that reaches out can do so."""
+    import urllib.request
+    orig = urllib.request.urlopen
+
+    def permissive(*a, **k):
+        raise RuntimeError("stub lifted (no real request made)")
+    urllib.request.urlopen = permissive
+    return lambda: setattr(urllib.request, "urlopen", orig)
+
+
+CONTROLS = {
+    "the window moved off chapter nine's": _c_grid_detached,
+    "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
+    "the resolution changed from 30 m": _c_resolution_changed,
+    "to_db stops being a logarithm": _c_decibels_before_averaging,
+    "the decibel rungs moved off the literature range": _c_rungs_moved,
+    "the default rung set to the best-agreeing one":
+        _c_default_rung_is_the_best_fitting_one,
+    "the pass validity floor removed": _c_validity_floor_removed,
+    "the check orbit folded into the series": _c_one_orbit_abandoned,
+    "slices of one datatake split into separate passes":
+        _c_slices_split_into_passes,
+    "unmeasured cells drawn as dry": _c_unmeasured_becomes_dry,
+    "the cell observation floor removed": _c_cell_obs_floor_removed,
+    "area thresholded on occurrence instead of summed": _c_occurrence_thresholded,
+    "the gross collapsed into the net": _c_gross_collapsed_to_net,
+    "unpaired pixels counted as not having moved": _c_unpaired_counted_as_dry,
+    "the palette separation floors removed": _c_palette_floor_removed,
+    "the palette contrast floor removed": _c_palette_contrast_floor_removed,
+    "every mark exempted from contrast": _c_palette_exempts_everything,
+    "the shader's amber drifts from the audited literal (on disk)":
+        _c_shader_colour_drift,
+    "the ramp regains the third stop that fails 3:1 (on disk)":
+        _c_shader_ramp_regains_a_third_stop,
+    "chart series lose their direct labels": _c_chart_labels_dropped,
+    "the monsoon band loses its caption": _c_chart_band_unlabelled,
+    "the scatter loses its 1:1 line": _c_scatter_loses_its_reference_line,
+    "the committed payload truncated (on disk)": _c_committed_payload_truncated,
+    "the no-network stub lifted": _c_network_allowed,
+}
+
+TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8"]
+
+
+def run():
+    sha_before = {p: _sha(p) for p in TOUCHED}
+    base_pass, base_fail = T.run_all()
+    print(f"\nbaseline: {len(base_pass)} passed, {len(base_fail)} failed\n")
+    if base_fail:
+        print("baseline is not clean; controls are meaningless until it is")
+        return 2
+    rows = []
+    for name, patch in CONTROLS.items():
+        print(f"--- control: {name}")
+        undo = patch()
+        try:
+            p, f = T.run_all()
+        finally:
+            undo()
+        print(f"    caught by {len(f)} of {len(base_pass)} checks\n")
+        rows.append((name, f, p))
+
+    after_pass, after_fail = T.run_all()
+    restored = not after_fail and len(after_pass) == len(base_pass)
+    sha_ok = all(_sha(p) == sha_before[p] for p in TOUCHED)
+
+    print("=" * 74)
+    print("WHICH CHECKS EACH BREAK DOES *NOT* FAIL")
+    print("=" * 74)
+    worst = 0
+    for name, f, p in rows:
+        print(f"\n{name}")
+        print(f"  caught by: {', '.join(x.split()[0] for x in f) or 'NOTHING'}")
+        if not f:
+            worst = 1
+            print("  ^ NO CHECK CATCHES THIS BREAK")
+    never = set(base_pass)
+    for _n, f, _p in rows:
+        never -= set(f)
+    print("\n" + "=" * 74)
+    print("Checks that pass under every one of these breaks, and so prove")
+    print("nothing about them (they may still guard other regressions):")
+    for c in sorted(never):
+        print(f"  {c}")
+    print(f"\nbaseline restored after every control: {restored}")
+    print(f"every mutated file restored byte-for-byte (SHA-256): {sha_ok}")
+    print("=" * 74)
+    return worst if (restored and sha_ok) else 1

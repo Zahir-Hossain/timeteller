@@ -1,0 +1,197 @@
+{
+ "tight": {
+  "n_pairs": 35,
+  "dates": [
+   "2014-11-02",
+   "2014-12-20",
+   "2017-02-19",
+   "2017-03-15",
+   "2017-10-17",
+   "2017-11-10",
+   "2017-12-04",
+   "2017-12-28",
+   "2018-11-29",
+   "2018-12-23",
+   "2019-01-16",
+   "2019-03-29",
+   "2019-11-24",
+   "2020-02-04",
+   "2021-01-05",
+   "2021-02-22",
+   "2021-03-18",
+   "2021-11-24",
+   "2021-12-31",
+   "2022-02-17",
+   "2022-02-17",
+   "2022-10-15",
+   "2022-11-08",
+   "2022-12-02",
+   "2023-01-19",
+   "2023-11-03",
+   "2023-11-26",
+   "2023-11-27",
+   "2023-12-21",
+   "2024-10-28",
+   "2024-12-15",
+   "2025-02-25",
+   "2025-11-16",
+   "2025-12-10",
+   "2026-01-27"
+  ],
+  "w20@-0.10": {
+   "pearson_r": 0.4372,
+   "median_ratio_radar_over_optical": 0.079,
+   "median_optical_km2": 573.2,
+   "median_radar_km2": 36.8
+  },
+  "w20@+0.00": {
+   "pearson_r": 0.6321,
+   "median_ratio_radar_over_optical": 0.0939,
+   "median_optical_km2": 445.1,
+   "median_radar_km2": 36.8
+  },
+  "w20@+0.10": {
+   "pearson_r": 0.71,
+   "median_ratio_radar_over_optical": 0.1114,
+   "median_optical_km2": 368.3,
+   "median_radar_km2": 36.8
+  },
+  "w18@-0.10": {
+   "pearson_r": 0.4571,
+   "median_ratio_radar_over_optical": 0.1854,
+   "median_optical_km2": 573.2,
+   "median_radar_km2": 82.1
+  },
+  "w18@+0.00": {
+   "pearson_r": 0.6631,
+   "median_ratio_radar_over_optical": 0.2246,
+   "median_optical_km2": 445.1,
+   "median_radar_km2": 82.1
+  },
+  "w18@+0.10": {
+   "pearson_r": 0.7474,
+   "median_ratio_radar_over_optical": 0.2785,
+   "median_optical_km2": 368.3,
+   "median_radar_km2": 82.1
+  },
+  "w16@-0.10": {
+   "pearson_r": 0.4662,
+   "median_ratio_radar_over_optical": 0.3307,
+   "median_optical_km2": 573.2,
+   "median_radar_km2": 162.5
+  },
+  "w16@+0.00": {
+   "pearson_r": 0.6833,
+   "median_ratio_radar_over_optical": 0.4071,
+   "median_optical_km2": 445.1,
+   "median_radar_km2": 162.5
+  },
+  "w16@+0.10": {
+   "pearson_r": 0.7692,
+   "median_ratio_radar_over_optical": 0.4887,
+   "median_optical_km2": 368.3,
+   "median_radar_km2": 162.5
+  }
+ },
+ "near_only": {
+  "n_pairs": 42,
+  "dates": [
+   "2015-03-10",
+   "2015-11-29",
+   "2015-12-23",
+   "2016-11-23",
+   "2016-12-17",
+   "2017-01-10",
+   "2017-02-03",
+   "2017-02-27",
+   "2017-03-23",
+   "2017-10-25",
+   "2018-01-29",
+   "2018-10-20",
+   "2018-11-13",
+   "2018-12-31",
+   "2019-01-24",
+   "2020-01-19",
+   "2020-02-12",
+   "2020-12-20",
+   "2021-02-06",
+   "2021-11-21",
+   "2021-12-15",
+   "2022-01-08",
+   "2022-03-21",
+   "2022-03-21",
+   "2022-11-16",
+   "2022-12-10",
+   "2023-01-03",
+   "2023-02-20",
+   "2023-03-09",
+   "2023-10-18",
+   "2023-11-11",
+   "2023-12-29",
+   "2024-03-10",
+   "2025-01-16",
+   "2025-02-09",
+   "2025-03-05",
+   "2025-11-24",
+   "2025-12-18",
+   "2026-03-24",
+   "2026-10-10",
+   "2026-10-26",
+   "2026-11-27"
+  ],
+  "w20@-0.10": {
+   "pearson_r": 0.5814,
+   "median_ratio_radar_over_optical": 0.0704,
+   "median_optical_km2": 525.2,
+   "median_radar_km2": 26.1
+  },
+  "w20@+0.00": {
+   "pearson_r": 0.6175,
+   "median_ratio_radar_over_optical": 0.0956,
+   "median_optical_km2": 435.8,
+   "median_radar_km2": 26.1
+  },
+  "w20@+0.10": {
+   "pearson_r": 0.6692,
+   "median_ratio_radar_over_optical": 0.119,
+   "median_optical_km2": 365.3,
+   "median_radar_km2": 26.1
+  },
+  "w18@-0.10": {
+   "pearson_r": 0.6294,
+   "median_ratio_radar_over_optical": 0.2002,
+   "median_optical_km2": 525.2,
+   "median_radar_km2": 67.1
+  },
+  "w18@+0.00": {
+   "pearson_r": 0.6613,
+   "median_ratio_radar_over_optical": 0.241,
+   "median_optical_km2": 435.8,
+   "median_radar_km2": 67.1
+  },
+  "w18@+0.10": {
+   "pearson_r": 0.7109,
+   "median_ratio_radar_over_optical": 0.3288,
+   "median_optical_km2": 365.3,
+   "median_radar_km2": 67.1
+  },
+  "w16@-0.10": {
+   "pearson_r": 0.6639,
+   "median_ratio_radar_over_optical": 0.3222,
+   "median_optical_km2": 525.2,
+   "median_radar_km2": 137.0
+  },
+  "w16@+0.00": {
+   "pearson_r": 0.6982,
+   "median_ratio_radar_over_optical": 0.4012,
+   "median_optical_km2": 435.8,
+   "median_radar_km2": 137.0
+  },
+  "w16@+0.10": {
+   "pearson_r": 0.7476,
+   "median_ratio_radar_over_optical": 0.5152,
+   "median_optical_km2": 365.3,
+   "median_radar_km2": 137.0
+  }
+ }
+}

@@ -330,9 +330,55 @@ jobs:
   # it. Pull requests are excluded because their author is already watching
   # the checks. The logic lives in tools/ci-notify.sh so it can be tested; the
   # `deterministic checks` job above runs those tests on every push.
+  radar:
+    name: Radar monsoon chapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # This chapter's cache IS in the repository -- per-pixel dark-surface and
+      # observation counts for each of the twelve months of the water year, not
+      # imagery -- so the whole measurement runs here with no network at all and
+      # the committed data/ is recomputed and compared byte for byte. An
+      # analysis change that moves a number shows up as a diff rather than as a
+      # silent disagreement between the page and the pipeline that made it.
+      #
+      # The unit suite replaces urllib.request.urlopen with something that
+      # raises, and T10 proves that guard is live by calling something that
+      # would reach out. Chapter nine's suite read a FAKE raster and still went
+      # to Planetary Computer, because signing an href fetches a token, and a
+      # 502 from that host failed CI on the job's first run.
+      #
+      # 45 minutes because the page draws 82,863 instanced marks on a runner
+      # with no GPU, so every frame is a software rasterisation. The page suite
+      # waits on conditions and never on the clock, for that reason.
+      - run: pip install numpy rasterio
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Mark palette audit
+        run: python3 tools/radar/palette.py
+      - name: Pipeline unit checks
+        run: python3 tools/radar/test_radar.py
+      - name: Unit negative controls
+        run: python3 tools/radar/test_radar.py --controls
+      - name: Recompute every number from the committed cache
+        run: |
+          python3 tools/radar/summarise.py
+          git diff --exit-code -- tools/radar/data
+      - name: Rebuild the page, which asserts the claims its prose makes
+        run: python3 tools/radar/build_page.py
+      - name: Built page checks at four cases
+        run: node tools/radar/verify_page.cjs
+
   notify:
     name: report failure
-    needs: [check, signing, live, dhaka, chars, hilsa, lights, sundarbans, haors, jamuna]
+    needs: [check, signing, live, dhaka, chars, hilsa, lights, sundarbans, haors, jamuna, radar]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

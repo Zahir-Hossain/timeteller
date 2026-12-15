@@ -1,0 +1,1619 @@
+[
+ {
+  "optical_id": "LC08_L2SP_136043_20141102_02_T1",
+  "optical_date": "2014-11-02",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 8.1,
+  "radar_id": "S1A_IW_GRDH_1SSV_20141101T115552_20141101T115617_003088_00389C_rtc",
+  "radar_date": "2014-11-01",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 545.7,
+   "0.0": 445.07,
+   "0.1": 368.31
+  },
+  "radar_km2": {
+   "w20": 46.89,
+   "w18": 112.79,
+   "w16": 201.76
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20141220_02_T1",
+  "optical_date": "2014-12-20",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.06,
+  "radar_id": "S1A_IW_GRDH_1SSV_20141219T115551_20141219T115616_003788_00485C_rtc",
+  "radar_date": "2014-12-19",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 612.48,
+   "0.0": 519.89,
+   "0.1": 430.84
+  },
+  "radar_km2": {
+   "w20": 40.73,
+   "w18": 82.11,
+   "w16": 146.67
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20150310_02_T1",
+  "optical_date": "2015-03-10",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 1.77,
+  "radar_id": "S1A_IW_GRDH_1SSV_20150313T115549_20150313T115614_005013_00648C_rtc",
+  "radar_date": "2015-03-13",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 92.33,
+   "0.0": 70.9,
+   "0.1": 57.07
+  },
+  "radar_km2": {
+   "w20": 8.95,
+   "w18": 26.81,
+   "w16": 77.79
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20151129_02_T1",
+  "optical_date": "2015-11-29",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SSV_20151202T115611_20151202T115636_008863_00CAA1_rtc",
+  "radar_date": "2015-12-02",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 456.92,
+   "0.0": 385.16,
+   "0.1": 323.39
+  },
+  "radar_km2": {
+   "w20": 44.41,
+   "w18": 114.31,
+   "w16": 196.13
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20151223_02_T1",
+  "optical_date": "2015-12-23",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.21,
+  "radar_id": "S1A_IW_GRDH_1SSV_20151226T115610_20151226T115635_009213_00D473_rtc",
+  "radar_date": "2015-12-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 729.03,
+   "0.0": 642.8,
+   "0.1": 560.16
+  },
+  "radar_km2": {
+   "w20": 37.77,
+   "w18": 94.7,
+   "w16": 173.86
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20161123_02_T1",
+  "optical_date": "2016-11-23",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.91,
+  "radar_id": "S1A_IW_GRDH_1SSV_20161126T115556_20161126T115621_014113_016C63_rtc",
+  "radar_date": "2016-11-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 713.45,
+   "0.0": 604.09,
+   "0.1": 516.35
+  },
+  "radar_km2": {
+   "w20": 100.98,
+   "w18": 193.65,
+   "w16": 290.49
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20161217_02_T1",
+  "optical_date": "2016-12-17",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 1.0,
+  "radar_id": "S1A_IW_GRDH_1SSV_20161220T115555_20161220T115620_014463_017769_rtc",
+  "radar_date": "2016-12-20",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 515.66,
+   "0.0": 444.92,
+   "0.1": 381.55
+  },
+  "radar_km2": {
+   "w20": 58.94,
+   "w18": 131.45,
+   "w16": 219.68
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20170110_02_T1",
+  "optical_date": "2017-01-10",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 6.17,
+  "radar_id": "S1A_IW_GRDH_1SSV_20170113T115553_20170113T115618_014813_018220_rtc",
+  "radar_date": "2017-01-13",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 781.2,
+   "0.0": 648.04,
+   "0.1": 504.69
+  },
+  "radar_km2": {
+   "w20": 15.4,
+   "w18": 60.79,
+   "w16": 135.62
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20170203_02_T1",
+  "optical_date": "2017-02-03",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 4.0,
+  "radar_id": "S1A_IW_GRDH_1SSV_20170206T115553_20170206T115618_015163_018CEE_rtc",
+  "radar_date": "2017-02-06",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 356.67,
+   "0.0": 235.23,
+   "0.1": 154.46
+  },
+  "radar_km2": {
+   "w20": 26.07,
+   "w18": 52.79,
+   "w16": 85.47
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20170219_02_T1",
+  "optical_date": "2017-02-19",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 2.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20170218T115553_20170218T115618_015338_019269_rtc",
+  "radar_date": "2017-02-18",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 1074.25,
+   "0.0": 346.55,
+   "0.1": 158.17
+  },
+  "radar_km2": {
+   "w20": 10.57,
+   "w18": 35.3,
+   "w16": 67.12
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20170227_02_T1",
+  "optical_date": "2017-02-27",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.17,
+  "radar_id": "S1A_IW_GRDH_1SDV_20170302T115552_20170302T115617_015513_0197BA_rtc",
+  "radar_date": "2017-03-02",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 176.87,
+   "0.0": 124.1,
+   "0.1": 90.24
+  },
+  "radar_km2": {
+   "w20": 24.4,
+   "w18": 45.77,
+   "w16": 69.45
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20170315_02_T1",
+  "optical_date": "2017-03-15",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 3.29,
+  "radar_id": "S1A_IW_GRDH_1SDV_20170314T115609_20170314T115634_015688_019D0A_rtc",
+  "radar_date": "2017-03-14",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 145.0,
+   "0.0": 114.53,
+   "0.1": 94.68
+  },
+  "radar_km2": {
+   "w20": 14.46,
+   "w18": 42.78,
+   "w16": 71.37
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20170323_02_T1",
+  "optical_date": "2017-03-23",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 10.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20170326T115610_20170326T115635_015863_01A239_rtc",
+  "radar_date": "2017-03-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 97.76,
+   "0.0": 65.05,
+   "0.1": 51.63
+  },
+  "radar_km2": {
+   "w20": 19.24,
+   "w18": 43.25,
+   "w16": 63.4
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20171017_02_T1",
+  "optical_date": "2017-10-17",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 8.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20171016T115619_20171016T115644_018838_01FCF3_rtc",
+  "radar_date": "2017-10-16",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 737.55,
+   "0.0": 646.81,
+   "0.1": 582.14
+  },
+  "radar_km2": {
+   "w20": 83.45,
+   "w18": 299.57,
+   "w16": 508.27
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20171025_02_T1",
+  "optical_date": "2017-10-25",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 5.32,
+  "radar_id": "S1A_IW_GRDH_1SDV_20171028T115619_20171028T115644_019013_020244_rtc",
+  "radar_date": "2017-10-28",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 1219.82,
+   "0.0": 1054.69,
+   "0.1": 926.85
+  },
+  "radar_km2": {
+   "w20": 146.0,
+   "w18": 380.98,
+   "w16": 590.38
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20171110_02_T1",
+  "optical_date": "2017-11-10",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.66,
+  "radar_id": "S1A_IW_GRDH_1SDV_20171109T115619_20171109T115644_019188_0207A9_rtc",
+  "radar_date": "2017-11-09",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 902.38,
+   "0.0": 803.68,
+   "0.1": 725.21
+  },
+  "radar_km2": {
+   "w20": 233.93,
+   "w18": 398.31,
+   "w16": 515.34
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20171204_02_T1",
+  "optical_date": "2017-12-04",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20171203T115618_20171203T115643_019538_0212A6_rtc",
+  "radar_date": "2017-12-03",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 628.53,
+   "0.0": 551.74,
+   "0.1": 485.44
+  },
+  "radar_km2": {
+   "w20": 111.06,
+   "w18": 221.41,
+   "w16": 329.42
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20171228_02_T1",
+  "optical_date": "2017-12-28",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 3.45,
+  "radar_id": "S1A_IW_GRDH_1SDV_20171227T115617_20171227T115642_019888_021D88_rtc",
+  "radar_date": "2017-12-27",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 906.32,
+   "0.0": 810.92,
+   "0.1": 723.34
+  },
+  "radar_km2": {
+   "w20": 107.6,
+   "w18": 205.75,
+   "w16": 309.35
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20180129_02_T1",
+  "optical_date": "2018-01-29",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.12,
+  "radar_id": "S1A_IW_GRDH_1SDV_20180201T115616_20180201T115641_020413_022E26_rtc",
+  "radar_date": "2018-02-01",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 889.77,
+   "0.0": 665.98,
+   "0.1": 466.13
+  },
+  "radar_km2": {
+   "w20": 34.57,
+   "w18": 86.55,
+   "w16": 145.43
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20181020_02_T1",
+  "optical_date": "2018-10-20",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 3.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20181023T115626_20181023T115651_024263_02A7BB_rtc",
+  "radar_date": "2018-10-23",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 574.1,
+   "0.0": 456.94,
+   "0.1": 372.01
+  },
+  "radar_km2": {
+   "w20": 30.36,
+   "w18": 122.56,
+   "w16": 231.81
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20181113_02_T1",
+  "optical_date": "2018-11-13",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 5.1,
+  "radar_id": "S1A_IW_GRDH_1SDV_20181116T115625_20181116T115650_024613_02B409_rtc",
+  "radar_date": "2018-11-16",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 647.42,
+   "0.0": 525.53,
+   "0.1": 423.83
+  },
+  "radar_km2": {
+   "w20": 42.37,
+   "w18": 113.2,
+   "w16": 185.7
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20181129_02_T1",
+  "optical_date": "2018-11-29",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.08,
+  "radar_id": "S1A_IW_GRDH_1SDV_20181128T115625_20181128T115650_024788_02BA77_rtc",
+  "radar_date": "2018-11-28",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 573.25,
+   "0.0": 473.05,
+   "0.1": 388.14
+  },
+  "radar_km2": {
+   "w20": 54.45,
+   "w18": 106.26,
+   "w16": 168.62
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20181223_02_T1",
+  "optical_date": "2018-12-23",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 4.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20181222T115624_20181222T115649_025138_02C6AA_rtc",
+  "radar_date": "2018-12-22",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 568.11,
+   "0.0": 498.28,
+   "0.1": 435.73
+  },
+  "radar_km2": {
+   "w20": 30.22,
+   "w18": 97.35,
+   "w16": 204.38
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20181231_02_T1",
+  "optical_date": "2018-12-31",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.06,
+  "radar_id": "S1A_IW_GRDH_1SDV_20190103T115624_20190103T115649_025313_02CCF7_rtc",
+  "radar_date": "2019-01-03",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 706.67,
+   "0.0": 611.28,
+   "0.1": 520.74
+  },
+  "radar_km2": {
+   "w20": 39.69,
+   "w18": 78.42,
+   "w16": 139.14
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20190116_02_T1",
+  "optical_date": "2019-01-16",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.15,
+  "radar_id": "S1A_IW_GRDH_1SDV_20190115T115623_20190115T115648_025488_02D348_rtc",
+  "radar_date": "2019-01-15",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 721.82,
+   "0.0": 578.38,
+   "0.1": 435.43
+  },
+  "radar_km2": {
+   "w20": 12.1,
+   "w18": 49.28,
+   "w16": 111.99
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20190124_02_T1",
+  "optical_date": "2019-01-24",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20190127T115623_20190127T115648_025663_02D9B3_rtc",
+  "radar_date": "2019-01-27",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 553.18,
+   "0.0": 417.97,
+   "0.1": 299.06
+  },
+  "radar_km2": {
+   "w20": 26.2,
+   "w18": 53.87,
+   "w16": 88.24
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20190329_02_T1",
+  "optical_date": "2019-03-29",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20190328T115623_20190328T115648_026538_02F953_rtc",
+  "radar_date": "2019-03-28",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 87.59,
+   "0.0": 69.56,
+   "0.1": 57.43
+  },
+  "radar_km2": {
+   "w20": 15.36,
+   "w18": 39.21,
+   "w16": 60.27
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20191124_02_T1",
+  "optical_date": "2019-11-24",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 10.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20191123T115632_20191123T115657_030038_036E05_rtc",
+  "radar_date": "2019-11-23",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 473.27,
+   "0.0": 383.13,
+   "0.1": 310.03
+  },
+  "radar_km2": {
+   "w20": 54.17,
+   "w18": 118.49,
+   "w16": 187.19
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20200119_02_T1",
+  "optical_date": "2020-01-19",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 1.06,
+  "radar_id": "S1A_IW_GRDH_1SDV_20200122T115629_20200122T115654_030913_038C5B_rtc",
+  "radar_date": "2020-01-22",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 730.84,
+   "0.0": 578.98,
+   "0.1": 425.69
+  },
+  "radar_km2": {
+   "w20": 12.72,
+   "w18": 46.83,
+   "w16": 96.96
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20200204_02_T1",
+  "optical_date": "2020-02-04",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.79,
+  "radar_id": "S1A_IW_GRDH_1SDV_20200203T115629_20200203T115654_031088_039280_rtc",
+  "radar_date": "2020-02-03",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 574.7,
+   "0.0": 401.94,
+   "0.1": 267.46
+  },
+  "radar_km2": {
+   "w20": 15.04,
+   "w18": 46.59,
+   "w16": 84.0
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20200212_02_T1",
+  "optical_date": "2020-02-12",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 1.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20200215T115629_20200215T115654_031263_03988A_rtc",
+  "radar_date": "2020-02-15",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 424.89,
+   "0.0": 273.12,
+   "0.1": 178.96
+  },
+  "radar_km2": {
+   "w20": 11.5,
+   "w18": 38.3,
+   "w16": 69.51
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20201220_02_T1",
+  "optical_date": "2020-12-20",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 8.74,
+  "radar_id": "S1A_IW_GRDH_1SDV_20201223T115637_20201223T115702_035813_04313B_rtc",
+  "radar_date": "2020-12-23",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 514.34,
+   "0.0": 442.1,
+   "0.1": 376.41
+  },
+  "radar_km2": {
+   "w20": 44.93,
+   "w18": 96.07,
+   "w16": 158.65
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20210105_02_T1",
+  "optical_date": "2021-01-05",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.13,
+  "radar_id": "S1A_IW_GRDH_1SDV_20210104T115636_20210104T115701_035988_043750_rtc",
+  "radar_date": "2021-01-04",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 724.72,
+   "0.0": 620.25,
+   "0.1": 519.56
+  },
+  "radar_km2": {
+   "w20": 38.03,
+   "w18": 81.37,
+   "w16": 143.3
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20210206_02_T1",
+  "optical_date": "2021-02-06",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.41,
+  "radar_id": "S1A_IW_GRDH_1SDV_20210209T115635_20210209T115700_036513_04499C_rtc",
+  "radar_date": "2021-02-09",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 515.48,
+   "0.0": 368.43,
+   "0.1": 258.06
+  },
+  "radar_km2": {
+   "w20": 10.49,
+   "w18": 36.9,
+   "w16": 82.57
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20210222_02_T1",
+  "optical_date": "2021-02-22",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20210221T115634_20210221T115659_036688_044FBC_rtc",
+  "radar_date": "2021-02-21",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 226.48,
+   "0.0": 160.78,
+   "0.1": 115.48
+  },
+  "radar_km2": {
+   "w20": 8.89,
+   "w18": 31.18,
+   "w16": 66.87
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20210318_02_T1",
+  "optical_date": "2021-03-18",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 1.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20210317T115634_20210317T115659_037038_045BEB_rtc",
+  "radar_date": "2021-03-17",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 79.42,
+   "0.0": 52.88,
+   "0.1": 37.64
+  },
+  "radar_km2": {
+   "w20": 6.49,
+   "w18": 24.48,
+   "w16": 48.53
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20211121_02_T1",
+  "optical_date": "2021-11-21",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 7.88,
+  "radar_id": "S1A_IW_GRDH_1SDV_20211124T115644_20211124T115709_040713_04D4D3_rtc",
+  "radar_date": "2021-11-24",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 514.44,
+   "0.0": 395.08,
+   "0.1": 297.79
+  },
+  "radar_km2": {
+   "w20": 36.8,
+   "w18": 83.8,
+   "w16": 138.14
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20211124_02_T1",
+  "optical_date": "2021-11-24",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.29,
+  "radar_id": "S1A_IW_GRDH_1SDV_20211124T115644_20211124T115709_040713_04D4D3_rtc",
+  "radar_date": "2021-11-24",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 0,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 622.72,
+   "0.0": 474.73,
+   "0.1": 350.62
+  },
+  "radar_km2": {
+   "w20": 36.8,
+   "w18": 83.8,
+   "w16": 138.14
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20211215_02_T1",
+  "optical_date": "2021-12-15",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 3.96,
+  "radar_id": "S1A_IW_GRDH_1SDV_20211218T115643_20211218T115708_041063_04E0D8_rtc",
+  "radar_date": "2021-12-18",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 599.21,
+   "0.0": 508.48,
+   "0.1": 426.79
+  },
+  "radar_km2": {
+   "w20": 25.76,
+   "w18": 70.35,
+   "w16": 135.86
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20211231_02_T1",
+  "optical_date": "2021-12-31",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 9.39,
+  "radar_id": "S1A_IW_GRDH_1SDV_20211230T115642_20211230T115707_041238_04E6A0_rtc",
+  "radar_date": "2021-12-30",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 352.57,
+   "0.0": 279.96,
+   "0.1": 217.45
+  },
+  "radar_km2": {
+   "w20": 13.94,
+   "w18": 49.61,
+   "w16": 111.14
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20220108_02_T1",
+  "optical_date": "2022-01-08",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20220111T115641_20220111T115706_041413_04EC96_rtc",
+  "radar_date": "2022-01-11",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 654.02,
+   "0.0": 536.96,
+   "0.1": 423.1
+  },
+  "radar_km2": {
+   "w20": 20.5,
+   "w18": 51.62,
+   "w16": 95.48
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20220217_02_T1",
+  "optical_date": "2022-02-17",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.04,
+  "radar_id": "S1A_IW_GRDH_1SDV_20220216T115640_20220216T115705_041938_04FE77_rtc",
+  "radar_date": "2022-02-16",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 367.81,
+   "0.0": 252.51,
+   "0.1": 173.69
+  },
+  "radar_km2": {
+   "w20": 10.41,
+   "w18": 30.7,
+   "w16": 56.06
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20220217_02_T1",
+  "optical_date": "2022-02-17",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20220216T115640_20220216T115705_041938_04FE77_rtc",
+  "radar_date": "2022-02-16",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 573.62,
+   "0.0": 316.41,
+   "0.1": 195.54
+  },
+  "radar_km2": {
+   "w20": 10.41,
+   "w18": 30.7,
+   "w16": 56.06
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20220321_02_T1",
+  "optical_date": "2022-03-21",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.21,
+  "radar_id": "S1A_IW_GRDH_1SDV_20220324T115641_20220324T115706_042463_051057_rtc",
+  "radar_date": "2022-03-24",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 73.7,
+   "0.0": 56.03,
+   "0.1": 44.08
+  },
+  "radar_km2": {
+   "w20": 3.92,
+   "w18": 16.28,
+   "w16": 41.08
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20220321_02_T1",
+  "optical_date": "2022-03-21",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20220324T115641_20220324T115706_042463_051057_rtc",
+  "radar_date": "2022-03-24",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 67.55,
+   "0.0": 49.2,
+   "0.1": 38.1
+  },
+  "radar_km2": {
+   "w20": 3.92,
+   "w18": 16.28,
+   "w16": 41.08
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20221015_02_T1",
+  "optical_date": "2022-10-15",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 9.02,
+  "radar_id": "S1A_IW_GRDH_1SDV_20221014T115650_20221014T115715_045438_056EFE_rtc",
+  "radar_date": "2022-10-14",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 606.31,
+   "0.0": 537.37,
+   "0.1": 487.88
+  },
+  "radar_km2": {
+   "w20": 126.52,
+   "w18": 318.54,
+   "w16": 507.84
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20221108_02_T1",
+  "optical_date": "2022-11-08",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 1.83,
+  "radar_id": "S1A_IW_GRDH_1SDV_20221107T115650_20221107T115715_045788_057A1D_rtc",
+  "radar_date": "2022-11-07",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 696.44,
+   "0.0": 599.57,
+   "0.1": 522.04
+  },
+  "radar_km2": {
+   "w20": 90.99,
+   "w18": 204.99,
+   "w16": 303.33
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20221116_02_T1",
+  "optical_date": "2022-11-16",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 1.01,
+  "radar_id": "S1A_IW_GRDH_1SDV_20221119T115650_20221119T115715_045963_058000_rtc",
+  "radar_date": "2022-11-19",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 672.6,
+   "0.0": 574.0,
+   "0.1": 494.58
+  },
+  "radar_km2": {
+   "w20": 76.71,
+   "w18": 168.48,
+   "w16": 255.17
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20221202_02_T1",
+  "optical_date": "2022-12-02",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 9.13,
+  "radar_id": "S1A_IW_GRDH_1SDV_20221201T115649_20221201T115714_046138_0585F3_rtc",
+  "radar_date": "2022-12-01",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 562.85,
+   "0.0": 465.99,
+   "0.1": 387.49
+  },
+  "radar_km2": {
+   "w20": 14.6,
+   "w18": 74.58,
+   "w16": 186.11
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20221210_02_T1",
+  "optical_date": "2022-12-10",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 1.49,
+  "radar_id": "S1A_IW_GRDH_1SDV_20221213T115649_20221213T115714_046313_058BF3_rtc",
+  "radar_date": "2022-12-13",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 589.12,
+   "0.0": 506.61,
+   "0.1": 435.37
+  },
+  "radar_km2": {
+   "w20": 52.42,
+   "w18": 117.47,
+   "w16": 188.18
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20230103_02_T1",
+  "optical_date": "2023-01-03",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.3,
+  "radar_id": "S1A_IW_GRDH_1SDV_20230106T115647_20230106T115712_046663_0597CC_rtc",
+  "radar_date": "2023-01-06",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 721.22,
+   "0.0": 616.19,
+   "0.1": 514.75
+  },
+  "radar_km2": {
+   "w20": 3.94,
+   "w18": 27.77,
+   "w16": 101.02
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20230119_02_T1",
+  "optical_date": "2023-01-19",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.1,
+  "radar_id": "S1A_IW_GRDH_1SDV_20230118T115646_20230118T115711_046838_059DB8_rtc",
+  "radar_date": "2023-01-18",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 754.95,
+   "0.0": 577.74,
+   "0.1": 410.57
+  },
+  "radar_km2": {
+   "w20": 21.55,
+   "w18": 57.24,
+   "w16": 104.44
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20230220_02_T1",
+  "optical_date": "2023-02-20",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 1.71,
+  "radar_id": "S1A_IW_GRDH_1SDV_20230223T115645_20230223T115710_047363_05AF62_rtc",
+  "radar_date": "2023-02-23",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 321.76,
+   "0.0": 155.07,
+   "0.1": 79.12
+  },
+  "radar_km2": {
+   "w20": 9.39,
+   "w18": 32.11,
+   "w16": 61.48
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20230309_02_T1",
+  "optical_date": "2023-03-09",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 10.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20230307T115646_20230307T115711_047538_05B551_rtc",
+  "radar_date": "2023-03-07",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 2,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 126.55,
+   "0.0": 76.06,
+   "0.1": 54.36
+  },
+  "radar_km2": {
+   "w20": 9.54,
+   "w18": 31.33,
+   "w16": 73.12
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20231018_02_T1",
+  "optical_date": "2023-10-18",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 6.55,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231021T115655_20231021T115720_050863_06216E_rtc",
+  "radar_date": "2023-10-21",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 293.67,
+   "0.0": 208.16,
+   "0.1": 154.69
+  },
+  "radar_km2": {
+   "w20": 30.4,
+   "w18": 119.9,
+   "w16": 225.27
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20231103_02_T1",
+  "optical_date": "2023-11-03",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 5.83,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231102T115655_20231102T115720_051038_062770_rtc",
+  "radar_date": "2023-11-02",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 565.47,
+   "0.0": 442.36,
+   "0.1": 346.48
+  },
+  "radar_km2": {
+   "w20": 18.63,
+   "w18": 76.02,
+   "w16": 162.53
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20231111_02_T1",
+  "optical_date": "2023-11-11",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 1.56,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231114T115655_20231114T115720_051213_062D7D_rtc",
+  "radar_date": "2023-11-14",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 531.92,
+   "0.0": 424.77,
+   "0.1": 342.1
+  },
+  "radar_km2": {
+   "w20": 48.42,
+   "w18": 112.29,
+   "w16": 184.59
+  }
+ },
+ {
+  "optical_id": "LE07_L2SP_136043_20231126_02_T1",
+  "optical_date": "2023-11-26",
+  "optical_platform": "landsat-7",
+  "optical_cloud": 3.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231126T115654_20231126T115719_051388_063381_rtc",
+  "radar_date": "2023-11-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 0,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 361.15,
+   "0.0": 296.69,
+   "0.1": 251.2
+  },
+  "radar_km2": {
+   "w20": 68.59,
+   "w18": 136.36,
+   "w16": 215.25
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20231127_02_T1",
+  "optical_date": "2023-11-27",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 7.96,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231126T115654_20231126T115719_051388_063381_rtc",
+  "radar_date": "2023-11-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 298.45,
+   "0.0": 249.75,
+   "0.1": 208.5
+  },
+  "radar_km2": {
+   "w20": 68.59,
+   "w18": 136.36,
+   "w16": 215.25
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20231221_02_T1",
+  "optical_date": "2023-12-21",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 8.84,
+  "radar_id": "S1A_IW_GRDH_1SDV_20231220T115653_20231220T115718_051738_063FA8_rtc",
+  "radar_date": "2023-12-20",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 508.01,
+   "0.0": 428.23,
+   "0.1": 356.72
+  },
+  "radar_km2": {
+   "w20": 43.59,
+   "w18": 99.66,
+   "w16": 174.34
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20231229_02_T1",
+  "optical_date": "2023-12-29",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 3.54,
+  "radar_id": "S1A_IW_GRDH_1SDV_20240101T115652_20240101T115717_051913_0645A7_rtc",
+  "radar_date": "2024-01-01",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 680.3,
+   "0.0": 585.74,
+   "0.1": 497.62
+  },
+  "radar_km2": {
+   "w20": 19.58,
+   "w18": 63.87,
+   "w16": 145.59
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20240310_02_T1",
+  "optical_date": "2024-03-10",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.06,
+  "radar_id": "S1A_IW_GRDH_1SDV_20240313T115651_20240313T115716_052963_066944_rtc",
+  "radar_date": "2024-03-13",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 159.1,
+   "0.0": 118.96,
+   "0.1": 93.82
+  },
+  "radar_km2": {
+   "w20": 14.92,
+   "w18": 39.74,
+   "w16": 61.89
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20241028_02_T1",
+  "optical_date": "2024-10-28",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 3.02,
+  "radar_id": "S1A_IW_GRDH_1SDV_20241027T115651_20241027T115716_056288_06E4AA_rtc",
+  "radar_date": "2024-10-27",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 719.17,
+   "0.0": 612.0,
+   "0.1": 532.25
+  },
+  "radar_km2": {
+   "w20": 102.38,
+   "w18": 253.08,
+   "w16": 364.2
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20241215_02_T1",
+  "optical_date": "2024-12-15",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 7.1,
+  "radar_id": "S1A_IW_GRDH_1SDV_20241214T115649_20241214T115714_056988_07006C_rtc",
+  "radar_date": "2024-12-14",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 644.43,
+   "0.0": 558.91,
+   "0.1": 483.34
+  },
+  "radar_km2": {
+   "w20": 13.83,
+   "w18": 62.8,
+   "w16": 143.8
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20250116_02_T1",
+  "optical_date": "2025-01-16",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.71,
+  "radar_id": "S1A_IW_GRDH_1SDV_20250119T115645_20250119T115710_057513_07153D_rtc",
+  "radar_date": "2025-01-19",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 678.67,
+   "0.0": 531.38,
+   "0.1": 396.58
+  },
+  "radar_km2": {
+   "w20": 13.86,
+   "w18": 45.32,
+   "w16": 94.33
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20250209_02_T1",
+  "optical_date": "2025-02-09",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.0,
+  "radar_id": "S1A_IW_GRDH_1SDV_20250212T115644_20250212T115709_057863_072327_rtc",
+  "radar_date": "2025-02-12",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 328.05,
+   "0.0": 231.41,
+   "0.1": 163.94
+  },
+  "radar_km2": {
+   "w20": 13.9,
+   "w18": 36.87,
+   "w16": 64.65
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20250225_02_T1",
+  "optical_date": "2025-02-25",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.01,
+  "radar_id": "S1A_IW_GRDH_1SDV_20250224T115644_20250224T115709_058038_072A4F_rtc",
+  "radar_date": "2025-02-24",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 2,
+  "optical_km2": {
+   "-0.1": 165.8,
+   "0.0": 118.53,
+   "0.1": 85.89
+  },
+  "radar_km2": {
+   "w20": 6.97,
+   "w18": 25.94,
+   "w16": 52.53
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20250305_02_T1",
+  "optical_date": "2025-03-05",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 7.27,
+  "radar_id": "S1A_IW_GRDH_1SDV_20250308T115644_20250308T115709_058213_073173_rtc",
+  "radar_date": "2025-03-08",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 89.43,
+   "0.0": 53.53,
+   "0.1": 32.01
+  },
+  "radar_km2": {
+   "w20": 11.0,
+   "w18": 28.74,
+   "w16": 59.67
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20251116_02_T1",
+  "optical_date": "2025-11-16",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.27,
+  "radar_id": "S1A_IW_GRDH_1SDV_20251115T115641_20251115T115706_061888_07BCFC_rtc",
+  "radar_date": "2025-11-15",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 595.89,
+   "0.0": 498.01,
+   "0.1": 420.64
+  },
+  "radar_km2": {
+   "w20": 71.87,
+   "w18": 152.85,
+   "w16": 233.39
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20251124_02_T1",
+  "optical_date": "2025-11-24",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 5.63,
+  "radar_id": "S1A_IW_GRDH_1SDV_20251127T115640_20251127T115705_062063_07C3D5_rtc",
+  "radar_date": "2025-11-27",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 593.11,
+   "0.0": 486.3,
+   "0.1": 399.63
+  },
+  "radar_km2": {
+   "w20": 48.24,
+   "w18": 121.59,
+   "w16": 197.38
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20251210_02_T1",
+  "optical_date": "2025-12-10",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.41,
+  "radar_id": "S1A_IW_GRDH_1SDV_20251209T115639_20251209T115704_062238_07CAB2_rtc",
+  "radar_date": "2025-12-09",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 528.43,
+   "0.0": 444.56,
+   "0.1": 374.92
+  },
+  "radar_km2": {
+   "w20": 41.76,
+   "w18": 104.43,
+   "w16": 172.3
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20251218_02_T1",
+  "optical_date": "2025-12-18",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 0.02,
+  "radar_id": "S1A_IW_GRDH_1SDV_20251221T115638_20251221T115703_062413_07D177_rtc",
+  "radar_date": "2025-12-21",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 12,
+  "optical_km2": {
+   "-0.1": 576.3,
+   "0.0": 493.65,
+   "0.1": 421.88
+  },
+  "radar_km2": {
+   "w20": 39.41,
+   "w18": 91.55,
+   "w16": 154.15
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20260127_02_T1",
+  "optical_date": "2026-01-27",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 0.19,
+  "radar_id": "S1A_IW_GRDH_1SDV_20260126T115634_20260126T115659_062938_07E54A_rtc",
+  "radar_date": "2026-01-26",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 1,
+  "month": 1,
+  "optical_km2": {
+   "-0.1": 524.14,
+   "0.0": 368.36,
+   "0.1": 250.15
+  },
+  "radar_km2": {
+   "w20": 15.74,
+   "w18": 42.46,
+   "w16": 79.15
+  }
+ },
+ {
+  "optical_id": "LC08_L2SP_136043_20260324_02_T1",
+  "optical_date": "2026-03-24",
+  "optical_platform": "landsat-8",
+  "optical_cloud": 9.94,
+  "radar_id": "S1A_IW_GRDH_1SDV_20260327T115633_20260327T115658_063813_080649_rtc",
+  "radar_date": "2026-03-27",
+  "radar_platform": "SENTINEL-1A",
+  "gap_days": 3,
+  "month": 3,
+  "optical_km2": {
+   "-0.1": 193.5,
+   "0.0": 128.53,
+   "0.1": 96.25
+  },
+  "radar_km2": {
+   "w20": 13.41,
+   "w18": 38.91,
+   "w16": 62.89
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20261010_02_T1",
+  "optical_date": "2026-10-10",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 4.96,
+  "radar_id": "S1D_IW_GRDH_1SDV_20261012T115554_20261012T115619_004982_009676_rtc",
+  "radar_date": "2026-10-12",
+  "radar_platform": "SENTINEL-1D",
+  "gap_days": 2,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 588.78,
+   "0.0": 496.77,
+   "0.1": 433.6
+  },
+  "radar_km2": {
+   "w20": 73.0,
+   "w18": 191.76,
+   "w16": 300.98
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20261026_02_T1",
+  "optical_date": "2026-10-26",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 5.88,
+  "radar_id": "S1D_IW_GRDH_1SDV_20261024T115554_20261024T115619_005157_009C71_rtc",
+  "radar_date": "2026-10-24",
+  "radar_platform": "SENTINEL-1D",
+  "gap_days": 2,
+  "month": 10,
+  "optical_km2": {
+   "-0.1": 454.85,
+   "0.0": 379.18,
+   "0.1": 322.84
+  },
+  "radar_km2": {
+   "w20": 37.18,
+   "w18": 119.81,
+   "w16": 227.15
+  }
+ },
+ {
+  "optical_id": "LC09_L2SP_136043_20261127_02_T1",
+  "optical_date": "2026-11-27",
+  "optical_platform": "landsat-9",
+  "optical_cloud": 2.54,
+  "radar_id": "S1D_IW_GRDH_1SDV_20261129T115553_20261129T115618_005682_00AE92_rtc",
+  "radar_date": "2026-11-29",
+  "radar_platform": "SENTINEL-1D",
+  "gap_days": 2,
+  "month": 11,
+  "optical_km2": {
+   "-0.1": 518.4,
+   "0.0": 429.41,
+   "0.1": 358.66
+  },
+  "radar_km2": {
+   "w20": 87.01,
+   "w18": 130.48,
+   "w16": 184.49
+  }
+ }
+]

@@ -1,0 +1,2114 @@
+[
+ {
+  "optical_date": "2017-03-15",
+  "radar_date": "2017-03-14",
+  "gap_days": 1,
+  "month": 3,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4669.01,
+  "secs": 35.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 14.4,
+    "optical_only_km2": 130.6,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4644.21
+   },
+   "w18@-0.10": {
+    "both_water_km2": 42.22,
+    "optical_only_km2": 102.78,
+    "radar_only_km2": 0.42,
+    "both_dry_km2": 4643.83
+   },
+   "w16@-0.10": {
+    "both_water_km2": 67.69,
+    "optical_only_km2": 77.31,
+    "radar_only_km2": 3.37,
+    "both_dry_km2": 4640.89
+   },
+   "w20@+0.00": {
+    "both_water_km2": 14.34,
+    "optical_only_km2": 100.19,
+    "radar_only_km2": 0.1,
+    "both_dry_km2": 4674.63
+   },
+   "w18@+0.00": {
+    "both_water_km2": 41.75,
+    "optical_only_km2": 72.77,
+    "radar_only_km2": 0.89,
+    "both_dry_km2": 4673.83
+   },
+   "w16@+0.00": {
+    "both_water_km2": 65.95,
+    "optical_only_km2": 48.58,
+    "radar_only_km2": 5.11,
+    "both_dry_km2": 4669.61
+   },
+   "w20@+0.10": {
+    "both_water_km2": 14.21,
+    "optical_only_km2": 80.47,
+    "radar_only_km2": 0.22,
+    "both_dry_km2": 4694.35
+   },
+   "w18@+0.10": {
+    "both_water_km2": 41.05,
+    "optical_only_km2": 53.63,
+    "radar_only_km2": 1.59,
+    "both_dry_km2": 4692.98
+   },
+   "w16@+0.10": {
+    "both_water_km2": 63.62,
+    "optical_only_km2": 31.06,
+    "radar_only_km2": 7.44,
+    "both_dry_km2": 4687.13
+   }
+  }
+ },
+ {
+  "optical_date": "2017-10-17",
+  "radar_date": "2017-10-16",
+  "gap_days": 1,
+  "month": 10,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 3730.04,
+  "secs": 26.4,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 66.31,
+    "optical_only_km2": 671.23,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4051.66
+   },
+   "w18@-0.10": {
+    "both_water_km2": 238.86,
+    "optical_only_km2": 498.69,
+    "radar_only_km2": 0.33,
+    "both_dry_km2": 4051.37
+   },
+   "w16@-0.10": {
+    "both_water_km2": 402.43,
+    "optical_only_km2": 335.12,
+    "radar_only_km2": 2.01,
+    "both_dry_km2": 4049.69
+   },
+   "w20@+0.00": {
+    "both_water_km2": 66.27,
+    "optical_only_km2": 580.54,
+    "radar_only_km2": 0.08,
+    "both_dry_km2": 4142.36
+   },
+   "w18@+0.00": {
+    "both_water_km2": 238.41,
+    "optical_only_km2": 408.4,
+    "radar_only_km2": 0.78,
+    "both_dry_km2": 4141.66
+   },
+   "w16@+0.00": {
+    "both_water_km2": 399.99,
+    "optical_only_km2": 246.82,
+    "radar_only_km2": 4.45,
+    "both_dry_km2": 4137.99
+   },
+   "w20@+0.10": {
+    "both_water_km2": 66.18,
+    "optical_only_km2": 515.96,
+    "radar_only_km2": 0.18,
+    "both_dry_km2": 4206.93
+   },
+   "w18@+0.10": {
+    "both_water_km2": 237.54,
+    "optical_only_km2": 344.6,
+    "radar_only_km2": 1.65,
+    "both_dry_km2": 4205.46
+   },
+   "w16@+0.10": {
+    "both_water_km2": 396.18,
+    "optical_only_km2": 185.96,
+    "radar_only_km2": 8.26,
+    "both_dry_km2": 4198.85
+   }
+  }
+ },
+ {
+  "optical_date": "2017-11-10",
+  "radar_date": "2017-11-09",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4787.99,
+  "secs": 27.4,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 233.86,
+    "optical_only_km2": 668.52,
+    "radar_only_km2": 0.07,
+    "both_dry_km2": 3886.8
+   },
+   "w18@-0.10": {
+    "both_water_km2": 397.77,
+    "optical_only_km2": 504.61,
+    "radar_only_km2": 0.54,
+    "both_dry_km2": 3886.33
+   },
+   "w16@-0.10": {
+    "both_water_km2": 512.28,
+    "optical_only_km2": 390.1,
+    "radar_only_km2": 3.06,
+    "both_dry_km2": 3883.81
+   },
+   "w20@+0.00": {
+    "both_water_km2": 233.77,
+    "optical_only_km2": 569.91,
+    "radar_only_km2": 0.17,
+    "both_dry_km2": 3985.41
+   },
+   "w18@+0.00": {
+    "both_water_km2": 397.04,
+    "optical_only_km2": 406.64,
+    "radar_only_km2": 1.27,
+    "both_dry_km2": 3984.3
+   },
+   "w16@+0.00": {
+    "both_water_km2": 508.74,
+    "optical_only_km2": 294.94,
+    "radar_only_km2": 6.6,
+    "both_dry_km2": 3978.97
+   },
+   "w20@+0.10": {
+    "both_water_km2": 233.53,
+    "optical_only_km2": 491.68,
+    "radar_only_km2": 0.4,
+    "both_dry_km2": 4063.64
+   },
+   "w18@+0.10": {
+    "both_water_km2": 395.69,
+    "optical_only_km2": 329.52,
+    "radar_only_km2": 2.62,
+    "both_dry_km2": 4061.41
+   },
+   "w16@+0.10": {
+    "both_water_km2": 503.25,
+    "optical_only_km2": 221.96,
+    "radar_only_km2": 12.09,
+    "both_dry_km2": 4051.95
+   }
+  }
+ },
+ {
+  "optical_date": "2017-12-04",
+  "radar_date": "2017-12-03",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 4021.46,
+  "secs": 34.3,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 91.53,
+    "optical_only_km2": 536.99,
+    "radar_only_km2": 0.09,
+    "both_dry_km2": 4160.64
+   },
+   "w18@-0.10": {
+    "both_water_km2": 180.02,
+    "optical_only_km2": 448.5,
+    "radar_only_km2": 0.57,
+    "both_dry_km2": 4160.15
+   },
+   "w16@-0.10": {
+    "both_water_km2": 264.0,
+    "optical_only_km2": 364.53,
+    "radar_only_km2": 3.14,
+    "both_dry_km2": 4157.58
+   },
+   "w20@+0.00": {
+    "both_water_km2": 91.4,
+    "optical_only_km2": 460.34,
+    "radar_only_km2": 0.22,
+    "both_dry_km2": 4237.29
+   },
+   "w18@+0.00": {
+    "both_water_km2": 179.37,
+    "optical_only_km2": 372.37,
+    "radar_only_km2": 1.22,
+    "both_dry_km2": 4236.29
+   },
+   "w16@+0.00": {
+    "both_water_km2": 261.36,
+    "optical_only_km2": 290.38,
+    "radar_only_km2": 5.78,
+    "both_dry_km2": 4231.73
+   },
+   "w20@+0.10": {
+    "both_water_km2": 91.1,
+    "optical_only_km2": 394.35,
+    "radar_only_km2": 0.52,
+    "both_dry_km2": 4303.29
+   },
+   "w18@+0.10": {
+    "both_water_km2": 178.09,
+    "optical_only_km2": 307.35,
+    "radar_only_km2": 2.5,
+    "both_dry_km2": 4301.31
+   },
+   "w16@+0.10": {
+    "both_water_km2": 257.24,
+    "optical_only_km2": 228.21,
+    "radar_only_km2": 9.9,
+    "both_dry_km2": 4293.9
+   }
+  }
+ },
+ {
+  "optical_date": "2017-12-28",
+  "radar_date": "2017-12-27",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4346.78,
+  "secs": 26.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 107.22,
+    "optical_only_km2": 799.11,
+    "radar_only_km2": 0.38,
+    "both_dry_km2": 3882.54
+   },
+   "w18@-0.10": {
+    "both_water_km2": 204.16,
+    "optical_only_km2": 702.16,
+    "radar_only_km2": 1.52,
+    "both_dry_km2": 3881.4
+   },
+   "w16@-0.10": {
+    "both_water_km2": 305.31,
+    "optical_only_km2": 601.01,
+    "radar_only_km2": 3.74,
+    "both_dry_km2": 3879.19
+   },
+   "w20@+0.00": {
+    "both_water_km2": 106.95,
+    "optical_only_km2": 703.97,
+    "radar_only_km2": 0.65,
+    "both_dry_km2": 3977.68
+   },
+   "w18@+0.00": {
+    "both_water_km2": 203.23,
+    "optical_only_km2": 607.69,
+    "radar_only_km2": 2.46,
+    "both_dry_km2": 3975.87
+   },
+   "w16@+0.00": {
+    "both_water_km2": 302.72,
+    "optical_only_km2": 508.2,
+    "radar_only_km2": 6.33,
+    "both_dry_km2": 3972.0
+   },
+   "w20@+0.10": {
+    "both_water_km2": 106.56,
+    "optical_only_km2": 616.78,
+    "radar_only_km2": 1.04,
+    "both_dry_km2": 4064.87
+   },
+   "w18@+0.10": {
+    "both_water_km2": 201.92,
+    "optical_only_km2": 521.42,
+    "radar_only_km2": 3.76,
+    "both_dry_km2": 4062.15
+   },
+   "w16@+0.10": {
+    "both_water_km2": 298.79,
+    "optical_only_km2": 424.55,
+    "radar_only_km2": 10.27,
+    "both_dry_km2": 4055.64
+   }
+  }
+ },
+ {
+  "optical_date": "2018-11-29",
+  "radar_date": "2018-11-28",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4789.25,
+  "secs": 32.1,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 54.31,
+    "optical_only_km2": 518.94,
+    "radar_only_km2": 0.13,
+    "both_dry_km2": 4215.86
+   },
+   "w18@-0.10": {
+    "both_water_km2": 105.38,
+    "optical_only_km2": 467.87,
+    "radar_only_km2": 0.88,
+    "both_dry_km2": 4215.11
+   },
+   "w16@-0.10": {
+    "both_water_km2": 164.06,
+    "optical_only_km2": 409.19,
+    "radar_only_km2": 4.56,
+    "both_dry_km2": 4211.44
+   },
+   "w20@+0.00": {
+    "both_water_km2": 54.18,
+    "optical_only_km2": 418.88,
+    "radar_only_km2": 0.27,
+    "both_dry_km2": 4315.93
+   },
+   "w18@+0.00": {
+    "both_water_km2": 104.58,
+    "optical_only_km2": 368.48,
+    "radar_only_km2": 1.69,
+    "both_dry_km2": 4314.51
+   },
+   "w16@+0.00": {
+    "both_water_km2": 160.55,
+    "optical_only_km2": 312.5,
+    "radar_only_km2": 8.07,
+    "both_dry_km2": 4308.13
+   },
+   "w20@+0.10": {
+    "both_water_km2": 53.98,
+    "optical_only_km2": 334.16,
+    "radar_only_km2": 0.47,
+    "both_dry_km2": 4400.64
+   },
+   "w18@+0.10": {
+    "both_water_km2": 103.31,
+    "optical_only_km2": 284.82,
+    "radar_only_km2": 2.95,
+    "both_dry_km2": 4398.16
+   },
+   "w16@+0.10": {
+    "both_water_km2": 155.53,
+    "optical_only_km2": 232.6,
+    "radar_only_km2": 13.09,
+    "both_dry_km2": 4388.03
+   }
+  }
+ },
+ {
+  "optical_date": "2018-12-23",
+  "radar_date": "2018-12-22",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 3867.35,
+  "secs": 25.7,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 23.96,
+    "optical_only_km2": 544.15,
+    "radar_only_km2": 0.09,
+    "both_dry_km2": 4221.05
+   },
+   "w18@-0.10": {
+    "both_water_km2": 76.84,
+    "optical_only_km2": 491.27,
+    "radar_only_km2": 0.62,
+    "both_dry_km2": 4220.51
+   },
+   "w16@-0.10": {
+    "both_water_km2": 158.55,
+    "optical_only_km2": 409.56,
+    "radar_only_km2": 3.28,
+    "both_dry_km2": 4217.86
+   },
+   "w20@+0.00": {
+    "both_water_km2": 23.84,
+    "optical_only_km2": 474.44,
+    "radar_only_km2": 0.22,
+    "both_dry_km2": 4290.76
+   },
+   "w18@+0.00": {
+    "both_water_km2": 76.19,
+    "optical_only_km2": 422.09,
+    "radar_only_km2": 1.28,
+    "both_dry_km2": 4289.7
+   },
+   "w16@+0.00": {
+    "both_water_km2": 156.03,
+    "optical_only_km2": 342.25,
+    "radar_only_km2": 5.8,
+    "both_dry_km2": 4285.17
+   },
+   "w20@+0.10": {
+    "both_water_km2": 23.64,
+    "optical_only_km2": 412.09,
+    "radar_only_km2": 0.41,
+    "both_dry_km2": 4353.1
+   },
+   "w18@+0.10": {
+    "both_water_km2": 75.16,
+    "optical_only_km2": 360.58,
+    "radar_only_km2": 2.3,
+    "both_dry_km2": 4351.21
+   },
+   "w16@+0.10": {
+    "both_water_km2": 152.41,
+    "optical_only_km2": 283.32,
+    "radar_only_km2": 9.41,
+    "both_dry_km2": 4344.1
+   }
+  }
+ },
+ {
+  "optical_date": "2019-01-16",
+  "radar_date": "2019-01-15",
+  "gap_days": 1,
+  "month": 1,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4731.92,
+  "secs": 24.9,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 11.92,
+    "optical_only_km2": 709.9,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4067.4
+   },
+   "w18@-0.10": {
+    "both_water_km2": 48.29,
+    "optical_only_km2": 673.53,
+    "radar_only_km2": 0.39,
+    "both_dry_km2": 4067.04
+   },
+   "w16@-0.10": {
+    "both_water_km2": 107.63,
+    "optical_only_km2": 614.18,
+    "radar_only_km2": 2.84,
+    "both_dry_km2": 4064.59
+   },
+   "w20@+0.00": {
+    "both_water_km2": 11.88,
+    "optical_only_km2": 566.5,
+    "radar_only_km2": 0.08,
+    "both_dry_km2": 4210.79
+   },
+   "w18@+0.00": {
+    "both_water_km2": 47.85,
+    "optical_only_km2": 530.53,
+    "radar_only_km2": 0.82,
+    "both_dry_km2": 4210.05
+   },
+   "w16@+0.00": {
+    "both_water_km2": 105.51,
+    "optical_only_km2": 472.87,
+    "radar_only_km2": 4.97,
+    "both_dry_km2": 4205.9
+   },
+   "w20@+0.10": {
+    "both_water_km2": 11.79,
+    "optical_only_km2": 423.65,
+    "radar_only_km2": 0.17,
+    "both_dry_km2": 4353.65
+   },
+   "w18@+0.10": {
+    "both_water_km2": 46.98,
+    "optical_only_km2": 388.46,
+    "radar_only_km2": 1.7,
+    "both_dry_km2": 4352.12
+   },
+   "w16@+0.10": {
+    "both_water_km2": 101.72,
+    "optical_only_km2": 333.72,
+    "radar_only_km2": 8.76,
+    "both_dry_km2": 4345.06
+   }
+  }
+ },
+ {
+  "optical_date": "2019-03-29",
+  "radar_date": "2019-03-28",
+  "gap_days": 1,
+  "month": 3,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 3940.28,
+  "secs": 23.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 12.89,
+    "optical_only_km2": 74.71,
+    "radar_only_km2": 0.05,
+    "both_dry_km2": 4701.6
+   },
+   "w18@-0.10": {
+    "both_water_km2": 32.36,
+    "optical_only_km2": 55.23,
+    "radar_only_km2": 0.44,
+    "both_dry_km2": 4701.22
+   },
+   "w16@-0.10": {
+    "both_water_km2": 47.26,
+    "optical_only_km2": 40.33,
+    "radar_only_km2": 2.93,
+    "both_dry_km2": 4698.73
+   },
+   "w20@+0.00": {
+    "both_water_km2": 12.83,
+    "optical_only_km2": 56.74,
+    "radar_only_km2": 0.12,
+    "both_dry_km2": 4719.57
+   },
+   "w18@+0.00": {
+    "both_water_km2": 31.89,
+    "optical_only_km2": 37.67,
+    "radar_only_km2": 0.91,
+    "both_dry_km2": 4718.78
+   },
+   "w16@+0.00": {
+    "both_water_km2": 45.73,
+    "optical_only_km2": 23.83,
+    "radar_only_km2": 4.46,
+    "both_dry_km2": 4715.23
+   },
+   "w20@+0.10": {
+    "both_water_km2": 12.72,
+    "optical_only_km2": 44.71,
+    "radar_only_km2": 0.22,
+    "both_dry_km2": 4731.6
+   },
+   "w18@+0.10": {
+    "both_water_km2": 31.12,
+    "optical_only_km2": 26.31,
+    "radar_only_km2": 1.67,
+    "both_dry_km2": 4730.14
+   },
+   "w16@+0.10": {
+    "both_water_km2": 43.53,
+    "optical_only_km2": 13.9,
+    "radar_only_km2": 6.66,
+    "both_dry_km2": 4725.16
+   }
+  }
+ },
+ {
+  "optical_date": "2019-11-24",
+  "radar_date": "2019-11-23",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 3928.86,
+  "secs": 26.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 45.42,
+    "optical_only_km2": 427.85,
+    "radar_only_km2": 0.07,
+    "both_dry_km2": 4315.91
+   },
+   "w18@-0.10": {
+    "both_water_km2": 96.45,
+    "optical_only_km2": 376.82,
+    "radar_only_km2": 0.39,
+    "both_dry_km2": 4315.59
+   },
+   "w16@-0.10": {
+    "both_water_km2": 148.79,
+    "optical_only_km2": 324.48,
+    "radar_only_km2": 2.07,
+    "both_dry_km2": 4313.91
+   },
+   "w20@+0.00": {
+    "both_water_km2": 45.36,
+    "optical_only_km2": 337.77,
+    "radar_only_km2": 0.13,
+    "both_dry_km2": 4405.99
+   },
+   "w18@+0.00": {
+    "both_water_km2": 96.02,
+    "optical_only_km2": 287.11,
+    "radar_only_km2": 0.82,
+    "both_dry_km2": 4405.29
+   },
+   "w16@+0.00": {
+    "both_water_km2": 146.78,
+    "optical_only_km2": 236.35,
+    "radar_only_km2": 4.08,
+    "both_dry_km2": 4402.04
+   },
+   "w20@+0.10": {
+    "both_water_km2": 45.24,
+    "optical_only_km2": 264.79,
+    "radar_only_km2": 0.25,
+    "both_dry_km2": 4478.97
+   },
+   "w18@+0.10": {
+    "both_water_km2": 95.21,
+    "optical_only_km2": 214.82,
+    "radar_only_km2": 1.64,
+    "both_dry_km2": 4477.59
+   },
+   "w16@+0.10": {
+    "both_water_km2": 143.31,
+    "optical_only_km2": 166.72,
+    "radar_only_km2": 7.55,
+    "both_dry_km2": 4471.67
+   }
+  }
+ },
+ {
+  "optical_date": "2020-02-04",
+  "radar_date": "2020-02-03",
+  "gap_days": 1,
+  "month": 2,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4788.93,
+  "secs": 51.5,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 15.02,
+    "optical_only_km2": 559.68,
+    "radar_only_km2": 0.02,
+    "both_dry_km2": 4214.53
+   },
+   "w18@-0.10": {
+    "both_water_km2": 46.29,
+    "optical_only_km2": 528.41,
+    "radar_only_km2": 0.3,
+    "both_dry_km2": 4214.25
+   },
+   "w16@-0.10": {
+    "both_water_km2": 81.44,
+    "optical_only_km2": 493.26,
+    "radar_only_km2": 2.56,
+    "both_dry_km2": 4211.99
+   },
+   "w20@+0.00": {
+    "both_water_km2": 14.95,
+    "optical_only_km2": 386.99,
+    "radar_only_km2": 0.09,
+    "both_dry_km2": 4387.22
+   },
+   "w18@+0.00": {
+    "both_water_km2": 45.77,
+    "optical_only_km2": 356.16,
+    "radar_only_km2": 0.81,
+    "both_dry_km2": 4386.5
+   },
+   "w16@+0.00": {
+    "both_water_km2": 79.41,
+    "optical_only_km2": 322.53,
+    "radar_only_km2": 4.59,
+    "both_dry_km2": 4382.72
+   },
+   "w20@+0.10": {
+    "both_water_km2": 14.85,
+    "optical_only_km2": 252.61,
+    "radar_only_km2": 0.19,
+    "both_dry_km2": 4521.6
+   },
+   "w18@+0.10": {
+    "both_water_km2": 44.93,
+    "optical_only_km2": 222.53,
+    "radar_only_km2": 1.66,
+    "both_dry_km2": 4520.13
+   },
+   "w16@+0.10": {
+    "both_water_km2": 76.35,
+    "optical_only_km2": 191.11,
+    "radar_only_km2": 7.65,
+    "both_dry_km2": 4514.14
+   }
+  }
+ },
+ {
+  "optical_date": "2021-01-05",
+  "radar_date": "2021-01-04",
+  "gap_days": 1,
+  "month": 1,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4788.83,
+  "secs": 28.5,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 37.87,
+    "optical_only_km2": 686.85,
+    "radar_only_km2": 0.14,
+    "both_dry_km2": 4064.38
+   },
+   "w18@-0.10": {
+    "both_water_km2": 80.54,
+    "optical_only_km2": 644.18,
+    "radar_only_km2": 0.78,
+    "both_dry_km2": 4063.74
+   },
+   "w16@-0.10": {
+    "both_water_km2": 139.06,
+    "optical_only_km2": 585.67,
+    "radar_only_km2": 4.16,
+    "both_dry_km2": 4060.36
+   },
+   "w20@+0.00": {
+    "both_water_km2": 37.71,
+    "optical_only_km2": 582.53,
+    "radar_only_km2": 0.3,
+    "both_dry_km2": 4168.7
+   },
+   "w18@+0.00": {
+    "both_water_km2": 79.72,
+    "optical_only_km2": 540.53,
+    "radar_only_km2": 1.6,
+    "both_dry_km2": 4167.4
+   },
+   "w16@+0.00": {
+    "both_water_km2": 136.46,
+    "optical_only_km2": 483.79,
+    "radar_only_km2": 6.76,
+    "both_dry_km2": 4162.24
+   },
+   "w20@+0.10": {
+    "both_water_km2": 37.46,
+    "optical_only_km2": 482.1,
+    "radar_only_km2": 0.56,
+    "both_dry_km2": 4269.13
+   },
+   "w18@+0.10": {
+    "both_water_km2": 78.55,
+    "optical_only_km2": 441.01,
+    "radar_only_km2": 2.78,
+    "both_dry_km2": 4266.91
+   },
+   "w16@+0.10": {
+    "both_water_km2": 132.76,
+    "optical_only_km2": 386.8,
+    "radar_only_km2": 10.46,
+    "both_dry_km2": 4259.23
+   }
+  }
+ },
+ {
+  "optical_date": "2021-02-22",
+  "radar_date": "2021-02-21",
+  "gap_days": 1,
+  "month": 2,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4789.24,
+  "secs": 27.0,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 8.85,
+    "optical_only_km2": 217.63,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4562.72
+   },
+   "w18@-0.10": {
+    "both_water_km2": 30.26,
+    "optical_only_km2": 196.22,
+    "radar_only_km2": 0.92,
+    "both_dry_km2": 4561.85
+   },
+   "w16@-0.10": {
+    "both_water_km2": 54.14,
+    "optical_only_km2": 172.34,
+    "radar_only_km2": 12.73,
+    "both_dry_km2": 4550.04
+   },
+   "w20@+0.00": {
+    "both_water_km2": 8.77,
+    "optical_only_km2": 152.01,
+    "radar_only_km2": 0.12,
+    "both_dry_km2": 4628.34
+   },
+   "w18@+0.00": {
+    "both_water_km2": 29.69,
+    "optical_only_km2": 131.09,
+    "radar_only_km2": 1.49,
+    "both_dry_km2": 4626.98
+   },
+   "w16@+0.00": {
+    "both_water_km2": 51.83,
+    "optical_only_km2": 108.95,
+    "radar_only_km2": 15.05,
+    "both_dry_km2": 4613.42
+   },
+   "w20@+0.10": {
+    "both_water_km2": 8.66,
+    "optical_only_km2": 106.82,
+    "radar_only_km2": 0.23,
+    "both_dry_km2": 4673.54
+   },
+   "w18@+0.10": {
+    "both_water_km2": 28.87,
+    "optical_only_km2": 86.61,
+    "radar_only_km2": 2.3,
+    "both_dry_km2": 4671.47
+   },
+   "w16@+0.10": {
+    "both_water_km2": 49.08,
+    "optical_only_km2": 66.4,
+    "radar_only_km2": 17.79,
+    "both_dry_km2": 4655.98
+   }
+  }
+ },
+ {
+  "optical_date": "2021-03-18",
+  "radar_date": "2021-03-17",
+  "gap_days": 1,
+  "month": 3,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 4077.29,
+  "secs": 27.7,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 5.27,
+    "optical_only_km2": 74.16,
+    "radar_only_km2": 0.02,
+    "both_dry_km2": 4709.81
+   },
+   "w18@-0.10": {
+    "both_water_km2": 19.73,
+    "optical_only_km2": 59.69,
+    "radar_only_km2": 0.41,
+    "both_dry_km2": 4709.41
+   },
+   "w16@-0.10": {
+    "both_water_km2": 34.52,
+    "optical_only_km2": 44.9,
+    "radar_only_km2": 5.71,
+    "both_dry_km2": 4704.12
+   },
+   "w20@+0.00": {
+    "both_water_km2": 5.2,
+    "optical_only_km2": 47.67,
+    "radar_only_km2": 0.08,
+    "both_dry_km2": 4736.29
+   },
+   "w18@+0.00": {
+    "both_water_km2": 19.05,
+    "optical_only_km2": 33.83,
+    "radar_only_km2": 1.1,
+    "both_dry_km2": 4735.28
+   },
+   "w16@+0.00": {
+    "both_water_km2": 32.08,
+    "optical_only_km2": 20.79,
+    "radar_only_km2": 8.14,
+    "both_dry_km2": 4728.23
+   },
+   "w20@+0.10": {
+    "both_water_km2": 4.94,
+    "optical_only_km2": 32.7,
+    "radar_only_km2": 0.34,
+    "both_dry_km2": 4751.26
+   },
+   "w18@+0.10": {
+    "both_water_km2": 17.44,
+    "optical_only_km2": 20.2,
+    "radar_only_km2": 2.71,
+    "both_dry_km2": 4748.9
+   },
+   "w16@+0.10": {
+    "both_water_km2": 28.0,
+    "optical_only_km2": 9.65,
+    "radar_only_km2": 12.23,
+    "both_dry_km2": 4739.38
+   }
+  }
+ },
+ {
+  "optical_date": "2021-11-24",
+  "radar_date": "2021-11-24",
+  "gap_days": 0,
+  "month": 11,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4779.37,
+  "secs": 26.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 36.76,
+    "optical_only_km2": 585.96,
+    "radar_only_km2": 0.03,
+    "both_dry_km2": 4166.51
+   },
+   "w18@-0.10": {
+    "both_water_km2": 83.46,
+    "optical_only_km2": 539.26,
+    "radar_only_km2": 0.24,
+    "both_dry_km2": 4166.29
+   },
+   "w16@-0.10": {
+    "both_water_km2": 135.43,
+    "optical_only_km2": 487.28,
+    "radar_only_km2": 2.24,
+    "both_dry_km2": 4164.3
+   },
+   "w20@+0.00": {
+    "both_water_km2": 36.72,
+    "optical_only_km2": 438.01,
+    "radar_only_km2": 0.07,
+    "both_dry_km2": 4314.45
+   },
+   "w18@+0.00": {
+    "both_water_km2": 83.06,
+    "optical_only_km2": 391.66,
+    "radar_only_km2": 0.64,
+    "both_dry_km2": 4313.88
+   },
+   "w16@+0.00": {
+    "both_water_km2": 133.41,
+    "optical_only_km2": 341.32,
+    "radar_only_km2": 4.26,
+    "both_dry_km2": 4310.26
+   },
+   "w20@+0.10": {
+    "both_water_km2": 36.62,
+    "optical_only_km2": 313.99,
+    "radar_only_km2": 0.16,
+    "both_dry_km2": 4438.47
+   },
+   "w18@+0.10": {
+    "both_water_km2": 82.31,
+    "optical_only_km2": 268.31,
+    "radar_only_km2": 1.39,
+    "both_dry_km2": 4437.24
+   },
+   "w16@+0.10": {
+    "both_water_km2": 129.65,
+    "optical_only_km2": 220.97,
+    "radar_only_km2": 8.02,
+    "both_dry_km2": 4430.61
+   }
+  }
+ },
+ {
+  "optical_date": "2021-12-31",
+  "radar_date": "2021-12-30",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 3610.55,
+  "secs": 30.7,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 10.22,
+    "optical_only_km2": 342.35,
+    "radar_only_km2": 0.03,
+    "both_dry_km2": 4436.65
+   },
+   "w18@-0.10": {
+    "both_water_km2": 31.3,
+    "optical_only_km2": 321.27,
+    "radar_only_km2": 0.38,
+    "both_dry_km2": 4436.3
+   },
+   "w16@-0.10": {
+    "both_water_km2": 61.35,
+    "optical_only_km2": 291.22,
+    "radar_only_km2": 2.07,
+    "both_dry_km2": 4434.61
+   },
+   "w20@+0.00": {
+    "both_water_km2": 10.1,
+    "optical_only_km2": 269.85,
+    "radar_only_km2": 0.14,
+    "both_dry_km2": 4509.15
+   },
+   "w18@+0.00": {
+    "both_water_km2": 30.7,
+    "optical_only_km2": 249.26,
+    "radar_only_km2": 0.98,
+    "both_dry_km2": 4508.31
+   },
+   "w16@+0.00": {
+    "both_water_km2": 59.34,
+    "optical_only_km2": 220.61,
+    "radar_only_km2": 4.07,
+    "both_dry_km2": 4505.22
+   },
+   "w20@+0.10": {
+    "both_water_km2": 9.85,
+    "optical_only_km2": 207.6,
+    "radar_only_km2": 0.4,
+    "both_dry_km2": 4571.4
+   },
+   "w18@+0.10": {
+    "both_water_km2": 29.55,
+    "optical_only_km2": 187.9,
+    "radar_only_km2": 2.12,
+    "both_dry_km2": 4569.68
+   },
+   "w16@+0.10": {
+    "both_water_km2": 56.2,
+    "optical_only_km2": 161.25,
+    "radar_only_km2": 7.22,
+    "both_dry_km2": 4564.58
+   }
+  }
+ },
+ {
+  "optical_date": "2022-02-17",
+  "radar_date": "2022-02-16",
+  "gap_days": 1,
+  "month": 2,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 4049.39,
+  "secs": 24.7,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 8.65,
+    "optical_only_km2": 564.97,
+    "radar_only_km2": 0.02,
+    "both_dry_km2": 4215.61
+   },
+   "w18@-0.10": {
+    "both_water_km2": 25.33,
+    "optical_only_km2": 548.29,
+    "radar_only_km2": 0.23,
+    "both_dry_km2": 4215.41
+   },
+   "w16@-0.10": {
+    "both_water_km2": 44.42,
+    "optical_only_km2": 529.2,
+    "radar_only_km2": 1.73,
+    "both_dry_km2": 4213.9
+   },
+   "w20@+0.00": {
+    "both_water_km2": 8.62,
+    "optical_only_km2": 307.79,
+    "radar_only_km2": 0.05,
+    "both_dry_km2": 4472.78
+   },
+   "w18@+0.00": {
+    "both_water_km2": 25.09,
+    "optical_only_km2": 291.32,
+    "radar_only_km2": 0.46,
+    "both_dry_km2": 4472.38
+   },
+   "w16@+0.00": {
+    "both_water_km2": 43.3,
+    "optical_only_km2": 273.11,
+    "radar_only_km2": 2.85,
+    "both_dry_km2": 4469.99
+   },
+   "w20@+0.10": {
+    "both_water_km2": 8.56,
+    "optical_only_km2": 186.98,
+    "radar_only_km2": 0.11,
+    "both_dry_km2": 4593.6
+   },
+   "w18@+0.10": {
+    "both_water_km2": 24.59,
+    "optical_only_km2": 170.95,
+    "radar_only_km2": 0.96,
+    "both_dry_km2": 4592.75
+   },
+   "w16@+0.10": {
+    "both_water_km2": 41.55,
+    "optical_only_km2": 153.99,
+    "radar_only_km2": 4.6,
+    "both_dry_km2": 4589.11
+   }
+  }
+ },
+ {
+  "optical_date": "2022-02-17",
+  "radar_date": "2022-02-16",
+  "gap_days": 1,
+  "month": 2,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4789.22,
+  "secs": 33.1,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 10.38,
+    "optical_only_km2": 357.43,
+    "radar_only_km2": 0.03,
+    "both_dry_km2": 4421.4
+   },
+   "w18@-0.10": {
+    "both_water_km2": 30.38,
+    "optical_only_km2": 337.43,
+    "radar_only_km2": 0.32,
+    "both_dry_km2": 4421.12
+   },
+   "w16@-0.10": {
+    "both_water_km2": 53.54,
+    "optical_only_km2": 314.27,
+    "radar_only_km2": 2.51,
+    "both_dry_km2": 4418.92
+   },
+   "w20@+0.00": {
+    "both_water_km2": 10.35,
+    "optical_only_km2": 242.16,
+    "radar_only_km2": 0.07,
+    "both_dry_km2": 4536.68
+   },
+   "w18@+0.00": {
+    "both_water_km2": 30.06,
+    "optical_only_km2": 222.45,
+    "radar_only_km2": 0.64,
+    "both_dry_km2": 4536.1
+   },
+   "w16@+0.00": {
+    "both_water_km2": 52.02,
+    "optical_only_km2": 200.49,
+    "radar_only_km2": 4.04,
+    "both_dry_km2": 4532.7
+   },
+   "w20@+0.10": {
+    "both_water_km2": 10.29,
+    "optical_only_km2": 163.4,
+    "radar_only_km2": 0.12,
+    "both_dry_km2": 4615.44
+   },
+   "w18@+0.10": {
+    "both_water_km2": 29.54,
+    "optical_only_km2": 144.15,
+    "radar_only_km2": 1.17,
+    "both_dry_km2": 4614.4
+   },
+   "w16@+0.10": {
+    "both_water_km2": 49.83,
+    "optical_only_km2": 123.85,
+    "radar_only_km2": 6.23,
+    "both_dry_km2": 4609.34
+   }
+  }
+ },
+ {
+  "optical_date": "2022-10-15",
+  "radar_date": "2022-10-14",
+  "gap_days": 1,
+  "month": 10,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 2723.25,
+  "secs": 42.4,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 94.33,
+    "optical_only_km2": 511.98,
+    "radar_only_km2": 0.42,
+    "both_dry_km2": 4182.51
+   },
+   "w18@-0.10": {
+    "both_water_km2": 234.34,
+    "optical_only_km2": 371.98,
+    "radar_only_km2": 1.86,
+    "both_dry_km2": 4181.08
+   },
+   "w16@-0.10": {
+    "both_water_km2": 364.31,
+    "optical_only_km2": 242.0,
+    "radar_only_km2": 6.27,
+    "both_dry_km2": 4176.66
+   },
+   "w20@+0.00": {
+    "both_water_km2": 94.08,
+    "optical_only_km2": 443.29,
+    "radar_only_km2": 0.68,
+    "both_dry_km2": 4251.2
+   },
+   "w18@+0.00": {
+    "both_water_km2": 232.97,
+    "optical_only_km2": 304.4,
+    "radar_only_km2": 3.22,
+    "both_dry_km2": 4248.66
+   },
+   "w16@+0.00": {
+    "both_water_km2": 359.59,
+    "optical_only_km2": 177.77,
+    "radar_only_km2": 10.99,
+    "both_dry_km2": 4240.89
+   },
+   "w20@+0.10": {
+    "both_water_km2": 93.64,
+    "optical_only_km2": 394.24,
+    "radar_only_km2": 1.12,
+    "both_dry_km2": 4300.25
+   },
+   "w18@+0.10": {
+    "both_water_km2": 230.88,
+    "optical_only_km2": 257.0,
+    "radar_only_km2": 5.32,
+    "both_dry_km2": 4296.05
+   },
+   "w16@+0.10": {
+    "both_water_km2": 353.25,
+    "optical_only_km2": 134.63,
+    "radar_only_km2": 17.33,
+    "both_dry_km2": 4284.04
+   }
+  }
+ },
+ {
+  "optical_date": "2022-11-08",
+  "radar_date": "2022-11-07",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4789.24,
+  "secs": 30.3,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 90.92,
+    "optical_only_km2": 605.51,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4092.75
+   },
+   "w18@-0.10": {
+    "both_water_km2": 204.33,
+    "optical_only_km2": 492.11,
+    "radar_only_km2": 0.67,
+    "both_dry_km2": 4092.15
+   },
+   "w16@-0.10": {
+    "both_water_km2": 299.18,
+    "optical_only_km2": 397.25,
+    "radar_only_km2": 4.14,
+    "both_dry_km2": 4088.67
+   },
+   "w20@+0.00": {
+    "both_water_km2": 90.83,
+    "optical_only_km2": 508.74,
+    "radar_only_km2": 0.16,
+    "both_dry_km2": 4189.52
+   },
+   "w18@+0.00": {
+    "both_water_km2": 203.57,
+    "optical_only_km2": 396.0,
+    "radar_only_km2": 1.42,
+    "both_dry_km2": 4188.26
+   },
+   "w16@+0.00": {
+    "both_water_km2": 295.58,
+    "optical_only_km2": 303.98,
+    "radar_only_km2": 7.74,
+    "both_dry_km2": 4181.94
+   },
+   "w20@+0.10": {
+    "both_water_km2": 90.65,
+    "optical_only_km2": 431.39,
+    "radar_only_km2": 0.33,
+    "both_dry_km2": 4266.87
+   },
+   "w18@+0.10": {
+    "both_water_km2": 202.37,
+    "optical_only_km2": 319.67,
+    "radar_only_km2": 2.63,
+    "both_dry_km2": 4264.58
+   },
+   "w16@+0.10": {
+    "both_water_km2": 290.56,
+    "optical_only_km2": 231.48,
+    "radar_only_km2": 12.77,
+    "both_dry_km2": 4254.44
+   }
+  }
+ },
+ {
+  "optical_date": "2022-12-02",
+  "radar_date": "2022-12-01",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4355.1,
+  "secs": 27.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 13.13,
+    "optical_only_km2": 549.73,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4226.36
+   },
+   "w18@-0.10": {
+    "both_water_km2": 64.68,
+    "optical_only_km2": 498.17,
+    "radar_only_km2": 0.41,
+    "both_dry_km2": 4225.98
+   },
+   "w16@-0.10": {
+    "both_water_km2": 157.48,
+    "optical_only_km2": 405.37,
+    "radar_only_km2": 2.54,
+    "both_dry_km2": 4223.86
+   },
+   "w20@+0.00": {
+    "both_water_km2": 13.06,
+    "optical_only_km2": 452.93,
+    "radar_only_km2": 0.11,
+    "both_dry_km2": 4323.15
+   },
+   "w18@+0.00": {
+    "both_water_km2": 64.13,
+    "optical_only_km2": 401.87,
+    "radar_only_km2": 0.97,
+    "both_dry_km2": 4322.29
+   },
+   "w16@+0.00": {
+    "both_water_km2": 155.21,
+    "optical_only_km2": 310.78,
+    "radar_only_km2": 4.81,
+    "both_dry_km2": 4318.44
+   },
+   "w20@+0.10": {
+    "both_water_km2": 12.93,
+    "optical_only_km2": 374.56,
+    "radar_only_km2": 0.23,
+    "both_dry_km2": 4401.53
+   },
+   "w18@+0.10": {
+    "both_water_km2": 63.18,
+    "optical_only_km2": 324.31,
+    "radar_only_km2": 1.91,
+    "both_dry_km2": 4399.85
+   },
+   "w16@+0.10": {
+    "both_water_km2": 151.56,
+    "optical_only_km2": 235.93,
+    "radar_only_km2": 8.47,
+    "both_dry_km2": 4393.29
+   }
+  }
+ },
+ {
+  "optical_date": "2023-01-19",
+  "radar_date": "2023-01-18",
+  "gap_days": 1,
+  "month": 1,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4789.03,
+  "secs": 29.4,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 21.53,
+    "optical_only_km2": 733.42,
+    "radar_only_km2": 0.02,
+    "both_dry_km2": 4034.28
+   },
+   "w18@-0.10": {
+    "both_water_km2": 56.81,
+    "optical_only_km2": 698.14,
+    "radar_only_km2": 0.43,
+    "both_dry_km2": 4033.87
+   },
+   "w16@-0.10": {
+    "both_water_km2": 98.28,
+    "optical_only_km2": 656.67,
+    "radar_only_km2": 6.16,
+    "both_dry_km2": 4028.14
+   },
+   "w20@+0.00": {
+    "both_water_km2": 21.49,
+    "optical_only_km2": 556.25,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4211.45
+   },
+   "w18@+0.00": {
+    "both_water_km2": 56.41,
+    "optical_only_km2": 521.33,
+    "radar_only_km2": 0.82,
+    "both_dry_km2": 4210.69
+   },
+   "w16@+0.00": {
+    "both_water_km2": 96.35,
+    "optical_only_km2": 481.39,
+    "radar_only_km2": 8.09,
+    "both_dry_km2": 4203.42
+   },
+   "w20@+0.10": {
+    "both_water_km2": 21.37,
+    "optical_only_km2": 389.2,
+    "radar_only_km2": 0.18,
+    "both_dry_km2": 4378.5
+   },
+   "w18@+0.10": {
+    "both_water_km2": 55.61,
+    "optical_only_km2": 354.97,
+    "radar_only_km2": 1.63,
+    "both_dry_km2": 4377.05
+   },
+   "w16@+0.10": {
+    "both_water_km2": 93.19,
+    "optical_only_km2": 317.38,
+    "radar_only_km2": 11.25,
+    "both_dry_km2": 4367.43
+   }
+  }
+ },
+ {
+  "optical_date": "2023-11-03",
+  "radar_date": "2023-11-02",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4739.17,
+  "secs": 29.6,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 18.55,
+    "optical_only_km2": 546.92,
+    "radar_only_km2": 0.07,
+    "both_dry_km2": 4223.71
+   },
+   "w18@-0.10": {
+    "both_water_km2": 75.43,
+    "optical_only_km2": 490.04,
+    "radar_only_km2": 0.52,
+    "both_dry_km2": 4223.25
+   },
+   "w16@-0.10": {
+    "both_water_km2": 157.87,
+    "optical_only_km2": 407.6,
+    "radar_only_km2": 4.5,
+    "both_dry_km2": 4219.28
+   },
+   "w20@+0.00": {
+    "both_water_km2": 18.49,
+    "optical_only_km2": 423.86,
+    "radar_only_km2": 0.13,
+    "both_dry_km2": 4346.76
+   },
+   "w18@+0.00": {
+    "both_water_km2": 74.88,
+    "optical_only_km2": 367.48,
+    "radar_only_km2": 1.08,
+    "both_dry_km2": 4345.82
+   },
+   "w16@+0.00": {
+    "both_water_km2": 155.23,
+    "optical_only_km2": 287.13,
+    "radar_only_km2": 7.14,
+    "both_dry_km2": 4339.75
+   },
+   "w20@+0.10": {
+    "both_water_km2": 18.4,
+    "optical_only_km2": 328.08,
+    "radar_only_km2": 0.22,
+    "both_dry_km2": 4442.55
+   },
+   "w18@+0.10": {
+    "both_water_km2": 74.03,
+    "optical_only_km2": 272.45,
+    "radar_only_km2": 1.92,
+    "both_dry_km2": 4440.85
+   },
+   "w16@+0.10": {
+    "both_water_km2": 151.1,
+    "optical_only_km2": 195.38,
+    "radar_only_km2": 11.27,
+    "both_dry_km2": 4431.49
+   }
+  }
+ },
+ {
+  "optical_date": "2023-11-26",
+  "radar_date": "2023-11-26",
+  "gap_days": 0,
+  "month": 11,
+  "optical_platform": "landsat-7",
+  "ok": true,
+  "both_valid_km2": 3870.39,
+  "secs": 43.3,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 46.71,
+    "optical_only_km2": 314.44,
+    "radar_only_km2": 10.48,
+    "both_dry_km2": 4417.63
+   },
+   "w18@-0.10": {
+    "both_water_km2": 89.69,
+    "optical_only_km2": 271.46,
+    "radar_only_km2": 21.05,
+    "both_dry_km2": 4407.05
+   },
+   "w16@-0.10": {
+    "both_water_km2": 133.98,
+    "optical_only_km2": 227.16,
+    "radar_only_km2": 38.05,
+    "both_dry_km2": 4390.06
+   },
+   "w20@+0.00": {
+    "both_water_km2": 45.78,
+    "optical_only_km2": 250.91,
+    "radar_only_km2": 11.4,
+    "both_dry_km2": 4481.15
+   },
+   "w18@+0.00": {
+    "both_water_km2": 86.92,
+    "optical_only_km2": 209.78,
+    "radar_only_km2": 23.82,
+    "both_dry_km2": 4468.73
+   },
+   "w16@+0.00": {
+    "both_water_km2": 127.11,
+    "optical_only_km2": 169.59,
+    "radar_only_km2": 44.93,
+    "both_dry_km2": 4447.63
+   },
+   "w20@+0.10": {
+    "both_water_km2": 44.91,
+    "optical_only_km2": 206.29,
+    "radar_only_km2": 12.28,
+    "both_dry_km2": 4525.78
+   },
+   "w18@+0.10": {
+    "both_water_km2": 84.49,
+    "optical_only_km2": 166.71,
+    "radar_only_km2": 26.25,
+    "both_dry_km2": 4511.8
+   },
+   "w16@+0.10": {
+    "both_water_km2": 120.83,
+    "optical_only_km2": 130.36,
+    "radar_only_km2": 51.2,
+    "both_dry_km2": 4486.86
+   }
+  }
+ },
+ {
+  "optical_date": "2023-11-27",
+  "radar_date": "2023-11-26",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 3464.31,
+  "secs": 42.6,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 51.05,
+    "optical_only_km2": 247.4,
+    "radar_only_km2": 0.1,
+    "both_dry_km2": 4490.69
+   },
+   "w18@-0.10": {
+    "both_water_km2": 90.28,
+    "optical_only_km2": 208.18,
+    "radar_only_km2": 0.84,
+    "both_dry_km2": 4489.95
+   },
+   "w16@-0.10": {
+    "both_water_km2": 127.81,
+    "optical_only_km2": 170.64,
+    "radar_only_km2": 4.02,
+    "both_dry_km2": 4486.77
+   },
+   "w20@+0.00": {
+    "both_water_km2": 50.88,
+    "optical_only_km2": 198.88,
+    "radar_only_km2": 0.28,
+    "both_dry_km2": 4539.22
+   },
+   "w18@+0.00": {
+    "both_water_km2": 89.3,
+    "optical_only_km2": 160.45,
+    "radar_only_km2": 1.82,
+    "both_dry_km2": 4537.68
+   },
+   "w16@+0.00": {
+    "both_water_km2": 124.6,
+    "optical_only_km2": 125.16,
+    "radar_only_km2": 7.24,
+    "both_dry_km2": 4532.26
+   },
+   "w20@+0.10": {
+    "both_water_km2": 50.57,
+    "optical_only_km2": 157.93,
+    "radar_only_km2": 0.59,
+    "both_dry_km2": 4580.16
+   },
+   "w18@+0.10": {
+    "both_water_km2": 87.72,
+    "optical_only_km2": 120.78,
+    "radar_only_km2": 3.4,
+    "both_dry_km2": 4577.35
+   },
+   "w16@+0.10": {
+    "both_water_km2": 119.7,
+    "optical_only_km2": 88.79,
+    "radar_only_km2": 12.13,
+    "both_dry_km2": 4568.62
+   }
+  }
+ },
+ {
+  "optical_date": "2023-12-21",
+  "radar_date": "2023-12-20",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4217.16,
+  "secs": 25.3,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 41.73,
+    "optical_only_km2": 466.28,
+    "radar_only_km2": 0.23,
+    "both_dry_km2": 4281.0
+   },
+   "w18@-0.10": {
+    "both_water_km2": 90.43,
+    "optical_only_km2": 417.58,
+    "radar_only_km2": 1.03,
+    "both_dry_km2": 4280.2
+   },
+   "w16@-0.10": {
+    "both_water_km2": 146.78,
+    "optical_only_km2": 361.23,
+    "radar_only_km2": 3.79,
+    "both_dry_km2": 4277.45
+   },
+   "w20@+0.00": {
+    "both_water_km2": 41.52,
+    "optical_only_km2": 386.71,
+    "radar_only_km2": 0.44,
+    "both_dry_km2": 4360.58
+   },
+   "w18@+0.00": {
+    "both_water_km2": 89.44,
+    "optical_only_km2": 338.8,
+    "radar_only_km2": 2.03,
+    "both_dry_km2": 4358.99
+   },
+   "w16@+0.00": {
+    "both_water_km2": 143.51,
+    "optical_only_km2": 284.72,
+    "radar_only_km2": 7.07,
+    "both_dry_km2": 4353.95
+   },
+   "w20@+0.10": {
+    "both_water_km2": 41.23,
+    "optical_only_km2": 315.49,
+    "radar_only_km2": 0.73,
+    "both_dry_km2": 4431.8
+   },
+   "w18@+0.10": {
+    "both_water_km2": 88.01,
+    "optical_only_km2": 268.71,
+    "radar_only_km2": 3.46,
+    "both_dry_km2": 4429.07
+   },
+   "w16@+0.10": {
+    "both_water_km2": 138.49,
+    "optical_only_km2": 218.23,
+    "radar_only_km2": 12.09,
+    "both_dry_km2": 4420.44
+   }
+  }
+ },
+ {
+  "optical_date": "2024-10-28",
+  "radar_date": "2024-10-27",
+  "gap_days": 1,
+  "month": 10,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 3863.29,
+  "secs": 32.7,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 99.0,
+    "optical_only_km2": 620.17,
+    "radar_only_km2": 0.67,
+    "both_dry_km2": 4069.41
+   },
+   "w18@-0.10": {
+    "both_water_km2": 243.31,
+    "optical_only_km2": 475.86,
+    "radar_only_km2": 1.76,
+    "both_dry_km2": 4068.32
+   },
+   "w16@-0.10": {
+    "both_water_km2": 345.57,
+    "optical_only_km2": 373.6,
+    "radar_only_km2": 4.38,
+    "both_dry_km2": 4065.7
+   },
+   "w20@+0.00": {
+    "both_water_km2": 98.79,
+    "optical_only_km2": 513.21,
+    "radar_only_km2": 0.88,
+    "both_dry_km2": 4176.37
+   },
+   "w18@+0.00": {
+    "both_water_km2": 242.42,
+    "optical_only_km2": 369.58,
+    "radar_only_km2": 2.65,
+    "both_dry_km2": 4174.6
+   },
+   "w16@+0.00": {
+    "both_water_km2": 342.3,
+    "optical_only_km2": 269.7,
+    "radar_only_km2": 7.65,
+    "both_dry_km2": 4169.6
+   },
+   "w20@+0.10": {
+    "both_water_km2": 98.49,
+    "optical_only_km2": 433.76,
+    "radar_only_km2": 1.18,
+    "both_dry_km2": 4255.82
+   },
+   "w18@+0.10": {
+    "both_water_km2": 241.03,
+    "optical_only_km2": 291.22,
+    "radar_only_km2": 4.04,
+    "both_dry_km2": 4252.96
+   },
+   "w16@+0.10": {
+    "both_water_km2": 337.49,
+    "optical_only_km2": 194.77,
+    "radar_only_km2": 12.46,
+    "both_dry_km2": 4244.54
+   }
+  }
+ },
+ {
+  "optical_date": "2024-12-15",
+  "radar_date": "2024-12-14",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4615.35,
+  "secs": 39.8,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 13.65,
+    "optical_only_km2": 630.78,
+    "radar_only_km2": 0.03,
+    "both_dry_km2": 4144.79
+   },
+   "w18@-0.10": {
+    "both_water_km2": 61.65,
+    "optical_only_km2": 582.78,
+    "radar_only_km2": 0.36,
+    "both_dry_km2": 4144.46
+   },
+   "w16@-0.10": {
+    "both_water_km2": 139.55,
+    "optical_only_km2": 504.88,
+    "radar_only_km2": 2.41,
+    "both_dry_km2": 4142.41
+   },
+   "w20@+0.00": {
+    "both_water_km2": 13.62,
+    "optical_only_km2": 545.29,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4230.28
+   },
+   "w18@+0.00": {
+    "both_water_km2": 61.27,
+    "optical_only_km2": 497.64,
+    "radar_only_km2": 0.74,
+    "both_dry_km2": 4229.6
+   },
+   "w16@+0.00": {
+    "both_water_km2": 137.81,
+    "optical_only_km2": 421.1,
+    "radar_only_km2": 4.15,
+    "both_dry_km2": 4226.19
+   },
+   "w20@+0.10": {
+    "both_water_km2": 13.56,
+    "optical_only_km2": 469.78,
+    "radar_only_km2": 0.12,
+    "both_dry_km2": 4305.78
+   },
+   "w18@+0.10": {
+    "both_water_km2": 60.71,
+    "optical_only_km2": 422.63,
+    "radar_only_km2": 1.3,
+    "both_dry_km2": 4304.61
+   },
+   "w16@+0.10": {
+    "both_water_km2": 135.39,
+    "optical_only_km2": 347.95,
+    "radar_only_km2": 6.57,
+    "both_dry_km2": 4299.34
+   }
+  }
+ },
+ {
+  "optical_date": "2025-02-25",
+  "radar_date": "2025-02-24",
+  "gap_days": 1,
+  "month": 2,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4789.24,
+  "secs": 28.0,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 6.95,
+    "optical_only_km2": 158.85,
+    "radar_only_km2": 0.02,
+    "both_dry_km2": 4623.43
+   },
+   "w18@-0.10": {
+    "both_water_km2": 25.47,
+    "optical_only_km2": 140.33,
+    "radar_only_km2": 0.47,
+    "both_dry_km2": 4622.98
+   },
+   "w16@-0.10": {
+    "both_water_km2": 45.19,
+    "optical_only_km2": 120.61,
+    "radar_only_km2": 7.34,
+    "both_dry_km2": 4616.11
+   },
+   "w20@+0.00": {
+    "both_water_km2": 6.91,
+    "optical_only_km2": 111.62,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4670.65
+   },
+   "w18@+0.00": {
+    "both_water_km2": 25.06,
+    "optical_only_km2": 93.48,
+    "radar_only_km2": 0.88,
+    "both_dry_km2": 4669.83
+   },
+   "w16@+0.00": {
+    "both_water_km2": 43.52,
+    "optical_only_km2": 75.01,
+    "radar_only_km2": 9.01,
+    "both_dry_km2": 4661.71
+   },
+   "w20@+0.10": {
+    "both_water_km2": 6.83,
+    "optical_only_km2": 79.06,
+    "radar_only_km2": 0.14,
+    "both_dry_km2": 4703.22
+   },
+   "w18@+0.10": {
+    "both_water_km2": 24.36,
+    "optical_only_km2": 61.53,
+    "radar_only_km2": 1.59,
+    "both_dry_km2": 4701.77
+   },
+   "w16@+0.10": {
+    "both_water_km2": 41.07,
+    "optical_only_km2": 44.82,
+    "radar_only_km2": 11.46,
+    "both_dry_km2": 4691.9
+   }
+  }
+ },
+ {
+  "optical_date": "2025-11-16",
+  "radar_date": "2025-11-15",
+  "gap_days": 1,
+  "month": 11,
+  "optical_platform": "landsat-8",
+  "ok": true,
+  "both_valid_km2": 4789.24,
+  "secs": 24.3,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 71.81,
+    "optical_only_km2": 524.08,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4193.29
+   },
+   "w18@-0.10": {
+    "both_water_km2": 152.15,
+    "optical_only_km2": 443.74,
+    "radar_only_km2": 0.7,
+    "both_dry_km2": 4192.66
+   },
+   "w16@-0.10": {
+    "both_water_km2": 228.67,
+    "optical_only_km2": 367.22,
+    "radar_only_km2": 4.71,
+    "both_dry_km2": 4188.65
+   },
+   "w20@+0.00": {
+    "both_water_km2": 71.73,
+    "optical_only_km2": 426.28,
+    "radar_only_km2": 0.14,
+    "both_dry_km2": 4291.09
+   },
+   "w18@+0.00": {
+    "both_water_km2": 151.4,
+    "optical_only_km2": 346.61,
+    "radar_only_km2": 1.44,
+    "both_dry_km2": 4289.79
+   },
+   "w16@+0.00": {
+    "both_water_km2": 225.01,
+    "optical_only_km2": 273.01,
+    "radar_only_km2": 8.38,
+    "both_dry_km2": 4282.86
+   },
+   "w20@+0.10": {
+    "both_water_km2": 71.59,
+    "optical_only_km2": 349.05,
+    "radar_only_km2": 0.28,
+    "both_dry_km2": 4368.33
+   },
+   "w18@+0.10": {
+    "both_water_km2": 150.2,
+    "optical_only_km2": 270.44,
+    "radar_only_km2": 2.65,
+    "both_dry_km2": 4365.96
+   },
+   "w16@+0.10": {
+    "both_water_km2": 219.72,
+    "optical_only_km2": 200.92,
+    "radar_only_km2": 13.67,
+    "both_dry_km2": 4354.94
+   }
+  }
+ },
+ {
+  "optical_date": "2025-12-10",
+  "radar_date": "2025-12-09",
+  "gap_days": 1,
+  "month": 12,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4653.74,
+  "secs": 25.2,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 40.42,
+    "optical_only_km2": 488.01,
+    "radar_only_km2": 0.04,
+    "both_dry_km2": 4260.79
+   },
+   "w18@-0.10": {
+    "both_water_km2": 100.1,
+    "optical_only_km2": 428.33,
+    "radar_only_km2": 0.55,
+    "both_dry_km2": 4260.27
+   },
+   "w16@-0.10": {
+    "both_water_km2": 161.7,
+    "optical_only_km2": 366.73,
+    "radar_only_km2": 3.69,
+    "both_dry_km2": 4257.13
+   },
+   "w20@+0.00": {
+    "both_water_km2": 40.35,
+    "optical_only_km2": 404.21,
+    "radar_only_km2": 0.11,
+    "both_dry_km2": 4344.58
+   },
+   "w18@+0.00": {
+    "both_water_km2": 99.56,
+    "optical_only_km2": 345.0,
+    "radar_only_km2": 1.09,
+    "both_dry_km2": 4343.6
+   },
+   "w16@+0.00": {
+    "both_water_km2": 159.01,
+    "optical_only_km2": 285.55,
+    "radar_only_km2": 6.38,
+    "both_dry_km2": 4338.31
+   },
+   "w20@+0.10": {
+    "both_water_km2": 40.25,
+    "optical_only_km2": 334.67,
+    "radar_only_km2": 0.21,
+    "both_dry_km2": 4414.12
+   },
+   "w18@+0.10": {
+    "both_water_km2": 98.74,
+    "optical_only_km2": 276.18,
+    "radar_only_km2": 1.91,
+    "both_dry_km2": 4412.42
+   },
+   "w16@+0.10": {
+    "both_water_km2": 155.39,
+    "optical_only_km2": 219.53,
+    "radar_only_km2": 10.0,
+    "both_dry_km2": 4404.33
+   }
+  }
+ },
+ {
+  "optical_date": "2026-01-27",
+  "radar_date": "2026-01-26",
+  "gap_days": 1,
+  "month": 1,
+  "optical_platform": "landsat-9",
+  "ok": true,
+  "both_valid_km2": 4789.25,
+  "secs": 37.4,
+  "cells": {
+   "w20@-0.10": {
+    "both_water_km2": 15.67,
+    "optical_only_km2": 508.46,
+    "radar_only_km2": 0.06,
+    "both_dry_km2": 4265.05
+   },
+   "w18@-0.10": {
+    "both_water_km2": 41.69,
+    "optical_only_km2": 482.45,
+    "radar_only_km2": 0.77,
+    "both_dry_km2": 4264.34
+   },
+   "w16@-0.10": {
+    "both_water_km2": 71.61,
+    "optical_only_km2": 452.53,
+    "radar_only_km2": 7.54,
+    "both_dry_km2": 4257.57
+   },
+   "w20@+0.00": {
+    "both_water_km2": 15.6,
+    "optical_only_km2": 352.76,
+    "radar_only_km2": 0.14,
+    "both_dry_km2": 4420.75
+   },
+   "w18@+0.00": {
+    "both_water_km2": 41.16,
+    "optical_only_km2": 327.2,
+    "radar_only_km2": 1.3,
+    "both_dry_km2": 4419.59
+   },
+   "w16@+0.00": {
+    "both_water_km2": 69.5,
+    "optical_only_km2": 298.86,
+    "radar_only_km2": 9.66,
+    "both_dry_km2": 4411.23
+   },
+   "w20@+0.10": {
+    "both_water_km2": 15.46,
+    "optical_only_km2": 234.69,
+    "radar_only_km2": 0.28,
+    "both_dry_km2": 4538.82
+   },
+   "w18@+0.10": {
+    "both_water_km2": 40.33,
+    "optical_only_km2": 209.82,
+    "radar_only_km2": 2.13,
+    "both_dry_km2": 4536.97
+   },
+   "w16@+0.10": {
+    "both_water_km2": 66.51,
+    "optical_only_km2": 183.64,
+    "radar_only_km2": 12.64,
+    "both_dry_km2": 4526.46
+   }
+  }
+ }
+]

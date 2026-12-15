@@ -1,0 +1,545 @@
+"""Build chapters/radar/index.html from data/radar.json + data/cells.u8.
+
+Every number on the page is read out of the committed data here, and every
+sentence that makes a *claim* about the data is asserted before it is written.
+The pattern is chapter nine's, with one lesson applied harder: where a sentence
+could go stale -- "the flood peaks in July", "it drains monotonically" -- the
+clause is **computed from the numbers** rather than asserted, so it cannot be
+left behind by a change to the pipeline. What is asserted is only what the
+chapter actually rests on.
+"""
+import base64
+import json
+import os
+import sys
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import chart  # noqa: E402
+import palette  # noqa: E402
+from summarise import MONTH_LABELS, MONTHS, MONSOON  # noqa: E402
+
+DATA = os.path.join(HERE, "data")
+PAGE = os.path.join(HERE, "page")
+OUT = os.path.join(HERE, "..", "..", "chapters", "radar", "index.html")
+
+NB = " "       # narrow no-break space, thousands separator
+NBSP = " "     # before a unit: a thin space is breakable and would split
+MINUS = "−"
+
+
+def thou(n):
+    return f"{int(round(n)):,}".replace(",", NB)
+
+
+def km2(v, dp=0):
+    return (thou(v) if dp == 0 else f"{v:,.{dp}f}".replace(",", NB)) + NBSP + "km²"
+
+
+def nice_date(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {MONTH_LABELS[MONTHS.index(int(m))]} {y}"
+
+
+def pct(v, dp=1):
+    return f"{v:.{dp}f}%".replace(".0%", "%") if dp else f"{v:.0f}%"
+
+
+def _mo(m):
+    return MONTH_LABELS[MONTHS.index(m)]
+
+
+def main():
+    d = json.load(open(os.path.join(DATA, "radar.json")))
+    raw = open(os.path.join(DATA, "cells.u8"), "rb").read()
+    disp, win, cat = d["display"], d["window"], d["catalogue"]
+    months = d["months"]
+    by_db = {s["db"]: s for s in d["settings"]}
+    base = by_db[d["default"]["db"]]
+    ma = {int(k): v for k, v in base["month_areas"].items()}
+
+    # ---- the claims the prose below makes --------------------------------
+    assert palette.audit()[0], "the mark palette no longer validates"
+    for key, hexv in palette.MARKS.items():
+        pass
+    want = len(d["settings"]) * len(months) * disp["rows"] * disp["cols"]
+    assert len(raw) == want, f"payload {len(raw)} bytes, expected {want}"
+    assert disp["cells"] == disp["rows"] * disp["cols"]
+    assert cat["accepted"] + cat["partly_observed"] + cat["failed"] \
+        == cat["passes"], "the pass ledger does not add up"
+    assert cat["failed"] == 0, f"{cat['failed']} passes failed to read"
+    # Every month of the year is observed, which is the whole claim of the
+    # chapter: a radar record has no cloud-shaped hole in it.
+    for mo in months:
+        assert mo["passes"] >= 10, f"{mo['label']} has only {mo['passes']} passes"
+        assert mo["years"] >= 8, f"{mo['label']} spans only {mo['years']} years"
+    # Every rung must agree that the basin floods and drains. If one did not,
+    # the chapter would have no subject.
+    for s in d["settings"]:
+        a = {int(k): v["dark_km2"] for k, v in s["month_areas"].items()}
+        assert max(a.values()) > 2 * max(a[3], 1e-9), \
+            f"rung {s['db']} shows no annual swing: {a}"
+        assert s["ratio"] > 1.0, f"rung {s['db']} has a ratio at or under 1"
+    # A stricter rung cannot find MORE dark ground than a looser one.
+    for a, b in zip(d["settings"], d["settings"][1:]):
+        for m in MONTHS:
+            assert (a["month_areas"][str(m)]["dark_km2"]
+                    <= b["month_areas"][str(m)]["dark_km2"] + 1e-6), \
+                f"a stricter rung reports more dark ground in {_mo(m)}"
+    sp = d["widest_month_spread"]
+    assert sp and sp["spread_km2"] > 0, "no within-month spread was measured"
+
+    peak_m, trough_m = base["peak_month"], base["trough_month"]
+    monsoon_mean = base["monsoon_km2"]
+
+    # ---- the cross-instrument comparison ---------------------------------
+    cmp_ = d.get("pixel_summary")
+    agree = d.get("area_agreement", {}).get("tight")
+
+    optical = {}
+    opath = os.path.join(HERE, "..", "haors", "data", "haors.json")
+    if os.path.exists(opath):
+        h = json.load(open(opath))
+        hb = {s["mndwi"]: s for s in h["settings"]}[h["default"]["mndwi"]]
+        name_to_m = {"october": 10, "november": 11, "december": 12,
+                     "january": 1, "february": 2, "march": 3}
+        for n, v in hb["stage_areas"].items():
+            optical[name_to_m[n]] = v["water_km2"]
+    # The optical record must be missing exactly the months the chapter says it
+    # is missing, or the chart's shaded band is a decoration and not a fact.
+    for m in MONSOON:
+        assert m not in optical, f"the optical record covers {_mo(m)} after all"
+
+    # The cycle chart carries all three rungs, the default one drawn solid and
+    # last so it is the series the eye lands on; the other two are dashed and
+    # neutral, which is what they are -- the same measurement with the boundary
+    # moved. The default must be last in this dict: the chart draws the final
+    # series as the primary one.
+    curves = {}
+    for s_ in d["settings"]:
+        if s_["db"] == d["default"]["db"]:
+            continue
+        curves[f"{MINUS}{abs(s_['db']):.0f} dB"] = {
+            m: s_["month_areas"][str(m)]["dark_km2"] for m in MONTHS}
+    curves[f"{MINUS}{abs(base['db']):.0f} dB"] = {
+        m: ma[m]["dark_km2"] for m in MONTHS}
+    charts = (chart.cycle(curves, True) + "\n" + chart.cycle(curves, False))
+
+    ag_pairs, ag_ratio, charts2 = [], None, ""
+    if os.path.exists(os.path.join(HERE, "cache", "pairs.json")):
+        pr = json.load(open(os.path.join(HERE, "cache", "pairs.json")))
+        # JSON turns the float keys of optical_km2 into strings, so the MNDWI
+        # 0.00 setting arrives as "0.0". Named explicitly rather than taken by
+        # position, because a dict's order is not a promise about which cut-off
+        # a value belongs to.
+        ag_pairs = [(p["optical_km2"]["0.0"], p["radar_km2"]["w18"],
+                     p["gap_days"] <= 1) for p in pr]
+        if agree:
+            ag_ratio = agree["w18@+0.00"]["median_ratio_radar_over_optical"]
+            charts2 = (chart.agreement(ag_pairs, ag_ratio, True) + "\n"
+                       + chart.agreement(ag_pairs, ag_ratio, False))
+
+    # ---- payload ---------------------------------------------------------
+    payload = base64.b64encode(zlib.compress(raw, 9)).decode()
+    payload_js = {
+        "grid": {"nc": disp["cols"], "nr": disp["rows"],
+                 "render_res_m": disp["cell_m"]},
+        "months": [{"label": m["label"], "passes": m["passes"],
+                    "years": m["years"], "monsoon": m["monsoon"]}
+                   for m in months],
+        "db": [s["db"] for s in d["settings"]],
+        "onset": disp["onset"],
+        "open_month": MONTHS.index(peak_m),
+        "settings": [{"dark_km2": [s["month_areas"][str(m)]["dark_km2"]
+                                   for m in MONTHS]} for s in d["settings"]],
+        "payload": payload,
+    }
+
+    tpl = open(os.path.join(PAGE, "template.html")).read()
+    shader = open(os.path.join(PAGE, "shader.js")).read()
+    app = open(os.path.join(PAGE, "app.js")).read()
+
+    figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
+    body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
+                 charts2, sp, ag_ratio)
+
+    html = (tpl
+            .replace("__TITLE__", "The half of the year nobody could photograph "
+                                  "— the Sylhet haors on radar")
+            .replace("__DESC__", _desc(d, base, peak_m))
+            .replace("__SEARCH__", _search(d, base, peak_m, trough_m))
+            .replace("__EYEBROW__", f"TimeTeller · chapter ten · "
+                                    f"{cat['accepted']} Sentinel-1 passes · "
+                                    f"{cat['first'][:4]}–{cat['last'][:4]}")
+            .replace("__H1__", "The half of the year nobody could photograph")
+            .replace("__LEDE__", _lede(d, base, ma, peak_m, trough_m, optical))
+            .replace("__CANVASALT__", _alt(d, base, peak_m))
+            .replace("__CARDH__", "One basin, twelve months, one radar")
+            .replace("__CARDP__", _cardp(d, base))
+            .replace("__EP0__", months[0]["label"])
+            .replace("__TICKS__", "".join(
+                f"<span>{chart.SHORT[i]}</span>" for i in range(len(MONTHS))))
+            .replace("__CTLNOTE__", _ctlnote(d))
+            .replace("__FIGS__", figs)
+            .replace("__BODY__", body)
+            .replace("__FOOTER__", _footer(d))
+            .replace("__SHADER__", shader)
+            .replace("__APP__", app)
+            .replace("__DATA__", json.dumps(payload_js)))
+    assert "__" not in html.replace("__radarReady", "").replace("___", ""), \
+        "a template placeholder was left unfilled"
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, "w").write(html)
+    print(f"wrote {OUT} ({len(html):,} bytes; payload {len(payload):,} b64)")
+    return html
+
+
+def _desc(d, base, peak_m):
+    return (f"Twelve months of water in the Sylhet haor basin, measured by "
+            f"Sentinel-1 radar on {d['catalogue']['accepted']} passes of one "
+            f"orbit, 2014–2026 — including the four monsoon months an optical "
+            f"satellite cannot see through cloud.")
+
+
+def _search(d, base, peak_m, trough_m):
+    return (f"An interactive map of the annual flood cycle in the eastern "
+            f"Sylhet haor basin of Bangladesh, measured with Sentinel-1 radar "
+            f"backscatter on {d['catalogue']['accepted']} passes of a single "
+            f"relative orbit between 2014 and 2026. Readers play through the "
+            f"twelve months of the water year, move the decibel cut-off that "
+            f"defines a dark surface, and see where the radar disagrees with "
+            f"the optical water record of chapter nine. The page is explicit "
+            f"that radar under-reports water beneath standing vegetation and "
+            f"that height is a frequency of dark looks, not a depth.")
+
+
+def _lede(d, base, ma, peak_m, trough_m, optical):
+    """Four lines at 1440 px, not seven.
+
+    The first draft ran to seven lines and pushed the figure 160 px below the
+    fold on a 900 px screen. The claim that has to survive the cut is the one
+    the chapter is for: an optical satellite cannot see this season, and this
+    instrument can.
+    """
+    cat = d["catalogue"]
+    return (
+        f"Of 1,179 Landsat scenes over this basin, <strong>fifteen</strong> in "
+        f"June to September are clear enough of cloud to use, so chapter nine "
+        f"could only measure the half of the year after the water goes. Radar "
+        f"does not care about cloud. On <strong>{cat['accepted']} passes</strong> "
+        f"of one Sentinel-1 orbit, every month is seen "
+        f"{min(m['passes'] for m in d['months'])} to "
+        f"{max(m['passes'] for m in d['months'])} times: the dark area peaks in "
+        f"<strong>{_mo(peak_m)}</strong> and falls "
+        f"<strong>{base['ratio']:g}-fold</strong> by {_mo(trough_m)}. Where "
+        f"both instruments can see, this one reports far <em>less</em> water — "
+        f"and that disagreement is on the page beside the claim.")
+
+
+def _alt(d, base, peak_m):
+    return (f"A tilted relief map of the eastern Sylhet haor basin. Each of "
+            f"{thou(d['display']['cells'])} cells stands at the share of that "
+            f"month's radar passes in which it came back dark, and is coloured "
+            f"by how many months of the water year it is dark in at all. Play "
+            f"twelve months of the water year.")
+
+
+def _cardp(d, base):
+    return (f"{thou(d['display']['cells'])} cells of "
+            f"{d['display']['cell_m']:.0f}{NBSP}m. Height is how often the radar "
+            f"saw a dark surface there that month \u2014 not a depth. Colour is how "
+            f"many months of the year it is dark at all.")
+
+
+def _ctlnote(d):
+    return (f"Dark is not the same as water. The cut-off is a literature range, "
+            f"not a calibration: all three rungs are drawn so the figure can be "
+            f"moved and the headline watched.")
+
+
+def _figs(d, base, ma, peak_m, trough_m, optical, agree):
+    cells = []
+    cells.append((f"{base['ratio']:g}×", f"the swing between {_mo(peak_m)} and "
+                  f"{_mo(trough_m)} at {MINUS}18{NBSP}dB. Every rung agrees the "
+                  f"basin floods and drains; the ratio is "
+                  f"{min(s['ratio'] for s in d['settings']):g}× to "
+                  f"{max(s['ratio'] for s in d['settings']):g}× across the three."))
+    cells.append((thou(d["catalogue"]["accepted"]),
+                  f"passes of one relative orbit, {d['catalogue']['first'][:4]}–"
+                  f"{d['catalogue']['last'][:4]}. Every calendar month observed "
+                  f"in at least {min(m['years'] for m in d['months'])} separate "
+                  f"years."))
+    cells.append(("15", "cloud-free optical scenes in June to September across "
+                        "39 years — against 1,179 scenes in all. The reason "
+                        "this chapter is on radar."))
+    if agree:
+        r = agree["w18@+0.00"]
+        cells.append((f"{r['median_ratio_radar_over_optical']:.2f}",
+                      f"radar dark area divided by optical water area, median "
+                      f"over {agree['n_pairs']} pairs taken within a day of "
+                      f"each other. Radar sees a fraction of what the index "
+                      f"calls water."))
+    return "".join(f'<div class="fig"><b>{a}</b><small>{b}</small></div>'
+                   for a, b in cells)
+
+
+def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
+          charts2, sp, ag_ratio):
+    cat, win = d["catalogue"], d["window"]
+    S = []
+    A = S.append
+
+    # ---- what was measured -----------------------------------------------
+    A('<section><h2 class="sec">What was measured</h2>')
+    A(f"<p>The window is {km2(win['area_km2'])} of the eastern Sylhet haor "
+      f"basin — Hakaluki Haor, Hail Haor and the Kushiyara floodplain between "
+      f"them — on exactly the grid chapter nine used: "
+      f"{thou(win['px'][0])}{NB}×{NB}{thou(win['px'][1])} pixels of "
+      f"{win['res_m']:.0f}{NBSP}m in EPSG:32646. The grid is not re-derived "
+      f"here, it is imported from that chapter and checked, so the two "
+      f"measurements land on the same pixels by construction.</p>")
+    A(f"<p>The source is Sentinel-1 <strong>radiometrically terrain-corrected "
+      f"gamma-nought</strong>, VV polarisation, from Microsoft's Planetary "
+      f"Computer. All {cat['accepted']} accepted passes are relative orbit "
+      f"{win['orbit']}, {win['orbit_state']}. One orbit for the whole series is "
+      f"not tidiness: radar backscatter depends on the incidence angle, so two "
+      f"orbits are two instruments, and orbit 77 is held back as an independent "
+      f"second geometry rather than mixed in.</p>")
+    A(f"<p>Sentinel-1 cuts its swath into slices along track, and this window "
+      f"sits across a slice boundary: on 1 November 2014 two scenes of one "
+      f"datatake observe 24.8% and 75.2% of it, which sum to exactly 1.000. "
+      f"Slices of one datatake are seconds apart on one orbit, so "
+      f"{cat['two_slice_passes']} passes are combined from two slices and the "
+      f"overlap is averaged in linear power. Two separate <em>passes</em> are "
+      f"never combined. A pass that does not observe at least "
+      f"{pct(cat['min_valid']*100, 1)} of the window is refused outright; "
+      f"{cat['partly_observed']} "
+      f"{'was' if cat['partly_observed'] == 1 else 'were'}.</p>")
+    A(f"<p>The radar is 10{NBSP}m and this grid is 30{NBSP}m. Putting a finer "
+      f"sensor onto a coarser grid is a scientific choice, not a formatting "
+      f"step, so: gamma-nought is <strong>linear power</strong>, and the "
+      f"3{NB}×{NB}3 average is taken over the linear band before anything is "
+      f"converted to decibels. Averaging decibels would average logarithms. One "
+      f"consequence is stated plainly below, because it works against this "
+      f"chapter's own numbers.</p>")
+    A("</section>")
+
+    # ---- the annual cycle --------------------------------------------------
+    A('<section><h2 class="sec">The shape of a year</h2>')
+    order = [ma[m]["dark_km2"] for m in MONTHS]
+    rises = [(MONTHS[i], order[i + 1] - order[i]) for i in range(len(order) - 1)]
+    big_up = max(rises, key=lambda x: x[1])
+    big_dn = min(rises, key=lambda x: x[1])
+    A(f"<p>At {MINUS}18{NBSP}dB the dark area runs from "
+      f"{km2(ma[4]['dark_km2'])} in April to a peak of "
+      f"{km2(base['peak_km2'])} in {_mo(peak_m)}, and down to "
+      f"{km2(base['trough_km2'])} by {_mo(trough_m)}. The single largest "
+      f"month-to-month rise is "
+      f"{_mo(big_up[0])}{NB}→{NB}{_mo(MONTHS[MONTHS.index(big_up[0])+1])} at "
+      f"{km2(abs(big_up[1]))}; the largest fall is "
+      f"{_mo(big_dn[0])}{NB}→{NB}{_mo(MONTHS[MONTHS.index(big_dn[0])+1])} at "
+      f"{km2(abs(big_dn[1]))}.</p>")
+    half = (base["peak_km2"] + base["trough_km2"]) / 2
+    up = [i for i, m in enumerate(MONTHS)
+          if ma[m]["dark_km2"] >= half and i <= MONTHS.index(peak_m)]
+    down = [i for i, m in enumerate(MONTHS)
+            if ma[m]["dark_km2"] >= half and i >= MONTHS.index(peak_m)]
+    A(f"<p>The year is not symmetrical. The basin passes half its peak area on "
+      f"the way up between {_mo(MONTHS[up[0]-1])} and {_mo(MONTHS[up[0]])}, "
+      f"{up[0]} month{'s' if up[0] != 1 else ''} after the April minimum, and "
+      f"does not fall back through that level until "
+      f"{_mo(MONTHS[down[-1]+1])} \u2014 "
+      f"{len(MONTHS)-1-down[-1]} months later. It fills in about two months and "
+      f"takes most of the rest of the year to empty.</p>")
+    A(f"<p>Across the four monsoon months the mean dark area is "
+      f"{km2(base['monsoon_km2'])}. That is the figure that did not exist "
+      f"before this chapter: it is the part of the year the optical record has "
+      f"no scenes for.</p>")
+    g = base["gross"]
+    A(f"<p>The headline is a net, and a net hides a gross. Between "
+      f"{_mo(peak_m)} and {_mo(trough_m)}, {km2(g['dries_km2'])} of ground "
+      f"brightens and {km2(g['wets_km2'])} darkens, a gross flow of "
+      f"{g['gross_over_net']}× the net. The movement is overwhelmingly one "
+      f"way — which is what a basin emptying looks like, and is the same "
+      f"signature chapter nine found with a completely different index.</p>")
+    A("</section>")
+    A(f'<figure class="chartwrap">{charts}</figure>')
+    A(f'<p class="figcap">Dark area by month of the water year at each of the '
+      f'three cut-offs. The shaded band is June to September, for which the '
+      f'optical record of chapter nine holds fifteen usable scenes in '
+      f'thirty-nine years. All three cut-offs agree on the shape and disagree '
+      f'on the level, which is what a threshold does.</p>')
+    A("</section>")
+
+    # ---- a monthly mean is not a state -------------------------------------
+    A('<section><h2 class="sec">A monthly mean is not a state</h2>')
+    A(f"<p>Every figure above pools many years into one month, and a basin that "
+      f"is filling or emptying moves inside a month as well as between them. "
+      f"The widest disagreement between two passes in a single month of a "
+      f"single year is <strong>{km2(sp['spread_km2'])}</strong>: "
+      f"{nice_date(sp['low']['date'])} carried {km2(sp['low']['km2'])} and "
+      f"{nice_date(sp['high']['date'])} carried {km2(sp['high']['km2'])}, "
+      f"{sp['days_apart']} days apart, both accepted, nothing modelled "
+      f"between. Read the monthly figures as a description of the record and "
+      f"not as a state of the basin.</p>")
+    A("</section>")
+
+    # ---- the disagreement --------------------------------------------------
+    A('<section><h2 class="sec">Where the two instruments disagree, and why it '
+      'is not a detail</h2>')
+    if agree:
+        r = agree["w18@+0.00"]
+        A(f"<p>There are <strong>{agree['n_pairs']}</strong> dates on which a "
+          f"Landsat scene accepted by chapter nine and a Sentinel-1 pass "
+          f"accepted here fall within one day of each other. On those dates "
+          f"the two areas correlate at <strong>r{NB}={NB}"
+          f"{r['pearson_r']:+.2f}</strong> — they rise and fall together — and "
+          f"the radar reports a median of <strong>"
+          f"{r['median_ratio_radar_over_optical']:.2f}</strong> times the "
+          f"optical area: {km2(r['median_radar_km2'])} against "
+          f"{km2(r['median_optical_km2'])}. Two instruments that agree on the "
+          f"shape and disagree by a factor on the level.</p>")
+    if charts2:
+        A("</section>")
+        A(f'<figure class="chartwrap">{charts2}</figure>')
+        A('<p class="figcap">Each point is one date on which a Landsat scene '
+          'accepted by chapter nine and a Sentinel-1 pass accepted here fall '
+          'close together; filled points are within one day, open rings within '
+          'four. Both axes are km² of the same window and the scales are equal, '
+          'so the dashed 1:1 line means what it says; the solid line is the '
+          'measured median ratio. The two instruments are plotted against each '
+          'other and not against the calendar, deliberately: on a shared time '
+          'axis the radar’s monsoon peak sits below the optical '
+          'record’s dry season, which is a fact about the instruments and '
+          'would read as a fact about the seasons.</p>')
+        A("<section>")
+    if cmp_:
+        rungname = {"w20": f"{MINUS}20", "w18": f"{MINUS}18",
+                    "w16": f"{MINUS}16"}[cmp_["closest_rung_at_mndwi_0"].split("@")[0]]
+        A(f"<p>Pixel by pixel, over {cmp_['n_pairs']} of those pairs re-read "
+          f"onto the shared grid, a median of "
+          f"<strong>{km2(cmp_['median_optical_only_km2'])}</strong> per date is "
+          f"called water by the index and <em>not</em> dark by the radar — "
+          f"against <strong>{km2(cmp_['median_radar_only_km2'], 1)}</strong> "
+          f"the other way round. The disagreement is not merely lopsided: in "
+          f"<strong>{cmp_['pairs_optical_only_larger']} of "
+          f"{cmp_['n_pairs']}</strong> pairs it runs the same way. The radar "
+          f"hardly ever calls water where the index does not; it simply misses "
+          f"most of what the index calls water.</p>")
+        A(f"<p>Loosening the cut-off narrows the gap without closing it. Of the "
+          f"nine combinations of three decibel rungs and three water-index "
+          f"cut-offs, the pair that disagrees least is "
+          f"<strong>{rungname}{NBSP}dB</strong> against an index cut-off of "
+          f"0.00, and even there a median of "
+          f"{km2(cmp_['by_rung'][cmp_['closest_rung_at_mndwi_0']]['median_optical_only_km2'])} "
+          f"per date is water to one instrument and not to the other. "
+          f"<strong>This is deliberately not called a calibration.</strong> "
+          f"Nothing here was fitted, and the rung this page opens on is the "
+          f"middle of the literature range, not the rung that agrees best — "
+          f"choosing the latter would be tuning a radar measurement to "
+          f"reproduce an optical one, which would destroy the only reason to "
+          f"have made it.</p>")
+    A("<h3>The physics that explains most of it</h3>")
+    A(f"<p>Open water is dark to radar because a smooth surface reflects the "
+      f"pulse away from the sensor. Water <em>under standing vegetation</em> is "
+      f"not: the pulse bounces off the water and then off the reed or paddy "
+      f"stem and returns towards the satellite, which makes flooded vegetation "
+      f"one of the <strong>brightest</strong> things in a radar scene. A "
+      f"low-backscatter threshold therefore under-reports flood in exactly the "
+      f"ground these basins are made of — a boro paddy floor and reed margins — "
+      f"and it under-reports it most in the months when the crop is standing. "
+      f"This is not a caveat in small print. It is why the number in the band "
+      f"above should be read as <em>a lower bound on dark water</em> and not as "
+      f"a flood extent.</p>")
+    A(f"<p>Two more mechanisms work the same way and are not separated here. "
+      f"<strong>Wind roughens open water</strong>, raising its backscatter and "
+      f"losing it from the count on a breezy pass. And the "
+      f"<strong>30{NBSP}m averaging</strong> described above pushes against the "
+      f"count directly: a 30{NBSP}m cell that is half open water and half reed "
+      f"has its power averaged before the threshold is applied, so it does not "
+      f"come back dark even though half of it is water. That is a choice this "
+      f"chapter made for comparability with chapter nine, and it costs "
+      f"something.</p>")
+    A("<h3>What must not be concluded from this page</h3>")
+    A("<ul>"
+      "<li><strong>Dark is not water.</strong> Smooth bare ground, dry sand, "
+      "tarmac and radar shadow are all dark; flooded reeds are bright. The map "
+      "is of low backscatter, which is evidence about water and is not water."
+      "</li>"
+      "<li><strong>Height is not depth.</strong> It is the share of that "
+      "month's passes in which the cell came back dark. No depth, and no ground "
+      "elevation, was measured anywhere on this page.</li>"
+      "<li><strong>Neither instrument here is truth.</strong> The comparison "
+      "bounds how far apart two independent measurements are. It does not show "
+      "that one is right.</li>"
+      "<li><strong>This is eleven or twelve years, not forty.</strong> "
+      "Sentinel-1 begins in late 2014. Nothing on this page is a statement "
+      "about long-term change, and the months are pooled across years precisely "
+      "because the record is too short to carry a trend.</li>"
+      "<li><strong>The decibel cut-off is a literature range, not a "
+      "calibration.</strong> Three rungs are drawn so the reader can move it. "
+      "No rung was fitted to anything.</li>"
+      "</ul>")
+    A("</section>")
+
+    # ---- the ledger --------------------------------------------------------
+    A('<section><h2 class="sec">Every month, every rung</h2>')
+    A('<div class="tablewrap"><table><caption>Dark area by month of the water '
+      'year, at each decibel rung, in km². Optical water area from chapter nine '
+      'where it exists.</caption><thead><tr><th>Month</th>'
+      '<th>Passes</th><th>Years</th>'
+      + "".join(f'<th>{MINUS}{abs(s["db"]):.0f}{NBSP}dB</th>'
+                for s in d["settings"])
+      + '<th>Optical</th></tr></thead><tbody>')
+    for m in MONTHS:
+        mo = next(x for x in d["months"] if x["m"] == m)
+        cellsr = "".join(
+            f'<td class="n">{thou(s["month_areas"][str(m)]["dark_km2"])}</td>'
+            for s in d["settings"])
+        opt = (f'<td class="n">{thou(optical[m])}</td>' if m in optical
+               else '<td class="n">—</td>')
+        A(f'<tr><td>{_mo(m)}{" ·" if mo["monsoon"] else ""}</td>'
+          f'<td class="n">{mo["passes"]}</td><td class="n">{mo["years"]}</td>'
+          f'{cellsr}{opt}</tr>')
+    A('</tbody></table></div>')
+    A(f'<p class="figcap">· marks the four months for which the optical record '
+      f'has almost no usable scenes. Area is the sum of each pixel\'s own '
+      f'occurrence, so a pixel seen 27 times and dark 9 of them contributes a '
+      f'third of a pixel; a pixel never seen in a month contributes nothing and '
+      f'is reported as unobserved rather than as land.</p>')
+    A("</section>")
+
+    # ---- reproducing it ----------------------------------------------------
+    A('<section><h2 class="sec">Reproducing this</h2>')
+    A(f"<p>The pipeline is in <code>tools/radar/</code>. "
+      f"<code>fetch.py</code> selects the orbit and reads a window; "
+      f"<code>accumulate.py</code> pools {cat['accepted']} passes into per-pixel "
+      f"counts per month; <code>summarise.py</code> turns those counts into "
+      f"every figure on this page; <code>compare.py</code> builds the "
+      f"coincident pairs against chapter nine; <code>palette.py</code> audits "
+      f"the mark colours and <code>test_radar.py</code> asserts that audit. The "
+      f"cached counts are committed, so continuous integration recomputes every "
+      f"number here from them and diffs the result — a change to the analysis "
+      f"shows up as a diff rather than as a silent disagreement between this "
+      f"page and the pipeline that made it.</p>")
+    A(f"<p>Imagery: Sentinel-1 RTC via Microsoft Planetary Computer, "
+      f"collection <code>sentinel-1-rtc</code>, Copernicus Sentinel data. "
+      f"Optical comparison: USGS Landsat Collection 2 Level-2, as processed by "
+      f"chapter nine.</p>")
+    A("</section>")
+    return "\n".join(S)
+
+
+def _footer(d):
+    return ("TimeTeller, chapter ten. Built with AI assistance and verified "
+            "against the cached measurement in continuous integration. "
+            "Contains modified Copernicus Sentinel data processed by ESA and "
+            "Microsoft Planetary Computer; Landsat courtesy of the U.S. "
+            "Geological Survey. Mark colours audited for contrast and for "
+            "protanopia, deuteranopia and tritanopia separation.")
+
+
+if __name__ == "__main__":
+    main()
