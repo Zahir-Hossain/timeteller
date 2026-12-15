@@ -300,7 +300,12 @@ async function stats(page) {
 
 function getControls() { return [
   { name: 'payload truncated (the figure must say so, not draw a lie)',
-    file: PAGE, find: '"payload":"', repl: '"payload":"eJzT0' },
+    // The key is written by json.dumps, which separates with ": " -- the
+    // first version of this control searched for '"payload":"' with no space,
+    // matched nothing, and was reported as a DEAD CONTROL by the harness. A
+    // control that fires into empty space says as little as a check that
+    // cannot fail.
+    file: PAGE, find: '"payload": "', repl: '"payload": "eJzT0' },
   { name: 'the month uniform pinned (the scrubber stops changing the picture)',
     file: PAGE, find: 'gl.uniform1f(U.uMonth, Math.max(0, Math.min(NS - 1, monthF)));',
     repl: 'gl.uniform1f(U.uMonth, 3.0);' },

@@ -15,7 +15,7 @@ the file. Open `index.html` in a browser.
 | `lights/` | Bangladesh at night, 15 Januaries 2012–2026, on two satellites | VIIRS Day/Night Band via NASA GIBS | [artifact](https://claude.ai/artifact/Y3FcBTKtQWFDipfZ7Mrvuw) |
 | `sundarbans/` | The eastern Sundarbans: 56 scenes, eight epochs, 1988–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/Cnif9KpcME3CgpnaT5wYye) |
 | `haors/` | The Sylhet haors filling and emptying: six months of the season, 40 seasons 1988–2026 | Landsat Collection 2 L2 | [artifact](https://claude.ai/artifact/Upc58LrxwHEGUYjh11QGwW) |
-| `radar/` | The half of the year nobody could photograph: the same haor basin on radar, all twelve months, 315 passes 2014–2026 | Sentinel-1 RTC (terrain-corrected gamma-nought, VV) | — |
+| `radar/` | The half of the year nobody could photograph: the same haor basin on radar, all twelve months, 315 passes 2014–2026 | Sentinel-1 RTC (terrain-corrected gamma-nought, VV) | [artifact](https://claude.ai/artifact/1K8d9mcbXkVHzB9ayGXeqK) |
 
 Scientific method, scene identifiers, threshold sensitivity and known limits for
 each chapter are recorded in the project documentation, not duplicated here. Each
