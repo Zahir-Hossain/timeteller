@@ -12,7 +12,10 @@ Writes two things to ``cache/``:
   of the window it observed, and the area below each rung. This is what lets the
   page say *when* something happened rather than only what the average is.
 
-Run as ``python3 -u accumulate.py [workers]``. Progress is written to
+Run as ``python3 -u accumulate.py [workers] [limit] [main|check]``. The
+``check`` run pools relative orbit 77, descending, into ``pooled_check.npz``
+and ``series_check.json`` -- a second geometry kept entirely separate from
+the measurement series. Progress is written to
 ``cache/progress.json`` after every scene, because a run that is killed halfway
 should be resumable and because polling an artefact beats polling a buffered log.
 """
@@ -95,9 +98,27 @@ def one(group):
     return row
 
 
-def main(workers=5, limit=None):
+# Which orbit a run is pooling. "main" is relative orbit 41, ascending, the
+# series every published figure of this chapter is measured from. "check" is
+# relative orbit 77, descending -- a second, independent geometry over the same
+# ground, pooled into its own files and never mixed into the main series,
+# because backscatter depends on the incidence angle and two orbits are two
+# instruments. See ``compare.py geometry``.
+RUNS = {
+    "main": {"scenes": "scenes.json", "pooled": "pooled.npz",
+             "series": "series.json", "progress": "progress.json"},
+    "check": {"scenes": "scenes_check.json", "pooled": "pooled_check.npz",
+              "series": "series_check.json",
+              "progress": "progress_check.json"},
+}
+
+
+def main(workers=5, limit=None, which="main"):
+    if which not in RUNS:
+        raise SystemExit(f"which must be one of {sorted(RUNS)}, not {which!r}")
+    names = RUNS[which]
     tr, W, H = assert_same_grid()
-    scenes = passes(json.loads((DATA / "scenes.json").read_text()))
+    scenes = passes(json.loads((DATA / names["scenes"]).read_text()))
     if limit:
         scenes = scenes[:limit]
     CACHE.mkdir(exist_ok=True)
@@ -118,7 +139,7 @@ def main(workers=5, limit=None):
                     wet[k][m] += p
             rows.append(row)
             el = time.time() - t0
-            (CACHE / "progress.json").write_text(json.dumps({
+            (CACHE / names["progress"]).write_text(json.dumps({
                 "done": done, "total": len(scenes), "elapsed_s": round(el),
                 "rate_s_per_scene": round(el / done, 1),
                 "eta_s": round(el / done * (len(scenes) - done)),
@@ -130,9 +151,9 @@ def main(workers=5, limit=None):
                 print(f"  {done}/{len(scenes)}  {el/done:.1f}s/scene  "
                       f"eta {el/done*(len(scenes)-done)/60:.0f} min", flush=True)
     rows.sort(key=lambda r: r["date"])
-    (CACHE / "series.json").write_text(json.dumps(rows, indent=1))
+    (CACHE / names["series"]).write_text(json.dumps(rows, indent=1))
     np.savez_compressed(
-        CACHE / "pooled.npz",
+        CACHE / names["pooled"],
         **{f"n{m:02d}": n[m] for m in range(1, 13)},
         **{f"{k}{m:02d}": wet[k][m] for k in KEYS for m in range(1, 13)},
     )
@@ -141,10 +162,17 @@ def main(workers=5, limit=None):
           f"{sum(1 for r in rows if not r.get('ok'))} failed, "
           f"{sum(1 for r in rows if r.get('ok') and not r.get('accepted'))} "
           f"partly observed")
-    print(f"pooled.npz {(CACHE/'pooled.npz').stat().st_size/1e6:.1f} MB")
+    print(f"{names['pooled']} "
+          f"{(CACHE/names['pooled']).stat().st_size/1e6:.1f} MB")
     print(f"total {(time.time()-t0)/60:.1f} min")
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 5,
-         int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    # accumulate.py [workers] [limit] [main|check]
+    args = sys.argv[1:]
+    which = "main"
+    if args and args[-1] in RUNS:
+        which = args.pop()
+    main(int(args[0]) if len(args) > 0 else 5,
+         int(args[1]) if len(args) > 1 else None,
+         which)

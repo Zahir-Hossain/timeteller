@@ -374,8 +374,142 @@ def t_network_guard():
               f"raised {type(e).__name__}, not NetworkUsed: {e}"[:110])
 
 
+def t_geometry():
+    print("\nT11  the second geometry, and what it is allowed to prove")
+    import compare
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    g = d.get("geometry")
+    if not g:
+        check("T11.0 the committed data carries a second-geometry comparison",
+              False, "radar.json has no 'geometry' key")
+        return
+    c, sa = g["curves"], g["curves"]["shape_agreement"]
+    mn, ck = c["main"]["w18"], c["check"]["w18"]
+
+    # The two pooled files are only arrays; the guard against pooling the wrong
+    # scene list under the wrong name is the scene list beside each of them.
+    for which, name, orbit, state in (
+            ("main", "scenes.json", fetch.ORBIT, fetch.ORBIT_STATE),
+            ("check", "scenes_check.json", fetch.CHECK_ORBIT,
+             fetch.CHECK_ORBIT_STATE)):
+        sc = json.load(open(os.path.join(HERE, "data", name)))
+        ok = ({x["relative_orbit"] for x in sc} == {orbit}
+              and {(x["orbit_state"] or "").lower() for x in sc} == {state}
+              and c[which]["orbit"] == orbit)
+        check(f"T11.1 the {which} series is orbit {orbit} {state} and nothing "
+              f"else", ok,
+              f"{sorted({x['relative_orbit'] for x in sc})} / "
+              f"{sorted({x['orbit_state'] for x in sc})}")
+
+    check("T11.2 the two geometries are different orbits",
+          c["main"]["orbit"] != c["check"]["orbit"]
+          and c["main"]["orbit_state"] != c["check"]["orbit_state"],
+          f"{c['main']['orbit']} {c['main']['orbit_state']} vs "
+          f"{c['check']['orbit']} {c['check']['orbit_state']}")
+
+    # The shape of the year is the claim. Literals copied from the measured
+    # output, not recomputed here: r = +0.993, rho = +0.993 at -18 dB.
+    check("T11.3 the twelve-month curves agree on shape at every rung",
+          all(sa[k]["pearson_r"] > 0.95 and sa[k]["spearman_rho"] > 0.95
+              for k in summarise.KEYS),
+          str({k: sa[k]["pearson_r"] for k in summarise.KEYS}))
+    check("T11.4 both geometries put the driest month at the end of the "
+          "drawdown",
+          all(sa[k]["same_trough_month"] for k in summarise.KEYS)
+          and ck["trough_month"] in (2, 3, 4), str(ck["trough_month"]))
+    check("T11.5 both geometries measure a swing of the same order",
+          0.5 < ck["ratio"] / mn["ratio"] < 2.0,
+          f"{mn['ratio']}x vs {ck['ratio']}x")
+
+    ratios = [ck["month_km2"][str(m)] / mn["month_km2"][str(m)]
+              for m in summarise.MONTHS]
+    check("T11.6 no month's level differs between the geometries by more than "
+          "half", max(ratios) < 1.5 and min(ratios) > 0.67,
+          f"{min(ratios):.3f} to {max(ratios):.3f}")
+
+    # The whole point of the section: two geometries agree far better than the
+    # two instruments do. If that stopped being true the section's conclusion
+    # would be wrong, and nothing else on the page would notice.
+    gp = g["pairs"]
+    opt = d["area_agreement"]["tight"]["w18@+0.00"][
+        "median_ratio_radar_over_optical"]
+    check("T11.7 the cross-orbit ratio is nearer parity than the "
+          "cross-instrument ratio",
+          abs(gp["w18"]["median_ratio_check_over_main"] - 1.0)
+          < abs(opt - 1.0) / 4,
+          f"{gp['w18']['median_ratio_check_over_main']} vs {opt}")
+
+    # Measured, not chosen: over twelve years the two orbits never come within
+    # one day of each other over this window. A one-day window yields zero
+    # pairs, and a zero that nobody has explained is the kind this project has
+    # been caught by before.
+    check("T11.8 the cross-orbit pair window is the orbits' own minimum offset",
+          gp["max_days"] == 2 and gp["n_pairs"] > 100,
+          f"{gp['n_pairs']} pairs at {gp['max_days']} days")
+
+    check("T11.9 the duration maps agree and most of the window lands within "
+          "one month of itself",
+          g["pixels"]["duration"]["pearson_r"] > 0.7
+          and g["pixels"]["duration"]["within_one_month_frac"] > 0.9,
+          f"r={g['pixels']['duration']['pearson_r']}, "
+          f"{g['pixels']['duration']['within_one_month_frac']*100:.1f}%")
+
+    # A pass may be used by at most one pair, or one unusually central date
+    # carries several and the pair count stops being a count of dates.
+    fake_main = [{"id": f"a{i}", "date": f"2020-01-{i:02d}", "ok": True,
+                  "accepted": True, "km2_w20": 1.0, "km2_w18": 2.0,
+                  "km2_w16": 3.0, "p50_db": -8.0} for i in (1, 2, 3)]
+    fake_check = [{"id": "b1", "date": "2020-01-02", "ok": True,
+                   "accepted": True, "km2_w20": 1.1, "km2_w18": 2.2,
+                   "km2_w16": 3.3, "p50_db": -7.9}]
+    orig = compare._series
+    compare._series = lambda w: fake_main if w == "main" else fake_check
+    try:
+        pr = compare.geometry_pairs(2)
+    finally:
+        compare._series = orig
+    check("T11.10 one pass is used by at most one pair",
+          pr["n_pairs"] == 1 and pr["pairs"][0]["main_date"] == "2020-01-01",
+          f"{pr['n_pairs']} pairs from 3 x 1 within 2 days")
+
+    svg = chart.geometries({"asc": {m: 10.0 for m in summarise.MONTHS},
+                            "desc": {m: 11.0 for m in summarise.MONTHS}},
+                           True, 1.1)
+    check("T11.11 the geometry chart labels both series directly",
+          ">asc<" in svg and ">desc<" in svg)
+    check("T11.12 the geometry chart draws the two series in two audited inks",
+          chart.ASC_INK in svg and chart.DESC_INK in svg
+          and chart.ASC_INK != chart.DESC_INK
+          and chart.ASC_INK in palette.MARKS.values()
+          and chart.DESC_INK in palette.MARKS.values(),
+          f"{chart.ASC_INK} / {chart.DESC_INK}")
+    check("T11.13 the geometry chart carries no unlabelled shaded band",
+          "<rect" not in svg)
+    # A ratio above parity used to put the line, and its label, off the top of
+    # the scatter. The label is the figure's one number.
+    # The committed geometry figures must be recomputable from the committed
+    # pooled file, or "orbit 77 says this" is a sentence with nothing under it.
+    # A pooled file is only an array: nothing but this check stands between the
+    # published second-geometry numbers and the wrong cube on disk.
+    pooled = compare._pooled("check")
+    ma = summarise.month_areas(pooled, "w18")
+    got = {str(m): ma[m]["dark_km2"] for m in summarise.MONTHS}
+    check("T11.15 the committed check-orbit curve recomputes from the "
+          "committed pooled file",
+          all(abs(got[k] - ck["month_km2"][k]) < 0.05 for k in got),
+          f"{[round(got[k] - ck['month_km2'][k], 3) for k in got]}")
+
+    sc = chart.agreement([(100.0, 107.0, True), (400.0, 430.0, True)],
+                         1.07, True, tag="gs")
+    import re as _re
+    m = _re.search(r'class="mono" text-anchor="\w+">1\.07:1<', sc)
+    ys = [float(y) for y in _re.findall(r'<text x="[-\d.]+" y="([-\d.]+)"', sc)]
+    check("T11.14 above parity the ratio label stays inside the chart",
+          bool(m) and all(0 < y < 400 for y in ys), f"{len(ys)} labels")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
-         t_palette, t_committed, t_chart, t_network_guard)
+         t_palette, t_committed, t_chart, t_network_guard, t_geometry)
 
 
 def run_all():

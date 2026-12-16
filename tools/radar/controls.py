@@ -290,6 +290,122 @@ def _c_network_allowed():
     return lambda: setattr(urllib.request, "urlopen", orig)
 
 
+# -------------------------------------------------- the second geometry
+
+def _c_check_orbit_is_the_main_orbit():
+    """The held-out geometry turns out to be the same orbit after all.
+
+    The strongest possible failure of this chapter's new section: a "second
+    geometry" that is the first one under another filename would agree with
+    itself perfectly and the page would report that agreement as evidence.
+    """
+    import json
+    p = HERE / "data" / "scenes_check.json"
+    before = p.read_bytes()
+    p.write_bytes((HERE / "data" / "scenes.json").read_bytes())
+    return lambda: p.write_bytes(before)
+
+
+def _c_check_pooled_is_the_main_pooled():
+    """The check orbit's pooled counts are quietly the main orbit's."""
+    import compare
+    orig = compare._pooled
+    compare._pooled = lambda which: orig("main")
+    return lambda: setattr(compare, "_pooled", orig)
+
+
+def _c_geometry_trough_disagrees():
+    """The two geometries stop agreeing on the driest month (committed data)."""
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for k in ("w20", "w18", "w16"):
+        d["geometry"]["curves"]["shape_agreement"][k]["same_trough_month"] = False
+    d["geometry"]["curves"]["check"]["w18"]["trough_month"] = 7
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_geometry_levels_diverge():
+    """One geometry reports twice the other's area and nothing objects."""
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    ck = d["geometry"]["curves"]["check"]["w18"]
+    ck["month_km2"] = {k: v * 2 for k, v in ck["month_km2"].items()}
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_geometry_pair_window_widened():
+    """The cross-orbit pair window is widened past the orbits' own offset.
+
+    At twelve days a "near-simultaneous pair" spans a whole repeat cycle, and
+    the basin can have filled or drained between the two looks, so the residual
+    stops being the look direction.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    d["geometry"]["pairs"]["max_days"] = 12
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_geometry_pairs_reuse_a_pass():
+    """One check pass is allowed to carry several pairs, inflating the count."""
+    import compare
+    orig = compare.geometry_pairs
+
+    def permissive(max_days=compare.GEOM_PAIR_DAYS):
+        a, b = compare._series("main"), compare._series("check")
+        out = []
+        for r in sorted(a, key=lambda r: r["date"]):
+            best = min(b, key=lambda x: abs(
+                (compare._d(x["date"]) - compare._d(r["date"])).days))
+            gap = abs((compare._d(best["date"])
+                       - compare._d(r["date"])).days)
+            if gap > max_days:
+                continue
+            out.append({"main_date": r["date"], "check_date": best["date"],
+                        "gap_days": gap, "month": int(r["date"][5:7]),
+                        "main_km2": {k: r[f"km2_{k}"] for k in compare.KEYS},
+                        "check_km2": {k: best[f"km2_{k}"] for k in compare.KEYS},
+                        "main_p50_db": r.get("p50_db"),
+                        "check_p50_db": best.get("p50_db")})
+        return {"max_days": max_days, "n_pairs": len(out), "pairs": out}
+    compare.geometry_pairs = permissive
+    return lambda: setattr(compare, "geometry_pairs", orig)
+
+
+def _c_geometry_chart_one_ink():
+    """Both geometries drawn in one colour, so only the labels tell them apart."""
+    orig = chart.DESC_INK
+    chart.DESC_INK = chart.ASC_INK
+    return lambda: setattr(chart, "DESC_INK", orig)
+
+
+def _c_scatter_ratio_line_overruns():
+    """The scatter's ratio line runs off the top again, taking its label."""
+    orig = chart.agreement
+
+    def overrun(pairs, ratio, wide=True, **kw):
+        out = orig(pairs, ratio, wide, **kw)
+        if ratio > 1:
+            # put the label back where it was before the fix: at the far end of
+            # an unclipped ratio line, which is above the top of the viewBox.
+            out = out.replace('class="mono" text-anchor="end">'
+                              f'{ratio:.2f}:1<',
+                              'class="mono" text-anchor="start" '
+                              f'y="-18">{ratio:.2f}:1<')
+        return out
+    chart.agreement = overrun
+    return lambda: setattr(chart, "agreement", orig)
+
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -319,9 +435,24 @@ CONTROLS = {
     "the scatter loses its 1:1 line": _c_scatter_loses_its_reference_line,
     "the committed payload truncated (on disk)": _c_committed_payload_truncated,
     "the no-network stub lifted": _c_network_allowed,
+    "the held-out geometry is the same orbit under another name (on disk)":
+        _c_check_orbit_is_the_main_orbit,
+    "the check orbit's pooled counts are the main orbit's":
+        _c_check_pooled_is_the_main_pooled,
+    "the two geometries stop agreeing on the driest month (on disk)":
+        _c_geometry_trough_disagrees,
+    "one geometry's level doubled (on disk)": _c_geometry_levels_diverge,
+    "the cross-orbit pair window widened past the orbit offset (on disk)":
+        _c_geometry_pair_window_widened,
+    "a cross-orbit pass reused by several pairs":
+        _c_geometry_pairs_reuse_a_pass,
+    "both geometries drawn in one ink": _c_geometry_chart_one_ink,
+    "the scatter's ratio line overruns the top of the plot":
+        _c_scatter_ratio_line_overruns,
 }
 
-TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8"]
+TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8",
+           HERE / "data" / "radar.json", HERE / "data" / "scenes_check.json"]
 
 
 def run():

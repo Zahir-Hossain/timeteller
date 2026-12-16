@@ -290,6 +290,93 @@ async function stats(page) {
     onset.amber > 200, JSON.stringify(onset));
   check('P17 the onset ramp is absent from the "how dark now" colouring',
     dark.amber === 0, JSON.stringify(dark));
+
+  // ---- the second geometry, and the chart-variant swap -------------------
+  // Chapter nine ships BOTH chart variants stacked at every width, because its
+  // template carries no media query to swap them: at 390 px the chart drawn at
+  // 820 px is squeezed to a third of its design width. Nothing in that
+  // chapter's suite noticed, because no check ever asked how many charts were
+  // visible. This page carries the rule and this check asserts it.
+  const G = D.geometry;
+  for (const [w, h, tag] of [[1440, 1000, '1440'], [834, 1100, '834'],
+                             [390, 844, '390']]) {
+    const pg = await br.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await pg.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
+    await pg.waitForTimeout(400);
+    const vis = await pg.$$eval('figure.chartwrap', (fs_) => fs_.map((f) => {
+      const svgs = [...f.querySelectorAll('svg.chart')];
+      const shown = svgs.filter((n) => getComputedStyle(n).display !== 'none');
+      return { total: svgs.length, shown: shown.length,
+               cls: shown.map((n) => n.getAttribute('class')),
+               width: shown.length ? Math.round(shown[0].getBoundingClientRect().width) : 0 };
+    }));
+    check(`P18/${tag} every figure shows exactly one chart variant`,
+      vis.length >= 4 && vis.every((v) => v.total === 2 && v.shown === 1),
+      JSON.stringify(vis.map((v) => `${v.shown}/${v.total}`)));
+    check(`P19/${tag} the variant shown is the one drawn for this width`,
+      vis.every((v) => v.cls[0] === (w < 700 ? 'chart narrow' : 'chart wide')),
+      JSON.stringify(vis.map((v) => v.cls[0])));
+    await pg.close();
+  }
+
+  if (G) {
+    const pg = await br.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    await pg.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
+    await pg.waitForTimeout(400);
+    const txt = await pg.evaluate(() => document.body.innerText);
+    const gp = G.pairs, sa = G.curves.shape_agreement.w18;
+    // Literals assembled from the committed data, not from the page: a check
+    // that reads its answer out of the thing it is testing cannot fail. The
+    // non-breaking space before a unit and the U+2212 minus are written from
+    // the page's own helpers, not from the keyboard.
+    const want = [
+      `${G.curves.check.passes} accepted passes`,
+      `${gp.n_pairs} pairs`,
+      `${gp.w18.median_ratio_check_over_main.toFixed(3)} times`,
+      // U+202F NARROW NO-BREAK SPACE, which is what build_page.py's NB is and
+      // what the page actually emits around an operator. Written from the
+      // output, not from the keyboard: the first version of this line used
+      // U+00A0 and failed with "r = +0.993 != r = +0.993".
+      `r\u202f=\u202f${sa.pearson_r >= 0 ? '+' : '\u2212'}${Math.abs(sa.pearson_r).toFixed(3)}`,
+    ];
+    const missing = want.filter((x) => !txt.includes(x));
+    check('P20 the second-geometry section states the measured figures',
+      missing.length === 0, JSON.stringify(missing));
+    // Both orbits named, so a reader can tell which record is which.
+    check('P21 both orbits are named on the page',
+      txt.includes(`orbit ${G.curves.main.orbit}`)
+      && txt.includes(`orbit ${G.curves.check.orbit}`), '');
+    // Two inks in THE GEOMETRY CHART, named by its own aria id rather than by
+    // position. The first version of this check counted distinct strokes over
+    // every chart on the page and was NOTICED BY NOTHING when both geometries
+    // were drawn in one colour: the cycle chart above already carries a slate
+    // and a neutral, so "the page uses two inks" stayed true while the figure
+    // that needs two had one. A check that can be satisfied by the wrong
+    // mechanism tests neither.
+    // Per VARIANT, not over the figure as a whole. The control that recolours
+    // one series uses a plain string replace, which changes the first match
+    // only -- the wide chart -- and a selector spanning both variants went on
+    // finding two inks in the untouched narrow one and reported NOTICED BY
+    // NOTHING. A per-variant check is also the right check on its own: the
+    // wide and narrow SVGs are drawn by separate calls and either can lose a
+    // colour without the other noticing.
+    const inks = await pg.$$eval('svg[aria-labelledby^="tgm-"]', (ns) =>
+      ns.map((n) => ({ v: n.getAttribute('class'),
+        inks: [...new Set([...n.querySelectorAll('path[stroke]')]
+          .map((q) => q.getAttribute('stroke')))] })));
+    check('P22 each variant of the geometry chart draws two different inks',
+      inks.length === 2 && inks.every((x) => x.inks.length >= 2),
+      JSON.stringify(inks));
+    // The claim the section is for. If the page ever says the two geometries
+    // agree less well than the two instruments, the section is wrong.
+    const optR = D.area_agreement.tight['w18@+0.00'].median_ratio_radar_over_optical;
+    check('P23 the page\u2019s own numbers still support its conclusion',
+      Math.abs(gp.w18.median_ratio_check_over_main - 1)
+        < Math.abs(optR - 1) / 4,
+      `${gp.w18.median_ratio_check_over_main} vs ${optR}`);
+    await pg.close();
+  }
+
   await br.close();
 
   console.log(`\n${PASSES.length} passed, ${FAILS.length} failed`);
@@ -324,6 +411,14 @@ function getControls() { return [
   { name: 'half the cells left undrawn (the outside count notices)',
     file: PAGE, find: 'gl.UNSIGNED_SHORT, 0, N);',
     repl: 'gl.UNSIGNED_SHORT, 0, (N >> 1));' },
+  // Chapter nine's live defect, applied here on purpose: without the media
+  // query both chart variants render stacked at every width.
+  { name: 'the chart media query removed (both variants stack, as in chapter nine)',
+    file: PAGE, find: '.chart.narrow{display:none}',
+    repl: '.chart.narrow{display:block}' },
+  { name: 'the second geometry drawn in one ink (two series, one colour)',
+    file: PAGE, find: 'stroke="#b1762a" stroke-width="2.1"',
+    repl: 'stroke="#40708e" stroke-width="2.1"' },
 ]; }
 
 function controls() {
@@ -339,7 +434,13 @@ function controls() {
   console.log(`baseline: exit ${base.code}, ${basePass.length} checks passed`);
   if (base.code !== 0) { console.log(base.out); process.exit(2); }
   let missed = 0;
-  for (const c of getControls()) {
+  // An optional name filter, so a single control can be re-checked without
+  // paying for all of them: `node verify_page.cjs --control one ink`.
+  const only = process.argv.slice(process.argv.indexOf('--control') + 1)
+    .filter((a) => !a.startsWith('--')).join(' ').trim();
+  const chosen = getControls().filter((c) => !only || c.name.includes(only));
+  if (only) console.log(`filter ${JSON.stringify(only)}: ${chosen.length} control(s)`);
+  for (const c of chosen) {
     const before = sha(c.file), orig = fs.readFileSync(c.file, 'utf8');
     if (!orig.includes(c.find)) {
       console.log(`${c.name}: MUTATION DID NOT APPLY -- dead control`); missed++; continue;

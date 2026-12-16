@@ -369,8 +369,13 @@ jobs:
         run: python3 tools/radar/test_radar.py --controls
       - name: Recompute every number from the committed cache
         run: |
+          # The second-geometry comparison needs no network either: it is two
+          # pooled count cubes and two per-pass records, all committed. Running
+          # it here and diffing means the page's "orbit 77 says this" figures
+          # are recomputed from the counts rather than remembered.
+          python3 tools/radar/compare.py geometry
           python3 tools/radar/summarise.py
-          git diff --exit-code -- tools/radar/data
+          git diff --exit-code -- tools/radar/data tools/radar/cache/geometry.json
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

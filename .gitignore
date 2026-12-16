@@ -5,3 +5,7 @@ node_modules/
 package-lock.json
 screenshots/
 tools/lights/cache/
+
+# Transient run artefacts: a progress file is written after every scene so a
+# long pass can be polled and resumed. It is not an input to anything.
+tools/radar/cache/progress*.json

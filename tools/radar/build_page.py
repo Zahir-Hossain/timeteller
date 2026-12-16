@@ -141,6 +141,59 @@ def main():
             charts2 = (chart.agreement(ag_pairs, ag_ratio, True) + "\n"
                        + chart.agreement(ag_pairs, ag_ratio, False))
 
+    # ---- the second geometry ---------------------------------------------
+    # Two Sentinel-1 orbits over the same pixels. Drawn as a second cycle chart
+    # -- same axis, same unit, nothing indexed -- and as a scatter built by the
+    # same function as the optical one above, so a reader can compare two
+    # pictures of the same construction instead of a picture and a sentence.
+    geo = d.get("geometry")
+    charts3 = {"cycle": "", "scatter": ""}
+    if geo:
+        gm = geo["curves"]["main"]["w18"]
+        gc = geo["curves"]["check"]["w18"]
+        gcurves = {
+            f"orbit {geo['curves']['main']['orbit']}, "
+            f"{geo['curves']['main']['orbit_state'][:3]}":
+                {m: gm["month_km2"][str(m)] for m in MONTHS},
+            f"orbit {geo['curves']['check']['orbit']}, "
+            f"{geo['curves']['check']['orbit_state'][:4]}":
+                {m: gc["month_km2"][str(m)] for m in MONTHS},
+        }
+        gratio = geo["curves"]["shape_agreement"]["w18"][
+            "median_ratio_check_over_main"]
+        charts3["cycle"] = (chart.geometries(gcurves, True, gratio) + "\n"
+                            + chart.geometries(gcurves, False, gratio))
+        gpath = os.path.join(HERE, "cache", "geometry.json")
+        if os.path.exists(gpath):
+            gfull = json.load(open(gpath))
+            gpairs = [(p_["main_km2"]["w18"], p_["check_km2"]["w18"], True)
+                      for p_ in gfull["pairs"].get("pairs", [])]
+            if len(gpairs) >= 3:
+                gr = gfull["pairs"]["w18"]["median_ratio_check_over_main"]
+                gdesc = (
+                    f"Each point is one pair of Sentinel-1 passes of this "
+                    f"window taken two days apart, one from the ascending "
+                    f"orbit and one from the descending orbit. The horizontal "
+                    f"axis is the ascending orbit's dark area, the vertical "
+                    f"axis the descending orbit's, both in square kilometres "
+                    f"over the same pixels. The points scatter closely about "
+                    f"the one-to-one line: the descending orbit reports a "
+                    f"median of {gr:.2f} times the ascending orbit's area, "
+                    f"against the factor of four by which this radar record "
+                    f"and the optical record differ.")
+                charts3["scatter"] = (chart.agreement(
+                    gpairs, gr, True,
+                    xlab="ascending km²", ylab="descending km²", tag="gs",
+                    title="Descending-orbit dark area against ascending-orbit "
+                          "dark area on near-simultaneous passes",
+                    desc=gdesc, ink=chart.DESC_INK)
+                    + "\n" + chart.agreement(
+                    gpairs, gr, False,
+                    xlab="ascending km²", ylab="descending km²", tag="gs",
+                    title="Descending-orbit dark area against ascending-orbit "
+                          "dark area on near-simultaneous passes",
+                    desc=gdesc, ink=chart.DESC_INK))
+
     # ---- payload ---------------------------------------------------------
     payload = base64.b64encode(zlib.compress(raw, 9)).decode()
     payload_js = {
@@ -163,7 +216,7 @@ def main():
 
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-                 charts2, sp, ag_ratio)
+                 charts2, sp, ag_ratio, geo, charts3)
 
     html = (tpl
             .replace("__TITLE__", "The half of the year nobody could photograph "
@@ -212,7 +265,11 @@ def _search(d, base, peak_m, trough_m):
             f"defines a dark surface, and see where the radar disagrees with "
             f"the optical water record of chapter nine. The page is explicit "
             f"that radar under-reports water beneath standing vegetation and "
-            f"that height is a frequency of dark looks, not a depth.")
+            f"that height is a frequency of dark looks, not a depth. A "
+            f"second Sentinel-1 orbit, descending, is measured separately over "
+            f"the same pixels and compared with the first, to test whether the "
+            f"annual cycle is a property of the basin or of one look "
+            f"direction.")
 
 
 def _lede(d, base, ma, peak_m, trough_m, optical):
@@ -281,13 +338,23 @@ def _figs(d, base, ma, peak_m, trough_m, optical, agree):
                       f"over {agree['n_pairs']} pairs taken within a day of "
                       f"each other. Radar sees a fraction of what the index "
                       f"calls water."))
+    geo = d.get("geometry")
+    if geo and geo["pairs"].get("n_pairs", 0) >= 3 and "w18" in geo["pairs"]:
+        gp = geo["pairs"]
+        cells.append((f"{gp['w18']['median_ratio_check_over_main']:.2f}",
+                      f"the same basin from the other side: the descending "
+                      f"orbit\u2019s dark area divided by the ascending "
+                      f"orbit\u2019s, median over {thou(gp['n_pairs'])} pairs "
+                      f"of passes {gp['max_days']} days apart. Two geometries, "
+                      f"one answer."))
     return "".join(f'<div class="fig"><b>{a}</b><small>{b}</small></div>'
                    for a, b in cells)
 
 
 def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-          charts2, sp, ag_ratio):
+          charts2, sp, ag_ratio, geo=None, charts3=None):
     cat, win = d["catalogue"], d["window"]
+    charts3 = charts3 or {"cycle": "", "scatter": ""}
     S = []
     A = S.append
 
@@ -305,8 +372,9 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
       f"Computer. All {cat['accepted']} accepted passes are relative orbit "
       f"{win['orbit']}, {win['orbit_state']}. One orbit for the whole series is "
       f"not tidiness: radar backscatter depends on the incidence angle, so two "
-      f"orbits are two instruments, and orbit 77 is held back as an independent "
-      f"second geometry rather than mixed in.</p>")
+      f"orbits are two instruments, and orbit 77 is kept out of this series "
+      f"and measured separately, as an independent second geometry. "
+      f"{'What it found is below' if geo else 'It has not been read yet'}.</p>")
     A(f"<p>Sentinel-1 cuts its swath into slices along track, and this window "
       f"sits across a slice boundary: on 1 November 2014 two scenes of one "
       f"datatake observe 24.8% and 75.2% of it, which sum to exactly 1.000. "
@@ -485,6 +553,142 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
     A("</section>")
 
     # ---- the ledger --------------------------------------------------------
+    # ---- the second geometry ---------------------------------------------
+    if geo:
+        c, sa = geo["curves"], geo["curves"]["shape_agreement"]
+        mn, ck = c["main"]["w18"], c["check"]["w18"]
+        g18 = sa["w18"]
+        dur = geo["pixels"]["duration"]
+        gp = geo["pairs"]
+        A('<section><h2 class="sec">The same year, from the other side</h2>')
+        A(f"<p>Everything above compares this radar record against an optical "
+          f"index. This compares it against <em>itself, seen from the other "
+          f"direction</em>. Sentinel-1 looks sideways, so a basin crossed "
+          f"ascending and a basin crossed descending are lit from opposite "
+          f"sides at different incidence angles. Relative orbit "
+          f"<strong>{ck['orbit'] if 'orbit' in ck else 77}</strong>, "
+          f"descending, was deliberately left out of the measurement above and "
+          f"pooled on its own: <strong>{thou(c['check']['passes'])} accepted "
+          f"passes</strong> over the same pixels, "
+          f"{c['check']['first'][:4]}–{c['check']['last'][:4]}. It answers the "
+          f"one question a single-geometry record cannot ask itself — "
+          f"<strong>is the shape of this year a property of the basin, or of "
+          f"one look direction?</strong></p>")
+        A("</section>")
+        if charts3.get("cycle"):
+            A(f'<figure class="chartwrap">{charts3["cycle"]}</figure>')
+            A(f'<p class="figcap">The same quantity, over the same pixels of '
+              f'the same window, measured twice: once from the ascending orbit '
+              f'that every other figure on this page is built from, and once '
+              f'from the descending orbit held out of it. One axis, one unit, '
+              f'nothing indexed — both series are km² of dark ground, so the '
+              f'gap between the lines is as readable as their shape. The '
+              f'descending orbit observes each month '
+              f'{min(ck["mean_obs_per_month"].values()):.0f} to '
+              f'{max(ck["mean_obs_per_month"].values()):.0f} times against the '
+              f'ascending orbit’s '
+              f'{min(mn["mean_obs_per_month"].values()):.0f} to '
+              f'{max(mn["mean_obs_per_month"].values()):.0f}.</p>')
+        A("<section>")
+        ratios = [ck["month_km2"][str(m)] / mn["month_km2"][str(m)]
+                  for m in MONTHS]
+        A(f"<p><strong>The year has the same shape from both.</strong> Across "
+          f"the twelve months the two curves correlate at "
+          f"<strong>r{NB}={NB}{g18['pearson_r']:+.3f}</strong> and agree on the "
+          f"rank of every month to "
+          f"ρ{NB}={NB}{g18['spearman_rho']:+.3f}; both put the driest month in "
+          f"<strong>{_mo(ck['trough_month'])}</strong>; and both measure a "
+          f"swing of about an order of magnitude — "
+          f"<strong>{g18['ratio_main']:g}×</strong> ascending against "
+          f"<strong>{g18['ratio_check']:g}×</strong> descending. Month by month "
+          f"the descending orbit reports between "
+          f"{min(ratios):.2f} and {max(ratios):.2f} times the ascending "
+          f"orbit’s area — a <em>level</em> that moves, on a curve that "
+          f"does not.</p>")
+        # The peak month disagrees. That is the finding, not an embarrassment,
+        # and the sentence is computed from the two areas rather than asserted.
+        if not g18["same_peak_month"]:
+            pk_a = mn["month_km2"][str(mn["peak_month"])]
+            alt_a = mn["month_km2"][str(ck["peak_month"])]
+            sep = abs(pk_a - alt_a) / max(pk_a, 1e-9) * 100
+            A(f"<p><strong>The one thing the two geometries do not agree on is "
+              f"which month is the peak</strong>, and that is worth more than "
+              f"an apology. This page’s headline says the dark area peaks in "
+              f"<strong>{_mo(mn['peak_month'])}</strong>; the descending orbit "
+              f"puts the peak in <strong>{_mo(ck['peak_month'])}</strong>. The "
+              f"reason is visible in the ascending record itself: its "
+              f"{_mo(ck['peak_month'])} and {_mo(mn['peak_month'])} figures are "
+              f"{km2(alt_a)} and {km2(pk_a)}, <strong>{pct(sep, 1)} apart</strong>. "
+              f"<em>The peak is a plateau, not a point.</em> Two instruments "
+              f"landing on opposite ends of a flat two-month top is what a "
+              f"plateau looks like, and the honest reading of this page’s "
+              f"headline month is “midsummer”, not "
+              f"“{_mo(mn['peak_month'])} specifically”.</p>")
+        A(f"<p>Below the monthly means, pixel by pixel: the map of <em>how many "
+          f"months of the year a cell is dark at all</em> — the quantity this "
+          f"page’s colour carries — agrees at "
+          f"r{NB}={NB}{dur['pearson_r']:+.3f}, and "
+          f"<strong>{pct(dur['within_one_month_frac']*100, 1)}</strong> of the "
+          f"window is placed within one month of itself by the two geometries. "
+          f"The descending orbit finds {km2(dur['ever_dark_check_km2'])} ever "
+          f"dark against {km2(dur['ever_dark_main_km2'])}, "
+          f"{km2(dur['ever_dark_both_km2'])} of it the same ground. Where they "
+          f"part is where you would expect them to: the largest monthly "
+          f"disagreement is in "
+          f"<strong>{_mo(max(MONTHS, key=lambda m: geo['pixels']['by_month'][str(m)]['mean_abs_diff']))}</strong>, "
+          f"when the flood is arriving fastest and the crop is coming up.</p>")
+        if gp.get("n_pairs", 0) >= 3 and "w18" in gp:
+            w = gp["w18"]
+            A(f"<p>And without any pooling at all: the two orbits cross this "
+              f"ground <strong>{gp['max_days']} days apart</strong> and never "
+              f"closer — that offset is fixed by where the satellite is, not "
+              f"chosen here — which gives <strong>{thou(gp['n_pairs'])} "
+              f"pairs</strong> of near-simultaneous passes. On them the "
+              f"descending orbit reports a median of "
+              f"<strong>{w['median_ratio_check_over_main']:.3f}</strong> times "
+              f"the ascending orbit’s area "
+              f"({km2(w['median_check_km2'])} against "
+              f"{km2(w['median_main_km2'])}), correlated at "
+              f"r{NB}={NB}{w['pearson_r']:+.2f}, and the median backscatter of "
+              f"the whole window differs between the two geometries by "
+              f"<strong>{abs(gp['median_p50_db_offset']):.1f}{NBSP}dB</strong> "
+              f"({gp['median_p50_db_main']:.2f} against "
+              f"{gp['median_p50_db_check']:.2f}{NBSP}dB).</p>")
+        if charts3.get("scatter"):
+            A("</section>")
+            A(f'<figure class="chartwrap">{charts3["scatter"]}</figure>')
+            A(f'<p class="figcap">The same construction as the figure further '
+              f'up, and deliberately so: one point per pair of passes, both '
+              f'axes the same unit over the same pixels, the dashed line '
+              f'parity and the solid line the measured median ratio. There the '
+              f'two instruments were a radar and an optical index and the '
+              f'points sat far below parity; here they are the same radar from '
+              f'two look directions and they sit on it.</p>')
+            A("<section>")
+        if agree:
+            rr = agree["w18@+0.00"]["median_ratio_radar_over_optical"]
+            fac = (1.0 / rr) if rr else None
+            A(f"<p><strong>Set that beside the figure above and the point of "
+              f"this section appears.</strong> Two radar geometries, lit from "
+              f"opposite sides, agree on this basin\u2019s water to within "
+              f"{pct(abs(gp['w18']['median_ratio_check_over_main'] - 1) * 100, 0) if gp.get('w18') else 'a few per cent'}. "
+              f"Radar and an optical index, on dates a day apart, differ by a "
+              f"factor of <strong>{fac:.1f}</strong>. That factor of "
+              f"{fac:.1f} is therefore <em>not</em> an artefact of one look "
+              f"direction — which is the thing a second geometry can rule out "
+              f"and nothing else on this page could.</p>")
+        A(f"<p><strong>What this does not establish.</strong> Agreement between "
+          f"two geometries does not make either of them right. Both are "
+          f"Sentinel-1, both are C-band, both are VV, and both therefore "
+          f"under-report flooded vegetation in the same direction and for the "
+          f"same physical reason. <em>A shared bias is precisely what a shared "
+          f"instrument family cannot find.</em> What this check could have done "
+          f"is fail — a different peak season, a different trough, a level off "
+          f"by a factor — and it did not. Ruling out a geometry artefact is a "
+          f"narrower claim than agreement feels like, and it is the only claim "
+          f"made here.</p>")
+        A("</section>")
+
     A('<section><h2 class="sec">Every month, every rung</h2>')
     A('<div class="tablewrap"><table><caption>Dark area by month of the water '
       'year, at each decibel rung, in km². Optical water area from chapter nine '
@@ -518,7 +722,8 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
       f"<code>accumulate.py</code> pools {cat['accepted']} passes into per-pixel "
       f"counts per month; <code>summarise.py</code> turns those counts into "
       f"every figure on this page; <code>compare.py</code> builds the "
-      f"coincident pairs against chapter nine; <code>palette.py</code> audits "
+      f"coincident pairs against chapter nine and the comparison between the "
+      f"two orbits; <code>palette.py</code> audits "
       f"the mark colours and <code>test_radar.py</code> asserts that audit. The "
       f"cached counts are committed, so continuous integration recomputes every "
       f"number here from them and diffs the result — a change to the analysis "

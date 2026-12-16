@@ -283,6 +283,273 @@ def summarise_pixels():
     return out
 
 
+# ---------------------------------------------------------------------------
+# The second geometry
+# ---------------------------------------------------------------------------
+#
+# Everything above compares radar against an optical index. This compares the
+# radar against *itself from the other side*.
+#
+# Sentinel-1 looks sideways. Relative orbit 41 crosses this basin ascending,
+# looking east; relative orbit 77 crosses it descending, looking west, at a
+# different incidence angle. Backscatter depends on both, so the two orbits are
+# two instruments in every sense that matters here, which is exactly why orbit
+# 77 was held out of the measurement series rather than mixed into it. Pooled on
+# its own it answers the one question a single-geometry record cannot: **is the
+# annual cycle a property of this basin, or of one look direction?**
+#
+# Three things are measured, none of which reads imagery -- the two pooled
+# files and the two per-pass records carry everything:
+#
+# 1. **The twelve-month curve from each orbit**, at every rung. Shape first:
+#    peak month, trough month and the peak-to-trough ratio. The ratio is the
+#    figure that should survive a change of instrument if the basin is really
+#    doing this; the level is the figure that should not be expected to.
+# 2. **Pixel against pixel**, per month, over pixels both orbits observed enough
+#    times to be worth comparing. A cycle that agrees in total while disagreeing
+#    everywhere in place would be an agreement by coincidence.
+# 3. **Near-coincident passes between the two orbits.** The two cross this
+#    ground on different days of the 12-day cycle, but they come within a day of
+#    each other often enough to give a set of pairs with no pooling in them at
+#    all -- the cleanest form of the question, and the one with the basin's own
+#    movement almost removed.
+#
+# What this can and cannot settle: agreement does not make either geometry
+# right. Both share the same physics, so both under-report flooded vegetation in
+# the same direction, and a shared bias is precisely what a shared instrument
+# family cannot find. Disagreement, on the other hand, would be decisive.
+
+# Two days, not one, and the number is a measurement rather than a preference.
+# The optical/radar pairs above use one day because Landsat and Sentinel-1 are
+# unrelated missions whose ground tracks coincide whenever they coincide. These
+# two orbits are not independent in that way: both are Sentinel-1, and over this
+# window they sit at a **fixed offset of two days** in the repeat cycle. Of 315
+# accepted ascending passes, 233 have a descending pass exactly two days away
+# and **not one has a descending pass any closer** -- the minimum gap over the
+# whole twelve-year record is 2. A one-day window therefore yields zero pairs,
+# which is a fact about where the satellite is and not about this code, and
+# T11.6 asserts it so nobody reads the zero as a bug. The cost is stated with
+# the result: in a rising monsoon the basin itself moves within two days, so
+# the residual is the look direction plus two days of weather.
+GEOM_PAIR_DAYS = 2
+MIN_PIXEL_OBS = 5          # per month, per orbit, to enter the pixel comparison
+
+
+def _pooled(which):
+    name = "pooled.npz" if which == "main" else "pooled_check.npz"
+    f = CACHE / name
+    if not f.exists():
+        raise SystemExit(f"{f} not found -- run accumulate.py ... {which}")
+    return np.load(f)
+
+
+def _series(which):
+    name = "series.json" if which == "main" else "series_check.json"
+    return [r for r in json.loads((CACHE / name).read_text())
+            if r.get("ok") and r.get("accepted")]
+
+
+def _occ(pooled, key, m):
+    """Per-pixel low-backscatter occurrence in one month, and its observed mask."""
+    obs = pooled[f"n{m:02d}"].astype(np.int64)
+    wet = pooled[f"{key}{m:02d}"].astype(np.int64)
+    occ = np.zeros(obs.shape, np.float64)
+    np.divide(wet, obs, out=occ, where=obs > 0)
+    return occ, obs
+
+
+def geometry_curves():
+    """The twelve-month curve from each orbit, at each rung, with its shape."""
+    import summarise as S
+    out = {}
+    for which in ("main", "check"):
+        pooled = _pooled(which)
+        rec = {}
+        for key, thr in zip(KEYS, THRESHOLDS_DB):
+            ma = S.month_areas(pooled, key)
+            peak = max(S.MONTHS, key=lambda m: ma[m]["dark_km2"])
+            trough = min(S.MONTHS, key=lambda m: ma[m]["dark_km2"])
+            rec[key] = {
+                "db": thr,
+                "month_km2": {str(m): ma[m]["dark_km2"] for m in S.MONTHS},
+                "peak_month": peak, "trough_month": trough,
+                "peak_km2": ma[peak]["dark_km2"],
+                "trough_km2": ma[trough]["dark_km2"],
+                "ratio": round(ma[peak]["dark_km2"]
+                               / max(ma[trough]["dark_km2"], 1e-9), 2),
+                "monsoon_km2": round(float(np.mean(
+                    [ma[m]["dark_km2"] for m in S.MONSOON])), 1),
+                "mean_obs_per_month": {str(m): ma[m]["mean_obs"]
+                                       for m in S.MONTHS},
+            }
+        ser = _series(which)
+        rec["passes"] = len(ser)
+        rec["first"], rec["last"] = ser[0]["date"], ser[-1]["date"]
+        rec["orbit"] = (radar_fetch.ORBIT if which == "main"
+                        else radar_fetch.CHECK_ORBIT)
+        rec["orbit_state"] = (radar_fetch.ORBIT_STATE if which == "main"
+                              else radar_fetch.CHECK_ORBIT_STATE)
+        # Asserted here rather than trusted: a pooled file is just an array, so
+        # the only guard against pooling the wrong scene list into the wrong
+        # name is to check the per-pass record it was written beside.
+        scenes = json.loads((DIR / "data" / (
+            "scenes.json" if which == "main" else "scenes_check.json")).read_text())
+        orbits = {x["relative_orbit"] for x in scenes}
+        if orbits != {rec["orbit"]}:
+            raise AssertionError(
+                f"{which} scene list holds orbits {sorted(orbits)}, "
+                f"expected {rec['orbit']}")
+        out[which] = rec
+    # Shape agreement between the two curves, rung by rung.
+    import summarise as S2
+    agree = {}
+    for key in KEYS:
+        a = np.array([out["main"][key]["month_km2"][str(m)] for m in S2.MONTHS])
+        b = np.array([out["check"][key]["month_km2"][str(m)] for m in S2.MONTHS])
+        agree[key] = {
+            "pearson_r": round(float(np.corrcoef(a, b)[0, 1]), 4),
+            # Rank correlation, because the claim is about the SHAPE of the
+            # year: a curve scaled by a constant has r = 1 and also keeps every
+            # month's rank, but a curve whose peak has moved loses both.
+            "spearman_rho": round(float(np.corrcoef(
+                np.argsort(np.argsort(a)), np.argsort(np.argsort(b)))[0, 1]), 4),
+            "median_ratio_check_over_main": round(
+                float(np.median(b / np.maximum(a, 1e-9))), 4),
+            "same_peak_month": out["main"][key]["peak_month"]
+                               == out["check"][key]["peak_month"],
+            "same_trough_month": out["main"][key]["trough_month"]
+                                 == out["check"][key]["trough_month"],
+            "ratio_main": out["main"][key]["ratio"],
+            "ratio_check": out["check"][key]["ratio"],
+        }
+    out["shape_agreement"] = agree
+    return out
+
+
+def geometry_pixels(key="w18"):
+    """Per-pixel occurrence agreement, month by month, over co-observed pixels."""
+    import summarise as S
+    A, B = _pooled("main"), _pooled("check")
+    rows = {}
+    for m in S.MONTHS:
+        oa, na = _occ(A, key, m)
+        ob, nb = _occ(B, key, m)
+        both = (na >= MIN_PIXEL_OBS) & (nb >= MIN_PIXEL_OBS)
+        if not both.any():
+            continue
+        x, y = oa[both], ob[both]
+        d = y - x
+        # A correlation over pixels that are nearly all zero in a dry month is
+        # dominated by the dry ground, so the mean absolute difference is
+        # reported beside it and the wet subset separately.
+        wet = (x > 0.5) | (y > 0.5)
+        rows[str(m)] = {
+            "co_observed_km2": round(float(both.sum()) * PIXEL_KM2, 1),
+            "pearson_r": round(float(np.corrcoef(x, y)[0, 1]), 4)
+                         if x.std() > 0 and y.std() > 0 else None,
+            "mean_abs_diff": round(float(np.abs(d).mean()), 4),
+            "mean_diff_check_minus_main": round(float(d.mean()), 4),
+            "either_wet_km2": round(float(wet.sum()) * PIXEL_KM2, 1),
+            "both_wet_km2": round(float(((x > 0.5) & (y > 0.5)).sum())
+                                  * PIXEL_KM2, 1),
+            "main_only_wet_km2": round(float(((x > 0.5) & (y <= 0.5)).sum())
+                                       * PIXEL_KM2, 1),
+            "check_only_wet_km2": round(float(((x <= 0.5) & (y > 0.5)).sum())
+                                        * PIXEL_KM2, 1),
+        }
+    # The duration map -- how many months of the year a pixel is dark at all --
+    # is what the page's colour carries, so it is the map that has to agree.
+    da = np.zeros(A["n01"].shape, np.int16)
+    db_ = np.zeros(A["n01"].shape, np.int16)
+    seen = np.ones(A["n01"].shape, bool)
+    for m in S.MONTHS:
+        oa, na = _occ(A, key, m)
+        ob, nb = _occ(B, key, m)
+        seen &= (na >= MIN_PIXEL_OBS) & (nb >= MIN_PIXEL_OBS)
+        da += (oa > S.ONSET).astype(np.int16)
+        db_ += (ob > S.ONSET).astype(np.int16)
+    x, y = da[seen].astype(float), db_[seen].astype(float)
+    dur = {
+        "co_observed_all_months_km2": round(float(seen.sum()) * PIXEL_KM2, 1),
+        "pearson_r": round(float(np.corrcoef(x, y)[0, 1]), 4),
+        "mean_months_main": round(float(x.mean()), 3),
+        "mean_months_check": round(float(y.mean()), 3),
+        "ever_dark_main_km2": round(float((x > 0).sum()) * PIXEL_KM2, 1),
+        "ever_dark_check_km2": round(float((y > 0).sum()) * PIXEL_KM2, 1),
+        "ever_dark_both_km2": round(float(((x > 0) & (y > 0)).sum())
+                                    * PIXEL_KM2, 1),
+        "all_twelve_main_km2": round(float((x >= 12).sum()) * PIXEL_KM2, 1),
+        "all_twelve_check_km2": round(float((y >= 12).sum()) * PIXEL_KM2, 1),
+        "within_one_month_frac": round(float((np.abs(x - y) <= 1).mean()), 4),
+    }
+    return {"rung": key, "min_pixel_obs": MIN_PIXEL_OBS,
+            "by_month": rows, "duration": dur}
+
+
+def geometry_pairs(max_days=GEOM_PAIR_DAYS):
+    """Accepted passes of the two orbits within ``max_days`` of each other.
+
+    No pooling and almost no time between the two looks, so what is left is the
+    look direction. Each main pass is matched to its nearest check pass and a
+    check pass is used at most once, so one unusually central date cannot carry
+    several pairs.
+    """
+    a, b = _series("main"), _series("check")
+    bb = sorted(b, key=lambda r: r["date"])
+    used, pairs = set(), []
+    for r in sorted(a, key=lambda r: r["date"]):
+        cand = [(abs((_d(x["date"]) - _d(r["date"])).days), x) for x in bb
+                if x["id"] not in used]
+        if not cand:
+            break
+        gap, best = min(cand, key=lambda t: (t[0], t[1]["date"]))
+        if gap > max_days:
+            continue
+        used.add(best["id"])
+        pairs.append({
+            "main_date": r["date"], "check_date": best["date"], "gap_days": gap,
+            "month": int(r["date"][5:7]),
+            "main_km2": {k: r[f"km2_{k}"] for k in KEYS},
+            "check_km2": {k: best[f"km2_{k}"] for k in KEYS},
+            "main_p50_db": r.get("p50_db"), "check_p50_db": best.get("p50_db"),
+        })
+    out = {"max_days": max_days, "n_pairs": len(pairs), "pairs": pairs}
+    if len(pairs) >= 3:
+        for k in KEYS:
+            x = np.array([p["main_km2"][k] for p in pairs], float)
+            y = np.array([p["check_km2"][k] for p in pairs], float)
+            out[k] = {
+                "pearson_r": round(float(np.corrcoef(x, y)[0, 1]), 4),
+                "median_ratio_check_over_main": round(
+                    float(np.median(y / np.maximum(x, 1e-9))), 4),
+                "median_main_km2": round(float(np.median(x)), 1),
+                "median_check_km2": round(float(np.median(y)), 1),
+                "pairs_check_larger": int((y > x).sum()),
+            }
+        p50a = np.array([p["main_p50_db"] for p in pairs
+                         if p["main_p50_db"] is not None], float)
+        p50b = np.array([p["check_p50_db"] for p in pairs
+                         if p["check_p50_db"] is not None], float)
+        if len(p50a) and len(p50b):
+            # The median backscatter of the whole window is the plainest
+            # statement of "one geometry is brighter than the other", and it is
+            # independent of any rung.
+            out["median_p50_db_main"] = round(float(np.median(p50a)), 2)
+            out["median_p50_db_check"] = round(float(np.median(p50b)), 2)
+            out["median_p50_db_offset"] = round(
+                float(np.median(p50b) - np.median(p50a)), 2)
+    return out
+
+
+def geometry():
+    curves = geometry_curves()
+    pix = geometry_pixels()
+    pairs = geometry_pairs()
+    out = {"curves": curves, "pixels": pix, "pairs": pairs}
+    (CACHE / "geometry.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "areas"
     if what == "areas":
@@ -307,3 +574,31 @@ if __name__ == "__main__":
         print(json.dumps({k: v for k, v in s.items() if k != "by_rung"}, indent=1))
     elif what == "summarise":
         print(json.dumps(summarise_pixels(), indent=1)[:1200])
+    elif what == "geometry":
+        g = geometry()
+        c, sa = g["curves"], g["curves"]["shape_agreement"]
+        for which in ("main", "check"):
+            r = c[which]["w18"]
+            print(f"-- {which}: {c[which]['passes']} passes "
+                  f"{c[which]['first']}..{c[which]['last']}  peak "
+                  f"{r['peak_month']:02d} {r['peak_km2']} km2, trough "
+                  f"{r['trough_month']:02d} {r['trough_km2']} km2, "
+                  f"ratio {r['ratio']}x, monsoon {r['monsoon_km2']} km2")
+        for k in KEYS:
+            a = sa[k]
+            print(f"   {k:>4}  r={a['pearson_r']:+.3f} "
+                  f"rho={a['spearman_rho']:+.3f} "
+                  f"check/main={a['median_ratio_check_over_main']:.3f} "
+                  f"same peak={a['same_peak_month']} "
+                  f"ratios {a['ratio_main']}x vs {a['ratio_check']}x")
+        d = g["pixels"]["duration"]
+        print(f"   duration map r={d['pearson_r']:+.3f}, "
+              f"within one month {d['within_one_month_frac']*100:.1f}% of "
+              f"{d['co_observed_all_months_km2']} km2; ever dark "
+              f"{d['ever_dark_main_km2']} vs {d['ever_dark_check_km2']} km2")
+        p = g["pairs"]
+        print(f"   {p['n_pairs']} cross-orbit pairs within {p['max_days']} day"
+              + (f": r={p['w18']['pearson_r']:+.3f} "
+                 f"check/main={p['w18']['median_ratio_check_over_main']:.3f}, "
+                 f"p50 offset {p.get('median_p50_db_offset')} dB"
+                 if p["n_pairs"] >= 3 else ""))

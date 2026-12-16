@@ -233,10 +233,15 @@ def main():
         "widest_month_spread": widest,
         "default": {"db": PRIMARY_DB, "month": 7},
     }
-    for name in ("area_agreement", "pixel_summary"):
+    for name in ("area_agreement", "pixel_summary", "geometry"):
         p = os.path.join(CACHE, f"{name}.json")
         if os.path.exists(p):
             out[name] = json.load(open(p))
+    # The cross-orbit pair list is 233 rows and the page draws it from the
+    # cache, the same way it draws the optical scatter from ``pairs.json``.
+    # Only its summary belongs in the data file every number is asserted from.
+    if "geometry" in out:
+        out["geometry"]["pairs"].pop("pairs", None)
     json.dump(out, open(os.path.join(DATA, "radar.json"), "w"), indent=1)
 
     print(f"{len(acc)} accepted passes, {len(rej)} partly observed, "
