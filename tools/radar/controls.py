@@ -406,6 +406,164 @@ def _c_scatter_ratio_line_overruns():
     return lambda: setattr(chart, "agreement", orig)
 
 
+# -------------------------------------------------- the second polarization
+
+def _c_copol_depol_swapped():
+    """The ratio's sign convention is inverted.
+
+    The section's entire physical argument is that a double bounce is
+    co-polarized and raises VV/VH while volume scattering depolarizes and
+    lowers it. Invert that and every area in the section becomes the other
+    class's, the page's prose is exactly wrong, and no area check anywhere
+    would see a thing: the two classes would simply trade sizes.
+    """
+    import vegetation as V
+    orig = V.classify
+
+    def swapped(pool, gain_db=V.PRIMARY_GAIN, db=V.PRIMARY_DB,
+                base_month=V.BASE_MONTH):
+        out = orig(pool, gain_db, db, base_month)
+        for m in out:
+            out[m]["copol"], out[m]["depol"] = out[m]["depol"], out[m]["copol"]
+        return out
+    V.classify = swapped
+    return lambda: setattr(V, "classify", orig)
+
+
+def _c_ratio_condition_dropped():
+    """Brightening alone is enough, with no test on the ratio at all.
+
+    This is the control for the cheap version of the measurement: counting
+    everything that got brighter and calling it flooded vegetation. It would
+    inflate the class with every field whose crop grew.
+    """
+    import vegetation as V
+    orig = V.classify
+
+    def loose(pool, gain_db=V.PRIMARY_GAIN, db=V.PRIMARY_DB,
+              base_month=V.BASE_MONTH):
+        out = orig(pool, gain_db, db, base_month)
+        g = int(round(gain_db * 100))
+        b = pool[base_month]
+        for m in out:
+            dvv = pool[m]["vv"] - b["vv"]
+            out[m]["copol"] = out[m]["ok"] & ~out[m]["dark"] & (dvv >= g)
+        return out
+    V.classify = loose
+    return lambda: setattr(V, "classify", orig)
+
+
+def _c_copol_includes_dark_ground():
+    """The class stops excluding ground the dark test already counts.
+
+    Counting it in both places is how a "total flood extent" figure that
+    neither instrument measured gets onto a page.
+    """
+    import vegetation as V
+    orig = V.classify
+
+    def overlapping(pool, gain_db=V.PRIMARY_GAIN, db=V.PRIMARY_DB,
+                    base_month=V.BASE_MONTH):
+        out = orig(pool, gain_db, db, base_month)
+        g = int(round(gain_db * 100))
+        b = pool[base_month]
+        bratio = b["vv"] - b["vh"]
+        for m in out:
+            dvv = pool[m]["vv"] - b["vv"]
+            dr = (pool[m]["vv"] - pool[m]["vh"]) - bratio
+            out[m]["copol"] = out[m]["ok"] & (dvv >= g) & (dr >= g)
+        return out
+    V.classify = overlapping
+    return lambda: setattr(V, "classify", orig)
+
+
+def _c_gain_ladder_default_moved():
+    """The default enhancement threshold is set to the end of the ladder.
+
+    The chapter's standing rule is that a default sits in the middle of a
+    stated range and is never chosen for the answer it gives.
+    """
+    import vegetation as V
+    orig = V.PRIMARY_GAIN
+    V.PRIMARY_GAIN = 1.0
+    return lambda: setattr(V, "PRIMARY_GAIN", orig)
+
+
+def _c_baseline_month_moved():
+    """The dry baseline moves off the month both geometries measured as driest."""
+    import vegetation as V
+    orig = V.BASE_MONTH
+    V.BASE_MONTH = 8
+    return lambda: setattr(V, "BASE_MONTH", orig)
+
+
+def _c_pol_gate_admits_single_pol():
+    """The pass gate stops excluding the single-polarization era.
+
+    Fifty-two passes of this orbit carry no VH at all. Letting them through
+    would turn a fifth of the record's VH figures into something else, and the
+    only guard is the gate itself.
+    """
+    import pol
+    orig = pol.dual_passes
+
+    def loose(scenes):
+        out = {}
+        for sc in scenes:
+            out.setdefault(sc["date"], []).append(sc)
+        return [out[d] for d in sorted(out)]
+    pol.dual_passes = loose
+    return lambda: setattr(pol, "dual_passes", orig)
+
+
+def _c_pol_validation_control_share_faked():
+    """The validation's control share is overwritten with the one it is the
+    control for (on disk).
+
+    The section's claim is a *difference* between two shares: the signature on
+    the pixels the two instruments disagree about, against the signature on the
+    ground they agree is dry. Make the second equal the first and the claim
+    becomes "the signature is no commoner on the disagreement than anywhere
+    else" -- which is the finding's negation, written in the same numbers.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    ag = d.get("polarization", {}).get("agreement")
+    if ag:
+        for cell, rec in ag["by_cell"].items():
+            if rec.get("median_copol_share_of_miss") is not None:
+                rec["median_copol_share_of_agreed_dry"] = rec[
+                    "median_copol_share_of_miss"]
+                rec["median_share_difference"] = 0.0
+                rec["pairs_with_miss_share_above_dry_share"] = 0
+        ag["headline"] = ag["by_cell"]["w18@+0.00"]
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_pol_subset_cost_hidden():
+    """The dual-polarization subset stops reproducing the chapter's own cycle
+    (on disk).
+
+    Every figure in this section comes from a ten-year subset of a twelve-year
+    series. If that subset did not reproduce the chapter's cycle, the two
+    halves of the page would be about different records, and the only thing
+    that would notice is the check on this number.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    sc = d.get("polarization", {}).get("subset_cost", {}).get("w18")
+    if sc:
+        sc["pearson_r"] = 0.42
+        sc["subset_trough_month"] = 9
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -449,6 +607,19 @@ CONTROLS = {
     "both geometries drawn in one ink": _c_geometry_chart_one_ink,
     "the scatter's ratio line overruns the top of the plot":
         _c_scatter_ratio_line_overruns,
+    "the co-polarized and depolarized classes swapped": _c_copol_depol_swapped,
+    "brightening counted with no test on the ratio": _c_ratio_condition_dropped,
+    "the co-polarized class stops excluding dark ground":
+        _c_copol_includes_dark_ground,
+    "the enhancement default moved to the end of its ladder":
+        _c_gain_ladder_default_moved,
+    "the dry baseline moved off the driest month": _c_baseline_month_moved,
+    "the pass gate admits single-polarization passes":
+        _c_pol_gate_admits_single_pol,
+    "the validation's dry-ground control share faked (on disk)":
+        _c_pol_validation_control_share_faked,
+    "the dual-pol subset stops reproducing the cycle (on disk)":
+        _c_pol_subset_cost_hidden,
 }
 
 TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8",

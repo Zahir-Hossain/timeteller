@@ -9,3 +9,13 @@ tools/lights/cache/
 # Transient run artefacts: a progress file is written after every scene so a
 # long pass can be polled and resumed. It is not an input to anything.
 tools/radar/cache/progress*.json
+
+# The pooled dual-polarization cube: per pixel, per month, mean VV and VH in
+# hundredths of a decibel, for twelve months of a 2,382 x 2,234 window. It is
+# about 190 MB and does not compress -- it is mostly speckle -- so unlike this
+# chapter's other caches it is NOT committed, and the classification step that
+# reads it is the one thing CI cannot recompute. What IS committed is
+# cache/pol_classes.npz, the class masks it produced (1.3 MB), from which every
+# published area is recomputed and diffed on each run. Regenerate the cube with
+#     python3 -u tools/radar/pol.py 6      # about 31 minutes, needs the network
+tools/radar/cache/pooled_pol.npz

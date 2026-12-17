@@ -376,6 +376,18 @@ jobs:
           python3 tools/radar/compare.py geometry
           python3 tools/radar/summarise.py
           git diff --exit-code -- tools/radar/data tools/radar/cache/geometry.json
+      - name: Recompute the polarization areas from the committed class masks
+        run: |
+          # NOT the same guarantee as the step above, and worth being plain
+          # about. The pooled dual-polarization cube is about 190 MB -- two
+          # bands times twelve months of per-pixel decibels -- which is too
+          # large to version, so the classification itself cannot be rerun
+          # here. What is committed is the class masks it produced, and every
+          # area the section publishes at the primary setting is the sum of
+          # one of those masks. This recomputes all of them and diffs. The step
+          # from backscatter to mask is covered by unit checks on fixtures
+          # (T12) rather than by a recompute.
+          python3 tools/radar/vegetation.py --verify
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

@@ -145,6 +145,13 @@ def search(orbit=ORBIT, state=ORBIT_STATE, start="2014-01-01", end="2026-12-16")
             "relative_orbit": p.get("sat:relative_orbit"),
             "orbit_state": p.get("sat:orbit_state"),
             "vv": f["assets"]["vv"]["href"],
+            # Cross-polarized VH, present only on dual-polarization
+            # acquisitions. Over this window every pass before 2017-02-18 is
+            # single-pol VV (``1SSV`` in the product id) and carries no VH
+            # asset at all, so this is ``None`` for 52 of the 340 scenes. Taken
+            # from the item's own asset dictionary rather than derived from the
+            # VV href by string substitution.
+            "vh": (f["assets"].get("vh") or {}).get("href"),
         })
     keep.sort(key=lambda s: s["datetime"])
     return keep

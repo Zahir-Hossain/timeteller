@@ -316,6 +316,30 @@ async function stats(page) {
     check(`P19/${tag} the variant shown is the one drawn for this width`,
       vis.every((v) => v.cls[0] === (w < 700 ? 'chart narrow' : 'chart wide')),
       JSON.stringify(vis.map((v) => v.cls[0])));
+    // General, and it exists because a specific instance got through: the
+    // polarization cycle chart's direct label "co-polarized, +2 dB" ran 3.9 px
+    // past the right edge of its viewBox and lost the "B", because the right
+    // margin was the constant that had been enough for "orbit 77, desc". A
+    // per-character estimate is a guess; this asserts the property. Measured on
+    // the SHOWN variant only, since a display:none SVG has no useful geometry.
+    const over = await pg.$$eval('svg.chart', (ns) => {
+      const bad = [];
+      for (const n of ns) {
+        if (getComputedStyle(n).display === 'none') continue;
+        const vb = n.viewBox.baseVal;
+        for (const t of n.querySelectorAll('text')) {
+          const b = t.getBBox();
+          if (b.x < -0.5 || b.x + b.width > vb.width + 0.5
+              || b.y + b.height > vb.height + 0.5) {
+            bad.push(`${n.getAttribute('aria-labelledby')}: ` +
+                     `"${t.textContent}" ${(b.x + b.width).toFixed(1)}/${vb.width}`);
+          }
+        }
+      }
+      return bad;
+    });
+    check(`P30/${tag} no chart text runs outside its own viewBox`,
+      over.length === 0, JSON.stringify(over));
     await pg.close();
   }
 
@@ -377,6 +401,92 @@ async function stats(page) {
     await pg.close();
   }
 
+  const PZ = D.polarization;
+  if (PZ) {
+    const pg = await br.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    await pg.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
+    await pg.waitForTimeout(400);
+    const txt = await pg.evaluate(() => document.body.innerText);
+    const pk = PZ.settings[PZ.primary_gain_db.toFixed(1)];
+    const ag = PZ.agreement;
+    const sub = PZ.subset_cost.w18;
+    // Literals assembled from the committed data. U+00A0 before a unit and
+    // U+202F around an operator, which is what build_page.py emits -- written
+    // from the output and not from the keyboard, because a thin space is
+    // invisible and a check that fails with "682 km² != 682 km²" costs an hour.
+    const want = [
+      `${PZ.passes_accepted} dual-polarization passes`,
+      // The page writes this with Python's ``:+.3f``, whose sign is ASCII.
+      // P20 above builds the same literal with U+2212 and passes only because
+      // its value happens to be positive; copying that would be copying a
+      // latent bug. Format it the way the page actually formats it.
+      `r\u202f=\u202f${sub.pearson_r >= 0 ? '+' : '-'}${Math.abs(sub.pearson_r).toFixed(3)}`,
+    ];
+    if (ag) {
+      want.push(`${ag.headline.pairs_with_miss_share_above_dry_share} of ${ag.headline.pairs_compared}`);
+    }
+    const missing = want.filter((x) => !txt.includes(x));
+    check('P24 the polarization section states the measured figures',
+      missing.length === 0, JSON.stringify(missing));
+
+    // The section's physical argument, in the reader's words rather than in a
+    // variable name. If the direction convention is ever inverted the prose
+    // must invert with it, and this is what notices that the page still claims
+    // a double bounce RAISES the ratio.
+    check('P25 the page states which way each mechanism moves the ratio',
+      /double bounce[\s\S]{0,400}rises/i.test(txt)
+      && /volume scattering[\s\S]{0,400}falls/i.test(txt), '');
+
+    // Per VARIANT, for the reason recorded against P22: a selector spanning
+    // both variants goes on finding two inks in the one a control did not
+    // touch, and each variant is drawn by a separate call.
+    const pinks = await pg.$$eval('svg[aria-labelledby^="tpc-"]', (ns) =>
+      ns.map((n) => ({ v: n.getAttribute('class'),
+        inks: [...new Set([...n.querySelectorAll('path[stroke]')]
+          .map((q) => q.getAttribute('stroke')))] })));
+    check('P26 each variant of the polarization cycle chart draws two inks',
+      pinks.length === 2 && pinks.every((x) => x.inks.length >= 2),
+      JSON.stringify(pinks));
+
+    // The claim the section is for, with direction and magnitude. A one-sided
+    // check accepts the reverse of the claim.
+    if (ag) {
+      const h = ag.headline;
+      // This check was first written to assert that the signature IS commoner
+      // on the disagreement -- the result the section was built expecting --
+      // and the measurement came out the other way. A check written to a hoped
+      // -for answer is not a check, so it asserts the invariant that actually
+      // matters: whichever way the data went, the PROSE says that way. The two
+      // branches of the page's sentence are mutually exclusive by construction,
+      // so exactly one must be present.
+      const up = h.median_copol_share_of_miss > h.median_copol_share_of_agreed_dry;
+      const saysUp = /is concentrated on the pixels the two instruments argue about/.test(txt);
+      const saysDown = /no commoner/.test(txt) && /negative result/.test(txt);
+      check('P27 the page states the direction the measurement actually went',
+        (up ? (saysUp && !saysDown) : (saysDown && !saysUp))
+        && Math.abs(h.median_share_difference) > 0.005,
+        `data ${up ? 'up' : 'down'} (${h.median_copol_share_of_miss} vs `
+        + `${h.median_copol_share_of_agreed_dry}); page saysUp=${saysUp} saysDown=${saysDown}`);
+      // And the magnitude is printed with the page's own minus sign, not the
+      // ASCII hyphen Python's ``:+.2f`` emits. The same defect this project has
+      // now recorded three times, in three different characters.
+      check('P27b the share difference is printed with the typographic sign',
+        new RegExp(`a difference of ${up ? '\\+' : '\\u2212'}`).test(txt),
+        '');
+      // The limitation is the half of this section that cannot be dropped: the
+      // validation has no monsoon pair in it, so the headline area is carried
+      // by an inference and the page has to say so where the number is.
+      check('P28 the page says the validation cannot reach the monsoon',
+        /inference from what it does in/i.test(txt)
+        && ag.months.every((m) => m < 6 || m > 9),
+        JSON.stringify(ag.months));
+      // And it must not present the two classes as addable.
+      check('P29 the page says the two classes are never added together',
+        /never overlap|not added together|neither instrument measured/i.test(txt), '');
+    }
+    await pg.close();
+  }
+
   await br.close();
 
   console.log(`\n${PASSES.length} passed, ${FAILS.length} failed`);
@@ -386,6 +496,24 @@ async function stats(page) {
 // ------------------------------------------------------------- the controls
 
 function getControls() { return [
+  // ---- the second polarization ----
+  { name: 'the polarization cycle chart loses a colour in ONE variant',
+    // Anchored on the wide variant's aria id so the narrow one is untouched --
+    // the exact shape of mistake that made an earlier version of P22 report
+    // NOTICED BY NOTHING.
+    file: PAGE,
+    find: /(aria-labelledby="tpc-w[\s\S]*?)stroke="#b1762a"/,
+    repl: '$1stroke="#40708e"' },
+  { name: 'the prose inverts which way a double bounce moves the ratio',
+    // The section's whole physical argument, stated in the reader's words. If
+    // the classifier's sign convention were ever inverted the prose would have
+    // to invert with it, and nothing numerical on the page would notice.
+    file: PAGE, find: 'ratio VV/VH <strong>rises</strong>',
+    repl: 'ratio VV/VH <strong>falls</strong>' },
+  { name: 'the limitation paragraph loses the sentence that carries it',
+    file: PAGE, find: 'inference from what it does in',
+    repl: 'measurement of what it does in' },
+
   { name: 'payload truncated (the figure must say so, not draw a lie)',
     // The key is written by json.dumps, which separates with ": " -- the
     // first version of this control searched for '"payload":"' with no space,
@@ -442,7 +570,15 @@ function controls() {
   if (only) console.log(`filter ${JSON.stringify(only)}: ${chosen.length} control(s)`);
   for (const c of chosen) {
     const before = sha(c.file), orig = fs.readFileSync(c.file, 'utf8');
-    if (!orig.includes(c.find)) {
+    // ``find`` may be a RegExp. Every page on this project draws each chart
+    // twice and swaps by media query, so a control that must land on ONE
+    // variant cannot be expressed as a short literal -- the two variants'
+    // markup is identical apart from an aria id hundreds of characters
+    // earlier. ``includes`` coerces a RegExp to its source string and would
+    // report a live control as dead, so the presence test forks on the type.
+    const present = (c.find instanceof RegExp)
+      ? c.find.test(orig) : orig.includes(c.find);
+    if (!present) {
       console.log(`${c.name}: MUTATION DID NOT APPLY -- dead control`); missed++; continue;
     }
     fs.writeFileSync(c.file, orig.replace(c.find, c.repl));

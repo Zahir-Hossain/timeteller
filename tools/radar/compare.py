@@ -550,6 +550,174 @@ def geometry():
     return out
 
 
+# ---------------------------------------------------------------------------
+# The second polarization, tested against the disagreement it is meant to explain
+# ---------------------------------------------------------------------------
+#
+# ``vegetation.py`` defines a co-polarized brightening class and argues it is
+# what a flooded canopy looks like. On its own that is a plausible story about a
+# number. This section is the test of it, and the test is available only because
+# the chapter already measured the thing the story is meant to explain: on near-
+# coincident dates the optical index calls about 351 km2 per date water that the
+# radar does not call dark, and the disagreement runs the same way in 32 of 32
+# pairs.
+#
+# So: take those same pairs, read VH as well, and ask what fraction of the
+# *disagreeing* pixels show the co-polarized signature -- against what fraction
+# of the pixels the two instruments **agree** are dry land. The second number is
+# the control, and it is not optional: a discriminator that fires on a third of
+# the disagreement and a third of the dry land has discriminated nothing.
+#
+# Two limits, both stated on the page rather than here alone.
+#
+# * **Every tight pair falls between October and March.** Cloud is why the
+#   optical record has no monsoon, which is the whole reason this chapter
+#   exists, so the discriminator can only ever be tested in the drained half of
+#   the year -- the half where there is least flooded vegetation to find. What
+#   it does in July is an inference from what it does in November.
+# * **The classification here is at pass level**, against the ten-year March
+#   mean, so it carries a single pass's speckle where ``vegetation.py`` carries
+#   a monthly mean's. That makes it noisier, not biased, and the control class
+#   absorbs a symmetric noise floor.
+
+POL_GAIN_DB = 2.0
+
+
+def _pol_baseline():
+    """The per-pixel March mean VV and VV/VH ratio, in hundredths of a decibel."""
+    z = np.load(CACHE / "pooled_pol.npz")
+    vv = z["vv03"].astype(np.int32)
+    vh = z["vh03"].astype(np.int32)
+    ok = (z["n03"] > 0) & (vv != -32768) & (vh != -32768)
+    return vv, vv - vh, ok
+
+
+def _pol_pixel_one(job):
+    """One optical scene against one dual-polarization radar pass."""
+    hf = _load_haors_fetch()
+    t0 = time.time()
+    try:
+        bvv, bratio, bok = _pol_baseline()
+        item = _stac_item(hf, job["optical_id"])
+        mndwi, ovalid = hf.read_scene(item)
+        a, v1 = read_vv(job["radar_vv"])
+        h, v2 = read_vv(job["radar_vh"])
+    except Exception as exc:                            # noqa: BLE001
+        return {**{k: v for k, v in job.items() if not k.startswith("radar_v")},
+                "ok": False, "error": f"{type(exc).__name__}: {exc}"[:300]}
+    rvalid = v1 & v2
+    dvv = to_db(a, rvalid)
+    dvh = to_db(h, rvalid)
+    both = ovalid & rvalid & bok
+    g = POL_GAIN_DB
+    # Pass-level brightening against this pixel's own March mean. The baseline
+    # is in hundredths of a decibel; convert it once rather than scaling the
+    # pass, so the two sides of the comparison are the same quantity.
+    up_vv = (dvv - bvv / 100.0)
+    up_r = ((dvv - dvh) - bratio / 100.0)
+    rec = {"optical_date": job["optical_date"], "radar_date": job["radar_date"],
+           "gap_days": job["gap_days"], "month": job["month"], "ok": True,
+           "gain_db": g,
+           "both_valid_km2": round(float(both.sum()) * PIXEL_KM2, 2),
+           "secs": round(time.time() - t0, 1), "cells": {}}
+    copol = both & (up_vv >= g) & (up_r >= g)
+    depol = both & (up_vv >= g) & (up_r <= -g)
+    for t in (-0.10, 0.00, 0.10):
+        ow = both & (mndwi > t)
+        for k, thr in zip(KEYS, THRESHOLDS_DB):
+            rw = both & (dvv < thr)
+            miss = ow & ~rw            # optical water, radar not dark
+            agree_dry = ~ow & ~rw      # both call it dry land
+            rec["cells"][f"{k}@{t:+.2f}"] = {
+                "miss_km2": round(float(miss.sum()) * PIXEL_KM2, 2),
+                "miss_copol_km2": round(float((miss & copol).sum()) * PIXEL_KM2, 2),
+                "miss_depol_km2": round(float((miss & depol).sum()) * PIXEL_KM2, 2),
+                "dry_km2": round(float(agree_dry.sum()) * PIXEL_KM2, 2),
+                "dry_copol_km2": round(float((agree_dry & copol).sum()) * PIXEL_KM2, 2),
+                "dry_depol_km2": round(float((agree_dry & depol).sum()) * PIXEL_KM2, 2),
+            }
+    return rec
+
+
+def polarization_pixels(workers=3, max_pairs=None):
+    """Re-read every tight single-slice pair in both polarizations."""
+    assert_same_grid()
+    if not (CACHE / "pooled_pol.npz").exists():
+        raise SystemExit("run pol.py first: cache/pooled_pol.npz is missing")
+    pairs = [p for p in build_pairs() if p["gap_days"] <= TIGHT_DAYS]
+    scenes = json.loads((DIR / "data" / "scenes.json").read_text())
+    bydate = {}
+    for s in scenes:
+        bydate.setdefault(s["date"], []).append(s)
+    jobs, skipped = [], []
+    for p in pairs:
+        g = bydate.get(p["radar_date"], [])
+        if len(g) != 1:
+            skipped.append((p["radar_date"], "two slices"))
+            continue
+        if not g[0].get("vh"):
+            skipped.append((p["radar_date"], "single polarization"))
+            continue
+        jobs.append({**p, "radar_vv": g[0]["vv"], "radar_vh": g[0]["vh"]})
+    if max_pairs:
+        jobs = jobs[:max_pairs]
+    print(f"{len(jobs)} tight single-slice dual-pol pairs; "
+          f"{len(skipped)} skipped {skipped}", flush=True)
+    out = []
+    with mp.Pool(workers) as pool:
+        for i, rec in enumerate(pool.imap_unordered(_pol_pixel_one, jobs), 1):
+            out.append(rec)
+            print(f"  {i}/{len(jobs)} {rec['optical_date']} "
+                  f"{'ok' if rec.get('ok') else rec.get('error')}", flush=True)
+    out.sort(key=lambda r: r["optical_date"])
+    (CACHE / "pol_pairs.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+def summarise_polarization():
+    """Does the signature pick out the disagreement rather than the dry land?"""
+    pairs = [p for p in json.loads((CACHE / "pol_pairs.json").read_text())
+             if p.get("ok")]
+    out = {"n_pairs": len(pairs), "gain_db": POL_GAIN_DB,
+           "months": sorted({p["month"] for p in pairs}),
+           "first": min(p["optical_date"] for p in pairs),
+           "last": max(p["optical_date"] for p in pairs), "by_cell": {}}
+    for cell in pairs[0]["cells"]:
+        ms, ds, pr = [], [], []
+        for p in pairs:
+            c = p["cells"][cell]
+            if c["miss_km2"] > 0:
+                ms.append(c["miss_copol_km2"] / c["miss_km2"])
+            if c["dry_km2"] > 0:
+                ds.append(c["dry_copol_km2"] / c["dry_km2"])
+            if c["miss_km2"] > 0 and c["dry_km2"] > 0:
+                pr.append((c["miss_copol_km2"] / c["miss_km2"])
+                          - (c["dry_copol_km2"] / c["dry_km2"]))
+        out["by_cell"][cell] = {
+            "median_miss_km2": round(float(np.median(
+                [p["cells"][cell]["miss_km2"] for p in pairs])), 2),
+            "median_miss_copol_km2": round(float(np.median(
+                [p["cells"][cell]["miss_copol_km2"] for p in pairs])), 2),
+            "median_copol_share_of_miss": round(float(np.median(ms)), 4)
+            if ms else None,
+            "median_copol_share_of_agreed_dry": round(float(np.median(ds)), 4)
+            if ds else None,
+            "median_share_difference": round(float(np.median(pr)), 4)
+            if pr else None,
+            "pairs_with_miss_share_above_dry_share":
+                int(sum(1 for x in pr if x > 0)),
+            "pairs_compared": len(pr),
+            "median_depol_share_of_miss": round(float(np.median(
+                [p["cells"][cell]["miss_depol_km2"]
+                 / p["cells"][cell]["miss_km2"] for p in pairs
+                 if p["cells"][cell]["miss_km2"] > 0])), 4) if ms else None,
+        }
+    k = f"w18@+0.00"
+    out["headline"] = out["by_cell"][k]
+    (CACHE / "pol_agreement.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "areas"
     if what == "areas":
@@ -574,6 +742,24 @@ if __name__ == "__main__":
         print(json.dumps({k: v for k, v in s.items() if k != "by_rung"}, indent=1))
     elif what == "summarise":
         print(json.dumps(summarise_pixels(), indent=1)[:1200])
+    elif what == "polarization":
+        polarization_pixels(int(sys.argv[2]) if len(sys.argv) > 2 else 3,
+                            int(sys.argv[3]) if len(sys.argv) > 3 else None)
+        sp = summarise_polarization()
+        h = sp["headline"]
+        print(f"\n{sp['n_pairs']} pairs, {sp['first']}..{sp['last']}, "
+              f"months {sp['months']}")
+        print(f"  median disagreement      {h['median_miss_km2']} km2/date")
+        print(f"  of which co-polarized    {h['median_miss_copol_km2']} km2 "
+              f"({h['median_copol_share_of_miss']*100:.1f}%)")
+        print(f"  same signature on ground both call dry: "
+              f"{h['median_copol_share_of_agreed_dry']*100:.1f}%")
+        print(f"  share difference {h['median_share_difference']*100:+.1f} "
+              f"points; higher on the disagreement in "
+              f"{h['pairs_with_miss_share_above_dry_share']}"
+              f"/{h['pairs_compared']} pairs")
+    elif what == "summarise-polarization":
+        print(json.dumps(summarise_polarization()["headline"], indent=1))
     elif what == "geometry":
         g = geometry()
         c, sa = g["curves"], g["curves"]["shape_agreement"]

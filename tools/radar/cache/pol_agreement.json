@@ -1,0 +1,116 @@
+{
+ "n_pairs": 32,
+ "gain_db": 2.0,
+ "months": [
+  1,
+  2,
+  3,
+  10,
+  11,
+  12
+ ],
+ "first": "2017-03-15",
+ "last": "2026-01-27",
+ "by_cell": {
+  "w20@-0.10": {
+   "median_miss_km2": 530.54,
+   "median_miss_copol_km2": 16.7,
+   "median_copol_share_of_miss": 0.0393,
+   "median_copol_share_of_agreed_dry": 0.0638,
+   "median_share_difference": -0.0232,
+   "pairs_with_miss_share_above_dry_share": 4,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0003
+  },
+  "w18@-0.10": {
+   "median_miss_km2": 471.87,
+   "median_miss_copol_km2": 16.7,
+   "median_copol_share_of_miss": 0.0453,
+   "median_copol_share_of_agreed_dry": 0.0638,
+   "median_share_difference": -0.0172,
+   "pairs_with_miss_share_above_dry_share": 5,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0004
+  },
+  "w16@-0.10": {
+   "median_miss_km2": 370.41,
+   "median_miss_copol_km2": 16.58,
+   "median_copol_share_of_miss": 0.0503,
+   "median_copol_share_of_agreed_dry": 0.0639,
+   "median_share_difference": -0.01,
+   "pairs_with_miss_share_above_dry_share": 8,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0004
+  },
+  "w20@+0.00": {
+   "median_miss_km2": 421.37,
+   "median_miss_copol_km2": 10.11,
+   "median_copol_share_of_miss": 0.0293,
+   "median_copol_share_of_agreed_dry": 0.0642,
+   "median_share_difference": -0.0324,
+   "pairs_with_miss_share_above_dry_share": 1,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0002
+  },
+  "w18@+0.00": {
+   "median_miss_km2": 351.38,
+   "median_miss_copol_km2": 10.11,
+   "median_copol_share_of_miss": 0.0342,
+   "median_copol_share_of_agreed_dry": 0.0642,
+   "median_share_difference": -0.0289,
+   "pairs_with_miss_share_above_dry_share": 2,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0003
+  },
+  "w16@+0.00": {
+   "median_miss_km2": 285.13,
+   "median_miss_copol_km2": 9.95,
+   "median_copol_share_of_miss": 0.042,
+   "median_copol_share_of_agreed_dry": 0.0642,
+   "median_share_difference": -0.0225,
+   "pairs_with_miss_share_above_dry_share": 2,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0003
+  },
+  "w20@+0.10": {
+   "median_miss_km2": 331.12,
+   "median_miss_copol_km2": 5.75,
+   "median_copol_share_of_miss": 0.023,
+   "median_copol_share_of_agreed_dry": 0.0639,
+   "median_share_difference": -0.0411,
+   "pairs_with_miss_share_above_dry_share": 1,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0002
+  },
+  "w18@+0.10": {
+   "median_miss_km2": 269.57,
+   "median_miss_copol_km2": 5.75,
+   "median_copol_share_of_miss": 0.0284,
+   "median_copol_share_of_agreed_dry": 0.0639,
+   "median_share_difference": -0.0359,
+   "pairs_with_miss_share_above_dry_share": 2,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0002
+  },
+  "w16@+0.10": {
+   "median_miss_km2": 195.07,
+   "median_miss_copol_km2": 5.58,
+   "median_copol_share_of_miss": 0.0324,
+   "median_copol_share_of_agreed_dry": 0.064,
+   "median_share_difference": -0.029,
+   "pairs_with_miss_share_above_dry_share": 2,
+   "pairs_compared": 32,
+   "median_depol_share_of_miss": 0.0003
+  }
+ },
+ "headline": {
+  "median_miss_km2": 351.38,
+  "median_miss_copol_km2": 10.11,
+  "median_copol_share_of_miss": 0.0342,
+  "median_copol_share_of_agreed_dry": 0.0642,
+  "median_share_difference": -0.0289,
+  "pairs_with_miss_share_above_dry_share": 2,
+  "pairs_compared": 32,
+  "median_depol_share_of_miss": 0.0003
+ }
+}

@@ -25,13 +25,15 @@ own occurrence, never a count of thresholded pixels.
 | `grid.py` | imports chapter nine's grid and asserts it has not moved |
 | `fetch.py` | orbit selection and windowed, power-averaged reads of `sentinel-1-rtc` |
 | `accumulate.py` | the pass over every acquisition → `cache/pooled.npz`, `cache/series.json` |
+| `pol.py` | the second polarization: VV **and** VH over the 286 dual-pol passes → `cache/pooled_pol.npz` (187 MB, **not committed**) |
+| `vegetation.py` | the VV/VH classes against each pixel's own March → `cache/polarization.json`, `cache/pol_classes.npz` (1.3 MB, committed); `--verify` recomputes the published areas from the masks |
 | `compare.py` | coincident optical/radar pairs, by area and pixel by pixel; and the comparison between the two Sentinel-1 geometries |
 | `summarise.py` | counts → `data/radar.json` + `data/cells.u8`. No imagery. |
 | `palette.py` | contrast and colour-vision audit of the mark colours |
 | `chart.py` | the four figures: the annual cycle, the cross-instrument scatter, the two-geometry cycle and the cross-orbit scatter |
 | `build_page.py` | `chapters/radar/index.html`, asserting the claims its prose makes |
-| `test_radar.py` | 78 unit checks; `--controls` runs 32 negative controls |
-| `verify_page.cjs` | 49 rendered-page checks; `--control` runs 9 |
+| `test_radar.py` | 106 unit checks; `--controls` runs 40 negative controls |
+| `verify_page.cjs` | 59 rendered-page checks; `--control` runs 12 |
 
 ## Reproducing
 
@@ -44,12 +46,24 @@ python3 tools/radar/accumulate.py 6 0 check  # ~16 min  (network)
 python3 tools/radar/compare.py areas
 python3 tools/radar/compare.py pixels 5
 python3 tools/radar/compare.py geometry    # no network: two pooled cubes
+python3 tools/radar/pol.py 6               # ~31 min at six workers (network)
+python3 tools/radar/vegetation.py          # no network, needs pooled_pol.npz
+python3 tools/radar/compare.py polarization 3   # ~28 min (network)
 python3 tools/radar/summarise.py           # no network
 python3 tools/radar/build_page.py          # no network
 ```
 
 The cache is committed, so everything from `summarise.py` down runs with no
 network at all — which is what CI does, recomputing `data/` and diffing it.
+
+**With one exception, and it is stated on the page too.** `cache/pooled_pol.npz`
+is about 187 MB of per-pixel decibels and does not compress, so it is **not**
+committed and `vegetation.py` cannot be rerun on a runner. What is committed is
+`cache/pol_classes.npz` (1.3 MB), the class masks it produced; CI runs
+`vegetation.py --verify`, which recomputes every published area from those masks
+and diffs. The step from backscatter to mask is covered by unit fixtures (T12)
+instead. That would catch a number drifting from the map and would not catch the
+map being built wrongly.
 
 ## Three things that cost time
 
@@ -95,3 +109,45 @@ can rule out: both orbits are C-band VV and share the flooded-vegetation bias.
 The minimum gap across twelve years is two days, fixed by where the satellite
 is; `GEOM_PAIR_DAYS` is 2 for that reason and `T11.8` asserts it, so nobody
 reads a zero at one day as a bug.
+
+
+## The second polarization
+
+Sentinel-1 carries VH as well as VV, and the VV/VH ratio is the standard
+discriminator for flooded vegetation — the limitation this chapter states on its
+own page. `pol.py` read it; `vegetation.py` classifies it. **The answer is a
+negative result and the page reports it as one.**
+
+A double bounce off water and a standing stem is co-polarized and **raises**
+VV/VH; a growing canopy scatters through its volume, depolarizes, and **lowers**
+it. Each cell is compared with its own March. At the default 2 dB:
+
+| | |
+|---|---|
+| co-polarized peak | **May, 160 km²** — two months before the flood |
+| monsoon mean | 23 km², when dark water peaks at 176 km² |
+| February | 70 km², more than any monsoon month |
+| threshold sensitivity | **635 / 160 / 39 km²** at 1 / 2 / 3 dB |
+| depolarized control, peak | December, 14 km² — a different month |
+
+And the test that matters, over the 32 tight optical/radar pairs:
+
+| | share carrying the signature |
+|---|---|
+| pixels the instruments **disagree** about | **3.42%** |
+| ground both call **dry** | **6.42%** |
+| higher on the disagreement in | **2 of 32** pairs |
+
+**The signature is about half as common on the disagreement as on dry ground**,
+in all nine rung × index combinations. It does not explain the 351 km²-per-date
+gap. The caveat is **bounded, not closed**.
+
+**Two limits the page states.** Every tight pair falls between October and March,
+because cloud is why there is no optical monsoon — so the discriminator is tested
+in the season with the least flooded vegetation to find. And **March reads zero by
+construction**, being the baseline compared with itself.
+
+**52 of 340 scenes carry VV alone** — every one before 2017-02-18 — so this
+section rests on a ten-year subset. Restricted to it the VV cycle still correlates
+with the full record at **r = +0.999** with the same driest month, which is
+asserted rather than assumed.

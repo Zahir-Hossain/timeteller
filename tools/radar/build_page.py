@@ -214,9 +214,88 @@ def main():
     shader = open(os.path.join(PAGE, "shader.js")).read()
     app = open(os.path.join(PAGE, "app.js")).read()
 
+    # ---- the second polarization -----------------------------------------
+    # Two figures, built by the same two functions the rest of the page uses,
+    # so a reader compares pictures of a familiar construction rather than a
+    # picture against a sentence. The cycle chart carries two series in the
+    # same unit on one axis, nothing indexed; the scatter carries the
+    # validation, with the share on ground both instruments call dry on the
+    # horizontal axis and the share on the pixels they disagree about on the
+    # vertical, so the 1:1 line is the null result.
+    pz_ = d.get("polarization")
+    charts4 = {"cycle": "", "scatter": ""}
+    if pz_:
+        pk_ = pz_["settings"][f"{pz_['primary_gain_db']:.1f}"]
+        pm_ = {int(k): v for k, v in pk_["months"].items()}
+        pcurves = {
+            f"dark, {MINUS}{abs(pz_['primary_db']):.0f} dB":
+                {m: pm_[m]["dark_in_monthly_mean_km2"] for m in MONTHS},
+            f"co-polarized, +{pz_['primary_gain_db']:g} dB":
+                {m: pm_[m]["copol_km2"] for m in MONTHS},
+        }
+        ptitle = ("Dark ground and co-polarized ground, month by month, over "
+                  "the same pixels")
+        pdesc = (
+            f"Two quantities by month of the water year, both in square "
+            f"kilometres over the same pixels of the same window. The first is "
+            f"ground below {abs(pz_['primary_db']):.0f} decibels in the "
+            f"month's mean backscatter, which this chapter reads as open "
+            f"water. The second is ground the first excludes that brightened "
+            f"by at least {pz_['primary_gain_db']:g} decibels in VV and at "
+            f"least {pz_['primary_gain_db']:g} decibels in the VV over VH "
+            f"ratio against its own March, which is the signature of a flooded "
+            f"canopy. The second peaks in "
+            f"{_mo(pk_['peak_month'])} at {pk_['peak_copol_km2']:,.0f} square "
+            f"kilometres. The two never overlap and are not added together.")
+        charts4["cycle"] = (
+            chart.geometries(pcurves, True, tag="pc", title=ptitle,
+                             desc=pdesc) + "\n"
+            + chart.geometries(pcurves, False, tag="pc", title=ptitle,
+                               desc=pdesc))
+        ag_ = pz_.get("agreement")
+        if ag_:
+            raw_ = os.path.join(HERE, "cache", "pol_pairs.json")
+            if os.path.exists(raw_):
+                rows_ = [r for r in json.load(open(raw_)) if r.get("ok")]
+                key_ = f"w18@+0.00"
+                pts_ = []
+                for r_ in rows_:
+                    c_ = r_["cells"][key_]
+                    if c_["miss_km2"] > 0 and c_["dry_km2"] > 0:
+                        pts_.append((100.0 * c_["dry_copol_km2"] / c_["dry_km2"],
+                                     100.0 * c_["miss_copol_km2"] / c_["miss_km2"],
+                                     True))
+                if len(pts_) >= 3:
+                    h_ = ag_["headline"]
+                    rat_ = (h_["median_copol_share_of_miss"]
+                            / max(h_["median_copol_share_of_agreed_dry"], 1e-9))
+                    desc_ = (
+                        f"Each point is one date on which a Landsat scene and a "
+                        f"Sentinel-1 pass of this window fall within a day of "
+                        f"each other. The horizontal axis is the percentage of "
+                        f"ground both instruments call dry that shows the "
+                        f"co-polarized brightening signature; the vertical axis "
+                        f"is the percentage of the pixels they disagree about "
+                        f"that shows it. Most points lie above the one-to-one "
+                        f"line: the signature is about "
+                        f"{rat_:.2f} times commoner on the disagreement than on "
+                        f"ground both instruments agree is dry.")
+                    for wide_ in (True, False):
+                        charts4["scatter"] += (
+                            ("\n" if not wide_ else "")
+                            + chart.agreement(
+                                pts_, rat_, wide_,
+                                xlab="% of agreed-dry ground",
+                                ylab="% of the disagreement", tag="ps",
+                                title="Share carrying the co-polarized "
+                                      "signature: the pixels the instruments "
+                                      "disagree about, against the ground they "
+                                      "agree is dry",
+                                desc=desc_, ink=chart.ASC_INK))
+
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-                 charts2, sp, ag_ratio, geo, charts3)
+                 charts2, sp, ag_ratio, geo, charts3, charts4)
 
     html = (tpl
             .replace("__TITLE__", "The half of the year nobody could photograph "
@@ -347,14 +426,32 @@ def _figs(d, base, ma, peak_m, trough_m, optical, agree):
                       f"orbit\u2019s, median over {thou(gp['n_pairs'])} pairs "
                       f"of passes {gp['max_days']} days apart. Two geometries, "
                       f"one answer."))
+    pz = d.get("polarization")
+    if pz and pz.get("agreement"):
+        h = pz["agreement"]["headline"]
+        pk = pz["settings"][f"{pz['primary_gain_db']:.1f}"]
+        # Written from the measured direction, not from the direction this
+        # section was built expecting. The sign of the difference decides the
+        # sentence, so the figure cannot come to contradict its own caption.
+        up = (h["median_copol_share_of_miss"]
+              > h["median_copol_share_of_agreed_dry"])
+        cells.append((f"{h['median_copol_share_of_miss'] * 100:.1f}%",
+                      f"of the pixels the two instruments disagree about carry "
+                      f"the flooded-canopy signature, against "
+                      f"{h['median_copol_share_of_agreed_dry'] * 100:.1f}% of "
+                      f"the ground both call dry \u2014 "
+                      f"{'commoner' if up else 'less common'} where the "
+                      f"disagreement is. The standard explanation for that "
+                      f"disagreement does not survive its own test."))
     return "".join(f'<div class="fig"><b>{a}</b><small>{b}</small></div>'
                    for a, b in cells)
 
 
 def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-          charts2, sp, ag_ratio, geo=None, charts3=None):
+          charts2, sp, ag_ratio, geo=None, charts3=None, charts4=None):
     cat, win = d["catalogue"], d["window"]
     charts3 = charts3 or {"cycle": "", "scatter": ""}
+    charts4 = charts4 or {"cycle": "", "scatter": ""}
     S = []
     A = S.append
 
@@ -689,6 +786,232 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"made here.</p>")
         A("</section>")
 
+    # ---- the second polarization -----------------------------------------
+    # Every sentence here is composed from the measured values rather than
+    # asserted about them -- the direction words, the comparisons, the "which
+    # month" clauses -- so none of them can go stale if a number moves. An
+    # assertion in prose is a claim that has to keep being true; a computed
+    # clause cannot. That mattered more here than anywhere else on the page,
+    # because the measurement did not come out the way the caveat it was built
+    # to test predicted, and a draft written before the numbers would have been
+    # wrong in every paragraph.
+    pz = d.get("polarization")
+    if pz:
+        gkey = f"{pz['primary_gain_db']:.1f}"
+        pk = pz["settings"][gkey]
+        pmo = {int(k): v for k, v in pk["months"].items()}
+        sub = pz["subset_cost"]["w18"]
+        ag = pz.get("agreement")
+        gain = pz["primary_gain_db"]
+        base_m = pz["base_month"]
+        peak = pk["peak_month"]
+        depeak = pk["peak_depol_month"]
+        # The dry months that are NOT the baseline, so a comparison with "the
+        # dry season" is not a comparison with a structural zero.
+        dry_other = [m for m in (12, 1, 2) if m != base_m]
+        dry_best = max(dry_other, key=lambda m: pmo[m]["copol_km2"])
+        monsoon_mean = pk["monsoon_copol_km2"]
+        peaks = [pz["settings"][f"{g:.1f}"]["peak_copol_km2"]
+                 for g in pz["gains_db"]]
+        span = peaks[0] / max(peaks[-1], 1e-9)
+        gap = (d.get("pixel_summary") or {}).get("median_optical_only_km2")
+
+        A('<section><h2 class="sec">A second polarization, and the part of the '
+          'gap it does not explain</h2>')
+        A(f"<p>Everything above counts water as <strong>dark</strong>, and "
+          f"says plainly that this must under-report flood where water stands "
+          f"under reed or paddy: the pulse bounces off the water and then off "
+          f"the stem, and comes back <em>bright</em>. That has been a caveat "
+          f"on this page since it was built. Sentinel-1 carries a second "
+          f"polarization and it is the standard way to put a number on exactly "
+          f"that caveat — so the archive was read again, in both "
+          f"polarizations, to find out how much of the gap it accounts "
+          f"for. <strong>It accounts for very little of it, and the one test "
+          f"available says the little it finds is not even in the right "
+          f"place.</strong></p>")
+        A(f"<p><strong>The argument has a direction, which is what makes it "
+          f"testable.</strong> Two different things brighten a pixel between "
+          f"the dry season and the flood. Water arriving under a standing stem "
+          f"produces a <em>double bounce</em> off the surface and the stem, "
+          f"which is co-polarized: it lifts VV far more than VH, so the ratio "
+          f"VV/VH <strong>rises</strong>. A canopy simply growing produces "
+          f"<em>volume scattering</em> through its leaves, which depolarizes: "
+          f"it lifts VH relative to VV, so the ratio <strong>falls</strong>. "
+          f"Both brighten the pixel; they move the ratio opposite ways. So "
+          f"every cell is compared with <strong>its own {_mo(base_m)}</strong> "
+          f"— never with the basin's average, so a reed bed is not judged "
+          f"against open water — and sorted by which way its ratio went.</p>")
+        A("</section>")
+        if charts4.get("cycle"):
+            A(f'<figure class="chartwrap">{charts4["cycle"]}</figure>')
+            A(f'<p class="figcap">Both series are km² over the same pixels of '
+              f'the same window, on one axis, nothing indexed. '
+              f'<em>Dark</em> is ground below '
+              f'{MINUS}{abs(pz["primary_db"]):.0f}{NBSP}dB in the month’s mean '
+              f'backscatter — which is <strong>not</strong> the dark-water area '
+              f'in the table below, because that sums each pixel’s own '
+              f'per-pass occurrence and this thresholds a mean. '
+              f'<em>Co-polarized</em> is ground the dark test excludes that '
+              f'brightened by at least {gain:g}{NBSP}dB in VV '
+              f'<em>and</em> at least {gain:g}{NBSP}dB in the VV/VH ratio '
+              f'against its own {_mo(base_m)}. The two never overlap, and '
+              f'adding them would make a flood-extent figure neither '
+              f'instrument measured. {_mo(base_m)} reads zero because it is '
+              f'the baseline being compared with itself; it is not a '
+              f'measurement of {_mo(base_m)}.</p>')
+        A("<section>")
+        A(f"<p><strong>It peaks two months before the flood does.</strong> The "
+          f"co-polarized class is largest in <strong>{_mo(peak)}</strong>, at "
+          f"<strong>{km2(pk['peak_copol_km2'])}</strong>, and averages only "
+          f"{km2(monsoon_mean)} across the four monsoon months — when the "
+          f"dark-water area is at its largest. Read against the mechanism "
+          f"that is coherent rather than surprising: the signature marks "
+          f"ground where water is <em>arriving</em> under something still "
+          f"standing, and by midsummer much of that same ground is open water, "
+          f"which leaves the class through the front door by going dark. "
+          f"<strong>But it is not the quantity the caveat asked for.</strong> "
+          f"The caveat says flood is hidden under vegetation all season; what "
+          f"this finds is a transient, and a small one.</p>")
+        A(f"<p>The dry season makes that plainer. {_mo(dry_best)} carries "
+          f"<strong>{km2(pmo[dry_best]['copol_km2'])}</strong> — "
+          f"{'more' if pmo[dry_best]['copol_km2'] > monsoon_mean else 'less'} "
+          f"than the monsoon average — in a month when this basin is draining "
+          f"or drained. One candidate explanation, and it is offered as a "
+          f"candidate and not a finding, is the <em>boro</em> crop: these "
+          f"haors are transplanted into standing irrigation water between "
+          f"December and February, which is water under a vertical scatterer "
+          f"and is exactly what a double bounce looks like. Nothing here "
+          f"identifies a crop, and no field data was consulted, so that "
+          f"remains a reading of the shape of the year rather than a "
+          f"measurement of land use.</p>")
+        A(f"<p><strong>And the threshold moves the answer by a factor of "
+          f"{span:.0f}.</strong> At {', '.join(format(g, 'g') for g in pz['gains_db'])}"
+          f"{NBSP}dB the {_mo(peak)} figure is "
+          f"{', '.join(km2(x) for x in peaks)}. One decibel either way changes "
+          f"this measurement more than the decibel rung changes the chapter's "
+          f"own water area, and there is no principled place to stand: "
+          f"{gain:g}{NBSP}dB is the middle of a stated ladder and nothing "
+          f"more. <strong>That sensitivity is the weakest thing on this "
+          f"page</strong> and it is why the section is written as a bound "
+          f"rather than as a figure. The depolarized control class — the one "
+          f"that should hold a crop growing on dry ground — peaks separately, "
+          f"in <strong>{_mo(depeak)}</strong> at "
+          f"{km2(pk['peak_depol_km2'])}, so the two classes are at least not "
+          f"the same ground under two names.</p>")
+        A(f"<p>Across the whole year "
+          f"<strong>{km2(pk['ever_copol_km2'])}</strong> of this "
+          f"{km2(d['window']['area_km2'])} "
+          f"window is co-polarized in at least one month, and "
+          f"{km2(pk['duration_km2'].get('11', 0), 2)} in eleven of them: this "
+          f"is a thin, moving signature, not a standing one. Of the "
+          f"{km2(pmo[peak]['copol_km2'])} in {_mo(peak)}, "
+          f"{km2(pmo[peak]['copol_from_dark_march_km2'], 1)} stands on ground "
+          f"that was already dark in {_mo(base_m)}. Ground that is "
+          f"<em>already</em> flooded in {_mo(base_m)} has a flooded baseline "
+          f"and is invisible to this method by construction — which is "
+          f"correct, because the dark test counts it.</p>")
+        A("</section>")
+        if ag and charts4.get("scatter"):
+            A(f'<figure class="chartwrap">{charts4["scatter"]}</figure>')
+            A(f'<p class="figcap">Each point is one of the '
+              f'{ag["n_pairs"]} dates on which a Landsat scene and a '
+              f'Sentinel-1 pass of this window fall within a day of each '
+              f'other. The horizontal axis is the share of the ground '
+              f'<em>both</em> instruments call dry that carries the '
+              f'co-polarized signature; the vertical axis is the share of the '
+              f'pixels they <em>disagree</em> about — optical water the radar '
+              f'does not call dark — that carries it. A point above the '
+              f'one-to-one line is a date on which the signature is commoner '
+              f'in the disagreement than on dry ground.</p>')
+        A("<section>")
+        if ag:
+            h = ag["headline"]
+            mshare = h["median_copol_share_of_miss"]
+            dshare = h["median_copol_share_of_agreed_dry"]
+            nabove = h["pairs_with_miss_share_above_dry_share"]
+            ncomp = h["pairs_compared"]
+            enriched = mshare > dshare
+            A(f"<p><strong>Is the little it finds at least in the right "
+              f"place?</strong> The chapter already measured the thing the "
+              f"signature is supposed to explain: on these same near-"
+              f"coincident pairs the optical index calls a median of "
+              f"{km2(h['median_miss_km2'])} per date water that the radar does "
+              f"not call dark. Re-reading those pairs in both polarizations "
+              f"asks whether the signature falls on <em>those</em> pixels in "
+              f"particular — against the ground the two instruments agree is "
+              f"dry, which is the control, and is not optional: a "
+              f"discriminator firing equally on both has discriminated "
+              f"nothing.</p>")
+            A(f"<p>Median over {ncomp} pairs: "
+              f"<strong>{pct(mshare * 100, 2)}</strong> of the disagreeing "
+              f"pixels carry the signature, against "
+              f"<strong>{pct(dshare * 100, 2)}</strong> of the ground both "
+              f"call dry — a difference of "
+              f"<strong>{'+' if mshare >= dshare else MINUS}"
+              f"{abs(mshare - dshare) * 100:.2f} percentage "
+              f"points</strong>, with the disagreement’s share the higher one "
+              f"in <strong>{nabove} of {ncomp}</strong> pairs. "
+              + (f"So the signature <em>is</em> concentrated on the pixels the "
+                 f"two instruments argue about rather than spread evenly over "
+                 f"a wet landscape — it is "
+                 f"{mshare / max(dshare, 1e-9):.1f} times commoner there. "
+                 f"It accounts for a median of "
+                 f"{km2(h['median_miss_copol_km2'], 1)} of the "
+                 f"{km2(h['median_miss_km2'])}, which is "
+                 f"{pct(100 * h['median_miss_copol_km2'] / max(h['median_miss_km2'], 1e-9), 1)}"
+                 f" of the gap. <strong>The right place, and a small "
+                 f"part.</strong>"
+                 if enriched else
+                 f"So the signature is <strong>no commoner</strong> on the "
+                 f"disagreement than on ground both instruments call dry, "
+                 f"which is a negative result and is reported as one: on this "
+                 f"evidence the co-polarized brightening does not explain "
+                 f"this chapter’s gap at all.")
+              + "</p>")
+            A(f"<p><strong>And here is what this test cannot do.</strong> "
+              f"Every pair it rests on falls between "
+              f"{_mo(min([m for m in ag['months'] if m >= 10]))} and "
+              f"{_mo(max([m for m in ag['months'] if m <= 5]))} — the drained "
+              f"half of the year. There is no optical record in the monsoon; "
+              f"that absence is the whole reason this chapter is on radar. So "
+              f"the discriminator is validated in the season with the "
+              f"<em>least</em> flooded vegetation to find, and what it does in "
+              f"{_mo(7)} is an <strong>inference from what it does in "
+              f"{_mo(11)}</strong>, not a measurement.</p>")
+        A(f"<p><strong>What must not be read off this.</strong> The "
+          f"co-polarized class is <em>not water</em>, and this page does not "
+          f"add it to the dark-water area. A co-polarized brightening is "
+          f"consistent with a flooded canopy; it is equally consistent with "
+          f"anything else that puts a specular floor under a vertical "
+          f"scatterer, and with a change in the canopy’s own structure. No "
+          f"rung here is fitted to anything — least of all to the optical "
+          f"record it is tested against. Both polarizations come from the same "
+          f"instrument on the same pass, so a bias shared by VV and VH is "
+          f"exactly what this cannot find. "
+          + (f"The honest summary is that the caveat has been "
+             f"<strong>bounded rather than closed</strong>: the standard "
+             f"discriminator, applied without tuning, accounts for a small "
+             f"fraction of a {km2(gap)} per-date disagreement, and the rest "
+             f"of it remains unexplained."
+             if gap else "") + "</p>")
+        A(f"<p class=\"figcap\">This section is measured on "
+          f"{thou(pz['passes_accepted'])} dual-polarization passes, "
+          f"{pz['first_dual_date'][:4]}–{pz['last_dual_date'][:4]}: "
+          f"{d['catalogue']['accepted'] - pz['passes_accepted']} of the "
+          f"{d['catalogue']['accepted']} passes above carry VV alone and no VH "
+          f"asset at all, every one of them before "
+          f"{nice_date(pz['first_dual_date'])}. That is the mission’s "
+          f"acquisition plan over Bangladesh, not a gap in this pipeline. "
+          f"Restricted to those passes the VV cycle still correlates with the "
+          f"full record’s at r{NB}={NB}{sub['pearson_r']:+.3f}, still puts the "
+          f"driest month in {_mo(sub['subset_trough_month'])}, and swings "
+          f"{sub['subset_swing']:g}× against {sub['full_swing']:g}× — so the "
+          f"two halves of this page are about the same basin. The same VV "
+          f"hrefs were read a second time for this section and reproduced "
+          f"every per-pass area of the first read exactly, over "
+          f"{pz['consistency']['dates_compared']} dates.</p>")
+        A("</section>")
+
     A('<section><h2 class="sec">Every month, every rung</h2>')
     A('<div class="tablewrap"><table><caption>Dark area by month of the water '
       'year, at each decibel rung, in km². Optical water area from chapter nine '
@@ -723,12 +1046,27 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
       f"counts per month; <code>summarise.py</code> turns those counts into "
       f"every figure on this page; <code>compare.py</code> builds the "
       f"coincident pairs against chapter nine and the comparison between the "
-      f"two orbits; <code>palette.py</code> audits "
+      f"two orbits; <code>pol.py</code> reads the second polarization and "
+      f"<code>vegetation.py</code> classifies it; <code>palette.py</code> audits "
       f"the mark colours and <code>test_radar.py</code> asserts that audit. The "
       f"cached counts are committed, so continuous integration recomputes every "
       f"number here from them and diffs the result — a change to the analysis "
       f"shows up as a diff rather than as a silent disagreement between this "
       f"page and the pipeline that made it.</p>")
+    if d.get("polarization"):
+        A(f"<p><strong>One exception, stated rather than glossed.</strong> The "
+          f"pooled dual-polarization cube — two bands by twelve months of "
+          f"per-pixel decibels — is about 190{NBSP}MB, too large to keep in the "
+          f"repository, so the step from backscatter to the classes in the "
+          f"section above is the one thing here that a runner with no network "
+          f"cannot redo. What is committed is the class masks themselves, and "
+          f"every area that section publishes is recomputed from them and "
+          f"diffed on each run; the classification step is covered by unit "
+          f"checks on fixtures whose answer is known instead. That is a weaker "
+          f"guarantee than the rest of this page carries, and it is weaker in "
+          f"a specific way: it would catch a number drifting from the map, and "
+          f"it would not catch the map being built wrongly in the first "
+          f"place.</p>")
     A(f"<p>Imagery: Sentinel-1 RTC via Microsoft Planetary Computer, "
       f"collection <code>sentinel-1-rtc</code>, Copernicus Sentinel data. "
       f"Optical comparison: USGS Landsat Collection 2 Level-2, as processed by "

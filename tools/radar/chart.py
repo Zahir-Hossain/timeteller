@@ -46,10 +46,45 @@ MONSOON = (6, 7, 8, 9)
 
 
 def _axis_step(top):
-    for s in (10, 20, 50, 100, 200, 500, 1000):
+    """A gridline step giving at most six intervals over ``top``.
+
+    The ladder used to start at 10, which was right for every axis on this page
+    while every axis was an area in the hundreds of km2. The polarization
+    scatter's axes are *percentages* running to about nine, and a step of 10
+    drew exactly two gridlines -- one at zero and one underneath the axis title
+    -- so the figure went out with no readable scale at all. The points were
+    right and a reader had no way to tell 2% from 20%.
+
+    Extending the ladder downwards changes nothing above it: a top of 60 still
+    gives 10, 350 still gives 100, 700 still gives 200. ``t_chart`` asserts the
+    property this exists for, at every top any figure here produces.
+    """
+    for s in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000):
         if top / s <= 6:
             return s
     return 2000
+
+
+def _fit_legend(curves, wide, H, mb):
+    """Make room under a narrow chart for its stacked legend.
+
+    The narrow variants list their series below the plot, at baselines
+    ``H - mb + 38 + 13*i``. With three series the last baseline landed 5 px
+    past the bottom of the viewBox and **"-18 dB" -- the default rung, the one
+    series the cycle chart is about -- was clipped in half on every phone**,
+    published that way since this chapter was built. It was found by ``P30``,
+    the general check that no chart text may leave its own viewBox, and by
+    nothing else: it is below the fold of the figure, the colours and the line
+    are all correct, and no check counted legend entries.
+
+    Grow the canvas and the bottom margin by the same amount, so the plot's own
+    height ``H - mt - mb`` does not move and the figure above the legend is
+    unchanged.
+    """
+    if wide:
+        return H, mb
+    need = 46 + 13 * (max(len(curves), 1) - 1)
+    return (H + need - mb, need) if mb < need else (H, mb)
 
 
 def cycle(curves, wide=True):
@@ -57,6 +92,7 @@ def cycle(curves, wide=True):
     W, H = (820, 360) if wide else (390, 380)
     ml, mr = (58, 96) if wide else (46, 16)
     mt, mb = 18, (48 if wide else 62)
+    H, mb = _fit_legend(curves, wide, H, mb)
     fs = 11.5 if wide else 10.5
     tag = "cy-w" if wide else "cy-n"
     vals = [v for c in curves.values() for v in c.values() if v is not None]
@@ -242,8 +278,18 @@ ASC_INK = RADAR_INK                                            # #40708e
 DESC_INK = OPTICAL_INK                                         # #b1762a
 
 
-def geometries(curves, wide=True, ratio=None):
-    """One year, measured twice from two look directions.
+def geometries(curves, wide=True, ratio=None, tag=None, title=None,
+               desc=None):
+    """Two twelve-month series in one unit on one axis.
+
+    Written for the two orbit geometries, and reused by the polarization
+    section for two classes of ground. ``title`` and ``desc`` are therefore
+    parameters with the orbit wording as their default: an accessible
+    description that names relative orbits 41 and 77 on a chart of something
+    else is not a cosmetic slip, it is the only description a screen-reader
+    user gets, and it would be false.
+
+    One year, measured twice from two look directions.
 
     ``curves`` is an ordered ``{label: {month: km2}}`` of exactly two series,
     ascending first. Both are the same quantity in the same unit over the same
@@ -258,11 +304,24 @@ def geometries(curves, wide=True, ratio=None):
     """
     if len(curves) != 2:
         raise ValueError(f"geometries() takes exactly two series, got {len(curves)}")
-    W, H = (820, 340) if wide else (390, 390)
-    ml, mr = (58, 150) if wide else (46, 16)
+    # The right margin holds the direct labels, and it was the constant 150 --
+    # enough for "orbit 77, desc" and not for "co-polarized, +2 dB", which ran
+    # off the right edge of the viewBox and lost its unit. Size it to the
+    # longest label actually passed. The advance was first guessed at 0.6 em
+    # and MEASURED at 7.47 px for an 11.5 px label -- 0.65 em -- by reading the
+    # rendered text's own bounding box. 0.70 em is used, because CI renders
+    # with Google Fonts blocked and the fallback face is wider than IBM Plex
+    # Mono. ``P30`` asserts the property rather than the constant: no text in
+    # any chart may extend past its own viewBox, at any width, fonts or no
+    # fonts.
+    _lab = max((len(x) for x in curves), default=12)
+    _mr = int(_lab * 0.70 * 11.5) + 26
+    W, H = ((max(820, 58 + 400 + _mr), 340) if wide else (390, 390))
+    ml, mr = ((58, _mr) if wide else (46, 16))
     mt, mb = 20, (48 if wide else 76)
+    H, mb = _fit_legend(curves, wide, H, mb)
     fs = 11.5 if wide else 10.5
-    tag = "gm-w" if wide else "gm-n"
+    tag = (tag or "gm") + ("-w" if wide else "-n")
     vals = [v for c in curves.values() for v in c.values() if v is not None]
     top = max(vals) * 1.12
     iw, ih = W - ml - mr, H - mt - mb
@@ -273,16 +332,18 @@ def geometries(curves, wide=True, ratio=None):
     s = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
          f'aria-labelledby="t{tag} d{tag}" '
          f'class="chart {"wide" if wide else "narrow"}">',
-         f'<title id="t{tag}">The same year measured from two Sentinel-1 orbits'
-         f'</title>',
-         f'<desc id="d{tag}">Dark area by month of the water year, measured '
-         f'twice: once from relative orbit 41 ascending and once from relative '
-         f'orbit 77 descending, over the same pixels of the same window. Both '
-         f'curves rise from April to a peak in midsummer and fall to a minimum '
-         f'at the end of the dry season'
-         + (f', the descending orbit reporting a median of {ratio:.2f} times '
-            f'the ascending orbit' if ratio else '') +
-         f'. The shape of the year is the same from both look directions.</desc>']
+         f'<title id="t{tag}">' + (title or
+         "The same year measured from two Sentinel-1 orbits") + '</title>',
+         f'<desc id="d{tag}">' + (desc or
+         ('Dark area by month of the water year, measured '
+          'twice: once from relative orbit 41 ascending and once from relative '
+          'orbit 77 descending, over the same pixels of the same window. Both '
+          'curves rise from April to a peak in midsummer and fall to a minimum '
+          'at the end of the dry season'
+          + (f', the descending orbit reporting a median of {ratio:.2f} times '
+             f'the ascending orbit' if ratio else '')
+          + '. The shape of the year is the same from both look directions.'))
+         + '</desc>']
 
     step = _axis_step(top)
     v = 0

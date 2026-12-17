@@ -508,8 +508,288 @@ def t_geometry():
           bool(m) and all(0 < y < 400 for y in ys), f"{len(ys)} labels")
 
 
+# --------------------------------------- T12  the second polarization
+
+def fake_pol():
+    """A pooled dual-polarization cube with five bands whose class is known.
+
+    Values are hundredths of a decibel, which is how ``pol.py`` stores them, so
+    the arithmetic under test is the integer arithmetic that actually runs.
+
+    The first version of this fixture had four bands of equal size and **two of
+    its negative controls were caught by nothing**, which is the only reason
+    the fixture was looked at again:
+
+    * *the classes swapped* -- the co-polarized and depolarized bands were both
+      ``FIX/4`` rows, so exchanging them left both areas at 23.04 km2 and every
+      check passed against a pipeline whose physical argument was inverted. **Two
+      things of equal size cannot be told apart by their size.**
+    * *the class stops excluding dark ground* -- no band was dark *and* shaped
+      like a double bounce at the same time, so removing the exclusion had
+      nothing to exclude. **A control can only fire where the fixture has put
+      something for it to hit.**
+
+    So the bands are now unequal, and band E exists purely to be dark and
+    co-polarized at once.
+
+    ===  rows  km2    March VV/VH   Jul VV/VH    dVV   dR    expected
+    A     40   11.52  -10 / -16     -6  / -12    +4     0    neither (ratio flat)
+    B     60   17.28  -10 / -16     -6  / -16    +4    +4    co-polarized
+    C     80   23.04  -10 / -16     -6  /  -8    +4    -4    depolarized
+    D     60   17.28  -22 / -28     -22 / -28     0     0    dark in both months
+    E     80   23.04  -30 / -40     -20 / -32   +10    +2    DARK, and co-pol shaped
+    """
+    import vegetation as V
+    edges = (0, 40, 100, 180, 240, 320)
+    march = ((-1000, -1600), (-1000, -1600), (-1000, -1600),
+             (-2200, -2800), (-3000, -4000))
+    july = ((-600, -1200), (-600, -1600), (-600, -800),
+            (-2200, -2800), (-2000, -3200))
+    pool = {}
+    for m in V.MONTHS:
+        vv = np.zeros((FIX, FIX), np.int32)
+        vh = np.zeros((FIX, FIX), np.int32)
+        vals = july if m == 7 else march
+        for i in range(5):
+            a, b = edges[i], edges[i + 1]
+            vv[a:b], vh[a:b] = vals[i]
+        pool[m] = {"vv": vv, "vh": vh, "n": np.full((FIX, FIX), 20, np.uint8)}
+    bands = {n: round((edges[i + 1] - edges[i]) * FIX * PIXEL_KM2, 2)
+             for i, n in enumerate("ABCDE")}
+    return pool, bands, edges
+
+
+def t_polarization():
+    print("\nT12  the second polarization, and the signature it claims to find")
+    import vegetation as V
+
+    pool, band, edges = fake_pol()
+    cls = V.classify(pool, gain_db=2.0, db=-18.0)
+
+    # The physics the whole section rests on: a double bounce is co-polarized
+    # and raises the ratio; volume scattering depolarizes and lowers it. If the
+    # sign convention were inverted, every area in the section would be the
+    # other class's and the page's prose would be exactly wrong. The two bands
+    # are DIFFERENT SIZES so that a swap is visible at all.
+    cp = round(float(cls[7]["copol"].sum()) * PIXEL_KM2, 2)
+    dp = round(float(cls[7]["depol"].sum()) * PIXEL_KM2, 2)
+    check("T12.1 a pixel that brightens in VV with the ratio RISING is the "
+          "co-polarized class, and nothing else is",
+          cp == band["B"], f"{cp} km2, expected {band['B']} (band B)")
+    check("T12.2 a pixel that brightens in VV with the ratio FALLING is the "
+          "depolarized class, and nothing else is",
+          dp == band["C"], f"{dp} km2, expected {band['C']} (band C)")
+    check("T12.3 the two classes are different sizes, so a swap between them "
+          "is detectable at all", band["B"] != band["C"],
+          f"{band['B']} vs {band['C']}")
+    flat = cls[7]["copol"] | cls[7]["depol"]
+    check("T12.4 a pixel that brightens with the ratio unchanged is in "
+          "neither class", not flat[edges[0]:edges[1]].any(),
+          f"{int(flat[edges[0]:edges[1]].sum())} px of band A classified")
+    check("T12.5 the two classes are disjoint",
+          not (cls[7]["copol"] & cls[7]["depol"]).any())
+
+    # Dark ground is excluded by construction: the chapter's own water
+    # measurement already counts it, and counting it twice is how a "total
+    # flood" figure nobody measured reaches a page. Band E is dark AND shaped
+    # like a double bounce, so this is a real exclusion and not a vacuous one.
+    check("T12.6 no pixel is in a brightening class and dark at the same time",
+          not (flat & cls[7]["dark"]).any(),
+          f"{int((flat & cls[7]['dark']).sum())} px both")
+    # The exclusion above is only a real test if something in the fixture would
+    # otherwise be caught by it. Band E is dark AND brightened AND its ratio
+    # rose, so it qualifies on every count except the exclusion itself. Both
+    # halves are asserted: that band E is dark, and that it is co-pol shaped.
+    e = np.zeros((FIX, FIX), bool); e[edges[4]:edges[5]] = True
+    g200 = 200
+    dvv_e = pool[7]["vv"][e] - pool[3]["vv"][e]
+    dr_e = ((pool[7]["vv"][e] - pool[7]["vh"][e])
+            - (pool[3]["vv"][e] - pool[3]["vh"][e]))
+    check("T12.7 the fixture really does contain dark, co-polarized-looking "
+          "ground for that exclusion to act on",
+          bool(cls[7]["dark"][e].all()) and bool((dvv_e >= g200).all())
+          and bool((dr_e >= g200).all()),
+          f"band E: dark {int(cls[7]['dark'][e].sum())}/{int(e.sum())}, "
+          f"dVV {int(dvv_e.min())}, dR {int(dr_e.min())} hundredths dB")
+    dk = round(float(cls[7]["dark"].sum()) * PIXEL_KM2, 2)
+    check("T12.8 the dark class is the ground below the rung and nothing else",
+          dk == round(band["D"] + band["E"], 2),
+          f"{dk} km2, expected {round(band['D'] + band['E'], 2)} (D+E)")
+
+    # A ladder has to be a ladder. Raising the bar cannot admit more ground,
+    # and a bar above the fixture's own step must admit none.
+    areas = [round(float(V.classify(pool, gain_db=g, db=-18.0)[7]["copol"].sum())
+                   * PIXEL_KM2, 2) for g in (1.0, 2.0, 3.0, 5.0)]
+    check("T12.9 the co-polarized area never grows as the threshold rises",
+          all(areas[i] >= areas[i + 1] for i in range(len(areas) - 1)),
+          str(areas))
+    check("T12.10 a threshold above the fixture's own step admits nothing",
+          areas[-1] == 0.0, str(areas[-1]))
+
+    # The ratio must be of the mean POWERS, not the mean of per-pass ratios.
+    # Worked by hand: two passes at 0.1 and 0.001 linear mean to 0.0505, which
+    # is -12.97 dB, where the mean of -10 and -30 dB is -20 dB.
+    lin = (0.1 + 0.001) / 2
+    check("T12.11 averaging linear power is not averaging decibels",
+          abs(10 * np.log10(lin) - (-12.97)) < 0.01
+          and abs(10 * np.log10(lin) - (-20.0)) > 7.0,
+          f"{10*np.log10(lin):.2f} dB vs -20 dB")
+
+    # The default is the middle of a stated range, not a fitted value.
+    check("T12.12 the default gain is the middle rung of the ladder",
+          V.PRIMARY_GAIN == sorted(V.GAINS_DB)[len(V.GAINS_DB) // 2]
+          and V.GAINS_DB == (1.0, 2.0, 3.0),
+          f"{V.PRIMARY_GAIN} of {V.GAINS_DB}")
+    check("T12.13 the baseline is the month both geometries measured as "
+          "driest", V.BASE_MONTH == 3, str(V.BASE_MONTH))
+
+    # The scene list is the only guard against pooling the wrong polarizations.
+    sc = json.load(open(os.path.join(HERE, "data", "scenes.json")))
+    dual = [x for x in sc if x.get("vh")]
+    single = [x for x in sc if not x.get("vh")]
+    check("T12.14 every VH href comes with a dual-polarization scene and no "
+          "other", all(x["polarizations"] == ["VV", "VH"] for x in dual)
+          and all(x["polarizations"] == ["VV"] for x in single),
+          f"{len(dual)} dual, {len(single)} single")
+    import pol
+    # ``dual_passes`` is the gate: everything downstream trusts it to have
+    # excluded the single-polarization era. Padding the record with VV-only
+    # passes would silently turn a fifth of the VH figures into VV figures, and
+    # no area check would notice.
+    groups = pol.dual_passes(sc)
+    dates = [g[0]["date"] for g in groups]
+    check("T12.15 the pass gate admits dual-polarization dates and no others",
+          all(all(x.get("vh") for x in g) for g in groups)
+          and set(dates) == {x["date"] for x in dual}
+          and len(dates) == len(set(dates)),
+          f"{len(groups)} passes from {len(dual)} scenes")
+    check("T12.16 the dual-polarization era begins where the literal says",
+          dual and min(x["date"] for x in dual) == pol.FIRST_DUAL
+          and max(x["date"] for x in single) < pol.FIRST_DUAL,
+          f"{min(x['date'] for x in dual)} vs {pol.FIRST_DUAL}")
+
+
+def t_polarization_measured():
+    print("\nT13  the measured polarization result, and the claim it supports")
+    import vegetation as V
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    pz = d.get("polarization")
+    if not pz:
+        check("T13.0 the committed data carries a polarization section",
+              False, "radar.json has no 'polarization' key")
+        return
+    pk = pz["settings"][f"{V.PRIMARY_GAIN:.1f}"]
+    months = {int(k): v for k, v in pk["months"].items()}
+
+    # Two independent reads of the same VV hrefs, in different modules. If these
+    # disagree, one of them is not reading what it says it is -- which is
+    # exactly how a mislabelled asset would present.
+    con = pz["consistency"]
+    check("T13.1 the VV areas read twice agree exactly",
+          con["max_abs_diff_km2"] == 0.0 and con["dates_compared"] > 200,
+          f"{con['max_abs_diff_km2']} km2 over {con['dates_compared']} dates")
+
+    # Restricting to the dual-polarization era must not change the chapter's own
+    # finding, or the two halves of the page are about different records.
+    sc = pz["subset_cost"]["w18"]
+    check("T13.2 the VV cycle survives the restriction to the dual-pol era",
+          sc["pearson_r"] > 0.95
+          and sc["full_trough_month"] == sc["subset_trough_month"],
+          f"r={sc['pearson_r']}, trough {sc['full_trough_month']} vs "
+          f"{sc['subset_trough_month']}")
+
+    # The baseline month is compared with ITSELF, so its class area is exactly
+    # zero for structural reasons and is not a measurement of anything. The
+    # first version of this suite asserted "the monsoon is at least five times
+    # the March figure", which a division by a structural zero passes without
+    # the data saying anything at all. Assert the zero instead, so nothing
+    # downstream can quote it as a dry-season measurement.
+    check("T13.3 the baseline month's class area is exactly zero, by "
+          "construction and not by measurement",
+          months[V.BASE_MONTH]["copol_km2"] == 0.0
+          and months[V.BASE_MONTH]["depol_km2"] == 0.0,
+          f"{months[V.BASE_MONTH]['copol_km2']} km2")
+
+    # Where the signature actually peaks. It is NOT the monsoon, and the page
+    # says so: the class marks ground where water is arriving under a standing
+    # scatterer, and by midsummer that same ground is open water and dark. A
+    # check written to the hoped-for answer (a monsoon peak) would have failed
+    # here, which is the point of writing it from the output.
+    check("T13.4 the co-polarized peak falls in the flood-arrival season, not "
+          "the flood", pk["peak_month"] in (4, 5, 6),
+          f"month {pk['peak_month']}, {pk['peak_copol_km2']} km2")
+    monsoon = float(np.mean([months[m]["copol_km2"] for m in V.MONSOON]))
+    check("T13.5 the monsoon months carry far less of the signature than the "
+          "peak", monsoon < 0.5 * pk["peak_copol_km2"],
+          f"{monsoon:.1f} km2 monsoon vs {pk['peak_copol_km2']} km2 peak")
+
+    # The control class answers "is this just whatever brightened". It is not
+    # interchangeable with the co-polarized class if the two peak apart.
+    check("T13.6 the depolarized control class peaks in a different month from "
+          "the co-polarized class",
+          pk["peak_depol_month"] != pk["peak_month"]
+          and pk["peak_depol_km2"] > 0,
+          f"depol month {pk['peak_depol_month']} {pk['peak_depol_km2']} km2 vs "
+          f"co-pol month {pk['peak_month']}")
+
+    # The sensitivity the page has to disclose. One decibel either way moves
+    # this answer by more than the decibel rungs move the chapter's own water
+    # area, and a reader who is not told that will read 160 km2 as a figure.
+    peaks = [pz["settings"][f"{g:.1f}"]["peak_copol_km2"] for g in V.GAINS_DB]
+    check("T13.7 the threshold ladder is monotone and its span is large enough "
+          "to need stating",
+          all(peaks[i] > peaks[i + 1] for i in range(len(peaks) - 1))
+          and peaks[0] / max(peaks[-1], 1e-9) > 4,
+          f"{peaks} over {list(V.GAINS_DB)} dB")
+
+    # The finding, stated as this suite's own assertion: at a defensible
+    # threshold the signature does NOT account for the gap it was built to
+    # explain. Direction and magnitude, because a one-sided check accepts the
+    # reverse of the claim.
+    gap = d.get("pixel_summary", {}).get("median_optical_only_km2")
+    if gap:
+        check("T13.8 the signature is much smaller than the disagreement it "
+              "was built to explain", monsoon < 0.5 * gap,
+              f"{monsoon:.1f} km2 against {gap} km2 per date")
+
+    ag = pz.get("agreement")
+    if not ag:
+        check("T13.9 the pixel-level validation is committed", False,
+              "no 'agreement' key")
+        return
+    h = ag["headline"]
+    # Whichever way this came out, the check asserts the measured direction and
+    # the page states it. Written after the measurement, from its output.
+    enriched = (h["median_copol_share_of_miss"]
+                > h["median_copol_share_of_agreed_dry"])
+    check("T13.9 the validation reports both shares and their difference",
+          h["median_copol_share_of_miss"] is not None
+          and h["median_copol_share_of_agreed_dry"] is not None
+          and h["median_share_difference"] is not None
+          and h["pairs_compared"] >= 20,
+          f"{h['median_copol_share_of_miss']} vs "
+          f"{h['median_copol_share_of_agreed_dry']} over "
+          f"{h['pairs_compared']} pairs")
+    check("T13.10 the control share is not the same number as the one it is "
+          "the control for",
+          h["median_copol_share_of_miss"]
+          != h["median_copol_share_of_agreed_dry"],
+          f"{h['median_share_difference']:+.4f}")
+    check("T13.11 the validation set reaches no monsoon month, and the page "
+          "cannot pretend otherwise",
+          set(ag["months"]).isdisjoint({6, 7, 8, 9}) and ag["n_pairs"] >= 20,
+          f"{ag['n_pairs']} pairs, months {ag['months']}")
+    check("T13.12 the co-polarized split by March state is reported",
+          "copol_from_dark_march_km2" in months[pk["peak_month"]],
+          str(sorted(months[pk["peak_month"]])[:3]))
+    print(f"     (measured direction: the signature is "
+          f"{'commoner' if enriched else 'NO commoner'} on the disagreement "
+          f"than on ground both instruments call dry)")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
-         t_palette, t_committed, t_chart, t_network_guard, t_geometry)
+         t_palette, t_committed, t_chart, t_network_guard, t_geometry,
+         t_polarization, t_polarization_measured)
 
 
 def run_all():

@@ -237,6 +237,16 @@ def main():
         p = os.path.join(CACHE, f"{name}.json")
         if os.path.exists(p):
             out[name] = json.load(open(p))
+    # The second polarization. ``vegetation.py`` writes the monthly classes and
+    # ``compare.py polarization`` writes the pixel-level validation of them;
+    # both are folded in here so every number the page prints is asserted from
+    # one committed data file.
+    pz = os.path.join(CACHE, "polarization.json")
+    if os.path.exists(pz):
+        out["polarization"] = json.load(open(pz))
+        ag = os.path.join(CACHE, "pol_agreement.json")
+        if os.path.exists(ag):
+            out["polarization"]["agreement"] = json.load(open(ag))
     # The cross-orbit pair list is 233 rows and the page draws it from the
     # cache, the same way it draws the optical scatter from ``pairs.json``.
     # Only its summary belongs in the data file every number is asserted from.
