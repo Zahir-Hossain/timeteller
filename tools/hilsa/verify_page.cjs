@@ -24,6 +24,7 @@
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { measure } = require('../chartfit.cjs');
 const os = require('os');
 const path = require('path');
 
@@ -169,6 +170,7 @@ async function probe(browser, file, widths) {
       if (b.getAttribute('aria-pressed') === 'true') b.click();
     });
 
+    r.fit = await measure(p);
     out.widths[tag] = r;
     await ctx.close();
   }
@@ -213,6 +215,12 @@ function judge(o) {
   const every = f => Object.values(W).map(f).every(Boolean);
   c.no_console_errors = o.errors.length === 0;
   c.page_started = Object.keys(W).length === o.expectWidths;
+  // This chapter has NO chart SVG at all -- measured across five cases, not
+  // assumed -- so a copied text-fit check here would be a check that cannot
+  // fail. What is worth asserting is the zero itself: if a chart is ever added
+  // to this page, this goes red and whoever added it has to add the fit checks
+  // (tools/chartfit.cjs) with it.
+  c.page_has_no_chart_svg = every(r => r.fit.svgs.length === 0);
   c.no_horizontal_overflow = every(r => r.overflow <= 0);
   c.mark_count_matches_payload = every(r => num(r.marks) === o.expectMarks);
   c.object_drawn_and_in_frame = every(r => {
@@ -242,6 +250,10 @@ function judge(o) {
 }
 
 const MUTANTS = {
+  // page_has_no_chart_svg asserts this page has no chart SVG; the control
+  // gives it one, so the assertion is a tripwire and not a sentence.
+  chart_svg_added: h => h.replace('</body>',
+    '<svg viewBox="0 0 20 10"><text x="2" y="8">x</text></svg></body>'),
   mark_count_halved: h => h.replace(/"marks":(\d+),"thresholds"/, (m, n) =>
     `"marks":${Math.floor(+n / 2)},"thresholds"`),
   // The day-by-day calendar no longer matches the windows the card computes

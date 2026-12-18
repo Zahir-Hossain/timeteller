@@ -16,6 +16,7 @@
  * the restore is verified by SHA-256 before anything is reported.
  */
 const { chromium } = require('playwright');
+const { emitChecks } = require('../chartfit.cjs');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'haors', 'index.html');
@@ -144,6 +145,16 @@ async function stats(page) {
       geo.inside.every(Boolean), JSON.stringify(geo.inside));
     check(`P6/${tag} the figure is not mostly below the fold`,
       geo.visible >= 0.97, `${(100 * geo.visible).toFixed(0)}% visible`);
+
+    // Chart text fit, at all four cases including fonts-blocked, which is the
+    // case the runner actually renders in and the one where fallback metrics
+    // make text wider than it was designed to be.
+    //
+    // svgs: 2, and that 2 is itself founder item 1g -- this page renders BOTH
+    // chart variants at every width because tools/haors/page/template.html
+    // carries no media query to swap them. When 1g is answered and the fix
+    // lands, this literal becomes 1 and P32 is what forces someone to notice.
+    await emitChecks(page, tag, check, { svgs: 2, allowOutside: [] });
 
     if (noFonts) { await page.close(); continue; }
     await page.addStyleTag({ content: '.card,.legend,.readout{visibility:hidden!important}' });
@@ -286,6 +297,13 @@ async function stats(page) {
 // ------------------------------------------------------------- the controls
 
 function getControls() { return [
+  // The wide cycle chart's box is shrunk by 120 units with its contents left
+  // where they are, so its right-hand text now falls outside. This page's
+  // charts DO clip, so it is caught by P30 and P31 both -- at the widths that
+  // render the wide variant. At 390 the narrow variant is shown and untouched,
+  // which is the per-variant point P22 made on the radar page.
+  { name: 'a chart box shrunk under its own labels',
+    file: PAGE, find: 'viewBox="0 0 820 380"', repl: 'viewBox="0 0 700 380"' },
   { name: 'payload truncated (the figure must say so, not draw a lie)',
     file: PAGE, find: '"payload":"', repl: '"payload":"eJzT0' },
   { name: 'the month uniform pinned (the scrubber stops changing the picture)',

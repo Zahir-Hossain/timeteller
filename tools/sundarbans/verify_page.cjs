@@ -16,6 +16,7 @@
  * the restore is verified by SHA-256 before anything is reported.
  */
 const { chromium } = require('playwright');
+const { measure } = require('../chartfit.cjs');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'sundarbans', 'index.html');
@@ -135,6 +136,14 @@ async function stats(page) {
     check(`P8/${tag} the object fills the frame and is not clipped away`,
       fw > 0.65 && fh > 0.60 && !clipped,
       `${(100 * fw).toFixed(0)}% w, ${(100 * fh).toFixed(0)}% h`);
+    // This chapter has NO chart SVG at all -- measured across five cases, not
+    // assumed -- so a copied text-fit check here would be a check that cannot
+    // fail. What is worth asserting is the zero itself: if a chart is ever
+    // added to this page, this goes red and whoever added it has to add the
+    // fit checks (tools/chartfit.cjs) with it.
+    const fit = await measure(page);
+    check(`P32/${tag} this page has no chart SVG, and a new one needs fit checks`,
+      fit.svgs.length === 0, `${fit.svgs.length} chart SVG(s)`);
     await page.close();
   }
   check('P9 no console or page errors at any width', errs.length === 0, errs.join(' | '));
@@ -236,6 +245,12 @@ async function stats(page) {
 // ------------------------------------------------------------- the controls
 
 function getControls() { return [
+  // P11 asserts this page has no chart SVG. The control gives it one, so the
+  // assertion is a tripwire rather than a sentence about today -- a chart
+  // added here without the fit checks in tools/chartfit.cjs turns it red.
+  { name: 'a chart SVG appears on a page that is supposed to have none',
+    file: PAGE, find: '</body>',
+    repl: '<svg viewBox="0 0 20 10"><text x="2" y="8">x</text></svg></body>' },
   { name: 'payload truncated (the figure must say so, not draw a lie)',
     file: PAGE, find: '"payload":"', repl: '"payload":"eJzT0' },
   { name: 'tau uniform pinned (the knob stops changing the picture)',

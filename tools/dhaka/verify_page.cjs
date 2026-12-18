@@ -16,6 +16,7 @@
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { measure } = require('../chartfit.cjs');
 const os = require('os');
 const path = require('path');
 
@@ -151,6 +152,8 @@ async function probe(browser, file, widths) {
       const btn = document.getElementById('bPlay');
       if (btn.getAttribute('aria-pressed') === 'true') btn.click();
     });
+    // Chart text fit, measured here and asserted below with everything else.
+    r.fit = await measure(p);
     out.widths[tag] = r;
     await ctx.close();
   }
@@ -206,6 +209,24 @@ function judge(probeOut) {
   // Split in two, because the one combined check could not say which half
   // had failed, and the two halves fail for unrelated reasons: the scrubber is
   // an input listener and play is an animation loop.
+  // The sparkline deliberately hangs these four year labels a few pixels
+  // outside its viewBox -- measured at 5.7 px left for "1990" and 2.3 px below
+  // for the rest -- and they render because the template sets
+  // `#spark{overflow:visible}` at line 113. Chrome's default for a root <svg>
+  // is `hidden` (measured, not assumed), so deleting that one declaration cuts
+  // all four, which is what chart_text_not_clipped fails on. Nothing asserted
+  // that declaration before.
+  const SPARK_OVERHANG = ['1990', '2000', '2010', '2020'];
+  c.chart_text_not_clipped = Object.values(W).every(r => r.fit.clipped.length === 0);
+  // The name AND a bound: a list of names alone excuses a declared label
+  // however far it travels, and the box-shrink control below was caught by
+  // nothing until this bound existed. Measured overhang is 5.7 px at worst
+  // (the "1990" label at 1440 px), so 8 px allows it with headroom.
+  const SPARK_OVERHANG_PX = 8;
+  c.chart_text_only_declared_labels_outside = Object.values(W).every(r =>
+    r.fit.outside.every(o => SPARK_OVERHANG.includes(o.text)
+                             && o.px <= SPARK_OVERHANG_PX));
+  c.chart_svg_rendered = Object.values(W).every(r => r.fit.svgs.length === 1);
   c.scrub_moves_time = Object.values(W).every(r => r.scrub.before !== r.scrub.after);
   c.play_advances_time = Object.values(W).every(r =>
     r.play.pressed === 'true' && r.play.b > r.play.a);
@@ -213,6 +234,23 @@ function judge(probeOut) {
 }
 
 const MUTANTS = {
+  // The sparkline's four year labels hang a few pixels outside its viewBox on
+  // purpose and survive only because the template sets
+  // `#spark{...overflow:visible}`. Delete that one declaration and Chrome's
+  // default for a root <svg> -- `hidden`, measured -- cuts all four. Nothing
+  // asserted that declaration before chart_text_not_clipped existed.
+  spark_overflow_clipped: h => h.replace(
+    '#spark{display:block;width:100%;height:auto;overflow:visible}',
+    '#spark{display:block;width:100%;height:auto}'),
+  // And the other half of the pair: the box shrunk under its own contents,
+  // which is NOT clipped here (overflow is visible) and so is caught by
+  // chart_text_only_declared_labels_outside alone.
+  // 560, not 660. At 660 this control was CAUGHT BY NOTHING: every year label
+  // sits at user x < 631, so a box 660 wide still contained all of them and
+  // the mutation fired into empty space. At 560 the "2020" label hangs about
+  // 133 px past the right edge, far outside the 8 px the declared overhang
+  // allows.
+  spark_box_shrunk: h => h.replace('viewBox="0 0 760 92"', 'viewBox="0 0 560 92"'),
   // the header lies about how many marks the payload holds
   mark_count_halved: h => h.replace(/"marks":(\d+),"stride"/, (m, n) =>
     `"marks":${Math.floor(+n / 2)},"stride"`),

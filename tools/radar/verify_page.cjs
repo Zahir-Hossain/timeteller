@@ -17,6 +17,7 @@
  */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { emitChecks } = require('../chartfit.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'radar', 'index.html');
 const JSONF = path.join(__dirname, 'data', 'radar.json');
@@ -316,30 +317,19 @@ async function stats(page) {
     check(`P19/${tag} the variant shown is the one drawn for this width`,
       vis.every((v) => v.cls[0] === (w < 700 ? 'chart narrow' : 'chart wide')),
       JSON.stringify(vis.map((v) => v.cls[0])));
-    // General, and it exists because a specific instance got through: the
-    // polarization cycle chart's direct label "co-polarized, +2 dB" ran 3.9 px
-    // past the right edge of its viewBox and lost the "B", because the right
-    // margin was the constant that had been enough for "orbit 77, desc". A
-    // per-character estimate is a guess; this asserts the property. Measured on
-    // the SHOWN variant only, since a display:none SVG has no useful geometry.
-    const over = await pg.$$eval('svg.chart', (ns) => {
-      const bad = [];
-      for (const n of ns) {
-        if (getComputedStyle(n).display === 'none') continue;
-        const vb = n.viewBox.baseVal;
-        for (const t of n.querySelectorAll('text')) {
-          const b = t.getBBox();
-          if (b.x < -0.5 || b.x + b.width > vb.width + 0.5
-              || b.y + b.height > vb.height + 0.5) {
-            bad.push(`${n.getAttribute('aria-labelledby')}: ` +
-                     `"${t.textContent}" ${(b.x + b.width).toFixed(1)}/${vb.width}`);
-          }
-        }
-      }
-      return bad;
-    });
-    check(`P30/${tag} no chart text runs outside its own viewBox`,
-      over.length === 0, JSON.stringify(over));
+    // Chart text fit. This block used to hold its own implementation --
+    // `svg.chart` plus a getBBox()-against-viewBox comparison. Running it on
+    // the other nine chapters showed it would not travel: `svg.chart` is a
+    // class only this template and the haor one carry, getBBox() is
+    // pre-transform so a rotated label is compared against the wrong box, and
+    // eight of ten chapters set `overflow:visible` on their charts, where text
+    // outside the viewBox is painted rather than cut and is not a defect.
+    //
+    // It now lives in tools/chartfit.cjs and every chapter uses it. The
+    // defect that produced it is unchanged: this page's charts DO clip
+    // (Chrome's default for a root <svg> is `hidden`), so the narrow cycle
+    // chart's "-18 dB" legend entry was cut in half for two days.
+    await emitChecks(pg, tag, check, { svgs: 6, allowOutside: [] });
     await pg.close();
   }
 
@@ -496,6 +486,11 @@ async function stats(page) {
 // ------------------------------------------------------------- the controls
 
 function getControls() { return [
+  // A chart box shrunk under its own labels. This page's charts clip -- that
+  // is how the narrow cycle chart's "-18 dB" legend entry came to be cut in
+  // half for two days -- so this is caught by P30 and P31 both.
+  { name: 'a chart box shrunk under its own labels',
+    file: PAGE, find: 'viewBox="0 0 820 340"', repl: 'viewBox="0 0 700 340"' },
   // ---- the second polarization ----
   { name: 'the polarization cycle chart loses a colour in ONE variant',
     // Anchored on the wide variant's aria id so the narrow one is untouched --

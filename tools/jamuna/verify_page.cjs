@@ -18,6 +18,7 @@
  * invented figures.
  */
 const fs = require('fs');
+const { emitChecks } = require('../chartfit.cjs');
 const os = require('os');
 const path = require('path');
 
@@ -191,6 +192,10 @@ async function checkPage(file) {
         || r.fragText.includes(`${Math.round(DATA.overlap_1988_2026.share_of_union * 100)}%`),
         'overlap');
     }
+    // Chart text fit. Chapter one shows two of its four chart variants at any
+    // width -- the media query that chapter nine is missing works here -- and
+    // nothing on this page clips, so P31 is the half of the pair that is armed.
+    await emitChecks(page, String(w), chk, { svgs: 2, allowOutside: [] });
     await page.close();
   }
   await browser.close();
@@ -200,6 +205,12 @@ async function checkPage(file) {
 }
 
 const CONTROLS = {
+  chart_box_shrunk: [
+    'the wide survival chart\'s box shrunk by 98 units under its own labels',
+    // Nothing on this page clips, so the labels are PAINTED outside rather
+    // than cut and P30 cannot see this. P31 is the only check that can, which
+    // is the whole reason the pair exists.
+    h => h.replace('viewBox="0 0 618 300"', 'viewBox="0 0 520 300"')],
   numbers_scrambled: [
     'every number in the two new sections multiplied by seven',
     h => h.replace(/<!-- BEGIN when-section -->[\s\S]*?<!-- END fragility-section -->/,

@@ -10,6 +10,7 @@
  * appeared in the rendered page at a particular width, so these run at two
  * widths and read pixels rather than the DOM wherever the DOM would lie.
  */
+const { measure } = require('../chartfit.cjs');
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
@@ -261,6 +262,14 @@ async function run(html) {
         d4 > 2, `${d4.toFixed(1)}% of pixels differ`);
       await still.close();
     }
+    // This chapter has NO chart SVG at all -- measured across five cases, not
+    // assumed -- so a copied text-fit check here would be a check that cannot
+    // fail. What is worth asserting is the zero itself: if a chart is ever
+    // added to this page, this goes red and whoever added it has to add the
+    // fit checks (tools/chartfit.cjs) with it.
+    const fit = await measure(page);
+    check('P32', 'this page has no chart SVG, and a new one needs fit checks',
+      fit.svgs.length === 0, `${fit.svgs.length} chart SVG(s)`);
     await page.close();
   }
 
@@ -302,6 +311,10 @@ async function run(html) {
 
   // ---- negative controls
   const CONTROLS = {
+    // P11 asserts this page has no chart SVG, so the control gives it one.
+    'a chart SVG appears on a page that is supposed to have none':
+      h => h.replace('</body>',
+        '<svg viewBox="0 0 20 10"><text x="2" y="8">x</text></svg></body>'),
     'the figure is never started (a blank canvas)':
       h => h.replace(/\nstart\(\{/, '\nfalse && start({'),
     'the scrubber no longer updates the readout':

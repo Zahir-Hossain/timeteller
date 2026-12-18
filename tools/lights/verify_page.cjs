@@ -21,6 +21,7 @@
 'use strict';
 
 const fs = require('fs');
+const { emitChecks: chartFit } = require('../chartfit.cjs');
 const os = require('os');
 const path = require('path');
 
@@ -66,6 +67,15 @@ function stage(html) {
 }
 
 const CONTROLS = {
+  'chart-box-shrunk': {
+    what: "shrink the chart's viewBox by 140 units, leaving its contents put",
+    // The box only, not W, so the series and their direct labels stay exactly
+    // where they are and simply no longer fit. This page sets
+    // `#chart svg{overflow:visible}`, so the labels are painted outside and
+    // never cut: P30 cannot see this and P31 is the only check that can.
+    apply: h => h.replace('viewBox="0 0 ${W} ${H}"',
+                          'viewBox="0 0 ${W - 140} ${H}"'),
+  },
   'readout-css': {
     what: 'remove the narrow-width rule that moves the readout off the card',
     apply: h => h.replace(
@@ -317,6 +327,13 @@ async function run() {
           .map(e => +e.getAttribute('y')).sort((a, b) => a - b));
       const g = ys.length < 2 ? 99 : Math.min(...ys.slice(1).map((v, i) => v - ys[i]));
       gaps.push(`T${t}:${g.toFixed(0)}`);
+      // Chart text fit AT EVERY THRESHOLD, for the same reason P12 runs here:
+      // at the default the three series end far apart, and a direct label that
+      // runs off the figure only does so at a setting the reader can choose.
+      // This page sets `#chart svg{overflow:visible}` (template line 112), so a
+      // runaway label is painted outside the figure rather than cut -- P30
+      // cannot see that and P31 is the only thing that can.
+      await chartFit(page, `${w}T${t}`, check, { svgs: 1, allowOutside: [] });
     }
     const worstGap = Math.min(...gaps.map(s => +s.split(':')[1]));
     check(`P12@${w} the chart's labels never overprint, at any threshold`,
