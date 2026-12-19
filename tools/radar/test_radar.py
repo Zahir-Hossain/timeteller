@@ -787,9 +787,259 @@ def t_polarization_measured():
           f"than on ground both instruments call dry)")
 
 
+
+def t_optical():
+    """The optical-side module, on fixtures whose answer is arithmetic."""
+    print("\nT14  the optical-side test: masks, populations, denominators")
+    import optical as O
+
+    # A 100 x 100 window. ``both`` excludes a 10-row strip, standing for the
+    # cloud, scan gaps and footprint edges a real scene has.
+    H = W = 100
+    both = np.ones((H, W), bool)
+    both[:10, :] = False
+    mndwi = np.full((H, W), -0.5, np.float32)
+    mndwi[20:60, :] = 0.5                      # 40 rows of optical water
+    db = np.full((H, W), -10.0, np.float32)
+    db[40:80, :] = -25.0                       # 40 rows of radar dark
+
+    # The figure marks each curve where the ceiling rule crosses it, by
+    # looking the ceiling up among the histogram's bin edges. If the ceiling
+    # is not one of them the dot is not drawn at the value beside it. Asserted
+    # first, because everything after it assumes the ceiling names a real bin.
+    edges = [round(float(b), 4) for b in O.NIR_BINS]
+    check("T14.14 every open-water ceiling is exactly a histogram bin edge",
+          all(round(float(c), 4) in edges for c in O.NIR_CEILINGS)
+          and round(float(O.PRIMARY_NIR), 4) in edges,
+          f"ceilings {O.NIR_CEILINGS}, primary {O.PRIMARY_NIR}")
+
+    m = O.confusion(mndwi, db, both, 0.0, -18.0)
+    # rows 20..39 optical water, radar bright  -> D (2000 px)
+    # rows 40..59 both                          -> B (2000 px)
+    # rows 10..19 and 80..99 neither, inside both -> N (10 + 20 = 30 rows)
+    check("T14.1 the three populations have the hand-counted sizes",
+          (int(m["D"].sum()), int(m["B"].sum()), int(m["N"].sum()))
+          == (2000, 2000, 3000),
+          f"{int(m['D'].sum())}, {int(m['B'].sum())}, {int(m['N'].sum())}")
+    check("T14.2 they are disjoint and all lie inside the observed mask",
+          not (m["D"] & m["B"]).any() and not (m["D"] & m["N"]).any()
+          and not (m["B"] & m["N"]).any()
+          and all((v & ~both).sum() == 0 for v in m.values()))
+    # The bug this function exists for: the naive negative control sweeps in
+    # every unobserved pixel. 1000 of them here.
+    naive = (~(both & (mndwi > 0.0))) & (~(both & (db < -18.0)))
+    check("T14.3 the negative control excludes unobserved pixels, where the "
+          "naive form would have swept in 1000 of them",
+          int(naive.sum()) - int(m["N"].sum()) == 1000,
+          f"naive {int(naive.sum())} vs {int(m['N'].sum())}")
+
+    # ---- one population, every figure worked out by hand -----------------
+    nir = np.zeros((H, W), np.float32)
+    nir[:25] = 0.02
+    nir[25:50] = 0.08
+    nir[50:75] = 0.20
+    nir[75:] = 0.30
+    ndvi = np.full((H, W), 0.40, np.float32)
+    ndvi[:30] = -0.30                           # 3000 px with a water sign
+    green = np.full((H, W), 0.07, np.float32)
+    allpx = np.ones((H, W), bool)
+    ndvi_ok = np.ones((H, W), bool)
+    ndvi_ok[90:] = False                        # 1000 px with no NDVI
+
+    r = O._population(nir, ndvi, green, mndwi, allpx, ndvi_ok)
+    check("T14.4 the population's size and area are the arithmetic",
+          r["n"] == 10000
+          and abs(r["km2"] - 10000 * 0.0009) < 1e-9,
+          f"n={r['n']} km2={r['km2']}")
+    check("T14.5 the NIR median of four equal quarters is between the middle "
+          "two", abs(r["nir"]["p50"] - 0.14) < 1e-4, str(r["nir"]["p50"]))
+    check("T14.6 the NIR shares are the hand-counted halves",
+          (r["nir_le_0.05"], r["nir_le_0.10"], r["nir_le_0.15"])
+          == (25.0, 50.0, 50.0),
+          f"{r['nir_le_0.05']}, {r['nir_le_0.10']}, {r['nir_le_0.15']}")
+    # NDVI shares run over the 9000 pixels where NDVI exists, NOT over 10000.
+    # Rows 0..29 are negative, rows 90..99 have no NDVI, so 3000 of 9000.
+    check("T14.7 an NDVI share is taken over its OWN denominator, not the "
+          "population's", r["n_ndvi"] == 9000
+          and abs(r["ndvi_lt_0"] - 3000 / 9000 * 100) < 0.01,
+          f"n_ndvi={r['n_ndvi']} ndvi_lt_0={r['ndvi_lt_0']}")
+    # Water-like at 0.10: NIR <= 0.10 AND NDVI < 0, over the NDVI denominator.
+    # Rows 0..29 are both dark and negative: 3000 of 9000.
+    check("T14.8 the two-test share is the intersection, over the same "
+          "denominator",
+          abs(r["waterlike_0.10"] - 3000 / 9000 * 100) < 0.01,
+          str(r["waterlike_0.10"]))
+    # Only where the two shares have the SAME denominator. They need not: the
+    # NIR share runs over the population and the two-test share over the
+    # pixels with a defined NDVI, so the second can exceed the first when some
+    # pixels have no NDVI -- which is not a subset relation failing but two
+    # different questions being asked of two different samples. The page
+    # compares the two directly, so ``T15.11`` asserts that on the real data
+    # the denominators are in fact equal and the comparison is legitimate.
+    full = O._population(nir, ndvi, green, mndwi, allpx, np.ones((H, W), bool))
+    check("T14.9 with one denominator, the stricter test is never larger than "
+          "the looser one",
+          all(full[f"waterlike_{c:.2f}"] <= full[f"nir_le_{c:.2f}"] + 1e-9
+              for c in O.NIR_CEILINGS),
+          str([full[f"waterlike_{c:.2f}"] for c in O.NIR_CEILINGS]))
+    check("T14.9b and where the denominators differ, the module reports both "
+          "so the difference is visible rather than hidden",
+          r["n_ndvi"] == 9000 and full["n_ndvi"] == 10000
+          and r["n"] == full["n"] == 10000)
+    check("T14.10 a stricter ceiling never finds a larger share",
+          r["nir_le_0.05"] <= r["nir_le_0.10"] <= r["nir_le_0.15"])
+    check("T14.11 the histogram counts every pixel of the population once",
+          sum(r["nir_hist"]) == r["n"], f"{sum(r['nir_hist'])} vs {r['n']}")
+
+    # An absent population must be absent, not a measured zero. This is the
+    # portfolio's "cannot evaluate is a third answer" rule in this module.
+    e = O._population(nir, ndvi, green, mndwi, np.zeros((H, W), bool), ndvi_ok)
+    check("T14.12 an empty population reports None, never a measured zero",
+          e["n"] == 0 and e["nir"]["p50"] is None
+          and e["nir_le_0.10"] is None and e["waterlike_0.10"] is None)
+    # A population with no NDVI anywhere keeps its NIR figures and loses only
+    # the NDVI ones.
+    nn = O._population(nir, ndvi, green, mndwi, allpx,
+                       np.zeros((H, W), bool))
+    check("T14.13 a population with no defined NDVI keeps its NIR figures and "
+          "reports None for the rest",
+          nn["nir_le_0.10"] == 50.0 and nn["ndvi_lt_0"] is None
+          and nn["waterlike_0.10"] is None and nn["n_ndvi"] == 0)
+
+
+def t_optical_measured():
+    """The committed optical-side result, and the claims the page makes."""
+    print("\nT15  the measured optical-side result")
+    import optical as O
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    op = d.get("optical")
+    if not op:
+        check("T15.0 the committed data carries an optical section", False,
+              "radar.json has no 'optical' key")
+        return
+    pk = op["primary"]
+    st = op["settings"][pk["key"]]
+    c = f"{pk['nir_ceiling']:.2f}"
+
+    check("T15.1 every attempted pair is accounted for, as a result or as a "
+          "failure", op["n_pairs"] + len(op["failed"]) == op["n_pairs_attempted"],
+          f"{op['n_pairs']} + {len(op['failed'])} vs "
+          f"{op['n_pairs_attempted']}")
+    check("T15.2 every share is a percentage",
+          all(0.0 <= v <= 100.0
+              for sset in op["settings"].values()
+              for pop in ("D", "B", "N")
+              for k2, v in sset[pop].items()
+              if k2.startswith("median_") and "pct" not in k2
+              and v is not None and ("le_" in k2 or "waterlike" in k2
+                                     or "ndvi_lt" in k2 or "vegetated" in k2)))
+    check("T15.3 a stricter ceiling never finds a larger share, in every "
+          "population and every setting",
+          all(sset[pop][f"median_nir_le_{a:.2f}"]
+              <= sset[pop][f"median_nir_le_{b:.2f}"] + 1e-9
+              for sset in op["settings"].values() for pop in ("D", "B", "N")
+              for a, b in zip(O.NIR_CEILINGS, O.NIR_CEILINGS[1:])))
+    check("T15.4 the pair counts cover every pair that was measured",
+          st[f"pairs_compared_nir_le_{c}"] == op["n_pairs"]
+          and st[f"pairs_D_below_B_nir_le_{c}"]
+          <= st[f"pairs_compared_nir_le_{c}"],
+          f"{st[f'pairs_D_below_B_nir_le_{c}']} of "
+          f"{st[f'pairs_compared_nir_le_{c}']}")
+
+    # The pooled histogram, by two routes to the same number.
+    for pop in ("D", "B", "N"):
+        h = op["hist"][pop]
+        check(f"T15.5{pop} the pooled histogram counts every pixel once",
+              sum(h["counts"]) == h["total_px"],
+              f"{sum(h['counts'])} vs {h['total_px']}")
+        cdf = h["cdf_pct"]
+        check(f"T15.6{pop} the cumulative curve is monotone and reaches 100",
+              all(a <= b + 1e-6 for a, b in zip(cdf, cdf[1:]))
+              and abs(cdf[-1] - 100.0) < 0.5, f"last {cdf[-1]}")
+        # The share the prose quotes, recomputed from the counts by a different
+        # route than the one that wrote it.
+        idx = [i for i, e in enumerate(op["nir_bins"][:-1])
+               if e < pk["nir_ceiling"]]
+        share = 100.0 * sum(h["counts"][i] for i in idx) / max(h["total_px"], 1)
+        # Tolerance is half the last stored digit: the cached value is
+        # rounded to three places and the recompute is not.
+        check(f"T15.7{pop} the pooled share below the ceiling recomputes from "
+              f"the counts",
+              abs(share - h["pooled_below_primary"]) < 5e-4,
+              f"{share:.3f} vs {h['pooled_below_primary']}")
+
+    # Cross-module. ``compare.py`` published the same two cells of the same
+    # confusion matrix, from its own read of the same scenes in a different
+    # module. If these disagree, one of the two is not measuring what it says.
+    pa = json.load(open(os.path.join(HERE, "cache", "optical_pairs.json")))
+    cm = json.load(open(os.path.join(HERE, "cache", "pixel_pairs.json")))
+    # Keyed by date AND PLATFORM. 17 February 2022 carries two scenes, a
+    # Landsat 9 and a Landsat 7, and keying on the date alone compares one
+    # module's Landsat 9 against the other's Landsat 7 -- which reported a
+    # 68.87 km2 disagreement between two modules that in fact agree exactly.
+    cmd = {(r["optical_date"], r["optical_platform"]): r
+           for r in cm if r.get("ok")}
+    worst, n, area = 0.0, 0, 0.0
+    for r in pa:
+        key = (r.get("optical_date"), r.get("optical_platform"))
+        if not r.get("ok") or key not in cmd:
+            continue
+        a = r["cells"][pk["key"]]
+        b = cmd[key]["cells"][pk["key"]]
+        worst = max(worst, abs(a["D"]["km2"] - b["optical_only_km2"]),
+                    abs(a["B"]["km2"] - b["both_water_km2"]))
+        # The four cells must also exhaust the observed window, or a
+        # population is quietly losing pixels to nowhere.
+        tot = (a["D"]["km2"] + a["B"]["km2"] + a["N"]["km2"]
+               + b["radar_only_km2"])
+        area = max(area, abs(tot - r["both_valid_km2"]))
+        n += 1
+    check("T15.8 the populations reproduce compare.py's confusion cells "
+          "exactly, on every shared date",
+          n >= 25 and worst == 0.0,
+          f"worst {worst} km2 over {n} dates")
+    check("T15.8b the three populations plus radar-only exhaust the ground "
+          "both instruments observed",
+          n >= 25 and area <= 0.011, f"worst {area} km2 over {n} dates")
+
+    check("T15.9 no population counts more NDVI pixels than it has pixels",
+          all(p2["n_ndvi"] <= p2["n"]
+              for r in pa if r.get("ok")
+              for cell in r["cells"].values() for p2 in cell.values()))
+
+    # The page writes "the corroborated part FALLS to x%", which is only a
+    # legitimate comparison if the two shares are taken over the same pixels.
+    # On this data they are -- no pixel of any population lacks a defined NDVI
+    # -- and that is asserted rather than assumed, because the module permits
+    # them to differ and the sentence would be wrong if they ever did.
+    unequal = [(r["optical_date"], nm, p2["n"], p2["n_ndvi"])
+               for r in pa if r.get("ok")
+               for cell in r["cells"].values()
+               for nm, p2 in cell.items() if p2["n"] != p2["n_ndvi"]]
+    check("T15.11 every population has a defined NDVI for every pixel, so the "
+          "page may compare the one-test and two-test shares directly",
+          not unequal, f"{len(unequal)} populations differ: {unequal[:2]}")
+
+    # The direction, printed rather than asserted. The 18 December section was
+    # written with a check that asserted the answer the method expected, and it
+    # went red against correct code when the data came out the other way. What
+    # is asserted here is only that the two populations are distinguishable at
+    # all; whether the prose states the direction the data went is asserted on
+    # the rendered page, where the prose actually is.
+    dd, bb = st["D"][f"median_nir_le_{c}"], st["B"][f"median_nir_le_{c}"]
+    check("T15.10 the two populations are separated by more than rounding",
+          abs(dd - bb) > 1.0, f"D {dd}% vs B {bb}%")
+    print(f"     (measured direction: the disagreement is "
+          f"{'LESS' if dd < bb else 'NO less'} often dark in near-infrared "
+          f"than the agreed water -- {dd}% against {bb}%, in "
+          f"{st[f'pairs_D_below_B_nir_le_{c}']} of "
+          f"{st[f'pairs_compared_nir_le_{c}']} pairs)")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
          t_palette, t_committed, t_chart, t_network_guard, t_geometry,
-         t_polarization, t_polarization_measured)
+         t_polarization, t_polarization_measured, t_optical,
+         t_optical_measured)
 
 
 def run_all():

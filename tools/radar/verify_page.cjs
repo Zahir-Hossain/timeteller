@@ -329,7 +329,7 @@ async function stats(page) {
     // defect that produced it is unchanged: this page's charts DO clip
     // (Chrome's default for a root <svg> is `hidden`), so the narrow cycle
     // chart's "-18 dB" legend entry was cut in half for two days.
-    await emitChecks(pg, tag, check, { svgs: 6, allowOutside: [] });
+    await emitChecks(pg, tag, check, { svgs: 7, allowOutside: [] });
     await pg.close();
   }
 
@@ -477,6 +477,83 @@ async function stats(page) {
     await pg.close();
   }
 
+  // ----------------------------------------------- the optical-side section
+  const OP = D.optical;
+  if (OP) {
+    const pg = await br.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    await pg.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
+    await pg.waitForTimeout(400);
+    const txt = await pg.evaluate(() => document.body.innerText);
+    const st = OP.settings[OP.primary.key];
+    const c = OP.primary.nir_ceiling.toFixed(2);
+    const dd = st.D['median_nir_le_' + c], bb = st.B['median_nir_le_' + c];
+
+    // Every figure the section prints, assembled from the committed data with
+    // the page's own spacing characters. U+00A0 before a unit, U+202F as the
+    // thousands separator -- written from the output, which is the only way
+    // these literals have ever been right.
+    const want = [
+      `${OP.n_pairs} near-coincident dates`,
+      `${dd.toFixed(1)}% of the pixels they disagree about`,
+      `${bb.toFixed(1)}% of the pixels both instruments call water`,
+      `${st.D['median_waterlike_' + c].toFixed(1)}%`,
+      `${OP.n_pairs} of the ${OP.n_pairs_attempted} tight single-slice pairs`,
+      `${st[`pairs_D_below_B_nir_le_${c}`]} of ${st[`pairs_compared_nir_le_${c}`]}`,
+    ];
+    const missing = want.filter((x) => !txt.includes(x));
+    check('P33 the optical section states the measured figures',
+      missing.length === 0, JSON.stringify(missing));
+
+    // Written exactly the way P27 was rewritten on 18 December, and for the
+    // same reason: this section's result could have come out either way, and
+    // the invariant worth holding is not the direction but that the PROSE
+    // states whichever direction the data went. The two branches are mutually
+    // exclusive by construction, so exactly one must be on the page.
+    const lower = dd < bb;
+    const saysLower = /The disagreement's share is lower than the agreed water's/.test(txt);
+    const saysNot = /The disagreement's share is no lower than the agreed water's/.test(txt);
+    check('P34 the page states the direction the measurement actually went',
+      (lower ? (saysLower && !saysNot) : (saysNot && !saysLower))
+      && Math.abs(dd - bb) > 1.0,
+      `data ${lower ? 'lower' : 'not lower'} (${dd} vs ${bb}); `
+      + `page saysLower=${saysLower} saysNot=${saysNot}`);
+
+    // The independence this section claims is of a BAND and not an
+    // INSTRUMENT, and that limit is the difference between a defensible
+    // section and an overclaimed one. If the sentence goes, the claim grows.
+    check('P35 the page states that the independent axis is a band and not an '
+      + 'instrument',
+      /independence claimed here is of a band, not an instrument/i.test(txt)
+      && /same Landsat platform/i.test(txt), '');
+
+    // A pair that could not be read is never a result. The page has to say so
+    // where the count is, or 31 reads as the number that was attempted.
+    check('P36 the page accounts for the pair it could not measure',
+      OP.failed.length === 0
+      || (txt.includes('The missing pair is')
+          && /not a GeoTIFF/i.test(txt)),
+      JSON.stringify(OP.failed.map((f) => f.optical_date)));
+
+    // Per VARIANT, for the reason recorded against P22 and P26: a selector
+    // spanning both variants goes on finding three inks in the one a control
+    // did not touch.
+    const oinks = await pg.$$eval('svg[aria-labelledby^="tod-"]', (ns) =>
+      ns.map((n) => ({ v: n.getAttribute('class'),
+        inks: [...new Set([...n.querySelectorAll('path[stroke]')]
+          .map((q) => q.getAttribute('stroke')))] })));
+    check('P37 each variant of the distribution chart draws three inks',
+      oinks.length === 2 && oinks.every((x) => x.inks.length === 3),
+      JSON.stringify(oinks));
+
+    // The ceiling is a rung of a stated ladder. A reader who cannot see that
+    // has no way to judge how much the answer depends on it, and this section
+    // moves by a factor of two across the ladder.
+    check('P38 the page says the ceiling is a stated rung and not a fitted '
+      + 'value',
+      /middle rung of a stated ladder and fitted to nothing/i.test(txt), '');
+    await pg.close();
+  }
+
   await br.close();
 
   console.log(`\n${PASSES.length} passed, ${FAILS.length} failed`);
@@ -508,6 +585,33 @@ function getControls() { return [
   { name: 'the limitation paragraph loses the sentence that carries it',
     file: PAGE, find: 'inference from what it does in',
     repl: 'measurement of what it does in' },
+
+  // ---- the optical-side section ----
+  { name: 'the distribution chart loses a colour in ONE variant',
+    // Anchored on the wide variant's aria id, so the narrow one is untouched.
+    // The first stroke inside this SVG is a gridline, not a series, so the
+    // pattern names the series ink explicitly.
+    file: PAGE,
+    find: /(aria-labelledby="tod-w[\s\S]*?)stroke="#b1762a"/,
+    repl: '$1stroke="#40708e"' },
+  { name: 'the prose inverts the direction of the optical finding',
+    // The sentence that carries the whole section. The data could have come
+    // out either way; what may never happen is the page stating the way it
+    // did not go.
+    file: PAGE,
+    find: "The disagreement's share is <strong>lower</strong>",
+    repl: "The disagreement's share is <strong>no lower</strong>" },
+  { name: 'the band-not-instrument caveat is deleted',
+    // Without it the section claims an independent INSTRUMENT, which it does
+    // not have: near-infrared comes off the same platform as the index it is
+    // testing.
+    file: PAGE, find: 'independence claimed here is of a <strong>band, not an',
+    repl: 'independence claimed here is of a <strong>second, not an' },
+  { name: 'the pair that failed to read is dropped silently',
+    file: PAGE, find: 'The missing pair is', repl: 'A pair not shown is' },
+  { name: 'the ceiling stops being presented as a rung of a ladder',
+    file: PAGE, find: 'middle rung of a stated ladder and fitted to nothing',
+    repl: 'the value this section uses' },
 
   { name: 'payload truncated (the figure must say so, not draw a lie)',
     // The key is written by json.dumps, which separates with ": " -- the

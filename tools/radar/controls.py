@@ -564,6 +564,132 @@ def _c_pol_subset_cost_hidden():
     return lambda: p.write_bytes(before)
 
 
+
+# ------------------------------------------------- the optical-side section
+
+def _c_opt_naive_negative_control():
+    """The negative control sweeps in every unobserved pixel.
+
+    ``confusion`` exists because of this bug and nothing else. Written the
+    naive way -- "every pixel neither rule selected" -- the agreed-dry control
+    collects cloud, scan gaps and everything outside the scene footprint, all
+    of which have no reflectance to contribute and would be counted as though
+    they did. The whole section is a comparison against that control.
+    """
+    import optical as O
+    orig = O.confusion
+
+    def naive(mndwi, db, both, mndwi_t, db_thr):
+        ow = both & (mndwi > mndwi_t)
+        rw = both & (db < db_thr)
+        return {"D": ow & ~rw, "B": ow & rw, "N": ~ow & ~rw}
+    O.confusion = naive
+    return lambda: setattr(O, "confusion", orig)
+
+
+def _c_opt_ndvi_denominator_merged():
+    """The two-test share is taken over the population instead of over the
+    pixels where NDVI is defined.
+
+    This is the subtler half of the same mistake: it does not change who is in
+    the sample, it silently counts a pixel whose NDVI cannot be computed as a
+    pixel that FAILED the sign test. "Cannot evaluate" becomes "no", which is
+    the error this portfolio has now found in four separate places.
+    """
+    import optical as O
+    orig = O._population
+
+    def merged(nir, ndvi, green, mndwi, mask, ndvi_ok=None):
+        return orig(nir, ndvi, green, mndwi, mask, None)
+    O._population = merged
+    return lambda: setattr(O, "_population", orig)
+
+
+def _c_opt_ceiling_off_the_bin_edges():
+    """The open-water ceiling stops being a histogram bin edge.
+
+    The figure marks the ceiling with a dot on each curve, read straight out
+    of the cumulative array at the bin whose edge equals the ceiling. Move the
+    ceiling half a bin and there is no such edge: the dot is drawn at whatever
+    the lookup last matched, or not at all, and the number beside it stops
+    being the number the rule points at.
+    """
+    import optical as O
+    orig = O.NIR_CEILINGS, O.PRIMARY_NIR
+    O.NIR_CEILINGS = (0.055, 0.105, 0.155)
+    O.PRIMARY_NIR = 0.105
+
+    def undo():
+        O.NIR_CEILINGS, O.PRIMARY_NIR = orig
+    return undo
+
+
+def _c_opt_failed_pair_counted_as_a_result():
+    """A pair that failed to read is folded into the count (on disk).
+
+    A failed measurement recorded as a result is the one thing this project
+    has said it will never do. Here it would turn 31 measured pairs into 32,
+    with the thirty-second contributing nothing at all.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    op = d.get("optical")
+    if op:
+        op["n_pairs"] = op["n_pairs_attempted"]
+        op["failed"] = []
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_opt_disagreement_matches_the_water():
+    """The disagreement's near-infrared shares are overwritten with the agreed
+    water's (on disk).
+
+    The section's finding is a *difference* between two populations. Make them
+    equal and the finding becomes its own negation -- the disputed ground
+    looks exactly like ground an independent instrument corroborates -- in the
+    same fields and with the same shape.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    op = d.get("optical")
+    if op:
+        for sset in op["settings"].values():
+            for k2 in list(sset["D"]):
+                if k2.startswith("median_"):
+                    sset["D"][k2] = sset["B"][k2]
+            for k2 in list(sset):
+                if k2.startswith("pairs_D_below_B_"):
+                    sset[k2] = 0
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_opt_cross_module_check_defeated():
+    """One population's area drifts from the confusion matrix compare.py
+    published (on disk, in the per-pair cache).
+
+    Two modules read the same scenes and report the same two cells. If they
+    ever stop agreeing, one of them is not measuring what it says it is -- and
+    nothing else on the page would show it, because each module is internally
+    consistent.
+    """
+    import json
+    p = HERE / "cache" / "optical_pairs.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for r in d:
+        if r.get("ok"):
+            r["cells"]["w18@+0.00"]["D"]["km2"] += 5.0
+            break
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -620,10 +746,23 @@ CONTROLS = {
         _c_pol_validation_control_share_faked,
     "the dual-pol subset stops reproducing the cycle (on disk)":
         _c_pol_subset_cost_hidden,
+    "the negative control sweeps in unobserved pixels":
+        _c_opt_naive_negative_control,
+    "the two-test share counts an undefined NDVI as a failure":
+        _c_opt_ndvi_denominator_merged,
+    "the open-water ceiling stops being a histogram bin edge":
+        _c_opt_ceiling_off_the_bin_edges,
+    "a pair that failed to read is counted as a result":
+        _c_opt_failed_pair_counted_as_a_result,
+    "the disagreement is made to look like the agreed water":
+        _c_opt_disagreement_matches_the_water,
+    "one population's area drifts from compare.py's confusion matrix":
+        _c_opt_cross_module_check_defeated,
 }
 
 TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8",
-           HERE / "data" / "radar.json", HERE / "data" / "scenes_check.json"]
+           HERE / "data" / "radar.json", HERE / "data" / "scenes_check.json",
+           HERE / "cache" / "optical_pairs.json"]
 
 
 def run():

@@ -293,9 +293,29 @@ def main():
                                       "agree is dry",
                                 desc=desc_, ink=chart.ASC_INK))
 
+    # ---- the optical side of the same gap ---------------------------------
+    # One figure, and a kind this page has not used before: a cumulative
+    # distribution. The claim is "what share of each population is darker in
+    # near-infrared than open water can be", and on a cumulative axis that
+    # share is the height of the curve where the ceiling rule crosses it, so a
+    # reader checks the sentence by looking at the figure rather than by
+    # trusting it. The curves are drawn from the committed histogram counts.
+    op_ = d.get("optical")
+    charts5 = {"dist": ""}
+    if op_:
+        edges = op_["nir_bins"][1:]          # right edges, matching the CDF
+        ocurves = {k2: op_["hist"][k2]["cdf_pct"] for k2 in ("D", "B", "N")}
+        olabels = {"B": "both say water", "D": "they disagree",
+                   "N": "both say dry"}
+        charts5["dist"] = (
+            chart.distribution(ocurves, edges, op_["primary"]["nir_ceiling"],
+                               True, labels=olabels, tag="od") + "\n"
+            + chart.distribution(ocurves, edges, op_["primary"]["nir_ceiling"],
+                                 False, labels=olabels, tag="od"))
+
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-                 charts2, sp, ag_ratio, geo, charts3, charts4)
+                 charts2, sp, ag_ratio, geo, charts3, charts4, charts5)
 
     html = (tpl
             .replace("__TITLE__", "The half of the year nobody could photograph "
@@ -326,6 +346,16 @@ def main():
     open(OUT, "w").write(html)
     print(f"wrote {OUT} ({len(html):,} bytes; payload {len(payload):,} b64)")
     return html
+
+
+def _sgn(v, dp):
+    """A signed number with a real minus sign.
+
+    ``f"{v:+.3f}"`` writes U+002D HYPHEN-MINUS, which is not a minus sign and
+    which this project has now mis-set twice. Every signed number on this page
+    goes through here.
+    """
+    return f"{'+' if v >= 0 else MINUS}{abs(v):.{dp}f}"
 
 
 def _desc(d, base, peak_m):
@@ -448,10 +478,12 @@ def _figs(d, base, ma, peak_m, trough_m, optical, agree):
 
 
 def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-          charts2, sp, ag_ratio, geo=None, charts3=None, charts4=None):
+          charts2, sp, ag_ratio, geo=None, charts3=None, charts4=None,
+          charts5=None):
     cat, win = d["catalogue"], d["window"]
     charts3 = charts3 or {"cycle": "", "scatter": ""}
     charts4 = charts4 or {"cycle": "", "scatter": ""}
+    charts5 = charts5 or {"dist": ""}
     S = []
     A = S.append
 
@@ -1010,6 +1042,204 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"hrefs were read a second time for this section and reproduced "
           f"every per-pass area of the first read exactly, over "
           f"{pz['consistency']['dates_compared']} dates.</p>")
+        A("</section>")
+
+    # ---- the optical side -------------------------------------------------
+    op = d.get("optical")
+    if op:
+        pk_ = op["primary"]
+        st_ = op["settings"][pk_["key"]]
+        D, B, N = st_["D"], st_["B"], st_["N"]
+        c = f"{pk_['nir_ceiling']:.2f}"
+        f_nir, f_wl = f"median_nir_le_{c}", f"median_waterlike_{c}"
+        # Every direction below is COMPUTED, not asserted. The 18 December
+        # section was written with a check that asserted the answer the method
+        # expected and went red against correct code when the measurement came
+        # out the other way; the invariant worth holding is that the prose
+        # states whichever way the data actually went.
+        d_dark, b_dark, n_dark = D[f_nir], B[f_nir], N[f_nir]
+        lower = d_dark < b_dark
+        nearer_dry = abs(d_dark - n_dark) < abs(d_dark - b_dark)
+        km_dark = D["median_km2"] * d_dark / 100.0
+        km_not = D["median_km2"] - km_dark
+        km_wl = D["median_km2"] * D[f_wl] / 100.0
+        npairs_below = st_[f"pairs_D_below_B_{f_nir[7:]}"]
+        ncomp = st_[f"pairs_compared_{f_nir[7:]}"]
+        all_settings = [op["settings"][f"{k2}@{t2:+.2f}"]
+                        for k2 in ("w20", "w18", "w16")
+                        for t2 in (-0.10, 0.00, 0.10)]
+        every = all(x["D"][f_nir] < x["B"][f_nir] for x in all_settings)
+        d_range = (min(x["D"][f_nir] for x in all_settings),
+                   max(x["D"][f_nir] for x in all_settings))
+        b_range = (min(x["B"][f_nir] for x in all_settings),
+                   max(x["B"][f_nir] for x in all_settings))
+
+        A('<section><h2 class="sec">And the other half of the question: is the '
+          'gap optical?</h2>')
+        A(f"<p>The section above tested the standard explanation for this "
+          f"chapter's disagreement and the explanation did not survive the "
+          f"test. That leaves the question the other way round, which had "
+          f"never been asked here: <strong>is the optical index calling water "
+          f"on ground that is not open water?</strong> MNDWI is "
+          f"(green{NB}{MINUS}{NB}SWIR) over (green{NB}+{NB}SWIR), and the "
+          f"short-wave infrared band it leans on is suppressed by anything "
+          f"damp, not only by standing water. Wet soil, a shaded pixel and a "
+          f"canopy with water under it can each push that ratio above zero. "
+          f"Testing it needs a measurement that is not an input to either "
+          f"instrument's rule — and there is one sitting unread in every "
+          f"scene chapter nine used.</p>")
+        A(f"<p><strong>Near-infrared reflectance is an input to neither "
+          f"classifier.</strong> The optical rule looks at green and "
+          f"short-wave infrared and never at near-infrared; the radar rung "
+          f"looks at VV backscatter and never at any optical band. So the "
+          f"near-infrared band, and the red band with it, can be asked what "
+          f"the disputed ground looks like without either rule having had a "
+          f"say. Liquid water absorbs strongly past about 0.7{NBSP}µm, which "
+          f"makes open water the darkest thing in a near-infrared scene; soil "
+          f"is not water and stays moderately bright, and a canopy is "
+          f"<em>brighter</em> in near-infrared than in visible light, which is "
+          f"what NDVI is built on. <strong>That is the whole instrument: open "
+          f"water has nowhere to hide in this band, and its imitators do not "
+          f"follow it there.</strong></p>")
+        A(f"<p>Three populations, two of which are controls, on each of the "
+          f"{op['n_pairs']} near-coincident dates: the pixels the two "
+          f"instruments <strong>disagree</strong> about, which is what the gap "
+          f"is made of; the pixels they <strong>both</strong> call water, "
+          f"which is the positive control, because whatever an independently "
+          f"corroborated water pixel looks like in this band, it looks like "
+          f"those; and the ground they both call dry, the negative control. "
+          f"The question is then a comparison and not a threshold: "
+          f"<strong>does the disagreement look like the agreed water, or like "
+          f"the agreed dry ground?</strong></p>")
+        A("</section>")
+        if charts5.get("dist"):
+            A(f'<figure class="chartwrap">{charts5["dist"]}</figure>')
+            A(f'<p class="figcap">For each population, the share of its pixels '
+              f'at or below each near-infrared surface reflectance — so the '
+              f'height a curve has reached at the dashed rule is the share of '
+              f'that population dark enough in this band to be open water. '
+              f'Pooled over every pixel of all {op["n_pairs"]} dates, which is '
+              f'why the three figures printed on it '
+              f'({pct(op["hist"]["B"]["pooled_below_primary"], 1)}, '
+              f'{pct(op["hist"]["D"]["pooled_below_primary"], 1)} and '
+              f'{pct(op["hist"]["N"]["pooled_below_primary"], 1)}) differ '
+              f'slightly from the per-date medians in the text below: a date '
+              f'with a large disagreement counts for more here and counts the '
+              f'same as any other date there. The ceiling is '
+              f'{pk_["nir_ceiling"]:g} reflectance, the middle rung of a '
+              f'stated ladder and fitted to nothing.</p>')
+        A("<section>")
+        A(f"<p><strong>It looks like neither, and it is much further from the "
+          f"water than from the dry ground.</strong> Median across the "
+          f"{op['n_pairs']} dates, the share of each population dark enough in "
+          f"near-infrared to be open water: "
+          f"<strong>{pct(b_dark, 1)}</strong> of the pixels both instruments "
+          f"call water, <strong>{pct(d_dark, 1)}</strong> of the pixels they "
+          f"disagree about, and <strong>{pct(n_dark, 2)}</strong> of the "
+          f"ground they both call dry. "
+          + (f"The disagreement's share is <strong>lower</strong> than the "
+             f"agreed water's in <strong>{npairs_below} of {ncomp}</strong> "
+             f"pairs"
+             if lower else
+             f"The disagreement's share is <strong>no lower</strong> than the "
+             f"agreed water's, which would be the null result, and it holds in "
+             f"{npairs_below} of {ncomp} pairs")
+          + (f", and in <strong>all nine</strong> rung{NB}×{NB}index "
+             f"combinations — across which it runs "
+             f"{d_range[0]:.1f}–{d_range[1]:.1f}% against "
+             f"{b_range[0]:.1f}–{b_range[1]:.1f}%. It is not an artefact of "
+             f"one threshold."
+             if every else
+             f", but not in every rung{NB}×{NB}index combination, which is "
+             f"said plainly here because it bounds the claim.")
+          + f"</p>")
+        A(f"<p>In area, that is the sentence that matters for anyone reading "
+          f"this chapter's headline. Of the "
+          f"<strong>{km2(D['median_km2'])} per date</strong> the optical index "
+          f"calls water and the radar does not call dark, about "
+          f"<strong>{km2(km_dark)}</strong> is dark enough in an unused band "
+          f"to be open water and about <strong>{km2(km_not)} is not</strong>. "
+          f"Ask the stricter question — dark in near-infrared "
+          f"<em>and</em> reflecting less there than in red, which is the sign "
+          f"only water gives — and the independently corroborated part falls "
+          f"to {pct(D[f_wl], 1)}, about {km2(km_wl)}, against "
+          f"{pct(B[f_wl], 1)} of the agreed water. "
+          f"<strong>The gap is not a reservoir of open water that the radar "
+          f"failed to see.</strong></p>")
+        A(f"<p><strong>A second test, inside the index itself, agrees — and it "
+          f"does not depend on the near-infrared argument being accepted at "
+          f"all.</strong> If MNDWI is over-calling, the over-called pixels "
+          f"should sit just above whichever cut-off selected them, while "
+          f"pixels an independent instrument corroborates should sit well "
+          f"clear of it. They do: the median MNDWI of the disagreement is "
+          f"<strong>{_sgn(D['median_mndwi_p50'], 3)}</strong>, against "
+          f"<strong>{_sgn(B['median_mndwi_p50'], 3)}</strong> for the agreed "
+          f"water and {_sgn(N['median_mndwi_p50'], 3)} for the agreed dry "
+          f"ground, on a cut-off of {_sgn(pk_['mndwi'], 2)}. The disputed pixels are crowded "
+          f"against the boundary; the corroborated ones are nowhere near "
+          f"it.</p>")
+        A(f"<p><strong>Shadow is not what this is, and that is measured rather "
+          f"than assumed.</strong> A shaded pixel is dark in every band, so the "
+          f"obvious worry is that the disagreement is cloud-edge shadow the "
+          f"quality mask missed. It is not: the disagreement's median green "
+          f"reflectance is <strong>{D['median_green_p50']:.3f}</strong>, "
+          f"<em>higher</em> than the agreed water's "
+          f"{B['median_green_p50']:.3f} and higher than the agreed dry "
+          f"ground's {N['median_green_p50']:.3f}. What it is instead, this "
+          f"test can only point at: <strong>{pct(D['median_vegetated'], 0)} of "
+          f"the disagreement has an NDVI of {_sgn(op['ndvi_vegetated'], 2)} or "
+          f"more</strong> and is unambiguously vegetated, against "
+          f"{pct(B['median_vegetated'], 1)} of the agreed water — though "
+          f"{pct(N['median_vegetated'], 1)} of this basin's dry ground is "
+          f"vegetated too, so being vegetated is the default state here and "
+          f"not a finding.</p>")
+        A(f"<p><strong>Put the two sections together and the disagreement has "
+          f"a shape.</strong> It is not open water the radar missed through a "
+          f"double bounce — the polarization test looked for that signature "
+          f"and found it <em>less</em> common on the disagreement than on dry "
+          f"ground. It is not open water at all, on the evidence of a band "
+          f"neither rule uses. And it is not shadow. On all three independent "
+          f"descriptions — near-infrared brightness, the red/near-infrared "
+          f"sign, and the index's own value — it sits "
+          f"<strong>between</strong> the two agreed classes. The most this "
+          f"page will say is that the {km2(D['median_km2'])} is best read as "
+          f"<strong>damp, partly vegetated ground that one instrument's rule "
+          f"admits and the other's excludes</strong>, and that reading it as "
+          f"flood the radar under-reports would be wrong by most of its "
+          f"size.</p>")
+        A(f"<p><strong>What must not be read off this.</strong> It does not "
+          f"make the radar right: a rung at {MINUS}18{NBSP}dB has its own "
+          f"caveats and the section above names them. It does not identify "
+          f"what the disputed ground <em>is</em> — three bands narrow the "
+          f"possibilities and settle nothing, and no field data was consulted. "
+          f"And the independence claimed here is of a <strong>band, not an "
+          f"instrument</strong>: near-infrared comes off the same Landsat "
+          f"platform, through the same atmospheric correction, on the same "
+          f"pixels as the index under test, so a geolocation error, a missed "
+          f"cloud or a failed correction would move both together and this "
+          f"test could not see it. That is this chapter's 17 December caveat "
+          f"about two radar orbits, wearing the other instrument's clothes.</p>")
+        A(f"<p class=\"figcap\">Measured on {op['n_pairs']} of the "
+          f"{op['n_pairs_attempted']} tight single-slice pairs, at "
+          f"{MINUS}{abs(pk_['db']):.0f}{NBSP}dB and MNDWI "
+          f"{_sgn(pk_['mndwi'], 2)}. "
+          + (f"The missing pair is {nice_date(op['failed'][0]['optical_date'])}: "
+             f"the red band stored for that scene is not a GeoTIFF at all but "
+             f"an HTML page, served with an <code>image/tiff</code> content "
+             f"type, so NDVI cannot be computed for it. Its green, short-wave "
+             f"infrared and quality bands are intact, so chapter nine's "
+             f"measurement of that scene stands; only this section loses it. "
+             f"Reported rather than worked around, and a failed read is never "
+             f"recorded here as a result. "
+             if op["failed"] else "")
+          + f"Every share above is a median over dates rather than a pooled "
+          f"total, so one large date cannot carry the figure, and the "
+          f"pair-by-pair counts are given because a median can be moved by one "
+          f"scene and a count of {ncomp} cannot. At the strictest ceiling of "
+          f"{op['nir_ceilings'][0]:g} the ordering holds in "
+          f"{st_[f'pairs_D_below_B_nir_le_{op['nir_ceilings'][0]:.2f}']} of "
+          f"{ncomp} pairs rather than all of them, which is the one place it "
+          f"is not unanimous.</p>")
         A("</section>")
 
     A('<section><h2 class="sec">Every month, every rung</h2>')

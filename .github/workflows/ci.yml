@@ -388,6 +388,24 @@ jobs:
           # from backscatter to mask is covered by unit checks on fixtures
           # (T12) rather than by a recompute.
           python3 tools/radar/vegetation.py --verify
+      - name: Recompute the optical-side figures from the committed per-pair record
+        run: |
+          # Every figure the optical-side section publishes is a median, a
+          # count or a pooled histogram share over 31 per-pair records, and
+          # those records -- 1.5 MB, percentiles and bin counts rather than
+          # imagery -- are committed. So this recomputes all of them with no
+          # network and diffs against what the page was built from.
+          #
+          # The same caveat as the step above applies and is on the page: this
+          # catches a published number drifting from the measurement. It does
+          # not catch the measurement having been made wrongly, because the
+          # step from pixels to percentiles needs the scenes. That step is
+          # covered by unit checks on fixtures (T14) and by T15.8, which
+          # asserts that two independently written modules reading the same
+          # scenes report the same confusion matrix to the last decimal.
+          python3 tools/radar/optical.py --verify
+          python3 tools/radar/summarise.py
+          git diff --exit-code -- tools/radar/data tools/radar/cache/optical.json
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

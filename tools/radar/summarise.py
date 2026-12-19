@@ -247,6 +247,15 @@ def main():
         ag = os.path.join(CACHE, "pol_agreement.json")
         if os.path.exists(ag):
             out["polarization"]["agreement"] = json.load(open(ag))
+    # The optical-side test of the same gap. ``optical.py`` writes the per-pair
+    # record and its own summary; only the summary belongs here, because the
+    # per-pair record is 1.5 MB and the page states only pooled figures. The
+    # histogram counts come with it, because the figure is drawn from them and
+    # every share the prose states is recomputable from them.
+    op = os.path.join(CACHE, "optical.json")
+    if os.path.exists(op):
+        out["optical"] = json.load(open(op))
+
     # The cross-orbit pair list is 233 rows and the page draws it from the
     # cache, the same way it draws the optical scatter from ``pairs.json``.
     # Only its summary belongs in the data file every number is asserted from.

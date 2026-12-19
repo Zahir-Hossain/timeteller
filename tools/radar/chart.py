@@ -404,3 +404,165 @@ def geometries(curves, wide=True, ratio=None, tag=None, title=None,
                      f'</text>')
     s.append("</svg>")
     return "\n".join(s)
+
+
+# Where the narrow variant's legend starts below the plot, and its line
+# spacing. Below the x-axis ticks (+17) and the x-axis title (+33).
+LEG_TOP, LEG_STEP = 52, 14
+
+
+def _sh(v):
+    """A share, printed to a precision that cannot turn a measurement into 0.
+
+    The agreed-dry curve reaches 0.34% at the ceiling. Printed with no decimal
+    that is "0%", which reads as *none* rather than as *a third of a percent* --
+    the precision a figure prints is part of what it claims, which is this
+    project's own rule arriving in a new place.
+    """
+    return f"{v:.1f}%" if v < 1 else f"{v:.0f}%"
+
+
+def distribution(curves, bins, ceiling, wide=True, order=("N", "D", "B"),
+                 labels=None, tag="od"):
+    """Cumulative distribution of near-infrared reflectance, three populations.
+
+    A cumulative curve rather than a histogram, for one reason: the claim the
+    section makes is *what share of each population is darker than the
+    open-water ceiling*, and on a cumulative axis that share is the height the
+    curve has reached where the ceiling rule crosses it. A reader checks the
+    number by looking at it rather than by trusting a sentence. Histogram bin
+    choice also moves a reader's impression of a distribution and a cumulative
+    curve is insensitive to it.
+
+    Three series, which is the most this page's palette will carry: two coloured
+    and one neutral, exactly the pattern rule 22 of the house style prescribes
+    after eight hues failed to separate under simulated dichromacy. The two
+    carrying the argument are the agreed water and the disagreement; the ground
+    both instruments call dry is the neutral reference, dashed, because it is a
+    control and not a measurement of anything in dispute.
+
+    ``curves`` is {name: [cumulative percent per bin edge]}, ``bins`` the shared
+    left edges, ``ceiling`` the reflectance the vertical rule is drawn at.
+    """
+    labels = labels or {}
+    W, H = (820, 380) if wide else (390, 400)
+    ml, mr = (58, 104) if wide else (46, 14)
+    mt = 20
+    # NOT ``_fit_legend``. That helper sizes a bottom margin for a legend whose
+    # first baseline is 38 px below the plot, which is right for every other
+    # chart here because none of them has anything else down there. This one
+    # has an x-axis TITLE at +33, and reusing the helper put the legend's first
+    # entry 5 px under it -- overlapping, on the phone variant, found by
+    # looking at the rendered figure. The margin is derived here from what this
+    # figure actually stacks: the axis ticks, the axis title, then one line per
+    # series.
+    nser = sum(1 for k in order if curves.get(k))
+    mb = 50 if wide else max(64, LEG_TOP + LEG_STEP * (nser - 1) + 6)
+    fs = 11.5 if wide else 10.5
+    tag = f"{tag}-w" if wide else f"{tag}-n"
+    iw, ih = W - ml - mr, H - mt - mb
+    x0, x1 = 0.0, 0.40
+    X = lambda v: ml + iw * (min(max(v, x0), x1) - x0) / (x1 - x0)
+    Y = lambda v: mt + ih * (1 - v / 100.0)
+
+    s = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
+         f'aria-labelledby="t{tag} d{tag}" '
+         f'class="chart {"wide" if wide else "narrow"}">',
+         f'<title id="t{tag}">Near-infrared reflectance of three populations '
+         f'of pixels, cumulatively</title>',
+         f'<desc id="d{tag}">For each population, the share of its pixels '
+         f'whose near-infrared surface reflectance is at or below the value on '
+         f'the horizontal axis. Pixels both instruments call water rise almost '
+         f'to the top before the open-water ceiling; pixels the two instruments '
+         f'disagree about rise far less; ground both call dry barely leaves '
+         f'the bottom until well past the ceiling. The vertical rule marks the '
+         f'ceiling the section reports its shares at.</desc>']
+
+    for v in (0, 25, 50, 75, 100):
+        s.append(f'<line x1="{ml}" y1="{Y(v):.1f}" x2="{ml+iw}" '
+                 f'y2="{Y(v):.1f}" stroke="{RULE}" stroke-width="1"/>')
+        s.append(f'<text x="{ml-7}" y="{Y(v)+3.5:.1f}" fill="{AXIS}" '
+                 f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
+                 f'{v}</text>')
+    s.append(f'<text x="{ml-7}" y="{mt-6}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">%</text>')
+    xt = (0.0, 0.1, 0.2, 0.3, 0.4)
+    for v in xt:
+        if not wide and v not in (0.0, 0.2, 0.4):
+            continue
+        s.append(f'<text x="{X(v):.1f}" y="{mt+ih+17}" fill="{AXIS}" '
+                 f'font-size="{fs-1:.1f}" text-anchor="middle" class="mono">'
+                 f'{v:.1f}</text>')
+    s.append(f'<text x="{ml+iw/2:.1f}" y="{mt+ih+33}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="middle" class="mono">'
+             f'{"NEAR-INFRARED REFLECTANCE" if wide else "NIR REFLECTANCE"}'
+             f'</text>')
+
+    # The ceiling. Drawn before the curves so the data sits on top of it.
+    #
+    # Its caption sits in the TOP MARGIN, above the plot. Two other placements
+    # were tried against the rendered figure and both were crossed by a curve:
+    # at the head of the rule it ran through the agreed-water curve, which is
+    # already near the top of the plot by this reflectance, and at the foot it
+    # was crossed by the agreed-dry curve climbing out of the axis. Inside a
+    # plot carrying three cumulative curves there is no band that is reliably
+    # empty, because each curve traverses the full height somewhere. The margin
+    # is empty by construction.
+    s.append(f'<line x1="{X(ceiling):.1f}" y1="{mt}" x2="{X(ceiling):.1f}" '
+             f'y2="{mt+ih}" stroke="{AXIS}" stroke-width="1" '
+             f'stroke-dasharray="3 3"/>')
+    s.append(f'<text x="{X(ceiling)+5:.1f}" y="{mt-6:.1f}" fill="{AXIS}" '
+             f'font-size="{fs-2:.1f}" class="mono">'
+             f'{"OPEN-WATER CEILING" if wide else "CEILING"}</text>')
+
+    ends = []
+    for name in order:
+        cum = curves.get(name)
+        if not cum:
+            continue
+        prime = name != order[0]
+        ink = (OPTICAL_INK if name == "B" else RADAR_INK) if prime else NEUTRAL
+        pts = [(X(b), Y(c)) for b, c in zip(bins, cum) if b >= x0 - 1e-9]
+        d = " ".join(f"{'M' if k == 0 else 'L'}{x:.1f} {y:.1f}"
+                     for k, (x, y) in enumerate(pts))
+        s.append(f'<path d="{d}" fill="none" stroke="{ink}" '
+                 f'stroke-width="{2.3 if prime else 1.4}" '
+                 f'stroke-linejoin="round"'
+                 + ('' if prime else ' stroke-dasharray="4 3"') + '/>')
+        # The one value the section quotes, marked on the curve itself.
+        at = None
+        for b, c in zip(bins, cum):
+            if abs(b - ceiling) < 1e-9:
+                at = c
+        if at is not None:
+            s.append(f'<circle cx="{X(ceiling):.1f}" cy="{Y(at):.1f}" r="3.2" '
+                     f'fill="{ink}"/>')
+            ends.append((Y(at), labels.get(name, name), ink, X(ceiling), at))
+
+    if wide:
+        ends.sort(key=lambda e: e[0])
+        minsep = fs + 16
+        for j in range(1, len(ends)):
+            if ends[j][0] - ends[j - 1][0] < minsep:
+                ends[j] = (ends[j - 1][0] + minsep,) + ends[j][1:]
+        for y, name, ink, xa, at in ends:
+            s.append(f'<line x1="{xa+4:.1f}" y1="{y:.1f}" x2="{ml+iw+6:.1f}" '
+                     f'y2="{y:.1f}" stroke="{ink}" stroke-width="1" '
+                     f'stroke-dasharray="2 2"/>')
+            # The name goes ABOVE the leader and the figure ON it. Below, the
+            # bottom entry's second line landed on the x-axis tick labels --
+            # this figure's lowest curve sits at the axis, so there is no room
+            # under it. Above costs nothing: the topmost entry is still well
+            # inside the plot.
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y-6:.1f}" fill="{ink}" '
+                     f'font-size="{fs-2.5:.1f}" class="mono">{name}</text>')
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y+3.5:.1f}" fill="{ink}" '
+                     f'font-size="{fs:.1f}" class="mono">{_sh(at)}</text>')
+    else:
+        for i, (_y, name, ink, _x, at) in enumerate(
+                sorted(ends, key=lambda e: -e[4])):
+            s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP:.1f}" '
+                     f'fill="{ink}" font-size="{fs-0.5:.1f}" class="mono">'
+                     f'&#9679; {_sh(at)} {name}</text>')
+    s.append("</svg>")
+    return "\n".join(s)

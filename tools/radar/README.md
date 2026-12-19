@@ -151,3 +151,53 @@ construction**, being the baseline compared with itself.
 section rests on a ten-year subset. Restricted to it the VV cycle still correlates
 with the full record at **r = +0.999** with the same driest month, which is
 asserted rather than assumed.
+
+---
+
+## `optical.py` — the other half of the gap
+
+The section above tested the radar-side explanation and it failed. This tests the
+symmetric one: **is the optical index calling water on ground that is not open
+water?** It needed a measurement neither decision rule consumes, and there was one
+unread in every scene chapter nine had already downloaded.
+
+**MNDWI uses green and SWIR1. The radar rung uses VV. Neither looks at
+near-infrared** — and liquid water absorbs strongly past 0.7 µm, so open water is
+the darkest thing in a NIR scene while damp soil and canopy are not.
+
+**The independence is of a BAND, not an INSTRUMENT**, and the page says so: NIR
+comes off the same platform, through the same correction, on the same pixels as
+the index under test.
+
+Three populations on each of 31 near-coincident dates — the pixels the instruments
+**disagree** about, the pixels they **both** call water (the positive control), and
+the ground they both call dry (the negative control). At −18 dB, MNDWI > 0, ceiling
+0.10:
+
+| | disagreement | both say water | both say dry |
+|---|---|---|---|
+| median area per date | **346.6 km²** | 76.2 km² | 4,023.3 km² |
+| dark enough in NIR to be open water | **37.5%** | **93.1%** | 0.15% |
+| and with NDVI's water sign too | 11.6% | 72.0% | 0.001% |
+| median MNDWI | **+0.240** | **+0.637** | −0.457 |
+
+**Lower in 31 of 31 pairs and in all nine rung × index combinations.** Of the
+346.6 km² per date, about **130 km² is dark enough in an unused band to be open
+water and about 217 km² is not**.
+
+**A second test needs none of that.** The disputed pixels crowd against the index's
+own cut-off (+0.240) where corroborated ones sit well clear of it (+0.637).
+
+**Shadow is ruled out by measurement**: the disagreement's median green reflectance
+is 0.079, *higher* than the agreed water's 0.070.
+
+**One pair could not be read, and it is named on the page.** The red band stored
+for `LC08_L2SP_136043_20221108_02_T1` is a USGS HTML page served with
+`Content-Type: image/tiff`; GDAL reports it as a 403. The scene's green, SWIR1 and
+quality bands are intact, so chapter nine's use of it stands.
+
+Run:
+
+    python3 tools/radar/optical.py --workers 6   # 3.5 min, reads 31 scene pairs
+    python3 tools/radar/optical.py --summarise
+    python3 tools/radar/optical.py --verify      # no network; what CI runs
