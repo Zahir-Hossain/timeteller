@@ -256,6 +256,25 @@ def main():
     if os.path.exists(op):
         out["optical"] = json.load(open(op))
 
+    # Why that corroborated share fades through the drawdown. ``mixing.py``
+    # writes three files and all three belong here, because the section states
+    # a number from each: the depth decomposition under the primary treatment,
+    # the same under the treatment that counts invalid neighbours as land (only
+    # its summary rows -- the per-pair detail would double the block to say the
+    # same thing), and the fixed-cohort test. All are small: 31 rows, 3 rows
+    # and 9 rows.
+    mx = os.path.join(CACHE, "mixing.json")
+    if os.path.exists(mx):
+        out["mixing"] = json.load(open(mx))
+        ml = os.path.join(CACHE, "mixing_land.json")
+        if os.path.exists(ml):
+            land = json.load(open(ml))
+            out["mixing"]["land_treatment"] = {
+                "thirds": land["thirds"], "correlations": land["correlations"]}
+        ch = os.path.join(CACHE, "cohorts.json")
+        if os.path.exists(ch):
+            out["mixing"]["cohorts"] = json.load(open(ch))
+
     # The cross-orbit pair list is 233 rows and the page draws it from the
     # cache, the same way it draws the optical scatter from ``pairs.json``.
     # Only its summary belongs in the data file every number is asserted from.

@@ -201,3 +201,59 @@ Run:
     python3 tools/radar/optical.py --workers 6   # 3.5 min, reads 31 scene pairs
     python3 tools/radar/optical.py --summarise
     python3 tools/radar/optical.py --verify      # no network; what CI runs
+
+---
+
+## Why that corroborated share fades, and what it costs the figure above
+
+`mixing.py`. The optical-side record left a gradient and did not explain it: the
+agreed water corroborates at **97.5%** across the first third of the drawdown and
+**86.2%** across the last, so the test's own reference degrades as the basin
+empties. Three explanations, each with a prediction that can fail.
+
+**Mixed pixels — real, and 17.8% of it.** A 30 m cell straddling a water edge
+mixes ground at 0.25 near-infrared with water at 0.02. The geometry changes
+exactly as predicted: the part of the agreed water lying three or more cells
+inside the mapped edge falls from **76.2%** of it to **55.5%**, ρ = −0.793. But
+the corroborated share *within* that deep interior falls almost as steeply —
+98.7% to 90.8%, ρ = −0.705 against the pooled −0.708 — and holding composition
+fixed leaves **82.2% of the fall** (98.0% of the disagreement's own fall).
+
+**Illumination — dead, on arithmetic.** Solar elevation at overpass is U-shaped
+across the drawdown while the fade is monotone, so ρ(elevation, season day) =
+−0.027 and ρ(elevation, share) = +0.040. The lowest-sun scene in the set
+(2023-11-26, Landsat 7, 07:51 local, 18.7°) carries 97.3%.
+
+**The platform — real, not the cause.** 2022-02-17 carries both a Landsat 9 and
+a Landsat 7 scene: **87.8% against 58.3%** pooled, 92.2% against 68.3% in the
+deep interior. With Landsat 7 excluded entirely the remaining 23 dates keep the
+whole gradient, 99.1% to 92.2% at ρ = −0.644.
+
+**The fixed cohort settles what is left.** Within one season, pixels that are
+agreed water *and* deep interior at **both** looks (median 18.6 km²) rise by a
+median **+0.040** in near-infrared, 7 of 9 seasons. Ground both instruments call
+dry at both looks (median 3,459 km²) **falls by 0.046**, rising in only 2 of 9.
+**Opposite signs**, which no scene-wide cause can produce. In green both rise
+(+0.024, +0.015): the scene-wide component is in the visible, where a drying
+floodplain belongs. 7 of 7 seasons whose later look is after December rise; 0 of
+2 whose later look is still in December.
+
+**And this revises the section above it.** The pooled 37.5% is a median over a
+season in which the reference degrades. On the ten dates falling earliest in the
+season, where the agreed water still corroborates at 97.5%, the disagreement
+corroborates at **56.6%**, and the 107 km² of it deep inside the mapped water
+body at **78.4%**. The direction is unchanged; the gap is more water-like than
+the pooled figure says.
+
+**Limits.** Depth is depth within the *mapped* water body, so this separates
+land-water mixing at the boundary and does not separate open water the radar
+missed from the middle of a large over-called region. Nothing here says *why*
+the residual water is brighter. No field data.
+
+Run:
+
+    python3 tools/radar/mixing.py --workers 6         # 3.4 min, 31 scene pairs
+    python3 tools/radar/mixing.py --cohorts --workers 4   # 4.3 min, 9 seasons
+    python3 tools/radar/mixing.py --summarise
+    python3 tools/radar/mixing.py --summarise-cohorts
+    python3 tools/radar/mixing.py --verify           # no network; what CI runs

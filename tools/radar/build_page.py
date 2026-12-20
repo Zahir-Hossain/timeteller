@@ -313,9 +313,25 @@ def main():
             + chart.distribution(ocurves, edges, op_["primary"]["nir_ceiling"],
                                  False, labels=olabels, tag="od"))
 
+    # ---- why that corroborated share fades --------------------------------
+    # One figure, a slope chart, because the finding is a SIGN: on the same
+    # pixels of the same scene, the water gets brighter in near-infrared while
+    # the ground both instruments call dry gets darker. A chart of two medians
+    # would have stated it; a chart of nine seasons lets a reader see that
+    # every line of one colour goes one way and nearly every line of the other
+    # goes the other.
+    mx_ = d.get("mixing")
+    charts6 = {"cohort": ""}
+    if mx_ and mx_.get("cohorts"):
+        co_ = mx_["cohorts"]
+        charts6["cohort"] = (
+            chart.cohort(co_["seasons"], co_["summary"], True) + "\n"
+            + chart.cohort(co_["seasons"], co_["summary"], False))
+
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
-                 charts2, sp, ag_ratio, geo, charts3, charts4, charts5)
+                 charts2, sp, ag_ratio, geo, charts3, charts4, charts5,
+                 charts6)
 
     html = (tpl
             .replace("__TITLE__", "The half of the year nobody could photograph "
@@ -349,13 +365,14 @@ def main():
 
 
 def _sgn(v, dp):
-    """A signed number with a real minus sign.
+    """Delegates to ``chart.sgn``: one helper for every signed number here.
 
     ``f"{v:+.3f}"`` writes U+002D HYPHEN-MINUS, which is not a minus sign and
-    which this project has now mis-set twice. Every signed number on this page
-    goes through here.
+    does not look like one in these faces. It used to be written here and in
+    the figures separately, which is two places for the same mistake; the
+    helper now lives in ``chart`` because the figures need it too.
     """
-    return f"{'+' if v >= 0 else MINUS}{abs(v):.{dp}f}"
+    return chart.sgn(v, dp)
 
 
 def _desc(d, base, peak_m):
@@ -479,11 +496,12 @@ def _figs(d, base, ma, peak_m, trough_m, optical, agree):
 
 def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           charts2, sp, ag_ratio, geo=None, charts3=None, charts4=None,
-          charts5=None):
+          charts5=None, charts6=None):
     cat, win = d["catalogue"], d["window"]
     charts3 = charts3 or {"cycle": "", "scatter": ""}
     charts4 = charts4 or {"cycle": "", "scatter": ""}
     charts5 = charts5 or {"dist": ""}
+    charts6 = charts6 or {"cohort": ""}
     S = []
     A = S.append
 
@@ -1240,6 +1258,234 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"{st_[f'pairs_D_below_B_nir_le_{op['nir_ceilings'][0]:.2f}']} of "
           f"{ncomp} pairs rather than all of them, which is the one place it "
           f"is not unanimous.</p>")
+        A("</section>")
+
+    # ---- why that corroborated share fades through the drawdown -----------
+    mx = d.get("mixing")
+    if mx and mx.get("cohorts"):
+        th = mx["thirds"]
+        a_, b_ = th[0], th[-1]
+        dec = mx["decomposition"]
+        cr = mx["correlations"]
+        strata = mx["strata"]
+        l89 = strata.get("landsat_8_9") or {}
+        co = mx["cohorts"]
+        cs, cl = co["summary"], co["by_late_month"]
+        hv = mx["halves"]
+        w, dry = cs["water_interior"], cs["dry"]
+        tp = (mx["two_platform_dates"] or [None])[0]
+        # The number the section above prints, read from the same place that
+        # section reads it, so the two cannot drift.
+        pooled_D = None
+        if op:
+            pooled_D = op["settings"][op["primary"]["key"]]["D"][
+                f"median_nir_le_{op['primary']['nir_ceiling']:.2f}"]
+        land = (mx.get("land_treatment") or {}).get("thirds")
+        # Every direction below is read off the data, never asserted: the
+        # 18 December lesson, which cost a red build on correct code. The only
+        # thing the prose fixes is that it must state whichever way the
+        # measurement went.
+        mixing_predicted = (b_["B_interior_frac"] < a_["B_interior_frac"])
+        interior_falls_too = (b_["B_share_interior"] < a_["B_share_interior"])
+        survives = dec["B"]["share_of_fall_surviving_fixed_composition_pct"]
+        from_comp = dec["B"]["share_of_fall_from_composition_pct"]
+        water_up = (w["median_dnir"] or 0) > 0
+        dry_up = (dry["median_dnir"] or 0) > 0
+        opposite = water_up != dry_up
+
+        A('<section><h2 class="sec">Why the corroboration fades, and what it '
+          'costs the number above</h2>')
+        A(f"<p>Every share in the section above is a median over "
+          f"{mx['n_pairs']} dates spread across "
+          f"a drawdown, and the shares are not the same at both ends of it. "
+          f"Across the first third of the season the agreed water corroborates "
+          f"at <strong>{pct(a_['B_share_all'], 1)}</strong>; across the last "
+          f"third, at <strong>{pct(b_['B_share_all'], 1)}</strong>. "
+          f"<strong>The reference itself fades.</strong> That was recorded when "
+          f"this section was first built and deliberately not explained. Three "
+          f"explanations were available and each of them makes a prediction "
+          f"that can fail, so all three were tested.</p>")
+
+        A(f"<p><strong>One: mixed pixels.</strong> A 30{NBSP}m cell straddling "
+          f"a water edge carries both surfaces, and dry ground here sits near "
+          f"0.25 in near-infrared against water's 0.02, so a half-and-half "
+          f"pixel lands around 0.13 — across the "
+          f"{mx['primary']['nir_ceiling']:.2f} ceiling. As the basin drains the "
+          f"mapped water collapses into channels and its perimeter-to-area "
+          f"ratio rises, so the share of water pixels that are edge pixels "
+          f"should rise with it. <strong>It does</strong>"
+          if mixing_predicted else
+          f"<p><strong>One: mixed pixels.</strong> The prediction was that the "
+          f"share of water pixels sitting deep inside the mapped water body "
+          f"would fall as the basin drained. <strong>It does not</strong>")
+        A(f": the part of the agreed water lying at least "
+          f"{mx['interior_from']} cells inside the mapped edge — ground whose "
+          f"own 30{NBSP}m footprint cannot hold dry land unless the mask is "
+          f"wrong — falls from <strong>{pct(a_['B_interior_frac'], 1)}</strong> "
+          f"of it to <strong>{pct(b_['B_interior_frac'], 1)}</strong>, a rank "
+          f"correlation with the day of the season of "
+          f"<strong>{_sgn(cr['B_interior_frac_vs_season_day']['spearman'], 3)}"
+          f"</strong>. The geometry changes exactly as the explanation says it "
+          f"should. <strong>And it is not the answer.</strong> The corroborated "
+          f"share <em>within</em> that deep interior "
+          + (f"falls almost as steeply as the pooled one — "
+             if interior_falls_too else "does not fall — ")
+          + f"{pct(a_['B_share_interior'], 1)} to "
+          f"{pct(b_['B_share_interior'], 1)}, at "
+          f"{_sgn(cr['B_share_interior_vs_season_day']['spearman'], 3)} against "
+          f"the pooled share's "
+          f"{_sgn(cr['B_share_all_vs_season_day']['spearman'], 3)}. Holding the "
+          f"composition fixed at the first third's and letting only the two "
+          f"shares move, <strong>{pct(survives, 1)} of the fall survives</strong>"
+          f" — so mixing accounts for {pct(from_comp, 1)} of it, and for "
+          f"{pct(dec['D']['share_of_fall_from_composition_pct'], 1)} of the "
+          f"disagreement's own fall."
+          + (f" Counting every unobserved neighbour as land instead — cloud, "
+             f"Landsat{NBSP}7 scan gaps, the window's own border — moves the "
+             f"interior share of the last third from "
+             f"{pct(b_['B_share_interior'], 1)} to "
+             f"{pct(land[-1]['B_share_interior'], 1)}, so the choice does not "
+             f"carry the result." if land else "")
+          + "</p>")
+
+        A(f"<p><strong>Two: illumination.</strong> The solstice sits in the "
+          f"middle of this season and Landsat{NBSP}7's orbit drifted through "
+          f"its mission, so the sun is not at the same height over these "
+          f"scenes. <strong>This one cannot be the cause and the reason is "
+          f"arithmetic rather than statistical:</strong> solar elevation at "
+          f"overpass is U-shaped across the drawdown — high in October, lowest "
+          f"near the solstice, high again in late March — while the fade is "
+          f"monotone, so the two barely correlate at all "
+          f"({_sgn(cr['sun_elevation_vs_season_day']['spearman'], 3)} between "
+          f"elevation and the day of the season, and "
+          f"{_sgn(cr['B_share_all_vs_sun_elevation']['spearman'], 3)} between "
+          f"elevation and the share). A monotone effect cannot be driven by a "
+          f"U-shaped cause. The scene with the lowest sun in the whole set, at "
+          f"18.7{NBSP}degrees and an 07:51 local overpass, carries one of the "
+          f"highest corroborated shares on the page.</p>")
+
+        if tp and len(tp["scenes"]) == 2:
+            s1, s2 = sorted(tp["scenes"], key=lambda x: -x["B_share_all"])
+            plat = lambda x: x["optical_platform"].replace(
+                "landsat-", f"Landsat{NBSP}")
+            A(f"<p><strong>Three: the platform.</strong> "
+              f"{nice_date(tp['optical_date'])} carries two Landsat scenes of "
+              f"this ground on the same day, which is an experiment rather "
+              f"than a model. <strong>They disagree: "
+              f"{plat(s1)} at {pct(s1['B_share_all'], 1)} against "
+              f"{plat(s2)} at {pct(s2['B_share_all'], 1)}</strong> on the "
+              f"agreed water — overpasses {s1['overpass_local']} and "
+              f"{s2['overpass_local']} local, the sun "
+              f"{s1['sun_elevation']:.0f} and {s2['sun_elevation']:.0f} "
+              f"degrees up — and "
+              f"{pct(s1['B_share_interior'], 1)} against "
+              f"{pct(s2['B_share_interior'], 1)} in the deep interior, so the "
+              f"platform difference is real and it survives the geometry "
+              f"control. <strong>It is still not the cause.</strong> With "
+              f"Landsat{NBSP}7 left out of the record entirely, the remaining "
+              f"{l89.get('n')} dates keep the whole gradient: the interior "
+              f"share runs {pct(l89.get('B_share_interior_early'), 1)} to "
+              f"{pct(l89.get('B_share_interior_late'), 1)} at "
+              f"{_sgn(l89.get('B_share_interior_rho'), 3)}. Landsat{NBSP}7 "
+              f"makes the fade worse where it appears and does not create "
+              f"it.</p>")
+        A("</section>")
+
+        if charts6.get("cohort"):
+            A(f'<figure class="chartwrap">{charts6["cohort"]}</figure>')
+            A(f'<p class="figcap">Each thin line is one drawdown season, '
+              f'joining the earlier and later of the near-coincident dates it '
+              f'holds. The pixels are fixed: for the coloured series, pixels '
+              f'both instruments call water <em>and</em> that lie at least '
+              f'{mx["interior_from"]} cells inside the mapped water edge at '
+              f'both looks — a median of {km2(w["median_km2"], 1)}; for the '
+              f'control, ground both instruments call dry at both looks, a '
+              f'median of {km2(dry["median_km2"])}. Heavy lines are the median '
+              f'change across the {w["n"]} seasons. Near-infrared surface '
+              f'reflectance, the same band and the same units for both.</p>')
+
+        A("<section>")
+        A(f"<p><strong>What is left is the water.</strong> Within one season, "
+          f"take only the pixels that are agreed water <em>and</em> deep "
+          f"interior at <em>both</em> looks — the same ground, twice, with no "
+          f"edge to mix at either time. Their near-infrared reflectance "
+          f"<strong>{'rises' if water_up else 'falls'} by a median of "
+          f"{_sgn(w['median_dnir'], 3)}</strong> between the two looks, in "
+          f"{w['n_rising']} of {w['n']} seasons, and their corroborated share "
+          f"{'falls' if (w['median_dshare'] or 0) < 0 else 'rises'} by "
+          f"{abs(w['median_dshare']):.1f} points in "
+          f"{w['n_share_falling']} of {w['n']}. Ground both instruments call "
+          f"dry at both looks — {km2(dry['median_km2'])} of it against the "
+          f"water cohort's {km2(w['median_km2'], 1)} — "
+          f"<strong>{'rises' if dry_up else 'falls'} by "
+          f"{abs(dry['median_dnir']):.3f}</strong>, rising in only "
+          f"{dry['n_rising']} of {dry['n']}."
+          + (f" <strong>The two move in opposite directions.</strong> Nothing "
+             f"acting on the scene as a whole can do that — not the "
+             f"atmosphere, not the sun's height, not the sensor's calibration, "
+             f"because all of those would push both populations the same way. "
+             if opposite else
+             f" <strong>The two move the same way</strong>, which leaves a "
+             f"scene-wide cause available and is the opposite of what this "
+             f"test was built to find. ")
+          + f"In green they <em>do</em> move together, "
+          f"{_sgn(w['median_dgreen'], 3)} and "
+          f"{_sgn(dry['median_dgreen'], 3)}: there is a scene-wide brightening "
+          f"through the drawdown and it is in the visible, where a drying, "
+          f"harvested floodplain belongs. It is not what is happening in "
+          f"near-infrared to the water.</p>")
+        A(f"<p>The effect belongs to the second half of the season, and that "
+          f"clause is computed rather than claimed: of the {w['n']} seasons, "
+          f"<strong>{cl['after_december']['n_rising']} of "
+          f"{cl['after_december']['n']}</strong> whose later look falls after "
+          f"December show the water brightening, against "
+          f"<strong>{cl['december']['n_rising']} of "
+          f"{cl['december']['n']}</strong> whose later look is still in "
+          f"December" + (f" ({' and '.join(nice_date(x) for x in cl['december']['dates'])})"
+                         if cl['december']['dates'] else "")
+          + f". That matches the per-date record: the lowest corroborated "
+          f"share on any of the {hv['through_december']['n']} dates in "
+          f"October, November or December is "
+          f"{pct(hv['through_december']['B_share_all_min'], 1)}, against "
+          f"{pct(hv['january_onward']['B_share_all_min'], 1)} among the "
+          f"{hv['january_onward']['n']} from January onward.</p>")
+
+        if pooled_D is not None:
+          A(f"<p><strong>And this revises the figure above, in the direction "
+            f"that is least convenient for it.</strong> The "
+            f"{pct(pooled_D, 1)} "
+            f"quoted there is a median over the whole season, including dates on "
+            f"which the reference instrument has already degraded. Measured only "
+            f"on the first third — the {a_['n_pairs']} dates falling "
+            f"earliest in the season rather than earliest in the record, "
+            f"15 October to 27 November by the calendar and drawn from "
+            f"{len({x['optical_date'][:4] for x in mx['per_pair'][:a_['n_pairs']]})}"
+            f" different years, where the agreed water still corroborates at "
+            f"{pct(a_['B_share_all'], 1)} — the disagreement corroborates at "
+            f"<strong>{pct(a_['D_share_all'], 1)}</strong>, and the "
+            f"{km2(a_['D_interior_km2'])} of it lying deep inside the mapped "
+            f"water body at <strong>{pct(a_['D_share_interior'], 1)}</strong>. "
+            f"<strong>The direction of the finding does not change</strong> — "
+            f"{pct(a_['D_share_all'], 1)} still sits far below the agreed "
+            f"water's {pct(a_['B_share_all'], 1)} and far above the agreed dry "
+            f"ground's — <strong>but the gap is more water-like than the pooled "
+            f"figure says</strong>, and the pooled figure is the one this page "
+            f"has carried. Read the season's early dates as the cleaner "
+            f"measurement, because that is when the instrument the test leans on "
+            f"is working.</p>")
+        A(f"<p>Three limits, plainly. <strong>Depth is depth within the "
+          f"<em>mapped</em> water body</strong>, so a deep-interior pixel is "
+          f"{mx['interior_from']} cells from the nearest pixel the index calls "
+          f"dry and nothing more; if the index over-calls across a wide damp "
+          f"area, that area has an interior too, and this measurement does not "
+          f"separate open water the radar missed from the middle of a large "
+          f"over-called region. What it does separate is land-water mixing at "
+          f"the mapped boundary, which is what it was built for. "
+          f"<strong>Nothing here says why the residual water is brighter</strong>"
+          f" — shallower water over a reflecting bed, suspended sediment, and "
+          f"aquatic growth are all consistent with a rise in this band and "
+          f"none of them was tested. <strong>And no field data was "
+          f"consulted</strong>, here or anywhere else in this chapter.</p>")
         A("</section>")
 
     A('<section><h2 class="sec">Every month, every rung</h2>')

@@ -406,6 +406,26 @@ jobs:
           python3 tools/radar/optical.py --verify
           python3 tools/radar/summarise.py
           git diff --exit-code -- tools/radar/data tools/radar/cache/optical.json
+      - name: Recompute the fading decomposition and the cohort test
+        run: |
+          # The depth decomposition and the fixed-pixel cohorts, recomputed
+          # from their own committed per-pair records with no network. Those
+          # records hold per-class counts, percentiles and shares rather than
+          # imagery, so they are 26 KB and 11 KB.
+          #
+          # The same caveat again, and it belongs here most of all: this
+          # catches a published number drifting from the measurement. It does
+          # not catch the erosion itself being wrong, because going from
+          # pixels to depth classes needs the scenes. That step is covered by
+          # T16.1 to T16.12, which are fixtures with hand-computed answers --
+          # a one-pixel island, a one-pixel-wide channel that must have no
+          # interior at any depth, a block whose centre reaches the cap -- and
+          # by T16.15, which asserts that this module's two populations are
+          # the optical module's two populations, area for area.
+          python3 tools/radar/mixing.py --verify
+          python3 tools/radar/summarise.py
+          git diff --exit-code -- tools/radar/data tools/radar/cache/mixing.json \
+            tools/radar/cache/mixing_land.json tools/radar/cache/cohorts.json
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

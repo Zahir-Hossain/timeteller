@@ -38,6 +38,19 @@ AXIS = "#646c69"
 RULE = "#ddd8cc"
 BAND = "#e7e2d6"
 NEUTRAL = "#8e8b81"
+MINUS = "\u2212"                                 # U+2212, not ASCII hyphen
+
+
+def sgn(v, dp):
+    """A signed number whose minus sign is a minus sign.
+
+    ``f"{v:+.3f}"`` writes U+002D HYPHEN-MINUS, which is not a minus sign and
+    does not look like one in this page's faces. This lived in ``build_page``
+    and now lives here instead, so the figures and the prose cannot drift:
+    ``build_page._sgn`` delegates to it, and ``t_chart`` asserts no ASCII
+    hyphen reaches any signed number in any figure.
+    """
+    return f"{'+' if v >= 0 else MINUS}{abs(v):.{dp}f}"
 
 MONTHS = (4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3)
 SHORT = ("Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -564,5 +577,151 @@ def distribution(curves, bins, ceiling, wide=True, order=("N", "D", "B"),
             s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP:.1f}" '
                      f'fill="{ink}" font-size="{fs-0.5:.1f}" class="mono">'
                      f'&#9679; {_sh(at)} {name}</text>')
+    s.append("</svg>")
+    return "\n".join(s)
+
+
+def _dirn(dn, n_rising, n):
+    """"7 of 9 up" or "7 of 9 down", counted the way the median points.
+
+    Printing "2 of 9 up" beside a median of -0.046 is correct and reads as a
+    weak result; the count a reader wants is the one agreeing with the line
+    they are looking at. The count is still the measurement -- only which end
+    of it is named changes with the sign.
+    """
+    return (f"{n_rising} of {n} up" if dn >= 0
+            else f"{n - n_rising} of {n} down")
+
+
+def cohort(seasons, summary, wide=True, tag="co"):
+    """The same pixels, twice in one season: a slope chart on one axis.
+
+    Two series, both in near-infrared surface reflectance, so there is one
+    vertical axis and nothing to index -- the rule that sent chapter ten's
+    radar-against-optical comparison to a scatter applies here too, and here it
+    costs nothing because both series are the same quantity.
+
+    * **Agreed water, same pixels** -- pixels both instruments call water and
+      that sit at least ``interior_from`` cells inside the mapped water edge at
+      BOTH looks of a season. Coloured, because it carries the argument.
+    * **Agreed dry, same pixels** -- the control, neutral and dashed, exactly as
+      the cumulative-distribution figure treats its control.
+
+    The whole finding is the SIGN, and a slope chart is the only form in which a
+    reader sees a sign without being told one: the water lines rise and the dry
+    lines fall, in the same scene, between the same two dates. A chart of the
+    two medians would have said the same thing and left the reader to trust
+    that nine seasons agree.
+
+    Each season is one thin line per series; the median change is drawn over
+    them thickly, from the median early value to the median early value plus the
+    median change, so the heavy line's own slope is the figure's headline and
+    cannot disagree with the number printed beside it.
+    """
+    W, H = (820, 390) if wide else (390, 420)
+    ml, mr = (58, 168) if wide else (46, 14)
+    mt = 22
+    # The narrow legend stacks TWO lines per series -- the change on one line
+    # and the series name under it -- so ``_fit_legend``'s single-line spacing
+    # is wrong here by exactly one line, and the first version of this chart
+    # went out with "agreed dry, same pixels" cut 2.9 px off the bottom of its
+    # viewBox. Caught by P30 and P31 and by nothing else, which is the third
+    # time a legend below a plot has done this. Derived from what this figure
+    # actually stacks rather than guessed: the legend's first baseline, one
+    # double step per extra series, the second line of the last entry, and a
+    # descender.
+    nser = 2
+    mb = 50 if wide else LEG_TOP + LEG_STEP * 2 * (nser - 1) + 13 + 8
+    fs = 11.5 if wide else 10.5
+    tag = f"{tag}-w" if wide else f"{tag}-n"
+    iw, ih = W - ml - mr, H - mt - mb
+    top = 0.35
+    xa, xb = ml + iw * 0.18, ml + iw * 0.82
+    Y = lambda v: mt + ih * (1 - min(max(v, 0.0), top) / top)
+    series = (("water_interior", OPTICAL_INK, "agreed water, same pixels"),
+              ("dry", NEUTRAL, "agreed dry, same pixels"))
+
+    s = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
+         f'aria-labelledby="t{tag} d{tag}" '
+         f'class="chart {"wide" if wide else "narrow"}">',
+         f'<title id="t{tag}">Near-infrared reflectance of two fixed sets of '
+         f'pixels at the start and end of each drawdown season</title>',
+         f'<desc id="d{tag}">Each thin line joins one season\u2019s earlier '
+         f'and later look at the same pixels. Pixels both instruments call '
+         f'water, and that lie deep inside the mapped water body at both '
+         f'looks, get brighter in near-infrared between the two looks. Ground '
+         f'both instruments call dry at both looks gets darker over the same '
+         f'interval. The two move in opposite directions, which rules out any '
+         f'cause acting on the scene as a whole. The heavy line of each colour '
+         f'is the median change across the seasons.</desc>']
+
+    for v in (0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35):
+        s.append(f'<line x1="{ml}" y1="{Y(v):.1f}" x2="{ml+iw}" '
+                 f'y2="{Y(v):.1f}" stroke="{RULE}" stroke-width="1"/>')
+        if wide or v in (0.0, 0.10, 0.20, 0.30):
+            s.append(f'<text x="{ml-7}" y="{Y(v)+3.5:.1f}" fill="{AXIS}" '
+                     f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
+                     f'{v:.2f}</text>')
+    s.append(f'<text x="{ml-7}" y="{mt-7}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">NIR</text>')
+    for x, lab in ((xa, "EARLIER LOOK"), (xb, "LATER LOOK")):
+        s.append(f'<text x="{x:.1f}" y="{mt+ih+18}" fill="{AXIS}" '
+                 f'font-size="{fs-1.5:.1f}" text-anchor="middle" '
+                 f'class="mono">{lab}</text>')
+
+    legend = []
+    for name, ink, label in series:
+        rows = [(x[f"{name}_nir_early"], x[f"{name}_nir_late"])
+                for x in seasons
+                if x.get(f"{name}_nir_early") is not None
+                and x.get(f"{name}_nir_late") is not None]
+        if not rows:
+            continue
+        for e, l in rows:
+            s.append(f'<line x1="{xa:.1f}" y1="{Y(e):.1f}" x2="{xb:.1f}" '
+                     f'y2="{Y(l):.1f}" stroke="{ink}" stroke-width="1.1" '
+                     f'stroke-opacity="0.55"'
+                     + ('' if name != "dry" else ' stroke-dasharray="4 3"')
+                     + '/>')
+            s.append(f'<circle cx="{xa:.1f}" cy="{Y(e):.1f}" r="2.1" '
+                     f'fill="{ink}" fill-opacity="0.55"/>')
+            s.append(f'<circle cx="{xb:.1f}" cy="{Y(l):.1f}" r="2.1" '
+                     f'fill="{ink}" fill-opacity="0.55"/>')
+        sm = summary.get(name) or {}
+        dn = sm.get("median_dnir")
+        med_e = sorted(e for e, _ in rows)[len(rows) // 2] if len(rows) % 2 \
+            else sum(sorted(e for e, _ in rows)[len(rows)//2 - 1:
+                                                len(rows)//2 + 1]) / 2
+        if dn is not None:
+            s.append(f'<line x1="{xa:.1f}" y1="{Y(med_e):.1f}" '
+                     f'x2="{xb:.1f}" y2="{Y(med_e + dn):.1f}" '
+                     f'stroke="{ink}" stroke-width="2.8" '
+                     f'stroke-linecap="round"/>')
+            legend.append((Y(med_e + dn), label, ink, dn,
+                           sm.get("n_rising"), sm.get("n")))
+
+    if wide:
+        legend.sort(key=lambda e: e[0])
+        minsep = fs + 20
+        for j in range(1, len(legend)):
+            if legend[j][0] - legend[j - 1][0] < minsep:
+                legend[j] = (legend[j - 1][0] + minsep,) + legend[j][1:]
+        for y, label, ink, dn, nr, n in legend:
+            s.append(f'<line x1="{xb+4:.1f}" y1="{y:.1f}" x2="{ml+iw+6:.1f}" '
+                     f'y2="{y:.1f}" stroke="{ink}" stroke-width="1" '
+                     f'stroke-dasharray="2 2"/>')
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y-6:.1f}" fill="{ink}" '
+                     f'font-size="{fs-2.5:.1f}" class="mono">{label}</text>')
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y+3.5:.1f}" fill="{ink}" '
+                     f'font-size="{fs:.1f}" class="mono">'
+                     f'{sgn(dn, 3)} ({_dirn(dn, nr, n)})</text>')
+    else:
+        for i, (_y, label, ink, dn, nr, n) in enumerate(legend):
+            s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP*2:.1f}" '
+                     f'fill="{ink}" font-size="{fs-0.5:.1f}" class="mono">'
+                     f'&#9679; {sgn(dn, 3)} ({_dirn(dn, nr, n)})</text>')
+            s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP*2+13:.1f}" '
+                     f'fill="{ink}" font-size="{fs-2:.1f}" class="mono">'
+                     f'{label}</text>')
     s.append("</svg>")
     return "\n".join(s)

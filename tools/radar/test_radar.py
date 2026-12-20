@@ -1036,10 +1036,229 @@ def t_optical_measured():
           f"{st[f'pairs_compared_nir_le_{c}']} pairs)")
 
 
+def t_mixing():
+    """``mixing.depth_map``, on fixtures with hand-computed answers.
+
+    The erosion is six lines of slicing rather than a ``scipy`` call, so it is
+    the kind of code that is wrong in a way no figure would show: a
+    1-pixel-wide channel that reported an interior would silently hand the
+    section the opposite of its finding.
+    """
+    import mixing
+    Z = lambda h, w: np.zeros((h, w), bool)
+
+    # A single-pixel island surrounded by land is depth 1 and nothing deeper.
+    w = Z(5, 5); w[2, 2] = True
+    d = mixing.depth_map(w, ~w)
+    check("T16.1 a one-pixel island is an edge pixel",
+          d[2, 2] == 1 and d.max() == 1, f"max {d.max()}")
+
+    # A 1-pixel-wide channel has NO interior at any depth. This is the fixture
+    # the whole section leans on: if a channel had an interior, the claim
+    # "these pixels cannot be edge-mixed" would be false.
+    w = Z(5, 9); w[2, 1:8] = True
+    d = mixing.depth_map(w, ~w)
+    check("T16.2 a one-pixel-wide channel is edge all the way along",
+          set(d[w].tolist()) == {1}, f"depths {sorted(set(d[w].tolist()))}")
+
+    # A 3x3 block reaches depth 2 at its centre and no further, so the
+    # interior class (depth >= 3) is empty: a 3-wide channel has no pixel
+    # three cells from an edge, which is the arithmetic the class name claims.
+    w = Z(7, 7); w[2:5, 2:5] = True
+    d = mixing.depth_map(w, ~w)
+    check("T16.3 a three-wide block has no pixel in the interior class",
+          d[3, 3] == 2 and (d >= mixing.INTERIOR_FROM).sum() == 0,
+          f"centre {d[3, 3]}, interior {(d >= mixing.INTERIOR_FROM).sum()}")
+
+    # The cap: an 11x11 block's centre is 5 or deeper and is recorded as 5.
+    w = Z(15, 15); w[2:13, 2:13] = True
+    d = mixing.depth_map(w, ~w)
+    check("T16.4 depth is capped at the deepest class and nothing exceeds it",
+          d[7, 7] == max(mixing.DEPTHS) and d.max() == max(mixing.DEPTHS),
+          f"centre {d[7, 7]}, max {d.max()}")
+
+    # Four-connected, not eight: a land pixel touching only a corner does not
+    # erode the block. Eight-connectivity would make the interior class
+    # STRICTER than advertised, which is the safe direction and still not what
+    # the section says.
+    w = Z(9, 9); w[3:6, 3:6] = True
+    land = Z(9, 9); land[2, 2] = True
+    d = mixing.depth_map(w, land)
+    check("T16.5 erosion is four-connected",
+          set(d[w].tolist()) == {max(mixing.DEPTHS)},
+          f"depths {sorted(set(d[w].tolist()))}")
+
+    # The two treatments, and the direction of the difference. Invalid
+    # neighbours absent -> a channel flanked by scan gaps gains an interior it
+    # does not deserve, which CONTAMINATES the interior class. Invalid
+    # neighbours as land -> it is edge all the way. The primary treatment is
+    # the first, because it is the one that cannot manufacture the section's
+    # answer.
+    w = Z(9, 9); w[4, 2:7] = True
+    inval = Z(9, 9); inval[3, :] = True; inval[5, :] = True
+    strict = mixing.depth_map(w, (~w) & (~inval))
+    loose = mixing.depth_map(w, ~w, outside=True)
+    check("T16.6 the primary treatment is the one that cannot flatter the "
+          "interior class",
+          strict[w].max() > loose[w].max() and set(loose[w].tolist()) == {1},
+          f"strict max {strict[w].max()}, loose {sorted(set(loose[w].tolist()))}")
+
+    # Off-array neighbours follow the treatment. With invalid counted as land
+    # the window's own border is land too; with it absent, it is absent.
+    w = Z(5, 5); w[0, 0] = True
+    check("T16.7 the window border follows the treatment",
+          mixing.depth_map(w, Z(5, 5), outside=True)[0, 0] == 1
+          and mixing.depth_map(w, Z(5, 5))[0, 0] == max(mixing.DEPTHS),
+          "")
+
+    check("T16.8 an empty mask has no depths",
+          mixing.depth_map(Z(4, 4), np.ones((4, 4), bool)).max() == 0, "")
+
+    # The depth classes partition the mask: every water pixel gets exactly one
+    # class and no pixel outside it gets any.
+    rng = np.random.default_rng(7)
+    w = rng.random((60, 80)) > 0.45
+    d = mixing.depth_map(w, ~w)
+    check("T16.9 depth partitions the mask exactly",
+          bool((d[w] > 0).all()) and bool((d[~w] == 0).all()), "")
+
+    check("T16.10 the season day of 1 June is zero and runs forward",
+          mixing.season_day("2021-06-01") == 0
+          and mixing.season_day("2021-10-15") == 136
+          and mixing.season_day("2022-03-18") == 290,
+          f'{mixing.season_day("2021-10-15")}')
+
+    check("T16.11 the water year of a January date is the previous year",
+          mixing.water_year("2022-02-17") == 2021
+          and mixing.water_year("2021-11-24") == 2021, "")
+
+    # Spearman on a known pair, including a perfect inversion.
+    check("T16.12 spearman is a rank correlation",
+          mixing.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0
+          and mixing.spearman([1, 2, 3, 4], [1, 10, 100, 1000]) == 1.0, "")
+
+
+def t_mixing_measured():
+    """The committed mixing record, and the claims the section makes from it.
+
+    This is the half that cannot be checked on a fixture: that the numbers in
+    ``radar.json`` are the numbers ``mixing.py`` produces from the committed
+    per-pair record, and that the record describes what the section says it
+    describes.
+    """
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    mx = d.get("mixing")
+    check("T16.13 the mixing record is in the data file", bool(mx), "")
+    if not mx:
+        return
+    per, th = mx["per_pair"], mx["thirds"]
+    op = d.get("optical")
+    check("T16.14 every pair in the mixing record is one of the optical "
+          "section's dates",
+          not op or ({x["optical_date"] for x in per} <= set(op["dates"])),
+          "")
+    if op:
+        # The two modules read the same scenes and build the same populations,
+        # so their AREAS must agree exactly. This is the cross-module check
+        # that caught the date-keyed comparison bug on 20 December; here the
+        # key is the scene id, which is unique.
+        recs = {x["optical_id"]: x for x in per}
+        worst, where = 0.0, ""
+        pairs_path = os.path.join(HERE, "cache", "optical_pairs.json")
+        for r in json.load(open(pairs_path)):
+            if not r.get("ok") or r["optical_id"] not in recs:
+                continue
+            cell = r["cells"][f"{mx['primary']['key']}@"
+                              f"{mx['primary']['mndwi']:+.2f}"]
+            m = recs[r["optical_id"]]
+            for pop in ("D", "B"):
+                diff = abs(cell[pop]["km2"] - m[f"{pop}_km2"])
+                if diff > worst:
+                    worst, where = diff, f"{r['optical_id']} {pop}"
+        check("T16.15 the depth decomposition's populations are the optical "
+              "section's populations, area for area",
+              worst <= 0.01, f"worst {worst} km2 at {where}")
+        check("T16.16 both modules accepted the same scenes",
+              len(per) == op["n_pairs"], f"{len(per)} vs {op['n_pairs']}")
+
+    # The interior and edge classes must exhaust the population: every pixel of
+    # D and of B carries a depth, so the two areas add to the whole.
+    raw = json.load(open(os.path.join(HERE, "cache", "mixing_pairs.json")))
+    worst = 0.0
+    for r in raw:
+        if not r.get("ok"):
+            continue
+        for pop in ("D", "B"):
+            dep = r["depth"][pop]
+            tot = dep["interior"]["km2"] + dep["edge"]["km2"]
+            worst = max(worst, abs(tot - dep["all"]["km2"]))
+    check("T16.17 interior and edge exhaust each population",
+          worst <= 0.011, f"worst {worst} km2")
+
+    # The decomposition arithmetic, recomputed independently of the module.
+    dec = mx["decomposition"]["B"]
+    a_, b_ = th[0], th[-1]
+    f0 = a_["B_interior_frac"] / 100.0
+    pe = f0 * a_["B_share_interior"] + (1 - f0) * a_["B_share_edge"]
+    check("T16.18 the composition decomposition is reproducible by hand",
+          abs(pe - dec["pooled_early"]) < 0.01, f"{pe} vs {dec['pooled_early']}")
+    check("T16.19 the two halves of the fall add to the whole",
+          abs(dec["fall_pts_at_fixed_composition"]
+              + (dec["pooled_counterfactual"] - dec["pooled_late"])
+              - dec["fall_pts"]) < 0.01, "")
+    check("T16.20 the shares of the fall add to a hundred",
+          abs(dec["share_of_fall_surviving_fixed_composition_pct"]
+              + dec["share_of_fall_from_composition_pct"] - 100) < 0.01, "")
+
+    # The illumination argument is arithmetic and must stay so: the cause has
+    # to be non-monotone across the season for the argument to hold, and the
+    # measured rank correlation between elevation and the day of the season is
+    # how that is established. A LITERAL bound, not read from the data.
+    cr = mx["correlations"]
+    check("T16.21 solar elevation is not monotone across the drawdown",
+          abs(cr["sun_elevation_vs_season_day"]["spearman"]) < 0.30,
+          f"rho {cr['sun_elevation_vs_season_day']['spearman']}")
+    check("T16.22 every pair carries a solar elevation",
+          all(x["sun_elevation"] is not None for x in per), "")
+
+    # The cohort test. The whole finding is the SIGN, so the invariant worth
+    # holding is that the two cohorts are measured over the same interval on
+    # the same scenes and that the control is far larger than the sample --
+    # not which way either went, which is the page's job to state correctly.
+    co = mx.get("cohorts")
+    check("T16.23 the cohort record is present", bool(co), "")
+    if not co:
+        return
+    cs = co["summary"]
+    check("T16.24 the dry control is much larger than the water cohort",
+          cs["dry"]["median_km2"] > 20 * cs["water_interior"]["median_km2"],
+          f"{cs['dry']['median_km2']} vs {cs['water_interior']['median_km2']}")
+    check("T16.25 the deep-interior cohort is a subset of the any-depth one",
+          all(s["water_interior_km2"] <= s["water_any_km2"] + 1e-9
+              for s in co["seasons"]), "")
+    check("T16.26 every season's two looks are in the same water year and in "
+          "order",
+          all(s["days_apart"] > 0 for s in co["seasons"]), "")
+    check("T16.27 the December clause counts every season exactly once",
+          co["by_late_month"]["after_december"]["n"]
+          + co["by_late_month"]["december"]["n"] == co["n_seasons"], "")
+    check("T16.28 the cohort seasons all come from the measured pairs",
+          {s["early"] for s in co["seasons"]} <= {x["optical_date"] for x in per}
+          and {s["late"] for s in co["seasons"]}
+          <= {x["optical_date"] for x in per}, "")
+    print(f"     (measured directions: the fixed water cohort's near-infrared "
+          f"{'ROSE' if cs['water_interior']['median_dnir'] > 0 else 'FELL'} by "
+          f"{cs['water_interior']['median_dnir']:+.3f} and the dry control "
+          f"{'ROSE' if cs['dry']['median_dnir'] > 0 else 'FELL'} by "
+          f"{cs['dry']['median_dnir']:+.3f}; mixing accounts for "
+          f"{mx['decomposition']['B']['share_of_fall_from_composition_pct']}% "
+          f"of the agreed water's fall)")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
          t_palette, t_committed, t_chart, t_network_guard, t_geometry,
          t_polarization, t_polarization_measured, t_optical,
-         t_optical_measured)
+         t_optical_measured, t_mixing, t_mixing_measured)
 
 
 def run_all():

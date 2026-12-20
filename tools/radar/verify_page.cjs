@@ -329,7 +329,7 @@ async function stats(page) {
     // defect that produced it is unchanged: this page's charts DO clip
     // (Chrome's default for a root <svg> is `hidden`), so the narrow cycle
     // chart's "-18 dB" legend entry was cut in half for two days.
-    await emitChecks(pg, tag, check, { svgs: 7, allowOutside: [] });
+    await emitChecks(pg, tag, check, { svgs: 8, allowOutside: [] });
     await pg.close();
   }
 
@@ -551,6 +551,93 @@ async function stats(page) {
     check('P38 the page says the ceiling is a stated rung and not a fitted '
       + 'value',
       /middle rung of a stated ladder and fitted to nothing/i.test(txt), '');
+
+    // ---- why the corroboration fades ------------------------------------
+    const MX = D.mixing;
+    if (MX && MX.cohorts) {
+      const th0 = MX.thirds[0], th2 = MX.thirds[MX.thirds.length - 1];
+      const dec = MX.decomposition.B;
+      const cs = MX.cohorts.summary, by = MX.cohorts.by_late_month;
+      const w = cs.water_interior, dry = cs.dry;
+      const l89 = MX.strata.landsat_8_9;
+      const pc = (v, dp) => `${v.toFixed(dp)}%`.replace('.0%', '%');
+      const mwant = [
+        pc(th0.B_interior_frac, 1), pc(th2.B_interior_frac, 1),
+        pc(th0.B_share_interior, 1), pc(th2.B_share_interior, 1),
+        pc(dec.share_of_fall_surviving_fixed_composition_pct, 1),
+        pc(dec.share_of_fall_from_composition_pct, 1),
+        pc(l89.B_share_interior_early, 1), pc(l89.B_share_interior_late, 1),
+        `${by.after_december.n_rising} of ${by.after_december.n}`,
+        `${w.n_rising} of ${w.n} seasons`,
+        pc(th0.D_share_all, 1), pc(th0.D_share_interior, 1),
+      ];
+      const mmiss = mwant.filter((x) => !txt.includes(x));
+      check('P39 the fading section states the measured figures',
+        mmiss.length === 0, JSON.stringify(mmiss));
+
+      // The same shape as P27 and P34, for the third time and for the same
+      // reason: the cohort test could have come out either way, and what the
+      // page may never do is state the way it did not go. The two branches
+      // are mutually exclusive by construction.
+      const opposite = (w.median_dnir > 0) !== (dry.median_dnir > 0);
+      const saysOpp = /The two move in opposite directions\./.test(txt);
+      const saysSame = /The two move the same way/.test(txt);
+      check('P40 the page states the direction the cohort test went',
+        opposite ? (saysOpp && !saysSame) : (saysSame && !saysOpp),
+        `water ${w.median_dnir}, dry ${dry.median_dnir}; `
+        + `saysOpposite=${saysOpp} saysSame=${saysSame}`);
+
+      // The section's headline is a NEGATIVE result about the explanation the
+      // record itself nominated. If the page stopped saying mixing is not the
+      // answer, it would read as a confirmation of it.
+      check('P41 the page says mixing is measured and is not the answer',
+        /And it is not the answer\./.test(txt)
+        && /of the fall survives/.test(txt), '');
+
+      // The revision to the section above it. This is the uncomfortable half
+      // of tonight's finding and the one a later edit would be most tempted
+      // to drop, so it is asserted by name.
+      check('P42 the page says this revises the pooled figure above it',
+        /revises the figure above/i.test(txt)
+        && /more water-like than the pooled figure says/i.test(txt), '');
+
+      // Three limits, each one a sentence that bounds a claim rather than
+      // decorating it.
+      check('P43 the page bounds what depth means and what is untested',
+        /Depth is depth within the/i.test(txt)
+        && /no field data was consulted/i.test(txt)
+        && /none of them was tested/i.test(txt), '');
+
+      // Per VARIANT, for the reason recorded against P22, P26 and P37.
+      const cinks = await pg.$$eval('svg[aria-labelledby^="tco-"]', (ns) =>
+        ns.map((n) => ({ v: n.getAttribute('class'),
+          inks: [...new Set([...n.querySelectorAll('line[stroke]')]
+            .map((q) => q.getAttribute('stroke'))
+            .filter((q) => q !== '#ddd8cc'))] })));
+      check('P44 each variant of the cohort chart draws two series inks',
+        cinks.length === 2 && cinks.every((x) => x.inks.length === 2),
+        JSON.stringify(cinks));
+
+      // The figure must carry one line per season per series, or the reader
+      // is looking at a summary dressed as a record. 9 seasons x 2 series,
+      // plus the two heavy medians, in each variant.
+      // VISIBLE lines, not elements. A line present in the DOM at zero opacity
+      // is not drawn, and a count of elements would pass a figure that had
+      // been reduced to its two medians -- a summary dressed as a record. The
+      // control for exactly that is in getControls() and is caught here only
+      // because the opacity is read.
+      const clines = await pg.$$eval('svg[aria-labelledby^="tco-"]', (ns) =>
+        ns.map((n) => [...n.querySelectorAll('line[stroke]')]
+          .filter((q) => q.getAttribute('stroke') !== '#ddd8cc'
+                      && !q.getAttribute('stroke-dasharray')
+                         ?.startsWith('2 2')
+                      && Number(getComputedStyle(q).strokeOpacity) > 0.01)
+          .length));
+      check('P45 the cohort chart draws every season, not just the medians',
+        clines.length === 2
+        && clines.every((n) => n >= MX.cohorts.n_seasons + 1),
+        JSON.stringify(clines) + ` for ${MX.cohorts.n_seasons} seasons`);
+    }
     await pg.close();
   }
 
@@ -646,6 +733,33 @@ function getControls() { return [
   { name: 'the second geometry drawn in one ink (two series, one colour)',
     file: PAGE, find: 'stroke="#b1762a" stroke-width="2.1"',
     repl: 'stroke="#40708e" stroke-width="2.1"' },
+  // ---- why the corroboration fades ----
+  { name: 'the fading section inverts the cohort result',
+    // The section's whole finding is a SIGN. The data could have come out
+    // either way; what may never be on the page is the way it did not go.
+    file: PAGE, find: 'The two move in opposite directions.</strong> Nothing',
+    repl: 'The two move the same way</strong>, which Nothing' },
+  { name: 'the fading section drops the sentence saying mixing is not the answer',
+    file: PAGE, find: 'And it is not the answer.</strong>',
+    repl: 'And that is the answer.</strong>' },
+  { name: 'the revision of the pooled figure is removed',
+    file: PAGE, find: 'more water-like than the pooled figure says',
+    repl: 'broadly in line with the pooled figure' },
+  { name: 'the limits paragraph loses the no-field-data sentence',
+    file: PAGE, find: 'no field data was consulted',
+    repl: 'the ground was visited in person' },
+  { name: 'the cohort chart loses a colour in ONE variant',
+    // Anchored on the wide variant's aria id so the narrow one is untouched,
+    // for the reason recorded against P22, P26 and P37.
+    file: PAGE,
+    find: /(aria-labelledby="tco-w[\s\S]*?)stroke="#8e8b81"/,
+    repl: '$1stroke="#b1762a"' },
+  { name: 'the cohort chart draws only its two medians',
+    // A summary dressed as a record. Every thin season line goes; the two
+    // heavy medians stay, so the figure still looks like a slope chart.
+    file: PAGE, find: / stroke-opacity="0\.55"/g, repl: ' stroke-opacity="0"' },
+  { name: 'the deep-interior share is replaced by the pooled one on the page',
+    file: PAGE, find: '98.7% to 90.8%', repl: '97.5% to 86.2%' },
 ]; }
 
 function controls() {

@@ -1572,6 +1572,184 @@ code{font-family:var(--mono);font-size:.92em;background:#ece7dc;
 <p><strong>What must not be read off this.</strong> It does not make the radar right: a rung at −18 dB has its own caveats and the section above names them. It does not identify what the disputed ground <em>is</em> — three bands narrow the possibilities and settle nothing, and no field data was consulted. And the independence claimed here is of a <strong>band, not an instrument</strong>: near-infrared comes off the same Landsat platform, through the same atmospheric correction, on the same pixels as the index under test, so a geolocation error, a missed cloud or a failed correction would move both together and this test could not see it. That is this chapter's 17 December caveat about two radar orbits, wearing the other instrument's clothes.</p>
 <p class="figcap">Measured on 31 of the 32 tight single-slice pairs, at −18 dB and MNDWI +0.00. The missing pair is 8 November 2022: the red band stored for that scene is not a GeoTIFF at all but an HTML page, served with an <code>image/tiff</code> content type, so NDVI cannot be computed for it. Its green, short-wave infrared and quality bands are intact, so chapter nine's measurement of that scene stands; only this section loses it. Reported rather than worked around, and a failed read is never recorded here as a result. Every share above is a median over dates rather than a pooled total, so one large date cannot carry the figure, and the pair-by-pair counts are given because a median can be moved by one scene and a count of 31 cannot. At the strictest ceiling of 0.05 the ordering holds in 29 of 31 pairs rather than all of them, which is the one place it is not unanimous.</p>
 </section>
+<section><h2 class="sec">Why the corroboration fades, and what it costs the number above</h2>
+<p>Every share in the section above is a median over 31 dates spread across a drawdown, and the shares are not the same at both ends of it. Across the first third of the season the agreed water corroborates at <strong>97.5%</strong>; across the last third, at <strong>86.2%</strong>. <strong>The reference itself fades.</strong> That was recorded when this section was first built and deliberately not explained. Three explanations were available and each of them makes a prediction that can fail, so all three were tested.</p>
+<p><strong>One: mixed pixels.</strong> A 30 m cell straddling a water edge carries both surfaces, and dry ground here sits near 0.25 in near-infrared against water's 0.02, so a half-and-half pixel lands around 0.13 — across the 0.10 ceiling. As the basin drains the mapped water collapses into channels and its perimeter-to-area ratio rises, so the share of water pixels that are edge pixels should rise with it. <strong>It does</strong>
+: the part of the agreed water lying at least 3 cells inside the mapped edge — ground whose own 30 m footprint cannot hold dry land unless the mask is wrong — falls from <strong>76.2%</strong> of it to <strong>55.5%</strong>, a rank correlation with the day of the season of <strong>−0.793</strong>. The geometry changes exactly as the explanation says it should. <strong>And it is not the answer.</strong> The corroborated share <em>within</em> that deep interior falls almost as steeply as the pooled one — 98.7% to 90.8%, at −0.705 against the pooled share's −0.708. Holding the composition fixed at the first third's and letting only the two shares move, <strong>82.2% of the fall survives</strong> — so mixing accounts for 17.8% of it, and for 2% of the disagreement's own fall. Counting every unobserved neighbour as land instead — cloud, Landsat 7 scan gaps, the window's own border — moves the interior share of the last third from 90.8% to 90.9%, so the choice does not carry the result.</p>
+<p><strong>Two: illumination.</strong> The solstice sits in the middle of this season and Landsat 7's orbit drifted through its mission, so the sun is not at the same height over these scenes. <strong>This one cannot be the cause and the reason is arithmetic rather than statistical:</strong> solar elevation at overpass is U-shaped across the drawdown — high in October, lowest near the solstice, high again in late March — while the fade is monotone, so the two barely correlate at all (−0.027 between elevation and the day of the season, and +0.040 between elevation and the share). A monotone effect cannot be driven by a U-shaped cause. The scene with the lowest sun in the whole set, at 18.7 degrees and an 07:51 local overpass, carries one of the highest corroborated shares on the page.</p>
+<p><strong>Three: the platform.</strong> 17 February 2022 carries two Landsat scenes of this ground on the same day, which is an experiment rather than a model. <strong>They disagree: Landsat 9 at 87.8% against Landsat 7 at 58.3%</strong> on the agreed water — overpasses 10:18 and 09:00 local, the sun 45 and 32 degrees up — and 92.2% against 68.3% in the deep interior, so the platform difference is real and it survives the geometry control. <strong>It is still not the cause.</strong> With Landsat 7 left out of the record entirely, the remaining 23 dates keep the whole gradient: the interior share runs 99.1% to 92.2% at −0.644. Landsat 7 makes the fade worse where it appears and does not create it.</p>
+</section>
+<figure class="chartwrap"><svg viewBox="0 0 820 390" width="100%" role="img" aria-labelledby="tco-w dco-w" class="chart wide">
+<title id="tco-w">Near-infrared reflectance of two fixed sets of pixels at the start and end of each drawdown season</title>
+<desc id="dco-w">Each thin line joins one season’s earlier and later look at the same pixels. Pixels both instruments call water, and that lie deep inside the mapped water body at both looks, get brighter in near-infrared between the two looks. Ground both instruments call dry at both looks gets darker over the same interval. The two move in opposite directions, which rules out any cause acting on the scene as a whole. The heavy line of each colour is the median change across the seasons.</desc>
+<line x1="58" y1="340.0" x2="652" y2="340.0" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="343.5" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.00</text>
+<line x1="58" y1="294.6" x2="652" y2="294.6" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="298.1" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.05</text>
+<line x1="58" y1="249.1" x2="652" y2="249.1" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="252.6" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.10</text>
+<line x1="58" y1="203.7" x2="652" y2="203.7" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="207.2" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.15</text>
+<line x1="58" y1="158.3" x2="652" y2="158.3" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="161.8" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.20</text>
+<line x1="58" y1="112.9" x2="652" y2="112.9" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="116.4" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.25</text>
+<line x1="58" y1="67.4" x2="652" y2="67.4" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="70.9" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.30</text>
+<line x1="58" y1="22.0" x2="652" y2="22.0" stroke="#ddd8cc" stroke-width="1"/>
+<text x="51" y="25.5" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">0.35</text>
+<text x="51" y="15" fill="#646c69" font-size="10.5" text-anchor="end" class="mono">NIR</text>
+<text x="164.9" y="358" fill="#646c69" font-size="10.0" text-anchor="middle" class="mono">EARLIER LOOK</text>
+<text x="545.1" y="358" fill="#646c69" font-size="10.0" text-anchor="middle" class="mono">LATER LOOK</text>
+<line x1="164.9" y1="323.9" x2="545.1" y2="329.3" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="323.9" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="329.3" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="332.4" x2="545.1" y2="280.6" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="332.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="280.6" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="321.4" x2="545.1" y2="285.5" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="321.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="285.5" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="319.7" x2="545.1" y2="237.3" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="319.7" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="237.3" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="293.2" x2="545.1" y2="260.2" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="293.2" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="260.2" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="339.4" x2="545.1" y2="291.1" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="339.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="291.1" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="311.0" x2="545.1" y2="325.0" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="311.0" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="325.0" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="321.2" x2="545.1" y2="282.4" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="321.2" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="282.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="335.5" x2="545.1" y2="301.3" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="164.9" cy="335.5" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="545.1" cy="301.3" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="164.9" y1="321.4" x2="545.1" y2="285.5" stroke="#b1762a" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="164.9" y1="82.1" x2="545.1" y2="137.1" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="82.1" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="137.1" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="113.6" x2="545.1" y2="99.3" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="113.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="99.3" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="108.3" x2="545.1" y2="141.6" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="108.3" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="141.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="134.0" x2="545.1" y2="105.4" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="134.0" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="105.4" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="104.5" x2="545.1" y2="136.0" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="104.5" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="136.0" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="46.9" x2="545.1" y2="136.8" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="46.9" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="136.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="72.1" x2="545.1" y2="113.7" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="72.1" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="113.7" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="64.8" x2="545.1" y2="119.2" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="64.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="119.2" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="84.8" x2="545.1" y2="138.3" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="164.9" cy="84.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="545.1" cy="138.3" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="164.9" y1="84.8" x2="545.1" y2="126.4" stroke="#8e8b81" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="549.1" y1="126.4" x2="658.0" y2="126.4" stroke="#8e8b81" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="662.0" y="120.4" fill="#8e8b81" font-size="9.0" class="mono">agreed dry, same pixels</text>
+<text x="662.0" y="129.9" fill="#8e8b81" font-size="11.5" class="mono">−0.046 (7 of 9 down)</text>
+<line x1="549.1" y1="285.5" x2="658.0" y2="285.5" stroke="#b1762a" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="662.0" y="279.5" fill="#b1762a" font-size="9.0" class="mono">agreed water, same pixels</text>
+<text x="662.0" y="289.0" fill="#b1762a" font-size="11.5" class="mono">+0.040 (7 of 9 up)</text>
+</svg>
+<svg viewBox="0 0 390 420" width="100%" role="img" aria-labelledby="tco-n dco-n" class="chart narrow">
+<title id="tco-n">Near-infrared reflectance of two fixed sets of pixels at the start and end of each drawdown season</title>
+<desc id="dco-n">Each thin line joins one season’s earlier and later look at the same pixels. Pixels both instruments call water, and that lie deep inside the mapped water body at both looks, get brighter in near-infrared between the two looks. Ground both instruments call dry at both looks gets darker over the same interval. The two move in opposite directions, which rules out any cause acting on the scene as a whole. The heavy line of each colour is the median change across the seasons.</desc>
+<line x1="46" y1="319.0" x2="376" y2="319.0" stroke="#ddd8cc" stroke-width="1"/>
+<text x="39" y="322.5" fill="#646c69" font-size="9.5" text-anchor="end" class="mono">0.00</text>
+<line x1="46" y1="276.6" x2="376" y2="276.6" stroke="#ddd8cc" stroke-width="1"/>
+<line x1="46" y1="234.1" x2="376" y2="234.1" stroke="#ddd8cc" stroke-width="1"/>
+<text x="39" y="237.6" fill="#646c69" font-size="9.5" text-anchor="end" class="mono">0.10</text>
+<line x1="46" y1="191.7" x2="376" y2="191.7" stroke="#ddd8cc" stroke-width="1"/>
+<line x1="46" y1="149.3" x2="376" y2="149.3" stroke="#ddd8cc" stroke-width="1"/>
+<text x="39" y="152.8" fill="#646c69" font-size="9.5" text-anchor="end" class="mono">0.20</text>
+<line x1="46" y1="106.9" x2="376" y2="106.9" stroke="#ddd8cc" stroke-width="1"/>
+<line x1="46" y1="64.4" x2="376" y2="64.4" stroke="#ddd8cc" stroke-width="1"/>
+<text x="39" y="67.9" fill="#646c69" font-size="9.5" text-anchor="end" class="mono">0.30</text>
+<line x1="46" y1="22.0" x2="376" y2="22.0" stroke="#ddd8cc" stroke-width="1"/>
+<text x="39" y="15" fill="#646c69" font-size="9.5" text-anchor="end" class="mono">NIR</text>
+<text x="105.4" y="337" fill="#646c69" font-size="9.0" text-anchor="middle" class="mono">EARLIER LOOK</text>
+<text x="316.6" y="337" fill="#646c69" font-size="9.0" text-anchor="middle" class="mono">LATER LOOK</text>
+<line x1="105.4" y1="304.0" x2="316.6" y2="309.0" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="304.0" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="309.0" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="311.9" x2="316.6" y2="263.5" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="311.9" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="263.5" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="301.7" x2="316.6" y2="268.1" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="301.7" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="268.1" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="300.1" x2="316.6" y2="223.1" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="300.1" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="223.1" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="275.3" x2="316.6" y2="244.4" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="275.3" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="244.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="318.5" x2="316.6" y2="273.3" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="318.5" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="273.3" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="291.9" x2="316.6" y2="305.0" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="291.9" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="305.0" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="301.4" x2="316.6" y2="265.2" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="301.4" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="265.2" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="314.8" x2="316.6" y2="282.9" stroke="#b1762a" stroke-width="1.1" stroke-opacity="0.55"/>
+<circle cx="105.4" cy="314.8" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<circle cx="316.6" cy="282.9" r="2.1" fill="#b1762a" fill-opacity="0.55"/>
+<line x1="105.4" y1="301.7" x2="316.6" y2="268.1" stroke="#b1762a" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="105.4" y1="78.1" x2="316.6" y2="129.5" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="78.1" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="129.5" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="107.5" x2="316.6" y2="94.2" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="107.5" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="94.2" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="102.6" x2="316.6" y2="133.7" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="102.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="133.7" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="126.6" x2="316.6" y2="99.8" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="126.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="99.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="99.1" x2="316.6" y2="128.4" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="99.1" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="128.4" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="45.3" x2="316.6" y2="129.2" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="45.3" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="129.2" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="68.8" x2="316.6" y2="107.7" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="68.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="107.7" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="62.0" x2="316.6" y2="112.8" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="62.0" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="112.8" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="80.6" x2="316.6" y2="130.6" stroke="#8e8b81" stroke-width="1.1" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<circle cx="105.4" cy="80.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<circle cx="316.6" cy="130.6" r="2.1" fill="#8e8b81" fill-opacity="0.55"/>
+<line x1="105.4" y1="80.6" x2="316.6" y2="119.5" stroke="#8e8b81" stroke-width="2.8" stroke-linecap="round"/>
+<text x="46" y="371.0" fill="#b1762a" font-size="10.0" class="mono">&#9679; +0.040 (7 of 9 up)</text>
+<text x="46" y="384.0" fill="#b1762a" font-size="8.5" class="mono">agreed water, same pixels</text>
+<text x="46" y="399.0" fill="#8e8b81" font-size="10.0" class="mono">&#9679; −0.046 (7 of 9 down)</text>
+<text x="46" y="412.0" fill="#8e8b81" font-size="8.5" class="mono">agreed dry, same pixels</text>
+</svg></figure>
+<p class="figcap">Each thin line is one drawdown season, joining the earlier and later of the near-coincident dates it holds. The pixels are fixed: for the coloured series, pixels both instruments call water <em>and</em> that lie at least 3 cells inside the mapped water edge at both looks — a median of 18.6 km²; for the control, ground both instruments call dry at both looks, a median of 3 459 km². Heavy lines are the median change across the 9 seasons. Near-infrared surface reflectance, the same band and the same units for both.</p>
+<section>
+<p><strong>What is left is the water.</strong> Within one season, take only the pixels that are agreed water <em>and</em> deep interior at <em>both</em> looks — the same ground, twice, with no edge to mix at either time. Their near-infrared reflectance <strong>rises by a median of +0.040</strong> between the two looks, in 7 of 9 seasons, and their corroborated share falls by 6.8 points in 8 of 9. Ground both instruments call dry at both looks — 3 459 km² of it against the water cohort's 18.6 km² — <strong>falls by 0.046</strong>, rising in only 2 of 9. <strong>The two move in opposite directions.</strong> Nothing acting on the scene as a whole can do that — not the atmosphere, not the sun's height, not the sensor's calibration, because all of those would push both populations the same way. In green they <em>do</em> move together, +0.024 and +0.015: there is a scene-wide brightening through the drawdown and it is in the visible, where a drying, harvested floodplain belongs. It is not what is happening in near-infrared to the water.</p>
+<p>The effect belongs to the second half of the season, and that clause is computed rather than claimed: of the 9 seasons, <strong>7 of 7</strong> whose later look falls after December show the water brightening, against <strong>0 of 2</strong> whose later look is still in December (28 December 2017 and 21 December 2023). That matches the per-date record: the lowest corroborated share on any of the 19 dates in October, November or December is 71.6%, against 16.7% among the 12 from January onward.</p>
+<p><strong>And this revises the figure above, in the direction that is least convenient for it.</strong> The 37.5% quoted there is a median over the whole season, including dates on which the reference instrument has already degraded. Measured only on the first third — the 10 dates falling earliest in the season rather than earliest in the record, 15 October to 27 November by the calendar and drawn from 7 different years, where the agreed water still corroborates at 97.5% — the disagreement corroborates at <strong>56.6%</strong>, and the 107 km² of it lying deep inside the mapped water body at <strong>78.4%</strong>. <strong>The direction of the finding does not change</strong> — 56.6% still sits far below the agreed water's 97.5% and far above the agreed dry ground's — <strong>but the gap is more water-like than the pooled figure says</strong>, and the pooled figure is the one this page has carried. Read the season's early dates as the cleaner measurement, because that is when the instrument the test leans on is working.</p>
+<p>Three limits, plainly. <strong>Depth is depth within the <em>mapped</em> water body</strong>, so a deep-interior pixel is 3 cells from the nearest pixel the index calls dry and nothing more; if the index over-calls across a wide damp area, that area has an interior too, and this measurement does not separate open water the radar missed from the middle of a large over-called region. What it does separate is land-water mixing at the mapped boundary, which is what it was built for. <strong>Nothing here says why the residual water is brighter</strong> — shallower water over a reflecting bed, suspended sediment, and aquatic growth are all consistent with a rise in this band and none of them was tested. <strong>And no field data was consulted</strong>, here or anywhere else in this chapter.</p>
+</section>
 <section><h2 class="sec">Every month, every rung</h2>
 <div class="tablewrap"><table><caption>Dark area by month of the water year, at each decibel rung, in km². Optical water area from chapter nine where it exists.</caption><thead><tr><th>Month</th><th>Passes</th><th>Years</th><th>−20 dB</th><th>−18 dB</th><th>−16 dB</th><th>Optical</th></tr></thead><tbody>
 <tr><td>April</td><td class="n">25</td><td class="n">11</td><td class="n">18</td><td class="n">63</td><td class="n">121</td><td class="n">—</td></tr>

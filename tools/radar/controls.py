@@ -690,6 +690,220 @@ def _c_opt_cross_module_check_defeated():
     return lambda: p.write_bytes(before)
 
 
+# ----------------------------------------------- why the corroboration fades
+
+def _c_mix_erosion_eight_connected():
+    """The erosion starts counting diagonal neighbours.
+
+    Eight-connectivity erodes faster, so the interior class shrinks and the
+    section's "these pixels cannot be edge-mixed" population becomes a
+    different set of pixels than the one the prose describes. Caught on the
+    fixtures rather than on the committed data, which is the point of having
+    fixtures with hand-computed answers.
+    """
+    import mixing
+    orig = mixing.depth_map
+
+    def eight(water, land, outside=False):
+        cap = max(mixing.DEPTHS)
+        out = np.zeros(water.shape, np.uint8)
+        cur = water.copy()
+        for d in range(1, cap + 1):
+            if not cur.any():
+                break
+            stop = land | ((out != 0) & ~cur)
+            nb = np.zeros(water.shape, bool)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dy == 0 and dx == 0:
+                        continue
+                    sy = slice(max(dy, 0), water.shape[0] + min(dy, 0))
+                    sx = slice(max(dx, 0), water.shape[1] + min(dx, 0))
+                    ty = slice(max(-dy, 0), water.shape[0] + min(-dy, 0))
+                    tx = slice(max(-dx, 0), water.shape[1] + min(-dx, 0))
+                    nb[sy, sx] |= stop[ty, tx]
+            if outside:
+                nb[0, :] = nb[-1, :] = True
+                nb[:, 0] = nb[:, -1] = True
+            edge = cur & nb
+            if d == cap:
+                edge = cur
+            out[edge] = d
+            cur = cur & ~edge
+        return out
+
+    mixing.depth_map = eight
+    return lambda: setattr(mixing, "depth_map", orig)
+
+
+def _c_mix_interior_starts_at_two():
+    """The interior class starts one cell further out.
+
+    At depth 2 a pixel's own 30 m footprint can still touch the mapped edge, so
+    the class stops meaning what the section says it means while every number
+    on the page stays plausible.
+    """
+    import mixing
+    orig = mixing.INTERIOR_FROM
+    mixing.INTERIOR_FROM = 2
+    return lambda: setattr(mixing, "INTERIOR_FROM", orig)
+
+
+def _c_mix_interior_share_matches_the_pooled():
+    """The deep interior's corroborated share is overwritten with the pooled
+    one (on disk).
+
+    This is the control for the section's headline. If the interior and the
+    pooled share were the same number, the mixing test would be incapable of
+    distinguishing its two outcomes, and the decomposition would report that
+    composition explains none of the fall whatever the geometry did.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx:
+        for t in mx["thirds"]:
+            for pop in ("D", "B"):
+                t[f"{pop}_share_interior"] = t[f"{pop}_share_all"]
+                t[f"{pop}_share_edge"] = t[f"{pop}_share_all"]
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_decomposition_halves_stop_adding_up():
+    """The counterfactual share drifts from the two it sits between (on disk).
+
+    The arithmetic the section's "82% of the fall survives" rests on. Nothing
+    on the page looks different; the two shares simply stop adding to the
+    whole.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx:
+        mx["decomposition"]["B"]["pooled_counterfactual"] += 3.0
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_solar_elevation_made_monotone():
+    """Solar elevation is replaced by something that tracks the season (on disk).
+
+    The illumination argument is *arithmetic*: a monotone effect cannot be
+    driven by a U-shaped cause. Make the cause monotone and the argument has to
+    stop being available, which is what T16.21 exists to notice.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx:
+        mx["correlations"]["sun_elevation_vs_season_day"]["spearman"] = -0.95
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_depth_populations_drift():
+    """The depth decomposition's area stops matching the optical section's
+    confusion matrix (on disk, in the data file).
+
+    Two modules build the same three populations from the same scenes. If the
+    depth module's D and B ever stop being the optical module's D and B, the
+    section is decomposing a different measurement from the one it claims to
+    refine -- and every internal consistency check in either module still
+    passes, because each is internally consistent.
+
+    The first version of this control added the same offset to ``all`` and to
+    ``interior`` in the per-pair cache, which left ``interior + edge == all``
+    intact and was caught by NOTHING. The cross-module check reads the data
+    file, so the mutation has to land there.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx:
+        mx["per_pair"][0]["D_km2"] += 7.0
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_depth_classes_stop_exhausting():
+    """The interior class gains area the edge class does not lose (on disk, in
+    the per-pair cache).
+
+    Every pixel of a population carries exactly one depth, so interior and edge
+    must add to the whole. If they stop adding up, some of the population is
+    being counted twice or not at all, and the section's two shares no longer
+    describe one partition of one set of pixels.
+    """
+    import json
+    p = HERE / "cache" / "mixing_pairs.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for r in d:
+        if r.get("ok"):
+            r["depth"]["B"]["interior"]["km2"] += 7.0
+            break
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_cohort_control_shrinks_to_the_sample():
+    """The dry control cohort is cut to the size of the water cohort (on disk).
+
+    The cohort test's force comes from a control two orders of magnitude larger
+    than the sample. A control the same size as the thing it controls is a
+    second sample.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx and mx.get("cohorts"):
+        cs = mx["cohorts"]["summary"]
+        cs["dry"]["median_km2"] = cs["water_interior"]["median_km2"]
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_december_clause_double_counts():
+    """A season is counted in both halves of the December clause (on disk).
+
+    The clause names a split of the seasons, and a split that does not
+    partition them is a sentence a reader cannot reproduce.
+    """
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx and mx.get("cohorts"):
+        mx["cohorts"]["by_late_month"]["december"]["n"] += 1
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_mix_cohort_leaves_its_season():
+    """A cohort's later look is moved before its earlier one (on disk)."""
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    mx = d.get("mixing")
+    if mx and mx.get("cohorts"):
+        mx["cohorts"]["seasons"][0]["days_apart"] = -30
+        p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -758,9 +972,30 @@ CONTROLS = {
         _c_opt_disagreement_matches_the_water,
     "one population's area drifts from compare.py's confusion matrix":
         _c_opt_cross_module_check_defeated,
+    "the erosion starts counting diagonal neighbours":
+        _c_mix_erosion_eight_connected,
+    "the interior class starts one cell further out":
+        _c_mix_interior_starts_at_two,
+    "the deep interior's share is overwritten with the pooled one":
+        _c_mix_interior_share_matches_the_pooled,
+    "the composition decomposition stops adding up":
+        _c_mix_decomposition_halves_stop_adding_up,
+    "solar elevation is made monotone across the season":
+        _c_mix_solar_elevation_made_monotone,
+    "the depth populations drift from the confusion matrix":
+        _c_mix_depth_populations_drift,
+    "the depth classes stop exhausting their population":
+        _c_mix_depth_classes_stop_exhausting,
+    "the dry cohort shrinks to the size of the water cohort":
+        _c_mix_cohort_control_shrinks_to_the_sample,
+    "the December clause double-counts a season":
+        _c_mix_december_clause_double_counts,
+    "a cohort's later look is moved before its earlier one":
+        _c_mix_cohort_leaves_its_season,
 }
 
-TOUCHED = [HERE / "page" / "shader.js", HERE / "data" / "cells.u8",
+TOUCHED = [HERE / "cache" / "mixing_pairs.json",
+           HERE / "page" / "shader.js", HERE / "data" / "cells.u8",
            HERE / "data" / "radar.json", HERE / "data" / "scenes_check.json",
            HERE / "cache" / "optical_pairs.json"]
 
