@@ -603,9 +603,18 @@ async function stats(page) {
 
       // Three limits, each one a sentence that bounds a claim rather than
       // decorating it.
+      //
+      // "no field data was consulted" appears THREE times on this page -- the
+      // polarization section and the optical section each say it of their own
+      // finding -- so asserting that phrase alone was a check guaranteed by
+      // two other sections. Its control deleted this paragraph's copy and was
+      // NOTICED BY NOTHING, because a plain String.replace changes the first
+      // match and the regex went on finding the third. The literal here is
+      // the clause only this paragraph has.
       check('P43 the page bounds what depth means and what is untested',
         /Depth is depth within the/i.test(txt)
-        && /no field data was consulted/i.test(txt)
+        && /no field data was consulted\s*,\s*here or anywhere else in this chapter/i
+            .test(txt)
         && /none of them was tested/i.test(txt), '');
 
       // Per VARIANT, for the reason recorded against P22, P26 and P37.
@@ -746,14 +755,25 @@ function getControls() { return [
     file: PAGE, find: 'more water-like than the pooled figure says',
     repl: 'broadly in line with the pooled figure' },
   { name: 'the limits paragraph loses the no-field-data sentence',
-    file: PAGE, find: 'no field data was consulted',
-    repl: 'the ground was visited in person' },
-  { name: 'the cohort chart loses a colour in ONE variant',
-    // Anchored on the wide variant's aria id so the narrow one is untouched,
-    // for the reason recorded against P22, P26 and P37.
+    // The phrase appears three times on this page and a plain String.replace
+    // changes only the first, which is in the polarization section. The
+    // literal is this paragraph's own.
     file: PAGE,
-    find: /(aria-labelledby="tco-w[\s\S]*?)stroke="#8e8b81"/,
-    repl: '$1stroke="#b1762a"' },
+    find: 'no field data was consulted</strong>, here or anywhere else in this chapter',
+    repl: 'the ground was visited in person</strong>, as it was everywhere else' },
+  { name: 'the cohort chart loses a colour in ONE variant',
+    // Anchored on the wide variant so the narrow one is untouched, for the
+    // reason recorded against P22, P26 and P37.
+    //
+    // ``repl`` is a FUNCTION, which String.replace takes and this harness
+    // passes straight through. The first version was the usual
+    // capture-and-prefix regex, which recolours the FIRST grey line inside the
+    // variant and leaves the other nine -- so the variant still drew two inks
+    // and the control was NOTICED BY NOTHING. A per-variant control has to
+    // match the whole variant and transform it.
+    file: PAGE,
+    find: /<svg [^>]*aria-labelledby="tco-w[^>]*>[\s\S]*?<\/svg>/,
+    repl: (m) => m.split('#8e8b81').join('#b1762a') },
   { name: 'the cohort chart draws only its two medians',
     // A summary dressed as a record. Every thin season line goes; the two
     // heavy medians stay, so the figure still looks like a slope chart.
