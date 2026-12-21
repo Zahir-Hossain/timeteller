@@ -1570,8 +1570,15 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"season, which looks like greening until the level is read instead "
           f"of the change: it ends at "
           f"<strong>{_sgn(tc['late_ndvi'], 3)}</strong>, still "
-          f"{'negative — water&#8217;s own sign' if vd['late_ndvi_still_negative'] else 'positive'}"
-          f", where vegetation in the same scenes sits at "
+          # Two mutually exclusive clauses, so a check can insist that exactly
+          # one is on the page and that it is the one the data gave. The
+          # second was the bare word "positive", which no check could test
+          # for and which left the control free to reword the meaning while
+          # the number stayed put.
+          + ("negative — water&#8217;s own sign"
+             if vd["late_ndvi_still_negative"]
+             else "positive — vegetation&#8217;s own sign")
+          + f", where vegetation in the same scenes sits at "
           f"{_sgn(tveg['late_ndvi'], 3)}, a gap of "
           f"{vd['ndvi_gap_to_vegetated']:.2f}. A ratio climbing off a very low "
           f"floor moves a long way without arriving anywhere.</p>")

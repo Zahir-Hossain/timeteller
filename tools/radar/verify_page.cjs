@@ -697,9 +697,21 @@ async function stats(page) {
 
       // The NDVI trap: the page must give the LEVEL, not only the change,
       // because the change alone reads as greening.
-      check('P50 the page reads the NDVI level and not only its change',
+      //
+      // Written first as "the level is printed", and the control that rewords
+      // the level's MEANING -- water's sign becomes vegetation's range, with
+      // the number untouched -- was NOTICED BY NOTHING. Printing a number is
+      // not stating what it means. The page carries two mutually exclusive
+      // clauses and exactly one must be present, agreeing with the data: the
+      // P46/P47 shape, which this check should have had from the start.
+      const waterSign = /water’s own sign/.test(txt);
+      const vegSign = /vegetation’s own sign/.test(txt);
+      check('P50 the page reads the NDVI level and says which sign it carries',
         /NDVI rise is a consequence, not a leaf/i.test(txt)
-        && txt.includes(sgn(TB.cohort.late_ndvi, 3)), '');
+        && txt.includes(sgn(TB.cohort.late_ndvi, 3))
+        && (waterSign || vegSign) && !(waterSign && vegSign)
+        && waterSign === V.late_ndvi_still_negative,
+        `water=${waterSign} veg=${vegSign} data=${V.late_ndvi_still_negative}`);
 
       // The size of the claim. "Sediment" is the survivor of two
       // eliminations and the page has to say so in the same breath.
@@ -717,14 +729,23 @@ async function stats(page) {
         || /same population/i.test(txt), '');
 
       // Per VARIANT, for the reason recorded against P22, P26, P37 and P44.
+      //
+      // Written first as a COUNT with a floor of three, and the control that
+      // recolours the vegetation ray was NOTICED BY NOTHING: this figure
+      // draws its two zero rules as <line> elements in the axis colour, so
+      // after losing a ray ink the variant still offered three. A count whose
+      // floor can be met by furniture is not a check on the series. The three
+      // ray inks are named instead, and each must be present in each variant.
+      const RAYS = ['#b1762a', '#9c3b2e', '#8e8b81'];
       const sinks = await pg.$$eval('svg[aria-labelledby^="tsp-"]', (ns) =>
         ns.map((n) => ({ v: n.getAttribute('class'),
           inks: [...new Set([...n.querySelectorAll('line[stroke]')]
             .map((q) => q.getAttribute('stroke'))
             .filter((q) => q !== '#ddd8cc'))] })));
       check('P53 each variant of the spectral chart draws its three ray inks',
-        sinks.length === 2 && sinks.every((x) => x.inks.length >= 3),
-        JSON.stringify(sinks));
+        sinks.length === 2
+        && sinks.every((x) => RAYS.every((r) => x.inks.includes(r))),
+        JSON.stringify(sinks) + ` need ${JSON.stringify(RAYS)}`);
 
       // VISIBLE points, not elements -- P45's lesson. The figure's claim is
       // that nine seasons agree about a slope, and a figure reduced to its
@@ -892,8 +913,10 @@ function getControls() { return [
   { name: 'the NDVI level is replaced by its change',
     // The change alone reads as greening. The level is what says the water is
     // still water.
-    file: PAGE, find: /still\s+negative — water’s own sign/,
-    repl: 'now firmly in vegetation’s range' },
+    // The literal is copied from the built page, not typed: the generator
+    // writes the apostrophe as `&#8217;`, and a typed `’` matches nothing.
+    file: PAGE, find: 'still negative — water&#8217;s own sign',
+    repl: 'now firmly in vegetation&#8217;s range' },
   { name: 'the sediment claim is upgraded from survivor to measurement',
     file: PAGE,
     find: 'survivor of two eliminations, not a measurement of sediment',
@@ -929,12 +952,22 @@ function controls() {
   console.log(`baseline: exit ${base.code}, ${basePass.length} checks passed`);
   if (base.code !== 0) { console.log(base.out); process.exit(2); }
   let missed = 0;
-  // An optional name filter, so a single control can be re-checked without
-  // paying for all of them: `node verify_page.cjs --control one ink`.
+  // An optional name filter, so a control can be re-checked without paying
+  // for all of them: `node verify_page.cjs --control one ink`. COMMA-separated
+  // substrings select several off ONE baseline, which is what a new section's
+  // own controls need -- they rarely share a word, and re-running the whole
+  // list costs about ten minutes a control on this page.
   const only = process.argv.slice(process.argv.indexOf('--control') + 1)
     .filter((a) => !a.startsWith('--')).join(' ').trim();
-  const chosen = getControls().filter((c) => !only || c.name.includes(only));
-  if (only) console.log(`filter ${JSON.stringify(only)}: ${chosen.length} control(s)`);
+  const terms = only ? only.split(',').map((t) => t.trim()).filter(Boolean) : [];
+  const chosen = getControls().filter(
+    (c) => !terms.length || terms.some((t) => c.name.includes(t)));
+  if (only) {
+    console.log(`filter ${JSON.stringify(terms)}: ${chosen.length} control(s)`);
+    // A filter that selects nothing is a run that proves nothing while
+    // exiting 0, so it is an error rather than an empty report.
+    if (!chosen.length) { console.log('filter selected NO control'); process.exit(2); }
+  }
   for (const c of chosen) {
     const before = sha(c.file), orig = fs.readFileSync(c.file, 'utf8');
     // ``find`` may be a RegExp. Every page on this project draws each chart
