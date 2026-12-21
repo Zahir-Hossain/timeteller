@@ -25,6 +25,11 @@ const SHADE_FLOOR = Number(process.env.SHADE_FLOOR || 120);
 const SHOT_MS = 90000, WAIT_MS = Number(process.env.WAIT_TIMEOUT_MS || 120000);
 
 const FAILS = [], PASSES = [];
+// The page writes U+2212 for a minus, never U+002D. A check that types its
+// expected literal from the keyboard compares the wrong character -- the
+// lesson this chapter has now learned in a hyphen, a thin space and a
+// non-breaking space. This mirrors chart.sgn exactly.
+const sgn = (v, dp) => (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(dp);
 function check(name, cond, detail) {
   (cond ? PASSES : FAILS).push(name);
   console.log(`  ${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`);
@@ -329,7 +334,7 @@ async function stats(page) {
     // defect that produced it is unchanged: this page's charts DO clip
     // (Chrome's default for a root <svg> is `hidden`), so the narrow cycle
     // chart's "-18 dB" legend entry was cut in half for two days.
-    await emitChecks(pg, tag, check, { svgs: 8, allowOutside: [] });
+    await emitChecks(pg, tag, check, { svgs: 9, allowOutside: [] });
     await pg.close();
   }
 
@@ -615,7 +620,8 @@ async function stats(page) {
         /Depth is depth within the/i.test(txt)
         && /no field data was consulted\s*,\s*here or anywhere else in this chapter/i
             .test(txt)
-        && /none of them was tested/i.test(txt), '');
+        && (/none of them was tested/i.test(txt)
+            || /The section below tests all three/i.test(txt)), '');
 
       // Per VARIANT, for the reason recorded against P22, P26 and P37.
       const cinks = await pg.$$eval('svg[aria-labelledby^="tco-"]', (ns) =>
@@ -646,6 +652,92 @@ async function stats(page) {
         clines.length === 2
         && clines.every((n) => n >= MX.cohorts.n_seasons + 1),
         JSON.stringify(clines) + ` for ${MX.cohorts.n_seasons} seasons`);
+    }
+
+    // ---- what KIND of brightening -------------------------------------
+    const TB = D.turbidity;
+    if (TB) {
+      const V = TB.verdict;
+
+      // The section's two verdicts are ELIMINATIONS, and each is written as
+      // two mutually exclusive sentences with exactly one on the page. The
+      // check asserts the page states whichever way the data went -- the
+      // 18 December lesson, which cost a red build on correct code when a
+      // check was written to the answer its author expected instead.
+      const growthOut = /vegetation vector is [\d.]+× steeper/i.test(txt);
+      const growthIn = /two slopes are not distinguishable/i.test(txt);
+      check('P46 the page states the growth verdict the data gave',
+        (growthOut || growthIn) && !(growthOut && growthIn)
+        && growthOut === V.growth_eliminated,
+        `page says eliminated=${growthOut}, data says ${V.growth_eliminated}`);
+
+      const shallowOut = /exactly the reverse/i.test(txt);
+      const shallowIn = /the order shallowing predicts/i.test(txt);
+      check('P47 the page states the shallowing verdict the data gave',
+        (shallowOut || shallowIn) && !(shallowOut && shallowIn)
+        && shallowOut === V.shallowing_eliminated,
+        `page says eliminated=${shallowOut}, data says ${V.shallowing_eliminated}`);
+
+      // The two slopes are the whole argument, so both must be printed, and
+      // printed as the data holds them. Literals built from the record rather
+      // than typed, after the U+2009/U+00A0 lesson.
+      check('P48 the page prints both slopes and their multiple',
+        txt.includes(V.to_veg_d_nir_over_d_red.toFixed(2))
+        && txt.includes(V.d_nir_over_d_red.toFixed(2))
+        && txt.includes(String(V.growth_vector_multiple)),
+        `${V.to_veg_d_nir_over_d_red} ${V.d_nir_over_d_red} `
+        + `${V.growth_vector_multiple}`);
+
+      // The retracted discriminator. This page says in its own voice that the
+      // obvious test is wrong and why; if that paragraph went, a reader would
+      // be left thinking the sign of red carried the finding.
+      check('P49 the page says the sign of red separates nothing, and why',
+        /sign of red separates nothing here/i.test(txt)
+        && /water is darker in red than a leaf is/i.test(txt), '');
+
+      // The NDVI trap: the page must give the LEVEL, not only the change,
+      // because the change alone reads as greening.
+      check('P50 the page reads the NDVI level and not only its change',
+        /NDVI rise is a consequence, not a leaf/i.test(txt)
+        && txt.includes(sgn(TB.cohort.late_ndvi, 3)), '');
+
+      // The size of the claim. "Sediment" is the survivor of two
+      // eliminations and the page has to say so in the same breath.
+      check('P51 the page bounds the sediment claim and names its limits',
+        /survivor of two eliminations, not a measurement of sediment/i.test(txt)
+        && /mixture is still available/i.test(txt)
+        && /third description and not a third instrument/i.test(txt), '');
+
+      // The vegetated reference duplicating the dry control is a measurement
+      // about this floodplain and is disclosed rather than quietly dropped.
+      check('P52 the page discloses that its vegetation reference duplicates '
+            + 'the dry control',
+        /vegetation reference and the dry control turned out\s+to be the same population/i
+          .test(txt.replace(/\s+/g, ' '))
+        || /same population/i.test(txt), '');
+
+      // Per VARIANT, for the reason recorded against P22, P26, P37 and P44.
+      const sinks = await pg.$$eval('svg[aria-labelledby^="tsp-"]', (ns) =>
+        ns.map((n) => ({ v: n.getAttribute('class'),
+          inks: [...new Set([...n.querySelectorAll('line[stroke]')]
+            .map((q) => q.getAttribute('stroke'))
+            .filter((q) => q !== '#ddd8cc'))] })));
+      check('P53 each variant of the spectral chart draws its three ray inks',
+        sinks.length === 2 && sinks.every((x) => x.inks.length >= 3),
+        JSON.stringify(sinks));
+
+      // VISIBLE points, not elements -- P45's lesson. The figure's claim is
+      // that nine seasons agree about a slope, and a figure reduced to its
+      // rays would be a summary dressed as a record.
+      const spts = await pg.$$eval('svg[aria-labelledby^="tsp-"]', (ns) =>
+        ns.map((n) => [...n.querySelectorAll('circle')]
+          .filter((q) => Number(getComputedStyle(q).fillOpacity) > 0.01
+                      || (q.getAttribute('fill') === 'none'
+                          && Number(getComputedStyle(q).strokeOpacity) > 0.01))
+          .length));
+      check('P54 the spectral chart draws every season, not just the rays',
+        spts.length === 2 && spts.every((n) => n >= TB.seasons * 2),
+        JSON.stringify(spts) + ` for ${TB.seasons} seasons x 2 populations`);
     }
     await pg.close();
   }
@@ -780,6 +872,48 @@ function getControls() { return [
     file: PAGE, find: / stroke-opacity="0\.55"/g, repl: ' stroke-opacity="0"' },
   { name: 'the deep-interior share is replaced by the pooled one on the page',
     file: PAGE, find: '98.7% to 90.8%', repl: '97.5% to 86.2%' },
+  // ---- what kind of brightening it is ----
+  { name: 'the growth verdict is stated the way the data did NOT go',
+    // Both sentences are written into the generator and exactly one may be on
+    // the page. This puts the other one there, without removing the first --
+    // the shape P46 is built to catch, because a page asserting both has
+    // stated nothing.
+    file: PAGE, find: /vegetation vector is [\d.]+× steeper/,
+    repl: 'two slopes are not distinguishable' },
+  { name: 'the shallowing verdict is stated the way the data did NOT go',
+    file: PAGE, find: 'exactly the reverse',
+    repl: 'the order shallowing predicts' },
+  { name: 'the retracted discriminator is quietly dropped',
+    // Without this paragraph a reader is left believing the sign of red
+    // carried the finding -- which is what the first version of this module
+    // believed, and it was wrong.
+    file: PAGE, find: 'sign of red separates nothing here',
+    repl: 'sign of red is what settles it' },
+  { name: 'the NDVI level is replaced by its change',
+    // The change alone reads as greening. The level is what says the water is
+    // still water.
+    file: PAGE, find: /still\s+negative — water’s own sign/,
+    repl: 'now firmly in vegetation’s range' },
+  { name: 'the sediment claim is upgraded from survivor to measurement',
+    file: PAGE,
+    find: 'survivor of two eliminations, not a measurement of sediment',
+    repl: 'direct measurement of suspended sediment' },
+  { name: 'the section drops the sentence bounding it to one instrument',
+    file: PAGE, find: 'third description and not a third instrument',
+    repl: 'fully independent third instrument' },
+  { name: 'the spectral chart loses a ray ink in ONE variant',
+    // Per variant, and ``repl`` is a function so the mutation is as wide as
+    // the thing it claims to break -- the 21 December lesson.
+    file: PAGE,
+    find: /<svg [^>]*aria-labelledby="tsp-w[^>]*>[\s\S]*?<\/svg>/,
+    repl: (m) => m.split('#9c3b2e').join('#b1762a') },
+  { name: 'the spectral chart draws only its rays',
+    // A summary dressed as a record, exactly as for the cohort chart. The
+    // season points go; the three rays stay, so it still looks like a figure.
+    file: PAGE,
+    find: /<svg [^>]*aria-labelledby="tsp-[\s\S]*?<\/svg>/g,
+    repl: (m) => m.split('fill-opacity="0.85"').join('fill-opacity="0"')
+                  .split('stroke-width="1.4"').join('stroke-width="1.4" stroke-opacity="0"') },
 ]; }
 
 function controls() {

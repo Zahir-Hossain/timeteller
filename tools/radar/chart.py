@@ -30,6 +30,7 @@ both inks 52.2 CIELAB units apart at worst under protanopia, deuteranopia and
 tritanopia and each clearing 3:1 against the page; and every series is labelled
 directly rather than by colour alone.
 """
+import math
 import palette
 
 RADAR_INK = palette.MARKS["slate (dark before the rains)"]     # #40708e
@@ -38,6 +39,12 @@ AXIS = "#646c69"
 RULE = "#ddd8cc"
 BAND = "#e7e2d6"
 NEUTRAL = "#8e8b81"
+# The conversion control's ink, validated rather than chosen: 6.05:1 against the
+# page, at least 23.2 CIELAB units from the amber and the neutral it shares this
+# figure with under protanopia, deuteranopia and tritanopia, and 41.8 from the
+# slate that means "radar" in the figures above, so it cannot be read as that.
+# palette.audit() asserts all of it; t_palette would fail if it were changed.
+CONVERT_INK = "#9c3b2e"
 MINUS = "\u2212"                                 # U+2212, not ASCII hyphen
 
 
@@ -724,4 +731,209 @@ def cohort(seasons, summary, wide=True, tag="co"):
                      f'fill="{ink}" font-size="{fs-2:.1f}" class="mono">'
                      f'{label}</text>')
     s.append("</svg>")
+    return "\n".join(s)
+
+def spectral(seasons, verdict, wide=True, tag="sp"):
+    """The change in near-infrared against the change in red, per season.
+
+    The question this figure answers is *what kind* of brightening the residual
+    water underwent, and every candidate mechanism predicts a different
+    **slope** on these two axes. So the slope is what the figure draws, and both
+    axes are the same unit -- a change in surface reflectance over one drawdown
+    season -- which is what makes a ray from the origin meaningful and keeps
+    this out of the two-axis trap that sent the radar-against-optical
+    comparison to a scatter on 16 December.
+
+    * **Each point is one season's cohort**: pixels both instruments call water
+      and that sit deep inside the mapped water body at both looks. Records,
+      not a summary, because the finding is a slope and nine seasons either
+      agree about it or do not -- the 21 December rule.
+    * **The amber ray** is the median slope through those points.
+    * **The brick ray** is the same quantity measured on ground in the very
+      same scenes that really did turn from water into crop between the two
+      looks. That is what a full transition to vegetation does here, so it is
+      the scale the cohort's slope is read against, and it is drawn as a ray
+      because its own point is far off the top of a window sized to the data
+      the figure is about.
+    * **The dashed 1:1 line** is where red and near-infrared rise equally.
+
+    A reader needs none of the prose to see the finding: the cohort's points lie
+    in a shallow band near the 1:1 line, nowhere near the vegetation ray.
+    """
+    W, H = (520, 400) if wide else (390, 380)
+    ml, mr = 58, (16 if wide else 14)
+    mt = 18
+    # This legend stacks two lines for its first entry and one for each of the
+    # others. Derived from what the figure stacks rather than taken from
+    # _fit_legend, which sizes for one line per series -- the defect that has
+    # now cut legend text on three published figures of this chapter.
+    mb = 102 if wide else LEG_TOP + 14 + LEG_STEP * 6 + 10
+    fs = 11.5 if wide else 10.5
+    tag = f"{tag}-w" if wide else f"{tag}-n"
+    iw, ih = W - ml - mr, H - mt - mb
+
+    pts = [(x["d"]["cohort"]["red"], x["d"]["cohort"]["nir"])
+           for x in seasons
+           if x["d"]["cohort"]["red"] is not None
+           and x["d"]["cohort"]["nir"] is not None]
+    dry = [(x["d"]["dry"]["red"], x["d"]["dry"]["nir"])
+           for x in seasons
+           if x["d"]["dry"]["red"] is not None
+           and x["d"]["dry"]["nir"] is not None]
+    if not pts:
+        return ""
+    allv = pts + dry
+    hi = max(max(abs(a) for a, _ in allv), max(abs(b) for _, b in allv)) * 1.15
+    lo = min(0.0, min(b for _, b in allv) * 1.15)
+    # One season's red falls, so the horizontal axis has to reach left of
+    # zero. Sized from the data rather than floored at zero: the first version
+    # drew that point ON TOP OF the y tick labels, outside the plot entirely.
+    xlo = min(0.0, min(a for a, _ in allv) * 1.15)
+    sc = iw / (hi - xlo)
+    X = lambda v: ml + (v - xlo) * sc
+    ytop, ybot = hi, lo
+    Y = lambda v: mt + ih * (ytop - v) / (ytop - ybot)
+
+    cr = verdict.get("d_nir_over_d_red")
+    vr = verdict.get("to_veg_d_nir_over_d_red")
+
+    s = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
+         f'aria-labelledby="t{tag} d{tag}" '
+         f'class="chart {"wide" if wide else "narrow"}">',
+         f'<title id="t{tag}">Change in near-infrared reflectance against '
+         f'change in red reflectance, one point per drawdown season</title>',
+         f'<desc id="d{tag}">Both axes are a change in surface reflectance '
+         f'between the earlier and later look of one drawdown season, so a ray '
+         f'from the origin is a ratio. Each amber point is the fixed cohort of '
+         f'pixels both instruments call water deep inside the mapped water '
+         f'body. Their median ray rises {cr:.2f} units of near-infrared per '
+         f'unit of red. Ground in the same scenes that really did turn from '
+         f'water into vegetation rises {vr:.2f} units per unit of red, '
+         f'{verdict.get("growth_vector_multiple")} times steeper, and its ray '
+         f'is drawn for comparison. The residual water therefore did not '
+         f'become vegetation. Grey points are ground both instruments call dry '
+         f'at both looks, which darkens in near-infrared while brightening in '
+         f'red.</desc>']
+
+    # Grid, including the zero rules, which carry meaning here: a point below
+    # the horizontal zero got DARKER in near-infrared.
+    st = 0.02
+    v = round(math.ceil(xlo / st) * st, 10)
+    while v <= hi + 1e-9:
+        s.append(f'<line x1="{X(v):.1f}" y1="{mt}" x2="{X(v):.1f}" '
+                 f'y2="{mt+ih}" stroke="{RULE}" stroke-width="1"/>')
+        xlab = f"{v:+.2f}".replace("-", MINUS)
+        s.append(f'<text x="{X(v):.1f}" y="{mt+ih+16}" fill="{AXIS}" '
+                 f'font-size="{fs-1:.1f}" text-anchor="middle" class="mono">'
+                 f'{xlab}</text>')
+        v = round(v + st, 10)
+    v = round(math.ceil(lo / st) * st, 10)
+    while v <= hi + 1e-9:
+        s.append(f'<line x1="{ml}" y1="{Y(v):.1f}" x2="{ml+iw}" '
+                 f'y2="{Y(v):.1f}" stroke="{RULE}" stroke-width="1"/>')
+        # The minus substitution is built on its OWN line. Written as a
+        # ``.replace`` after the implicitly concatenated f-strings it applied
+        # to the WHOLE joined string -- turning ``font-size`` into
+        # ``font\u2212size`` and ``text-anchor`` into ``text\u2212anchor``, so
+        # these labels rendered unanchored at the default size and ran across
+        # the axis. Caught by looking at the figure. No other chart in this
+        # portfolio uses that idiom; this one did for about ten minutes.
+        lab = f"{v:+.2f}".replace("-", MINUS)
+        s.append(f'<text x="{ml-7}" y="{Y(v)+3.5:.1f}" fill="{AXIS}" '
+                 f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
+                 f'{lab}</text>')
+        v = round(v + st, 10)
+    # The two zero rules, drawn over the grid.
+    s.append(f'<line x1="{ml}" y1="{Y(0):.1f}" x2="{ml+iw}" y2="{Y(0):.1f}" '
+             f'stroke="{AXIS}" stroke-width="1"/>')
+    s.append(f'<line x1="{X(0):.1f}" y1="{mt}" x2="{X(0):.1f}" '
+             f'y2="{mt+ih}" stroke="{AXIS}" stroke-width="1"/>')
+    s.append(f'<text x="{ml-7}" y="{mt-6}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
+             f'\u0394 NIR</text>')
+    s.append(f'<text x="{ml+iw/2:.1f}" y="{mt+ih+34}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="middle" class="mono">'
+             f'\u0394 RED</text>')
+
+    def ray(slope, ink, dash=None, wid=2.6):
+        """A ray from the origin, clipped to whichever edge it leaves by."""
+        if not slope:
+            return
+        xe = hi
+        ye = slope * xe
+        if ye > ytop:
+            ye, xe = ytop, ytop / slope
+        s.append(f'<line x1="{X(0):.1f}" y1="{Y(0):.1f}" x2="{X(xe):.1f}" '
+                 f'y2="{Y(ye):.1f}" stroke="{ink}" stroke-width="{wid}" '
+                 + (f'stroke-dasharray="{dash}" ' if dash else '')
+                 + 'stroke-linecap="round"/>')
+        return xe, ye
+
+    ray(1.0, NEUTRAL, dash="5 4", wid=1.2)
+    ray(vr, CONVERT_INK)
+    ray(cr, OPTICAL_INK)
+
+    for x, y in dry:
+        s.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="3.0" '
+                 f'fill="none" stroke="{NEUTRAL}" stroke-width="1.4"/>')
+    for x, y in pts:
+        s.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="3.6" '
+                 f'fill="{OPTICAL_INK}" fill-opacity="0.85"/>')
+
+    rows = [(f"water \u2192 vegetation, same scenes", CONVERT_INK,
+             f"{vr:.2f} NIR per red, {verdict.get('growth_vector_multiple')}"
+             f"\u00d7 steeper"),
+            (f"the residual water, {len(pts)} seasons", OPTICAL_INK,
+             f"{cr:.2f} NIR per red"),
+            ("agreed dry, same pixels", NEUTRAL, None),
+            ("equal rise in both bands", NEUTRAL, None)]
+    if wide:
+        y0 = mt + ih + 56
+        for i, (label, ink, sub) in enumerate(rows):
+            cx, cy = ml + (i % 2) * 238, y0 + (i // 2) * 26
+            # Each key looks like the mark it stands for: a bar for a ray, an
+            # open circle for the points drawn as open circles, a dashed rule
+            # for the dashed reference.
+            if i == 2:
+                sw = (f'<circle cx="{cx+9}" cy="{cy-6.5}" r="3.0" '
+                      f'fill="none" stroke="{ink}" stroke-width="1.4"/>')
+            elif i == 3:
+                sw = (f'<line x1="{cx}" y1="{cy-6.5}" x2="{cx+18}" '
+                      f'y2="{cy-6.5}" stroke="{ink}" stroke-width="1.4" '
+                      f'stroke-dasharray="5 4"/>')
+            else:
+                sw = f'<rect x="{cx}" y="{cy-8}" width="18" height="3" fill="{ink}"/>'
+            s.append(sw)
+            s.append(f'<text x="{cx + 24}" y="{cy-4}" fill="{AXIS}" '
+                     f'font-size="{fs-1.5:.1f}" class="mono">{label}</text>')
+            if sub:
+                s.append(f'<text x="{cx + 24}" y="{cy+8}" fill="{AXIS}" '
+                         f'font-size="{fs-1.5:.1f}" class="mono">{sub}</text>')
+    else:
+        # Narrow: the two entries that carry a number get a SECOND line for
+        # it. Written as one line each, the first ran 38 px past this
+        # viewBox and was cut -- caught by P30 and P31 and by nothing else,
+        # the fourth legend below a plot to do this on this chapter. The y
+        # accumulates over the lines actually emitted rather than stepping by
+        # a per-entry constant, because the entries are not the same height.
+        yy = mt + ih + LEG_TOP + 14
+        for i, (label, ink, sub) in enumerate(rows):
+            if i == 2:
+                s.append(f'<circle cx="{ml+7}" cy="{yy-5.5}" r="2.8" '
+                         f'fill="none" stroke="{ink}" stroke-width="1.3"/>')
+            elif i == 3:
+                s.append(f'<line x1="{ml}" y1="{yy-5.5}" x2="{ml+14}" '
+                         f'y2="{yy-5.5}" stroke="{ink}" stroke-width="1.3" '
+                         f'stroke-dasharray="4 3"/>')
+            else:
+                s.append(f'<rect x="{ml}" y="{yy-7}" width="14" height="3" '
+                         f'fill="{ink}"/>')
+            s.append(f'<text x="{ml+20}" y="{yy-3}" fill="{AXIS}" '
+                     f'font-size="{fs-2:.1f}" class="mono">{label}</text>')
+            yy += LEG_STEP
+            if sub:
+                s.append(f'<text x="{ml+20}" y="{yy-3}" fill="{AXIS}" '
+                         f'font-size="{fs-2:.1f}" class="mono">{sub}</text>')
+                yy += LEG_STEP
+    s.append('</svg>')
     return "\n".join(s)

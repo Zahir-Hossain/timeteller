@@ -1255,10 +1255,276 @@ def t_mixing_measured():
           f"of the agreed water's fall)")
 
 
+def t_turbidity():
+    """``turbidity``'s band arithmetic, on fixtures with known answers.
+
+    The module's whole output is a set of differences between medians, so the
+    code that can be wrong invisibly is the part that decides WHICH pixels a
+    median is taken over and which band it is taken from. A spectrum read off
+    the wrong band, or a population that quietly includes a pixel the mask
+    excluded, would hand the section a shape rather than an error.
+    """
+    import turbidity as tb
+
+    def bands(green, red, nir, ndvi_ok=None):
+        g = np.array(green, np.float32)
+        r = np.array(red, np.float32)
+        n = np.array(nir, np.float32)
+        den = n + r
+        ok = np.abs(den) > 1e-6 if ndvi_ok is None else np.array(ndvi_ok, bool)
+        ndvi = np.zeros(g.shape, np.float32)
+        np.divide(n - r, den, out=ndvi, where=ok)
+        return {"green": g, "red": r, "nir": n, "ndvi": ndvi, "ndvi_ok": ok}
+
+    # Each band must come out of its OWN array. Three constant bands with three
+    # different values is the fixture that catches a transposed lookup.
+    b = bands([[0.1, 0.1]], [[0.2, 0.2]], [[0.3, 0.3]])
+    m = np.ones((1, 2), bool)
+    sp = tb._spectrum(b, m)
+    check("T17.1 each band's median comes from that band",
+          (sp["green"], sp["red"], sp["nir"]) == (0.1, 0.2, 0.3),
+          f"{sp['green']} {sp['red']} {sp['nir']}")
+    check("T17.2 NDVI is computed from red and NIR, not read from a band",
+          abs(sp["ndvi"] - (0.3 - 0.2) / (0.3 + 0.2)) < 1e-5, f"{sp['ndvi']}")
+
+    # The mask must decide the population. Half the pixels are a decoy at a
+    # wildly different level; selecting them would move every median.
+    b = bands([[0.1, 0.9]], [[0.1, 0.9]], [[0.1, 0.9]])
+    m = np.array([[True, False]])
+    sp = tb._spectrum(b, m)
+    check("T17.3 only the masked pixels are in the median",
+          sp["nir"] == 0.1 and sp["n"] == 1, f"{sp['nir']} n={sp['n']}")
+
+    # An empty population must not invent a number. A zero here would read as a
+    # reflectance of zero and would be averaged into a median elsewhere.
+    sp = tb._spectrum(b, np.zeros((1, 2), bool))
+    check("T17.4 an empty population reports no spectrum, not a zero",
+          sp["n"] == 0 and sp["nir"] is None and sp["ndvi"] is None,
+          f"{sp}")
+
+    # The NDVI guard must decide the NDVI statistic and NOT the population:
+    # optical.py's rule, because the pixels it drops are the darkest water.
+    b = bands([[0.1, 0.1]], [[0.2, 0.2]], [[0.3, 0.3]],
+              ndvi_ok=[[True, False]])
+    sp = tb._spectrum(b, np.ones((1, 2), bool))
+    check("T17.5 the NDVI guard shrinks the NDVI count, not the population",
+          sp["n"] == 2 and sp["n_ndvi"] == 1, f"n={sp['n']} ndvi={sp['n_ndvi']}")
+
+    # deltas() is late minus early, per band, and must not silently swap them.
+    rec = {"pops": {"early": {p: {"green": 0.01, "red": 0.02, "nir": 0.03,
+                                 "ndvi": -0.3, "n": 1, "km2": 1.0,
+                                 "n_ndvi": 1} for p in tb.POPS},
+                    "late": {p: {"green": 0.02, "red": 0.04, "nir": 0.08,
+                                 "ndvi": 0.1, "n": 1, "km2": 1.0,
+                                 "n_ndvi": 1} for p in tb.POPS}}}
+    d = tb.deltas(rec)["cohort"]
+    check("T17.6 a delta is the later look minus the earlier one",
+          (d["green"], d["red"], d["nir"]) == (0.01, 0.02, 0.05),
+          f"{d}")
+    check("T17.7 nir_minus_red is the difference of the two deltas",
+          abs(d["nir_minus_red"] - 0.03) < 1e-9, f"{d['nir_minus_red']}")
+
+    # A missing band must propagate as None rather than as a number.
+    rec["pops"]["late"]["cohort"]["nir"] = None
+    d = tb.deltas(rec)["cohort"]
+    check("T17.8 a missing band gives no delta rather than a wrong one",
+          d["nir"] is None and d["nir_minus_red"] is None, f"{d}")
+
+    # The four populations are all declared, so a population added to the
+    # reader without being added here cannot go unreported.
+    check("T17.9 every population in the record is summarised",
+          tb.POPS == ("cohort", "dry", "vegetated", "to_veg"), f"{tb.POPS}")
+    check("T17.10 SWIR is not among the bands, because MNDWI selected these "
+          "pixels",
+          "swir" not in tb.BANDS, f"{tb.BANDS}")
+
+    # The figure's three rays must be three inks. Added because the control
+    # that paints the vegetation ray in the cohort's colour was caught by
+    # NOTHING: the ink check lived only in the page suite, so a chart built in
+    # one colour passed every unit check in this file.
+    import chart as C
+    rec = {"d": {"cohort": {"red": 0.02, "nir": 0.03},
+                 "dry": {"red": 0.02, "nir": -0.04}}}
+    vd = {"d_nir_over_d_red": 1.5, "to_veg_d_nir_over_d_red": 8.4,
+          "growth_vector_multiple": 5.6}
+    for wide in (True, False):
+        svg = C.spectral([rec], vd, wide)
+        inks = {C.OPTICAL_INK, C.CONVERT_INK, C.NEUTRAL}
+        check(f"T17.{11 if wide else 12}a the spectral chart draws all three "
+              f"ray inks ({'wide' if wide else 'narrow'})",
+              all(i in svg for i in inks) and len(inks) == 3,
+              f"{sorted(inks)}")
+
+    # And the third ink is VALIDATED rather than chosen, which is the rule
+    # this chapter wrote palette.py to enforce. The figure shares a frame with
+    # the amber and the neutral, so those are the pairs that must separate.
+    import palette as P
+    cp = P.contrast(C.CONVERT_INK, P.PAGE)
+    worst = min(P.separation(C.CONVERT_INK, other, sim)
+                for other in (C.OPTICAL_INK, C.NEUTRAL)
+                for sim in ("protanopia", "deuteranopia", "tritanopia"))
+    check("T17.10b the conversion ink clears 3:1 against the page",
+          cp >= P.MIN_CONTRAST, f"{cp:.2f}:1")
+    check("T17.10c and separates from the two inks it shares a figure with",
+          worst >= 18.0, f"worst {worst:.1f} CIELAB units")
+    # It must also not be mistakable for the slate that means "radar" in the
+    # figures above it.
+    wr = min(P.separation(C.CONVERT_INK, C.RADAR_INK, sim)
+             for sim in ("protanopia", "deuteranopia", "tritanopia"))
+    check("T17.10d and is not mistakable for the radar ink",
+          wr >= 18.0, f"worst {wr:.1f} CIELAB units")
+
+
+def t_turbidity_measured():
+    """The committed turbidity record, and every claim the section draws on it.
+
+    The section's argument is two eliminations and one survivor, and each is a
+    comparison between numbers in this record. What has to be asserted is that
+    the record says what the prose says it says -- whichever way it came out.
+    """
+    import turbidity as tb
+    path = os.path.join(HERE, "cache", "turbidity.json")
+    check("T17.11 the turbidity record is committed", os.path.exists(path), "")
+    if not os.path.exists(path):
+        return
+    st = json.load(open(path))
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    v, c, tv = st["verdict"], st["cohort"], st["to_veg"]
+
+    check("T17.12 every season read produced a usable cohort",
+          st["seasons"] == st["seasons_read"] == 9,
+          f"{st['seasons']} of {st['seasons_read']}")
+
+    # The cohort must be the SAME cohort mixing.py measured, or this section is
+    # about different pixels from the one it extends. Keyed on water year.
+    mp_ = json.load(open(os.path.join(HERE, "cache", "cohort_pairs.json")))
+    tp = json.load(open(os.path.join(HERE, "cache", "turbidity_pairs.json")))
+    mi = {r["water_year"]: r for r in mp_ if r.get("ok")}
+    ti = {r["water_year"]: r for r in tp if r.get("ok")}
+    shared = sorted(set(mi) & set(ti))
+    worst = max((abs(mi[y]["cohorts"]["water_interior"]["km2"]
+                     - ti[y]["pops"]["late"]["cohort"]["km2"])
+                 for y in shared), default=None)
+    check("T17.13 the two modules build the same cohort, area for area",
+          len(shared) == 9 and worst == 0.0,
+          f"{len(shared)} seasons, worst {worst} km2")
+    worst_nir = max((abs(mi[y]["cohorts"]["water_interior"]["early_nir_p50"]
+                         - ti[y]["pops"]["early"]["cohort"]["nir"])
+                     for y in shared), default=None)
+    check("T17.14 and they read the same near-infrared for it",
+          worst_nir == 0.0, f"worst {worst_nir}")
+
+    # The brightening this section explains is the one mixing.py found. If the
+    # two disagreed on its sign, one of them is measuring something else.
+    mx = d.get("mixing") or {}
+    cs = (mx.get("cohorts") or {}).get("summary") or {}
+    if cs:
+        check("T17.15 the cohort brightens in NIR, as the section it extends "
+              "found",
+              (cs["water_interior"]["median_dnir"] > 0) == (c["median_d_nir"] > 0)
+              and c["median_d_nir"] > 0,
+              f"{c['median_d_nir']} vs {cs['water_interior']['median_dnir']}")
+
+    # THE GROWTH ELIMINATION. Written as a literal from the output, and as the
+    # ordering rather than the value, so a change in the data changes the
+    # verdict instead of failing the check for the wrong reason.
+    check("T17.16 the in-scene vegetation vector is steeper than the cohort's",
+          v["to_veg_d_nir_over_d_red"] > v["d_nir_over_d_red"] > 0,
+          f"{v['to_veg_d_nir_over_d_red']} vs {v['d_nir_over_d_red']}")
+    check("T17.17 and the multiple is the quotient of the two",
+          abs(v["growth_vector_multiple"]
+              - v["to_veg_d_nir_over_d_red"] / v["d_nir_over_d_red"]) < 0.01,
+          f"{v['growth_vector_multiple']}")
+    check("T17.18 the growth verdict follows that comparison",
+          v["growth_eliminated"] is (v["to_veg_d_nir_over_d_red"]
+                                     > v["d_nir_over_d_red"]),
+          f"{v['growth_eliminated']}")
+
+    # The control that killed the first draft's discriminator. Asserting it
+    # keeps the page honest about WHY the sign of red is not the test: if red
+    # ever stopped rising in the conversion control, the prose would be wrong.
+    check("T17.19 red rises in the conversion control too, so its sign "
+          "separates nothing",
+          v["to_veg_red_also_rises"] and v["red_rises"],
+          f"to_veg {tv['median_d_red']}, cohort {c['median_d_red']}")
+
+    # THE SHALLOWING ELIMINATION is a reversal, so assert the reversal.
+    check("T17.20 near-infrared rises more than green, reversing the "
+          "shallowing prediction",
+          v["nir_rises_more_than_green"]
+          and c["median_d_nir"] > c["median_d_green"],
+          f"NIR {c['median_d_nir']} vs green {c['median_d_green']}")
+    check("T17.21 the shallowing ordering is therefore not satisfied",
+          v["shallowing_ordering"] is False
+          and v["shallowing_eliminated"] is True, f"{v}")
+    check("T17.22 d NIR over d green is above one",
+          v["d_nir_over_d_green"] > 1.0, f"{v['d_nir_over_d_green']}")
+
+    # The NDVI rise must not be read as a leaf: the late value is the thing.
+    check("T17.23 the cohort's late NDVI still carries water's sign",
+          v["late_ndvi_still_negative"] and c["late_ndvi"] < 0,
+          f"{c['late_ndvi']}")
+    check("T17.24 and it is far from where vegetation sits",
+          v["ndvi_gap_to_vegetated"] > 0.4
+          and abs(v["ndvi_gap_to_vegetated"]
+                  - (st["vegetated"]["late_ndvi"] - c["late_ndvi"])) < 1e-4,
+          f"{v['ndvi_gap_to_vegetated']}")
+
+    # The vegetated reference duplicates the dry control, which is a statement
+    # about this floodplain and is on the page. If they ever separated, the
+    # page's sentence would be wrong.
+    check("T17.25 the vegetated reference duplicates the dry control",
+          v["vegetated_matches_dry_nir"] < 0.005,
+          f"{v['vegetated_matches_dry_nir']}")
+    check("T17.26 because agreed-dry ground here is already vegetated",
+          st["dry"]["early_ndvi"] > tb.NDVI_VEGETATED,
+          f"{st['dry']['early_ndvi']} vs {tb.NDVI_VEGETATED}")
+
+    # The two seasons that do not brighten must be the two the section it
+    # extends already named: the ones whose later look is still in December.
+    down = [p["water_year"] for p in st["per_season"]
+            if p["d"]["cohort"]["nir"] is not None
+            and p["d"]["cohort"]["nir"] < 0]
+    dec = [p["water_year"] for p in st["per_season"]
+           if p["late"][5:7] == "12"]
+    check("T17.27 the seasons that do not brighten are the December-ending "
+          "ones",
+          sorted(down) == sorted(dec) and len(down) == 2,
+          f"down {down}, December {dec}")
+
+    # The brightening tracks the season, which is what makes it the same
+    # phenomenon as the fade it explains.
+    check("T17.28 the brightening grows with how late the second look falls",
+          st["rho_d_nir_late_season_day"] > 0.5,
+          f"rho {st['rho_d_nir_late_season_day']}")
+
+    # The record must be in the page's data file, or the page is quoting
+    # something that is not committed.
+    tbd = d.get("turbidity")
+    check("T17.29 the turbidity record is in the data file", bool(tbd), "")
+    if tbd:
+        check("T17.30 and its verdict is the one the module computed",
+              tbd["verdict"]["growth_vector_multiple"]
+              == v["growth_vector_multiple"]
+              and tbd["verdict"]["d_nir_over_d_red"] == v["d_nir_over_d_red"],
+              f"{tbd['verdict']['growth_vector_multiple']}")
+        check("T17.31 every pair in it is one of the optical section's dates",
+              not d.get("optical")
+              or ({p["late"] for p in tbd["per_season"]}
+                  <= set(d["optical"]["dates"])), "")
+
+    print(f"     (measured directions: the residual water's NIR-to-red slope is "
+          f"{v['d_nir_over_d_red']} against {v['to_veg_d_nir_over_d_red']} for "
+          f"ground that really became vegetation, "
+          f"{v['growth_vector_multiple']}x steeper; d NIR "
+          f"{c['median_d_nir']:+.3f} exceeds d green "
+          f"{c['median_d_green']:+.3f}, reversing the shallowing prediction)")
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
          t_palette, t_committed, t_chart, t_network_guard, t_geometry,
          t_polarization, t_polarization_measured, t_optical,
-         t_optical_measured, t_mixing, t_mixing_measured)
+         t_optical_measured, t_mixing, t_mixing_measured,
+         t_turbidity, t_turbidity_measured)
 
 
 def run_all():

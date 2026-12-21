@@ -321,12 +321,24 @@ def main():
     # every line of one colour goes one way and nearly every line of the other
     # goes the other.
     mx_ = d.get("mixing")
-    charts6 = {"cohort": ""}
+    charts6 = {"cohort": "", "spectral": ""}
     if mx_ and mx_.get("cohorts"):
         co_ = mx_["cohorts"]
         charts6["cohort"] = (
             chart.cohort(co_["seasons"], co_["summary"], True) + "\n"
             + chart.cohort(co_["seasons"], co_["summary"], False))
+
+    # ---- what KIND of brightening -----------------------------------------
+    # A scatter, not a slope chart: every candidate mechanism predicts a
+    # different RATIO between two changes in the same unit, so a ray from the
+    # origin is the finding and the figure draws rays. Same reasoning that sent
+    # the radar-against-optical comparison to a scatter on 16 December.
+    tb_ = d.get("turbidity")
+    if tb_:
+        charts6["spectral"] = (chart.spectral(tb_["per_season"],
+                                              tb_["verdict"], True) + "\n"
+                               + chart.spectral(tb_["per_season"],
+                                                tb_["verdict"], False))
 
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
@@ -501,7 +513,7 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
     charts3 = charts3 or {"cycle": "", "scatter": ""}
     charts4 = charts4 or {"cycle": "", "scatter": ""}
     charts5 = charts5 or {"dist": ""}
-    charts6 = charts6 or {"cohort": ""}
+    charts6 = charts6 or {"cohort": "", "spectral": ""}
     S = []
     A = S.append
 
@@ -1481,11 +1493,157 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"separate open water the radar missed from the middle of a large "
           f"over-called region. What it does separate is land-water mixing at "
           f"the mapped boundary, which is what it was built for. "
-          f"<strong>Nothing here says why the residual water is brighter</strong>"
-          f" — shallower water over a reflecting bed, suspended sediment, and "
-          f"aquatic growth are all consistent with a rise in this band and "
-          f"none of them was tested. <strong>And no field data was "
+          + (f"<strong>Nothing in <em>this</em> section says why the "
+             f"residual water is brighter</strong> — shallower water over a "
+             f"reflecting bed, suspended sediment and aquatic growth are all "
+             f"consistent with a rise in this band. "
+             f"<strong>The section below tests all three.</strong> "
+             if d.get("turbidity") else
+             f"<strong>Nothing here says why the residual water is "
+             f"brighter</strong> — shallower water over a reflecting bed, "
+             f"suspended sediment, and aquatic growth are all consistent with "
+             f"a rise in this band and none of them was tested. ")
+          + f"<strong>And no field data was "
           f"consulted</strong>, here or anywhere else in this chapter.</p>")
+        A("</section>")
+
+    # ---- what KIND of brightening it is ------------------------------------
+    tb = d.get("turbidity")
+    if tb:
+        vd, tc, tdry = tb["verdict"], tb["cohort"], tb["dry"]
+        tveg, ttv = tb["vegetated"], tb["to_veg"]
+        # Every direction below is READ, never asserted: the 18 December
+        # lesson. The prose's only fixed duty is to state whichever way the
+        # measurement went, and two mutually exclusive sentences are written
+        # for each verdict so a page check can insist exactly one is present.
+        growth_out = vd["growth_eliminated"]
+        shallow_out = vd["shallowing_eliminated"]
+        down = [x["water_year"] for x in tb["per_season"]
+                if x["d"]["cohort"]["nir"] is not None
+                and x["d"]["cohort"]["nir"] < 0]
+
+        A('<section><h2 class="sec">What kind of brightening it is</h2>')
+        A(f"<p>Three things can make standing water brighter in "
+          f"near-infrared, and the section above named all three without "
+          f"choosing between them: <strong>shallower water over a reflecting "
+          f"bed</strong>, <strong>suspended sediment</strong>, and "
+          f"<strong>something growing in it</strong>. They are separable, "
+          f"because each predicts a different <em>shape</em> across green, "
+          f"red and near-infrared — and the shape can be measured on the "
+          f"pixels already in hand. Same {tb['seasons']} seasons, same fixed "
+          f"cohorts, one band that was read for every one of these scenes and "
+          f"then thrown away: <strong>red</strong>.</p>")
+
+        A(f"<p><strong>The obvious test for growth is wrong, and the control "
+          f"is what said so.</strong> Chlorophyll absorbs red, so the first "
+          f"version of this test expected a colonised pixel to get "
+          f"<em>darker</em> there while near-infrared climbed. That is true "
+          f"of vegetation against soil and false of vegetation against water: "
+          f"water is darker in red than a leaf is. Measured, rather than "
+          f"reasoned about — on ground in these very scenes that really did "
+          f"turn from water into crop between the two looks, red "
+          f"<strong>{'rose' if vd['to_veg_red_also_rises'] else 'fell'} by "
+          f"{_sgn(ttv['median_d_red'], 3)}</strong>, almost exactly what the "
+          f"residual water did ({_sgn(tc['median_d_red'], 3)}, rising in "
+          f"{vd['red_rises_in']} of {vd['red_of']} seasons). "
+          f"<strong>The sign of red separates nothing here.</strong></p>")
+
+        A(f"<p>What separates is the <em>steepness</em>, and that same "
+          f"converted ground supplies the scale. Per unit of rise in red, it "
+          f"gained <strong>{vd['to_veg_d_nir_over_d_red']:.2f}</strong> units "
+          f"of near-infrared — that is what a full transition from water to "
+          f"vegetation does on this floodplain, through this atmosphere, on "
+          f"these platforms. The residual water gained "
+          f"<strong>{vd['d_nir_over_d_red']:.2f}</strong>. "
+          + (f"<strong>The vegetation vector is "
+             f"{vd['growth_vector_multiple']}× steeper</strong>, so whatever "
+             f"happened to the water that stayed, it is not that it turned "
+             f"green. " if growth_out else
+             f"<strong>The two slopes are not distinguishable</strong>, which "
+             f"leaves growth standing as an explanation. ")
+          + f"Its near-infrared did rise from {tc['early_nir']:.3f} to "
+          f"{tc['late_nir']:.3f}; vegetation in the same scenes sits at "
+          f"{tveg['late_nir']:.3f}.</p>")
+
+        A(f"<p><strong>And the NDVI rise is a consequence, not a leaf.</strong>"
+          f" The cohort&#8217;s NDVI climbs {_sgn(tc['median_d_ndvi'], 2)} across a "
+          f"season, which looks like greening until the level is read instead "
+          f"of the change: it ends at "
+          f"<strong>{_sgn(tc['late_ndvi'], 3)}</strong>, still "
+          f"{'negative — water&#8217;s own sign' if vd['late_ndvi_still_negative'] else 'positive'}"
+          f", where vegetation in the same scenes sits at "
+          f"{_sgn(tveg['late_ndvi'], 3)}, a gap of "
+          f"{vd['ndvi_gap_to_vegetated']:.2f}. A ratio climbing off a very low "
+          f"floor moves a long way without arriving anywhere.</p>")
+        A("</section>")
+
+        if charts6.get("spectral"):
+            A(f'<figure class="chartwrap">{charts6["spectral"]}</figure>')
+            A(f'<p class="figcap">Both axes are a change in surface '
+              f'reflectance between the earlier and later look of one '
+              f'drawdown season, so a ray from the origin is a ratio and the '
+              f'slope is the whole argument. Filled points are the fixed '
+              f'water cohort, one per season; open points are the fixed dry '
+              f'control, which darkens in near-infrared while brightening in '
+              f'red. The brick ray is measured on ground in the same scenes '
+              f'that really did turn from water into vegetation. Its own '
+              f'point lies far above this frame, which is sized to the data '
+              f'the figure is about.</p>')
+
+        A("<section>")
+        A(f"<p><strong>Shallowing fails on arithmetic, the way the "
+          f"illumination explanation did.</strong> Water absorbs steeply more "
+          f"as wavelength rises — roughly 0.05 to 0.1 per metre in green, 0.3 "
+          f"to 0.5 in red, and 2 to 10 in near-infrared — so a bright bed seen "
+          f"through a thinning water column brightens <em>green</em> most and "
+          f"<em>near-infrared</em> least. That is a prediction about order, "
+          f"and order is cheap to check. Measured: green "
+          f"{_sgn(tc['median_d_green'], 3)}, red {_sgn(tc['median_d_red'], 3)},"
+          f" near-infrared {_sgn(tc['median_d_nir'], 3)} — "
+          + (f"<strong>exactly the reverse</strong>, with near-infrared rising "
+             f"{vd['d_nir_over_d_green']:.2f} times as much as green. A bed "
+             f"under centimetres of water cannot do that."
+             if shallow_out else
+             f"<strong>the order shallowing predicts</strong>, which leaves a "
+             f"reflecting bed available as the explanation.")
+          + f"</p>")
+
+        A(f"<p><strong>What is left is sediment</strong> — and it is left "
+          f"standing rather than confirmed, which is a weaker claim and the "
+          f"only one this record supports. Mineral particles suspended in the "
+          f"column scatter across the visible and into the near-infrared, "
+          f"which fits every number above: red and near-infrared rising "
+          f"together, near-infrared somewhat faster as red begins to "
+          f"saturate, green rising least. It also fits the one piece of "
+          f"timing evidence here. The brightening is not constant through the "
+          f"season — it grows with how late the second look falls, at a rank "
+          f"correlation of <strong>{_sgn(tb['rho_d_nir_late_season_day'], 2)}</strong>"
+          f" — which is what a shrinking, shallowing, heavily worked beel "
+          f"would do to whatever it is carrying. "
+          + (f"The {len(down)} seasons whose water does <em>not</em> brighten "
+             f"are the {len(down)} whose later look is still in December, the "
+             f"same split the section above found by a different route."
+             if len(down) == 2 else "")
+          + f"</p>")
+
+        A(f"<p>Four limits, and the first is the size of the claim. "
+          f"<strong>Sediment is the survivor of two eliminations, not a "
+          f"measurement of sediment.</strong> No water-quality record was "
+          f"consulted for these beels on these dates, and none is known to "
+          f"exist; nothing here counts a particle. <strong>A mixture is still "
+          f"available</strong> — this bounds how much of the brightening "
+          f"growth can account for, it does not drive it to zero. "
+          f"<strong>The vegetation reference and the dry control turned out "
+          f"to be the same population</strong>, {vd['vegetated_matches_dry_nir']:.5f} "
+          f"apart in near-infrared, because the dry floodplain of this basin "
+          f"<em>is</em> cropland — median NDVI {tdry['early_ndvi']:.2f} at the "
+          f"first look — so \u201cvegetated\u201d and \u201cagreed dry\u201d "
+          f"name nearly the same ground here, and the comparison above is "
+          f"against converted pixels for that reason. And <strong>red, green "
+          f"and near-infrared all come off the same platform</strong> through "
+          f"the same correction as the index under test, so this is a third "
+          f"description and not a third instrument — this chapter's standing "
+          f"caveat, now in a third set of clothes.</p>")
         A("</section>")
 
     A('<section><h2 class="sec">Every month, every rung</h2>')

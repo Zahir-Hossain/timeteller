@@ -207,6 +207,24 @@ def _population(nir, ndvi, green, mndwi, mask, ndvi_ok=None):
 def read_optical(item):
     """(mndwi, ndvi, nir, green, valid, ndvi_ok) for one Landsat item.
 
+    A thin wrapper over ``read_optical_bands``, kept with its original
+    signature because three verified call sites unpack exactly these six. The
+    red reflectance is read either way -- NDVI needs it -- and
+    ``read_optical_bands`` is the way to get at it without a second copy of the
+    scaling, the QA mask or the denominator guards. There is exactly one place
+    in this chapter where a Landsat band becomes a reflectance.
+    """
+    b = read_optical_bands(item)
+    return (b["mndwi"], b["ndvi"], b["nir"], b["green"], b["valid"],
+            b["ndvi_ok"])
+
+
+def read_optical_bands(item):
+    """Every band and index this chapter uses, for one Landsat item.
+
+    Returns a dict with ``green``, ``red``, ``nir``, ``swir``, ``mndwi``,
+    ``ndvi``, ``valid`` and ``ndvi_ok``.
+
     Deliberately a separate function from ``haors/fetch.py::read_scene`` rather
     than an extension of it: that function is the chapter-nine measurement and
     is covered by chapter nine's checks, and widening it to five bands would
@@ -260,7 +278,8 @@ def read_optical(item):
     ndvi_ok = valid & (np.abs(nden) > 1e-6)
     ndvi = np.zeros(green.shape, dtype=np.float32)
     np.divide(nir - red, nden, out=ndvi, where=ndvi_ok)
-    return mndwi, ndvi, nir, green, valid, ndvi_ok
+    return {"green": green, "red": red, "nir": nir, "swir": swir,
+            "mndwi": mndwi, "ndvi": ndvi, "valid": valid, "ndvi_ok": ndvi_ok}
 
 
 def confusion(mndwi, db, both, mndwi_t, db_thr):

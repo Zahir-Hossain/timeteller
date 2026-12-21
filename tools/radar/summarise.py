@@ -275,6 +275,14 @@ def main():
         if os.path.exists(ch):
             out["mixing"]["cohorts"] = json.load(open(ch))
 
+    # And what the brightening in that cohort is made of. ``turbidity.py``
+    # writes one file: four fixed populations x two looks x nine seasons, plus
+    # the verdicts derived from them. 9 rows, so the whole thing belongs here
+    # rather than only its summary -- the figure draws the per-season records.
+    tb = os.path.join(CACHE, "turbidity.json")
+    if os.path.exists(tb):
+        out["turbidity"] = json.load(open(tb))
+
     # The cross-orbit pair list is 233 rows and the page draws it from the
     # cache, the same way it draws the optical scatter from ``pairs.json``.
     # Only its summary belongs in the data file every number is asserted from.

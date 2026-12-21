@@ -426,6 +426,24 @@ jobs:
           python3 tools/radar/summarise.py
           git diff --exit-code -- tools/radar/data tools/radar/cache/mixing.json \
             tools/radar/cache/mixing_land.json tools/radar/cache/cohorts.json
+      - name: Recompute what kind of brightening it is
+        run: |
+          # The band deltas and both eliminations, recomputed from the
+          # committed per-pair record with no network. The record holds
+          # per-population medians for four fixed populations at two looks
+          # across nine seasons -- 16 KB, no imagery.
+          #
+          # The standing caveat, a third time: this catches a published slope
+          # drifting from the record it was measured from. It does not catch
+          # the populations being built wrongly, because that needs the
+          # scenes. That step is covered by T17.1 to T17.10 on fixtures with
+          # hand-computed answers, and above all by T17.13 and T17.14, which
+          # assert that this module's cohort is the cohort mixing.py measured
+          # -- area for area and band for band, keyed on the water year.
+          python3 tools/radar/turbidity.py --verify
+          python3 tools/radar/summarise.py
+          git diff --exit-code -- tools/radar/data \
+            tools/radar/cache/turbidity.json
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

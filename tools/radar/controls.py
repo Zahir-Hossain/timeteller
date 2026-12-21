@@ -904,6 +904,178 @@ def _c_mix_cohort_leaves_its_season():
     return lambda: p.write_bytes(before)
 
 
+
+# ------------------------------------------- what kind of brightening it is
+
+
+def _c_turbidity_bands_transposed():
+    """``_spectrum`` reads red where it should read near-infrared.
+
+    The module's entire output is differences between per-band medians, so a
+    band read from the wrong array produces a complete, plausible table with
+    the wrong shape in it. Nothing downstream would look odd: the numbers stay
+    in range and the signs stay sensible.
+    """
+    import turbidity as tb
+    orig = tb._spectrum
+
+    def swapped(b, mask):
+        rec = orig(b, mask)
+        if rec["n"]:
+            rec["nir"], rec["red"] = rec["red"], rec["nir"]
+        return rec
+    tb._spectrum = swapped
+    return lambda: setattr(tb, "_spectrum", orig)
+
+
+def _c_turbidity_ndvi_guard_shrinks_population():
+    """The NDVI denominator guard decides who is in the population.
+
+    ``optical.py``'s rule, and the reason for it is that the pixels the guard
+    drops are concentrated on the darkest water -- the thing being measured.
+    A guard that selects the sample is a guard that moves the answer.
+    """
+    import turbidity as tb
+    orig = tb._spectrum
+
+    def guarded(b, mask):
+        return orig(b, mask & b["ndvi_ok"])
+    tb._spectrum = guarded
+    return lambda: setattr(tb, "_spectrum", orig)
+
+
+def _c_turbidity_delta_reversed():
+    """A delta is computed as early minus late.
+
+    Every sign on the page flips, and the section's two eliminations are
+    arguments about signs and orderings.
+    """
+    import turbidity as tb
+    orig = tb.deltas
+
+    def flipped(rec):
+        out = orig(rec)
+        for pop in out.values():
+            for k, v in pop.items():
+                if v is not None:
+                    pop[k] = -v
+        return out
+    tb.deltas = flipped
+    return lambda: setattr(tb, "deltas", orig)
+
+
+def _c_turbidity_vegetation_vector_faked():
+    """The conversion control's slope is replaced by the cohort's own (on disk).
+
+    This is the control that matters most, because the whole growth
+    elimination is a comparison between two slopes measured in the same
+    scenes. Make them equal and the elimination evaporates -- the page should
+    then say the two slopes are not distinguishable, and T17.16-T17.18 should
+    fail rather than quietly reporting a multiple of 1.
+    """
+    import json
+    p = HERE / "cache" / "turbidity.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for rec in d["per_season"]:
+        rec["d"]["to_veg"] = dict(rec["d"]["cohort"])
+    import turbidity as tb
+    recs, ok = tb.load()
+    for r in ok:
+        for tag in ("early", "late"):
+            r["pops"][tag]["to_veg"] = dict(r["pops"][tag]["cohort"])
+    fresh = tb.summarise(recs, ok)
+    p.write_text(json.dumps(fresh, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_turbidity_shallowing_ordering_faked():
+    """Green is made to rise more than near-infrared (on disk).
+
+    The shallowing elimination is a statement about the ORDER of three
+    numbers. This control reverses that order in the committed record, so a
+    check asserting the elimination rather than the page's agreement with the
+    data has something to catch it on.
+    """
+    import json
+    p = HERE / "cache" / "turbidity.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for rec in d["per_season"]:
+        c = rec["d"]["cohort"]
+        if c["green"] is not None and c["nir"] is not None:
+            c["green"], c["nir"] = abs(c["nir"]) + 0.01, abs(c["green"])
+    import turbidity as tb
+    recs, ok = tb.load()
+    for r in ok:
+        e, l = r["pops"]["early"]["cohort"], r["pops"]["late"]["cohort"]
+        if e["green"] is not None:
+            l["green"] = e["green"] + 0.2
+            l["nir"] = e["nir"] + 0.001
+    fresh = tb.summarise(recs, ok)
+    p.write_text(json.dumps(fresh, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_turbidity_cohort_drifts_from_mixing():
+    """The turbidity cohort stops being the one ``mixing.py`` measured (on disk).
+
+    Two modules naming the same pixels is what lets this section extend the
+    one above it. If they drift, the page is comparing a slope measured on one
+    population against a brightening measured on another.
+    """
+    import json
+    p = HERE / "cache" / "turbidity_pairs.json"
+    before = p.read_bytes()
+    recs = json.loads(before)
+    for r in recs:
+        if r.get("ok"):
+            for tag in ("early", "late"):
+                r["pops"][tag]["cohort"]["km2"] += 5.0
+    p.write_text(json.dumps(recs, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_turbidity_vegetated_separates_from_dry():
+    """The vegetation reference is made to differ from the dry control (on disk).
+
+    The page states that the two are the same population because this
+    floodplain's dry ground IS cropland. That sentence is a claim about the
+    data and needs something to fail if the data stops supporting it.
+    """
+    import json
+    p = HERE / "cache" / "turbidity.json"
+    before = p.read_bytes()
+    import turbidity as tb
+    recs, ok = tb.load()
+    for r in ok:
+        for tag in ("early", "late"):
+            v = r["pops"][tag]["vegetated"]
+            if v["nir"] is not None:
+                v["nir"] = v["nir"] + 0.15
+    fresh = tb.summarise(recs, ok)
+    p.write_text(json.dumps(fresh, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_turbidity_record_dropped_from_data():
+    """The section's record never reaches the page's data file (on disk)."""
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    d.pop("turbidity", None)
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_turbidity_chart_one_ink():
+    """The spectral chart draws its vegetation ray in the cohort's ink."""
+    import chart as C
+    orig = C.CONVERT_INK
+    C.CONVERT_INK = C.OPTICAL_INK
+    return lambda: setattr(C, "CONVERT_INK", orig)
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -958,6 +1130,21 @@ CONTROLS = {
         _c_pol_gate_admits_single_pol,
     "the validation's dry-ground control share faked (on disk)":
         _c_pol_validation_control_share_faked,
+    "turbidity's bands transposed": _c_turbidity_bands_transposed,
+    "the NDVI guard decides the turbidity population":
+        _c_turbidity_ndvi_guard_shrinks_population,
+    "a turbidity delta computed backwards": _c_turbidity_delta_reversed,
+    "the vegetation vector faked to equal the cohort's (on disk)":
+        _c_turbidity_vegetation_vector_faked,
+    "the shallowing ordering reversed in the record (on disk)":
+        _c_turbidity_shallowing_ordering_faked,
+    "the turbidity cohort drifts from mixing's (on disk)":
+        _c_turbidity_cohort_drifts_from_mixing,
+    "the vegetation reference separates from the dry control (on disk)":
+        _c_turbidity_vegetated_separates_from_dry,
+    "the turbidity record dropped from the data file (on disk)":
+        _c_turbidity_record_dropped_from_data,
+    "the spectral chart drawn in one ink": _c_turbidity_chart_one_ink,
     "the dual-pol subset stops reproducing the cycle (on disk)":
         _c_pol_subset_cost_hidden,
     "the negative control sweeps in unobserved pixels":
