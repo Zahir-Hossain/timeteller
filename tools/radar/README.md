@@ -30,10 +30,12 @@ own occurrence, never a count of thresholded pixels.
 | `compare.py` | coincident optical/radar pairs, by area and pixel by pixel; and the comparison between the two Sentinel-1 geometries |
 | `summarise.py` | counts → `data/radar.json` + `data/cells.u8`. No imagery. |
 | `palette.py` | contrast and colour-vision audit of the mark colours |
-| `chart.py` | the four figures: the annual cycle, the cross-instrument scatter, the two-geometry cycle and the cross-orbit scatter |
+| `chart.py` | the figures: the annual cycle, the cross-instrument scatter, the two-geometry cycle, the cross-orbit scatter, the cumulative distribution, the cohort slope chart, the spectral rays and the distance profile |
 | `build_page.py` | `chapters/radar/index.html`, asserting the claims its prose makes |
-| `test_radar.py` | 106 unit checks; `--controls` runs 40 negative controls |
-| `verify_page.cjs` | 59 rendered-page checks; `--control` runs 12 |
+| `turbidity.py` | what KIND of brightening it is: green, red and NIR on four fixed populations across nine seasons → `cache/turbidity.json`; `--verify` recomputes it from the committed per-pair record |
+| `depth.py` | whether either elimination survives being asked at each distance from the mapped water edge, plus the dry-ground boundary control → `cache/depth.json`; `verify` recomputes it from the committed per-pair record |
+| `test_radar.py` | **231** unit checks; `--controls` runs **76** negative controls |
+| `verify_page.cjs` | **97** rendered-page checks at four cases; `--control` runs **43** |
 
 ## Reproducing
 
@@ -257,3 +259,53 @@ Run:
     python3 tools/radar/mixing.py --summarise
     python3 tools/radar/mixing.py --summarise-cohorts
     python3 tools/radar/mixing.py --verify           # no network; what CI runs
+
+## `depth.py` — where the optical record stops
+
+`turbidity.py` eliminated aquatic growth and shallowing over a reflecting bed,
+and both verdicts were computed on the cohort **pooled**. A cohort pixel is
+anywhere from 90 m inside the mapped water edge to the middle of a beel
+kilometres across, so a pooled ordering could be the average of two spectra.
+This module asks the same question at four distances.
+
+**Distance to the edge is not a depth.** It is a 4-connected erosion count in
+30 m pixels, and this basin's beds are not cones. It is a **one-sided**
+instrument: it cannot say a near-edge pixel is shallow, and it can say a pixel
+450 m inside a shrinking water body is not the centimetres deep that bed
+reflectance in near-infrared needs. That is the half the hypothesis needs.
+
+The strata were derived from the measured distribution rather than chosen —
+`near` 3–4 (90–120 m, 34.2% of the cohort), `mid` 5–8, `far` 9–14, `deep` 15+
+(450 m and more, 17.9%). `mixing.depth_map` gained an optional `cap`,
+defaulting to `max(DEPTHS)` so no existing caller moves; at that default 79% of
+the cohort falls in one bucket.
+
+**Both eliminations survive.** The water brightens at every distance — +0.0322
+at 90–120 m to +0.0266 at 450 m and beyond, the band where no bed can
+contribute, carrying 83% of the shallowest band's rise. Shallowing's ordering
+fails in all four strata, and the NIR-to-green ratio is closest to parity in the
+*deepest* band, not the shallowest. There is no gradient to read: ρ = −0.122
+over 35 season-by-stratum cells.
+
+**The control is the part that matters.** Any distance-dependence has a rival
+explanation with nothing to do with water — the edge moves between the two looks
+and a 30 m pixel's response is not confined to its own 30 m. Dry ground
+stratified *outward* from the same edge, on the same class boundaries, shows a
+near-edge anomaly of **+0.0140** against the water side's whole near-to-deep
+difference of **+0.0056**: 2.5× larger, on ground where no water-column
+mechanism can act.
+
+**Limits.** Distance is horizontal, not depth. The deepest band is 8 seasons,
+not 9. Green, red and NIR come off the same platform through the same
+correction as the index that selected these pixels. The dry control bounds the
+boundary, not everything — it cannot rule out a mechanism acting on open water
+alone, which is exactly what the surviving explanation is. **This bounds a
+shallowing contribution; it does not separate it from sediment.** That needs
+bathymetry or a water-quality record of these beels on these dates, and neither
+is in this archive.
+
+Run:
+
+    python3 tools/radar/depth.py run --workers 4   # ~4 min, 9 seasons x 2 looks
+    python3 tools/radar/depth.py summarise
+    python3 tools/radar/depth.py verify           # no network; what CI runs
