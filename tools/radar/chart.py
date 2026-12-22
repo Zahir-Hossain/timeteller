@@ -46,6 +46,7 @@ NEUTRAL = "#8e8b81"
 # palette.audit() asserts all of it; t_palette would fail if it were changed.
 CONVERT_INK = "#9c3b2e"
 MINUS = "\u2212"                                 # U+2212, not ASCII hyphen
+EN = "\u2013"                                    # a range dash, not a minus
 
 
 def sgn(v, dp):
@@ -1018,8 +1019,12 @@ def profile(seasons, summary, strata, wide=True, tag="dp"):
              f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
              f'\u0394NIR</text>')
     for x, st_ in zip(xs, strata):
-        lab = st_["metres"].replace(" and more", "+").replace("-", MINUS)
-        lab = lab.replace("\u2212 m", " m")
+        # A RANGE dash, not a minus sign. The first version ran the record's
+        # "90-120 m" through MINUS, which is U+2212, so the figure said
+        # "90(minus)120 m" while the prose beside it said "90(en-dash)120 m" --
+        # two glyphs a few pixels apart in width and a whole meaning apart.
+        # Caught by reading the rendered figure, not by any check.
+        lab = st_["metres"].replace(" and more", "+").replace("-", EN)
         s.append(f'<text x="{x:.1f}" y="{mt+ih+18}" fill="{AXIS}" '
                  f'font-size="{fs-2:.1f}" text-anchor="middle" '
                  f'class="mono">{lab}</text>')

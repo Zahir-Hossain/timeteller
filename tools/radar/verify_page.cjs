@@ -858,6 +858,23 @@ async function stats(page) {
         && ppaths.every((n) => n >= DP.seasons * 2),
         JSON.stringify(ppaths) + ` for ${DP.seasons} seasons x 2 populations`);
 
+      // The figure's x labels must be DERIVED from the record, and must use
+      // a range dash rather than a minus sign. The first version ran the
+      // record's "90-120 m" through the chapter's MINUS constant, so the
+      // figure said 90 U+2212 120 m while the prose beside it said
+      // 90 U+2013 120 m. Caught by reading the rendered figure and by nothing
+      // else, which is why it is a check now.
+      const plabs = await pg.$$eval('svg[aria-labelledby^="tdp-"] text',
+        (ns) => ns.map((n) => n.textContent));
+      const wantLabs = DP.strata.map(
+        (x) => x.metres.replace(' and more', '+').replace('-', '\u2013'));
+      const missLabs = wantLabs.filter((x) => !plabs.includes(x));
+      const strayMinus = plabs.filter(
+        (t) => /\d\u2212\d/.test(t));
+      check('P64 the profile chart labels its strata as the record holds them',
+        missLabs.length === 0 && strayMinus.length === 0,
+        JSON.stringify({ missing: missLabs, minusAsRange: strayMinus }));
+
       // The dry control must be on the page as a control, moving the other
       // way: 21 December's opposite-signs finding, at every distance.
       check('P63 the data behind the figure has the control moving the other way',
@@ -1074,6 +1091,11 @@ function getControls() { return [
     file: PAGE,
     find: /<svg [^>]*aria-labelledby="tdp-w[\s\S]*?<\/svg>/,
     repl: (m) => m.split('#8e8b81').join('#b1762a') },
+  { name: 'the range dash in the profile chart becomes a minus sign',
+    // The defect as it actually shipped, before being caught by reading the
+    // figure. Global, because the label appears in both chart variants and in
+    // the prose, and a mutation must be as wide as the thing it breaks.
+    file: PAGE, find: /\u2013/g, repl: '\u2212' },
   { name: 'the profile chart draws only its two medians',
     // A summary dressed as a record. The season paths go to zero opacity --
     // present in the DOM, drawn nowhere -- so a count of elements passes it
