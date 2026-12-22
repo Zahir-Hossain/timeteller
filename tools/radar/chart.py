@@ -937,3 +937,151 @@ def spectral(seasons, verdict, wide=True, tag="sp"):
                 yy += LEG_STEP
     s.append('</svg>')
     return "\n".join(s)
+
+
+def profile(seasons, summary, strata, wide=True, tag="dp"):
+    """The same two fixed cohorts, at four distances from the mapped edge.
+
+    The question this figure answers is whether the near-infrared change
+    *depends on distance to the water edge*, because that is the one lever the
+    optical record still holds on shallowing over a reflecting bed: a bed can
+    only brighten water that is thin, and water hundreds of metres inside a
+    shrinking beel is not thin.
+
+    So the headline is a SHAPE and specifically a flat one, which is an awkward
+    thing to draw honestly -- a flat line is what a reader sees when nothing was
+    measured at all. Three things keep it from reading that way:
+
+    * **The records are drawn, not only the medians.** One thin line per season
+      per series, the median over them thickly, the 21 December rule: when a
+      finding is about a shape, a chart of the summary asks the reader to
+      trust that the seasons agree.
+    * **The control is on the same axis**, in the same unit, running flat at the
+      opposite sign. Two flat profiles at opposite signs cannot be read as an
+      instrument that is not responding.
+    * **Zero is a drawn rule**, not an axis edge, so the sign of each series is
+      visible without reading a label.
+
+    Both inks are the ones the cohort figure above already uses for the same
+    two populations -- amber for the agreed water that carries the argument,
+    neutral and dashed for the control -- so the reader does not have to learn
+    a second encoding for the same thing. ``t_chart_profile`` asserts they are
+    those two and not a fresh pair.
+    """
+    W, H = (820, 390) if wide else (390, 430)
+    ml, mr = (58, 168) if wide else (46, 14)
+    mt = 26
+    # Two series, and in the narrow variant each legend entry stacks TWO lines
+    # -- the median change, then the series name. Derived from what this figure
+    # stacks rather than taken from _fit_legend, which sizes for one line an
+    # entry: rule 26, after three published pages lost legend text to that.
+    nser = 2
+    mb = 54 if wide else LEG_TOP + LEG_STEP * 2 * (nser - 1) + 13 + 8
+    fs = 11.5 if wide else 10.5
+    tag = f"{tag}-w" if wide else f"{tag}-n"
+    iw, ih = W - ml - mr, H - mt - mb
+    # Symmetric about zero, sized from the measured spread of every
+    # (season, stratum) cell in the record: -0.1136 to +0.1051.
+    lim = 0.12
+    Y = lambda v: mt + ih * (1 - (min(max(v, -lim), lim) + lim) / (2 * lim))
+    n = len(strata)
+    xs = [ml + iw * (0.14 + 0.72 * i / (n - 1)) for i in range(n)]
+    series = (("cohort", OPTICAL_INK, "agreed water, same pixels"),
+              ("dry", NEUTRAL, "agreed dry, same pixels"))
+
+    s = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
+         f'aria-labelledby="t{tag} d{tag}" '
+         f'class="chart {"wide" if wide else "narrow"}">',
+         f'<title id="t{tag}">Change in near-infrared reflectance by distance '
+         f'inside the mapped water edge</title>',
+         f'<desc id="d{tag}">Each thin line joins one season\u2019s '
+         f'near-infrared change across four distance bands, from 90 metres '
+         f'inside the mapped water edge to 450 metres and beyond. Water that '
+         f'survives the drawdown gets brighter at every distance, including '
+         f'the deepest band, where no reflecting bed can contribute. Ground '
+         f'both instruments call dry gets darker at every distance. Neither '
+         f'profile slopes appreciably, so the brightening is not concentrated '
+         f'at the shallow margin. The heavy line of each colour is the median '
+         f'across the seasons.</desc>']
+
+    for v in (-0.12, -0.08, -0.04, 0.0, 0.04, 0.08, 0.12):
+        zero = abs(v) < 1e-9
+        s.append(f'<line x1="{ml}" y1="{Y(v):.1f}" x2="{ml+iw}" '
+                 f'y2="{Y(v):.1f}" stroke="{AXIS if zero else RULE}" '
+                 f'stroke-width="{1.2 if zero else 1}"/>')
+        if wide or v in (-0.12, -0.04, 0.04, 0.12) or zero:
+            lab = f'{v:+.2f}'.replace("-", MINUS) if not zero else "0"
+            s.append(f'<text x="{ml-7}" y="{Y(v)+3.5:.1f}" fill="{AXIS}" '
+                     f'font-size="{fs-1:.1f}" text-anchor="end" '
+                     f'class="mono">{lab}</text>')
+    s.append(f'<text x="{ml-7}" y="{mt-9}" fill="{AXIS}" '
+             f'font-size="{fs-1:.1f}" text-anchor="end" class="mono">'
+             f'\u0394NIR</text>')
+    for x, st_ in zip(xs, strata):
+        lab = st_["metres"].replace(" and more", "+").replace("-", MINUS)
+        lab = lab.replace("\u2212 m", " m")
+        s.append(f'<text x="{x:.1f}" y="{mt+ih+18}" fill="{AXIS}" '
+                 f'font-size="{fs-2:.1f}" text-anchor="middle" '
+                 f'class="mono">{lab}</text>')
+    s.append(f'<text x="{ml+iw/2:.1f}" y="{mt+ih+33}" fill="{AXIS}" '
+             f'font-size="{fs-2.5:.1f}" text-anchor="middle" class="mono">'
+             f'DISTANCE INSIDE THE MAPPED WATER EDGE</text>')
+
+    legend = []
+    for name, ink, label in series:
+        for row in seasons:
+            pts = [(x, row[name][st_["name"]]["d"]["nir"])
+                   for x, st_ in zip(xs, strata)
+                   if row[name][st_["name"]]["enough"]
+                   and row[name][st_["name"]]["d"]["nir"] is not None]
+            if len(pts) < 2:
+                continue
+            d = " ".join(f'{"M" if i == 0 else "L"}{x:.1f},{Y(v):.1f}'
+                         for i, (x, v) in enumerate(pts))
+            s.append(f'<path d="{d}" fill="none" stroke="{ink}" '
+                     f'stroke-width="1.1" stroke-opacity="0.55"'
+                     + ('' if name != "dry" else ' stroke-dasharray="4 3"')
+                     + '/>')
+            for x, v in pts:
+                s.append(f'<circle cx="{x:.1f}" cy="{Y(v):.1f}" r="2.1" '
+                         f'fill="{ink}" fill-opacity="0.55"/>')
+        med = [(x, summary[name][st_["name"]]["median_d_nir"])
+               for x, st_ in zip(xs, strata)
+               if summary[name][st_["name"]]["median_d_nir"] is not None]
+        if len(med) < 2:
+            continue
+        d = " ".join(f'{"M" if i == 0 else "L"}{x:.1f},{Y(v):.1f}'
+                     for i, (x, v) in enumerate(med))
+        s.append(f'<path d="{d}" fill="none" stroke="{ink}" '
+                 f'stroke-width="2.8" stroke-linecap="round" '
+                 f'stroke-linejoin="round"/>')
+        legend.append((med[-1][1], label, ink,
+                       summary[name]["near"]["median_d_nir"],
+                       summary[name]["deep"]["median_d_nir"]))
+
+    if wide:
+        rows = sorted(((Y(v), lab, ink, a, b)
+                       for v, lab, ink, a, b in legend), key=lambda e: e[0])
+        minsep = fs + 22
+        for j in range(1, len(rows)):
+            if rows[j][0] - rows[j - 1][0] < minsep:
+                rows[j] = (rows[j - 1][0] + minsep,) + rows[j][1:]
+        for y, label, ink, a, b in rows:
+            s.append(f'<line x1="{xs[-1]+4:.1f}" y1="{y:.1f}" '
+                     f'x2="{ml+iw+6:.1f}" y2="{y:.1f}" stroke="{ink}" '
+                     f'stroke-width="1" stroke-dasharray="2 2"/>')
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y-6:.1f}" fill="{ink}" '
+                     f'font-size="{fs-2.5:.1f}" class="mono">{label}</text>')
+            s.append(f'<text x="{ml+iw+10:.1f}" y="{y+3.5:.1f}" fill="{ink}" '
+                     f'font-size="{fs:.1f}" class="mono">'
+                     f'{sgn(a, 3)} to {sgn(b, 3)}</text>')
+    else:
+        for i, (_v, label, ink, a, b) in enumerate(legend):
+            s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP*2:.1f}" '
+                     f'fill="{ink}" font-size="{fs-0.5:.1f}" class="mono">'
+                     f'&#9679; {sgn(a, 3)} to {sgn(b, 3)}</text>')
+            s.append(f'<text x="{ml}" y="{mt+ih+LEG_TOP+i*LEG_STEP*2+13:.1f}" '
+                     f'fill="{ink}" font-size="{fs-2:.1f}" class="mono">'
+                     f'{label}</text>')
+    s.append("</svg>")
+    return "\n".join(s)

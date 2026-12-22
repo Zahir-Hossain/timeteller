@@ -5237,5 +5237,1119 @@
    "mndwi_threshold": 0.0,
    "rung": "w18"
   }
+ },
+ "depth": {
+  "seasons": 9,
+  "seasons_read": 9,
+  "cap": 20,
+  "interior_from": 3,
+  "strata": [
+   {
+    "name": "near",
+    "lo": 3,
+    "hi": 4,
+    "metres": "90-120 m"
+   },
+   {
+    "name": "mid",
+    "lo": 5,
+    "hi": 8,
+    "metres": "150-240 m"
+   },
+   {
+    "name": "far",
+    "lo": 9,
+    "hi": 14,
+    "metres": "270-420 m"
+   },
+   {
+    "name": "deep",
+    "lo": 15,
+    "hi": 20,
+    "metres": "450 m and more"
+   }
+  ],
+  "min_stratum_px": 400,
+  "cohort": {
+   "near": {
+    "seasons": 9,
+    "km2": 6.77,
+    "median_d_green": 0.02164,
+    "up_green": 9,
+    "down_green": 0,
+    "n_green": 9,
+    "early_green": 0.06201,
+    "late_green": 0.08215,
+    "median_d_red": 0.02759,
+    "up_red": 9,
+    "down_red": 0,
+    "n_red": 9,
+    "early_red": 0.04881,
+    "late_red": 0.06911,
+    "median_d_nir": 0.03217,
+    "up_nir": 7,
+    "down_nir": 2,
+    "n_nir": 9,
+    "early_nir": 0.02797,
+    "late_nir": 0.06568,
+    "median_d_ndvi": 0.21476,
+    "up_ndvi": 7,
+    "down_ndvi": 2,
+    "n_ndvi": 9,
+    "early_ndvi": -0.24793,
+    "late_ndvi": -0.03317,
+    "shallowing_order": false,
+    "nir_over_green": 1.487
+   },
+   "mid": {
+    "seasons": 9,
+    "km2": 5.58,
+    "median_d_green": 0.02316,
+    "up_green": 8,
+    "down_green": 1,
+    "n_green": 9,
+    "early_green": 0.0511,
+    "late_green": 0.07646,
+    "median_d_red": 0.02823,
+    "up_red": 8,
+    "down_red": 1,
+    "n_red": 9,
+    "early_red": 0.03438,
+    "late_red": 0.06315,
+    "median_d_nir": 0.03971,
+    "up_nir": 7,
+    "down_nir": 2,
+    "n_nir": 9,
+    "early_nir": 0.01857,
+    "late_nir": 0.05781,
+    "median_d_ndvi": 0.44614,
+    "up_ndvi": 7,
+    "down_ndvi": 2,
+    "n_ndvi": 9,
+    "early_ndvi": -0.40812,
+    "late_ndvi": -0.02512,
+    "shallowing_order": false,
+    "nir_over_green": 1.715
+   },
+   "far": {
+    "seasons": 9,
+    "km2": 3.24,
+    "median_d_green": 0.02577,
+    "up_green": 8,
+    "down_green": 1,
+    "n_green": 9,
+    "early_green": 0.04711,
+    "late_green": 0.07231,
+    "median_d_red": 0.02744,
+    "up_red": 8,
+    "down_red": 1,
+    "n_red": 9,
+    "early_red": 0.03279,
+    "late_red": 0.06147,
+    "median_d_nir": 0.03456,
+    "up_nir": 7,
+    "down_nir": 2,
+    "n_nir": 9,
+    "early_nir": 0.01731,
+    "late_nir": 0.05187,
+    "median_d_ndvi": 0.40571,
+    "up_ndvi": 7,
+    "down_ndvi": 2,
+    "n_ndvi": 9,
+    "early_ndvi": -0.44242,
+    "late_ndvi": -0.09256,
+    "shallowing_order": false,
+    "nir_over_green": 1.341
+   },
+   "deep": {
+    "seasons": 8,
+    "km2": 2.895,
+    "median_d_green": 0.02375,
+    "up_green": 7,
+    "down_green": 1,
+    "n_green": 8,
+    "early_green": 0.04609,
+    "late_green": 0.06553,
+    "median_d_red": 0.02695,
+    "up_red": 7,
+    "down_red": 1,
+    "n_red": 8,
+    "early_red": 0.02823,
+    "late_red": 0.05107,
+    "median_d_nir": 0.0266,
+    "up_nir": 6,
+    "down_nir": 2,
+    "n_nir": 8,
+    "early_nir": 0.00991,
+    "late_nir": 0.03185,
+    "median_d_ndvi": 0.3271,
+    "up_ndvi": 6,
+    "down_ndvi": 2,
+    "n_ndvi": 8,
+    "early_ndvi": -0.47769,
+    "late_ndvi": -0.26153,
+    "shallowing_order": false,
+    "nir_over_green": 1.12
+   }
+  },
+  "dry": {
+   "near": {
+    "seasons": 9,
+    "km2": 298.01,
+    "median_d_green": 0.01521,
+    "up_green": 9,
+    "down_green": 0,
+    "n_green": 9,
+    "early_green": 0.06304,
+    "late_green": 0.08072,
+    "median_d_red": 0.02244,
+    "up_red": 9,
+    "down_red": 0,
+    "n_red": 9,
+    "early_red": 0.04838,
+    "late_red": 0.07472,
+    "median_d_nir": -0.03247,
+    "up_nir": 2,
+    "down_nir": 7,
+    "n_nir": 9,
+    "early_nir": 0.2617,
+    "late_nir": 0.22584,
+    "median_d_ndvi": -0.14019,
+    "up_ndvi": 0,
+    "down_ndvi": 9,
+    "n_ndvi": 9,
+    "early_ndvi": 0.67518,
+    "late_ndvi": 0.49057,
+    "shallowing_order": false,
+    "nir_over_green": -2.135
+   },
+   "mid": {
+    "seasons": 9,
+    "km2": 490.06,
+    "median_d_green": 0.01708,
+    "up_green": 9,
+    "down_green": 0,
+    "n_green": 9,
+    "early_green": 0.06287,
+    "late_green": 0.08017,
+    "median_d_red": 0.02541,
+    "up_red": 9,
+    "down_red": 0,
+    "n_red": 9,
+    "early_red": 0.04626,
+    "late_red": 0.07428,
+    "median_d_nir": -0.04483,
+    "up_nir": 2,
+    "down_nir": 7,
+    "n_nir": 9,
+    "early_nir": 0.27363,
+    "late_nir": 0.22804,
+    "median_d_ndvi": -0.17632,
+    "up_ndvi": 0,
+    "down_ndvi": 9,
+    "n_ndvi": 9,
+    "early_ndvi": 0.70475,
+    "late_ndvi": 0.49812,
+    "shallowing_order": false,
+    "nir_over_green": -2.625
+   },
+   "far": {
+    "seasons": 9,
+    "km2": 514.68,
+    "median_d_green": 0.01716,
+    "up_green": 9,
+    "down_green": 0,
+    "n_green": 9,
+    "early_green": 0.06117,
+    "late_green": 0.07769,
+    "median_d_red": 0.02657,
+    "up_red": 9,
+    "down_red": 0,
+    "n_red": 9,
+    "early_red": 0.04406,
+    "late_red": 0.07478,
+    "median_d_nir": -0.04144,
+    "up_nir": 2,
+    "down_nir": 7,
+    "n_nir": 9,
+    "early_nir": 0.28092,
+    "late_nir": 0.22795,
+    "median_d_ndvi": -0.19659,
+    "up_ndvi": 0,
+    "down_ndvi": 9,
+    "n_ndvi": 9,
+    "early_ndvi": 0.72607,
+    "late_ndvi": 0.50397,
+    "shallowing_order": false,
+    "nir_over_green": -2.415
+   },
+   "deep": {
+    "seasons": 9,
+    "km2": 1903.07,
+    "median_d_green": 0.01229,
+    "up_green": 7,
+    "down_green": 2,
+    "n_green": 9,
+    "early_green": 0.05451,
+    "late_green": 0.0648,
+    "median_d_red": 0.02363,
+    "up_red": 9,
+    "down_red": 0,
+    "n_red": 9,
+    "early_red": 0.03752,
+    "late_red": 0.05866,
+    "median_d_nir": -0.04642,
+    "up_nir": 2,
+    "down_nir": 7,
+    "n_nir": 9,
+    "early_nir": 0.29308,
+    "late_nir": 0.2422,
+    "median_d_ndvi": -0.18012,
+    "up_ndvi": 0,
+    "down_ndvi": 9,
+    "n_ndvi": 9,
+    "early_ndvi": 0.78267,
+    "late_ndvi": 0.57845,
+    "shallowing_order": false,
+    "nir_over_green": -3.777
+   }
+  },
+  "gradient": {
+   "cohort": {
+    "green": -0.00211,
+    "red": 0.00064,
+    "nir": 0.00557,
+    "ndvi": -0.11234
+   },
+   "dry": {
+    "green": 0.00292,
+    "red": -0.00119,
+    "nir": 0.01395,
+    "ndvi": 0.03993
+   }
+  },
+  "per_season": [
+   {
+    "water_year": 2017,
+    "early": "2017-10-17",
+    "late": "2017-12-28",
+    "late_season_day": 210,
+    "cohort_km2": 75.81,
+    "cohort": {
+     "near": {
+      "km2": 19.6,
+      "enough": true,
+      "d": {
+       "green": 0.02164,
+       "red": 0.02733,
+       "nir": -0.00025,
+       "ndvi": -0.24803
+      }
+     },
+     "mid": {
+      "km2": 21.52,
+      "enough": true,
+      "d": {
+       "green": 0.01418,
+       "red": 0.01969,
+       "nir": -0.0025,
+       "ndvi": -0.21798
+      }
+     },
+     "far": {
+      "km2": 14.76,
+      "enough": true,
+      "d": {
+       "green": 0.00965,
+       "red": 0.01424,
+       "nir": -0.00789,
+       "ndvi": -0.30459
+      }
+     },
+     "deep": {
+      "km2": 19.93,
+      "enough": true,
+      "d": {
+       "green": 0.00946,
+       "red": 0.01255,
+       "nir": -0.01147,
+       "ndvi": -0.5717
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 316.59,
+      "enough": true,
+      "d": {
+       "green": 0.00677,
+       "red": 0.01652,
+       "nir": -0.04507,
+       "ndvi": -0.14019
+      }
+     },
+     "mid": {
+      "km2": 490.06,
+      "enough": true,
+      "d": {
+       "green": 0.00847,
+       "red": 0.02065,
+       "nir": -0.0558,
+       "ndvi": -0.17022
+      }
+     },
+     "far": {
+      "km2": 468.04,
+      "enough": true,
+      "d": {
+       "green": 0.00929,
+       "red": 0.02211,
+       "nir": -0.06432,
+       "ndvi": -0.18236
+      }
+     },
+     "deep": {
+      "km2": 971.51,
+      "enough": true,
+      "d": {
+       "green": -0.00025,
+       "red": 0.00578,
+       "nir": -0.06941,
+       "ndvi": -0.0695
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2018,
+    "early": "2018-11-29",
+    "late": "2019-03-29",
+    "late_season_day": 301,
+    "cohort_km2": 18.73,
+    "cohort": {
+     "near": {
+      "km2": 6.17,
+      "enough": true,
+      "d": {
+       "green": 0.02627,
+       "red": 0.02759,
+       "nir": 0.0677,
+       "ndvi": 0.60883
+      }
+     },
+     "mid": {
+      "km2": 5.4,
+      "enough": true,
+      "d": {
+       "green": 0.02709,
+       "red": 0.02467,
+       "nir": 0.04999,
+       "ndvi": 0.64698
+      }
+     },
+     "far": {
+      "km2": 3.33,
+      "enough": true,
+      "d": {
+       "green": 0.02901,
+       "red": 0.02538,
+       "nir": 0.05079,
+       "ndvi": 0.67104
+      }
+     },
+     "deep": {
+      "km2": 3.84,
+      "enough": true,
+      "d": {
+       "green": 0.05538,
+       "red": 0.06488,
+       "nir": 0.05984,
+       "ndvi": 0.52014
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 92.12,
+      "enough": true,
+      "d": {
+       "green": 0.01768,
+       "red": 0.01713,
+       "nir": 0.02505,
+       "ndvi": -0.04757
+      }
+     },
+     "mid": {
+      "km2": 219.1,
+      "enough": true,
+      "d": {
+       "green": 0.01708,
+       "red": 0.01551,
+       "nir": 0.0283,
+       "ndvi": -0.03582
+      }
+     },
+     "far": {
+      "km2": 351.02,
+      "enough": true,
+      "d": {
+       "green": 0.01716,
+       "red": 0.01518,
+       "nir": 0.02805,
+       "ndvi": -0.03458
+      }
+     },
+     "deep": {
+      "km2": 2838.83,
+      "enough": true,
+      "d": {
+       "green": 0.02123,
+       "red": 0.02363,
+       "nir": 0.01251,
+       "ndvi": -0.10833
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2019,
+    "early": "2019-11-24",
+    "late": "2020-02-04",
+    "late_season_day": 248,
+    "cohort_km2": 18.61,
+    "cohort": {
+     "near": {
+      "km2": 6.82,
+      "enough": true,
+      "d": {
+       "green": 0.02736,
+       "red": 0.02761,
+       "nir": 0.03933,
+       "ndvi": 0.18041
+      }
+     },
+     "mid": {
+      "km2": 5.7,
+      "enough": true,
+      "d": {
+       "green": 0.03115,
+       "red": 0.0305,
+       "nir": 0.03971,
+       "ndvi": 0.19797
+      }
+     },
+     "far": {
+      "km2": 3.24,
+      "enough": true,
+      "d": {
+       "green": 0.02783,
+       "red": 0.02769,
+       "nir": 0.03456,
+       "ndvi": 0.23713
+      }
+     },
+     "deep": {
+      "km2": 2.85,
+      "enough": true,
+      "d": {
+       "green": 0.01623,
+       "red": 0.0162,
+       "nir": 0.02043,
+       "ndvi": 0.13405
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 323.63,
+      "enough": true,
+      "d": {
+       "green": 0.01521,
+       "red": 0.0168,
+       "nir": -0.02511,
+       "ndvi": -0.12317
+      }
+     },
+     "mid": {
+      "km2": 536.29,
+      "enough": true,
+      "d": {
+       "green": 0.01711,
+       "red": 0.0198,
+       "nir": -0.02844,
+       "ndvi": -0.14765
+      }
+     },
+     "far": {
+      "km2": 586.47,
+      "enough": true,
+      "d": {
+       "green": 0.01752,
+       "red": 0.02161,
+       "nir": -0.03193,
+       "ndvi": -0.16465
+      }
+     },
+     "deep": {
+      "km2": 1642.32,
+      "enough": true,
+      "d": {
+       "green": 0.01373,
+       "red": 0.01927,
+       "nir": -0.04598,
+       "ndvi": -0.18012
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2020,
+    "early": "2021-01-05",
+    "late": "2021-03-18",
+    "late_season_day": 290,
+    "cohort_km2": 7.38,
+    "cohort": {
+     "near": {
+      "km2": 3.32,
+      "enough": true,
+      "d": {
+       "green": 0.02645,
+       "red": 0.03046,
+       "nir": 0.10506,
+       "ndvi": 0.53313
+      }
+     },
+     "mid": {
+      "km2": 2.03,
+      "enough": true,
+      "d": {
+       "green": 0.02316,
+       "red": 0.02945,
+       "nir": 0.08156,
+       "ndvi": 0.51967
+      }
+     },
+     "far": {
+      "km2": 1.36,
+      "enough": true,
+      "d": {
+       "green": 0.03624,
+       "red": 0.04106,
+       "nir": 0.07653,
+       "ndvi": 0.53245
+      }
+     },
+     "deep": {
+      "km2": 0.67,
+      "enough": true,
+      "d": {
+       "green": 0.04044,
+       "red": 0.04627,
+       "nir": 0.07198,
+       "ndvi": 0.6332
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 82.15,
+      "enough": true,
+      "d": {
+       "green": 0.028,
+       "red": 0.02684,
+       "nir": 0.04433,
+       "ndvi": -0.05133
+      }
+     },
+     "mid": {
+      "km2": 196.66,
+      "enough": true,
+      "d": {
+       "green": 0.02656,
+       "red": 0.02475,
+       "nir": 0.04434,
+       "ndvi": -0.03745
+      }
+     },
+     "far": {
+      "km2": 317.6,
+      "enough": true,
+      "d": {
+       "green": 0.02546,
+       "red": 0.02307,
+       "nir": 0.04254,
+       "ndvi": -0.02768
+      }
+     },
+     "deep": {
+      "km2": 2926.54,
+      "enough": true,
+      "d": {
+       "green": 0.0313,
+       "red": 0.03168,
+       "nir": 0.02918,
+       "ndvi": -0.10503
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2021,
+    "early": "2021-11-24",
+    "late": "2022-02-17",
+    "late_season_day": 261,
+    "cohort_km2": 11.53,
+    "cohort": {
+     "near": {
+      "km2": 5.07,
+      "enough": true,
+      "d": {
+       "green": 0.01742,
+       "red": 0.01605,
+       "nir": 0.01411,
+       "ndvi": 0.00861
+      }
+     },
+     "mid": {
+      "km2": 3.59,
+      "enough": true,
+      "d": {
+       "green": 0.01969,
+       "red": 0.01931,
+       "nir": 0.03295,
+       "ndvi": 0.0459
+      }
+     },
+     "far": {
+      "km2": 2.1,
+      "enough": true,
+      "d": {
+       "green": 0.02036,
+       "red": 0.02065,
+       "nir": 0.02827,
+       "ndvi": 0.04339
+      }
+     },
+     "deep": {
+      "km2": 0.77,
+      "enough": true,
+      "d": {
+       "green": 0.03127,
+       "red": 0.03132,
+       "nir": 0.03468,
+       "ndvi": 0.03129
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 477.15,
+      "enough": true,
+      "d": {
+       "green": 0.01774,
+       "red": 0.02345,
+       "nir": -0.02865,
+       "ndvi": -0.15954
+      }
+     },
+     "mid": {
+      "km2": 800.53,
+      "enough": true,
+      "d": {
+       "green": 0.01859,
+       "red": 0.02541,
+       "nir": -0.02972,
+       "ndvi": -0.17632
+      }
+     },
+     "far": {
+      "km2": 768.86,
+      "enough": true,
+      "d": {
+       "green": 0.01961,
+       "red": 0.02828,
+       "nir": -0.03295,
+       "ndvi": -0.19659
+      }
+     },
+     "deep": {
+      "km2": 960.19,
+      "enough": true,
+      "d": {
+       "green": 0.02189,
+       "red": 0.03328,
+       "nir": -0.04076,
+       "ndvi": -0.23546
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2022,
+    "early": "2022-10-15",
+    "late": "2023-01-19",
+    "late_season_day": 232,
+    "cohort_km2": 19.08,
+    "cohort": {
+     "near": {
+      "km2": 6.77,
+      "enough": true,
+      "d": {
+       "green": 0.02134,
+       "red": 0.02863,
+       "nir": 0.05792,
+       "ndvi": 0.62738
+      }
+     },
+     "mid": {
+      "km2": 5.94,
+      "enough": true,
+      "d": {
+       "green": 0.02602,
+       "red": 0.03628,
+       "nir": 0.05438,
+       "ndvi": 0.81946
+      }
+     },
+     "far": {
+      "km2": 3.43,
+      "enough": true,
+      "d": {
+       "green": 0.02146,
+       "red": 0.03326,
+       "nir": 0.04617,
+       "ndvi": 0.80336
+      }
+     },
+     "deep": {
+      "km2": 2.94,
+      "enough": true,
+      "d": {
+       "green": 0.01488,
+       "red": 0.02271,
+       "nir": 0.0278,
+       "ndvi": 0.78622
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 206.62,
+      "enough": true,
+      "d": {
+       "green": 0.02409,
+       "red": 0.04304,
+       "nir": -0.07904,
+       "ndvi": -0.31886
+      }
+     },
+     "mid": {
+      "km2": 337.11,
+      "enough": true,
+      "d": {
+       "green": 0.02409,
+       "red": 0.04378,
+       "nir": -0.08745,
+       "ndvi": -0.32545
+      }
+     },
+     "far": {
+      "km2": 355.46,
+      "enough": true,
+      "d": {
+       "green": 0.02202,
+       "red": 0.04249,
+       "nir": -0.09488,
+       "ndvi": -0.32417
+      }
+     },
+     "deep": {
+      "km2": 962.17,
+      "enough": true,
+      "d": {
+       "green": 0.00831,
+       "red": 0.0245,
+       "nir": -0.11355,
+       "ndvi": -0.23561
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2023,
+    "early": "2023-11-03",
+    "late": "2023-12-21",
+    "late_season_day": 203,
+    "cohort_km2": 29.39,
+    "cohort": {
+     "near": {
+      "km2": 10.01,
+      "enough": true,
+      "d": {
+       "green": 0.00644,
+       "red": 0.00881,
+       "nir": -0.01796,
+       "ndvi": -0.25329
+      }
+     },
+     "mid": {
+      "km2": 8.64,
+      "enough": true,
+      "d": {
+       "green": -0.00803,
+       "red": -0.00662,
+       "nir": -0.01553,
+       "ndvi": -0.17351
+      }
+     },
+     "far": {
+      "km2": 5.97,
+      "enough": true,
+      "d": {
+       "green": -0.0058,
+       "red": -0.00418,
+       "nir": -0.01353,
+       "ndvi": -0.22281
+      }
+     },
+     "deep": {
+      "km2": 4.77,
+      "enough": true,
+      "d": {
+       "green": -0.00973,
+       "red": -0.00563,
+       "nir": -0.00941,
+       "ndvi": -0.27358
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 298.01,
+      "enough": true,
+      "d": {
+       "green": 0.00594,
+       "red": 0.01857,
+       "nir": -0.03247,
+       "ndvi": -0.13959
+      }
+     },
+     "mid": {
+      "km2": 509.43,
+      "enough": true,
+      "d": {
+       "green": 0.00842,
+       "red": 0.02573,
+       "nir": -0.04483,
+       "ndvi": -0.18928
+      }
+     },
+     "far": {
+      "km2": 614.58,
+      "enough": true,
+      "d": {
+       "green": 0.00753,
+       "red": 0.02657,
+       "nir": -0.05102,
+       "ndvi": -0.19939
+      }
+     },
+     "deep": {
+      "km2": 1903.07,
+      "enough": true,
+      "d": {
+       "green": -0.00374,
+       "red": 0.00508,
+       "nir": -0.04642,
+       "ndvi": -0.05997
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2024,
+    "early": "2024-10-28",
+    "late": "2025-02-25",
+    "late_season_day": 269,
+    "cohort_km2": 7.08,
+    "cohort": {
+     "near": {
+      "km2": 4.17,
+      "enough": true,
+      "d": {
+       "green": 0.01439,
+       "red": 0.01809,
+       "nir": 0.02424,
+       "ndvi": 0.21476
+      }
+     },
+     "mid": {
+      "km2": 1.86,
+      "enough": true,
+      "d": {
+       "green": 0.02048,
+       "red": 0.02823,
+       "nir": 0.04701,
+       "ndvi": 0.44614
+      }
+     },
+     "far": {
+      "km2": 0.85,
+      "enough": true,
+      "d": {
+       "green": 0.02577,
+       "red": 0.02744,
+       "nir": 0.04409,
+       "ndvi": 0.40571
+      }
+     },
+     "deep": {
+      "km2": 0.21,
+      "enough": false,
+      "d": {
+       "green": 0.03613,
+       "red": 0.04936,
+       "nir": 0.03592,
+       "ndvi": 0.16536
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 165.36,
+      "enough": true,
+      "d": {
+       "green": 0.0137,
+       "red": 0.02656,
+       "nir": -0.0552,
+       "ndvi": -0.2177
+      }
+     },
+     "mid": {
+      "km2": 354.31,
+      "enough": true,
+      "d": {
+       "green": 0.01436,
+       "red": 0.027,
+       "nir": -0.04563,
+       "ndvi": -0.20907
+      }
+     },
+     "far": {
+      "km2": 514.68,
+      "enough": true,
+      "d": {
+       "green": 0.01507,
+       "red": 0.028,
+       "nir": -0.04144,
+       "ndvi": -0.20716
+      }
+     },
+     "deep": {
+      "km2": 2047.79,
+      "enough": true,
+      "d": {
+       "green": 0.01229,
+       "red": 0.02659,
+       "nir": -0.06589,
+       "ndvi": -0.21753
+      }
+     }
+    }
+   },
+   {
+    "water_year": 2025,
+    "early": "2025-11-16",
+    "late": "2026-01-27",
+    "late_season_day": 240,
+    "cohort_km2": 17.22,
+    "cohort": {
+     "near": {
+      "km2": 8.24,
+      "enough": true,
+      "d": {
+       "green": 0.03224,
+       "red": 0.03102,
+       "nir": 0.03217,
+       "ndvi": 0.36728
+      }
+     },
+     "mid": {
+      "km2": 5.58,
+      "enough": true,
+      "d": {
+       "green": 0.04153,
+       "red": 0.03993,
+       "nir": 0.03792,
+       "ndvi": 0.51957
+      }
+     },
+     "far": {
+      "km2": 2.77,
+      "enough": true,
+      "d": {
+       "green": 0.03676,
+       "red": 0.03082,
+       "nir": 0.0314,
+       "ndvi": 0.68547
+      }
+     },
+     "deep": {
+      "km2": 0.62,
+      "enough": true,
+      "d": {
+       "green": 0.03781,
+       "red": 0.03119,
+       "nir": 0.0254,
+       "ndvi": 0.68367
+      }
+     }
+    },
+    "dry": {
+     "near": {
+      "km2": 400.16,
+      "enough": true,
+      "d": {
+       "green": 0.01422,
+       "red": 0.02244,
+       "nir": -0.04607,
+       "ndvi": -0.18461
+      }
+     },
+     "mid": {
+      "km2": 658.05,
+      "enough": true,
+      "d": {
+       "green": 0.01518,
+       "red": 0.02544,
+       "nir": -0.0506,
+       "ndvi": -0.20663
+      }
+     },
+     "far": {
+      "km2": 702.96,
+      "enough": true,
+      "d": {
+       "green": 0.01521,
+       "red": 0.02745,
+       "nir": -0.05437,
+       "ndvi": -0.2221
+      }
+     },
+     "deep": {
+      "km2": 1938.58,
+      "enough": true,
+      "d": {
+       "green": 0.01059,
+       "red": 0.02302,
+       "nir": -0.06592,
+       "ndvi": -0.20887
+      }
+     }
+    }
+   }
+  ],
+  "nir_rank_rho": -0.122,
+  "nir_rank_n": 35
  }
 }

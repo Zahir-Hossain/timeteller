@@ -334,7 +334,11 @@ async function stats(page) {
     // defect that produced it is unchanged: this page's charts DO clip
     // (Chrome's default for a root <svg> is `hidden`), so the narrow cycle
     // chart's "-18 dB" legend entry was cut in half for two days.
-    await emitChecks(pg, tag, check, { svgs: 9, allowOutside: [] });
+    // 10 since the depth-profile figure landed: nine here plus its own.
+    // P32 is a per-chapter constant and raising it is part of adding a
+    // chart -- it fired on all three widths the first time the tenth was
+    // built, which is the tripwire working rather than a nuisance.
+    await emitChecks(pg, tag, check, { svgs: 10, allowOutside: [] });
     await pg.close();
   }
 
@@ -760,6 +764,107 @@ async function stats(page) {
         spts.length === 2 && spts.every((n) => n >= TB.seasons * 2),
         JSON.stringify(spts) + ` for ${TB.seasons} seasons x 2 populations`);
     }
+
+    // ---- where the optical record stops --------------------------------
+    const DP = D.depth;
+    if (DP) {
+      const names = DP.strata.map((x) => x.name);
+      const coh = DP.cohort, dry = DP.dry;
+      const allUp = names.every((n) => coh[n].median_d_nir > 0);
+      const orderFails = names.every((n) => coh[n].shallowing_order === false);
+      const flat = Math.abs(DP.nir_rank_rho) < 0.3;
+
+      // Three verdicts, each written into the generator as TWO mutually
+      // exclusive sentences with exactly one permitted on the page, and each
+      // asserted against the way the data actually went. A check written to
+      // the answer its author expects fails against correct code; a check
+      // that only asserts a number is PRINTED is satisfied by rewording what
+      // the number means. Both lessons are already paid for on this page.
+      const upYes = /The water brightens at every distance\./i.test(txt);
+      const upNo = /The brightening is not present at every distance\./i
+        .test(txt);
+      check('P55 the page states the every-distance verdict the data gave',
+        (upYes || upNo) && !(upYes && upNo) && upYes === allUp,
+        `page says allUp=${upYes}, data says ${allUp}`);
+
+      const ordYes = /shallowing.s ordering fails in every one of them/i
+        .test(txt);
+      const ordNo = /Shallowing.s ordering holds in at least one of them/i
+        .test(txt);
+      check('P56 the page states the per-stratum ordering verdict',
+        (ordYes || ordNo) && !(ordYes && ordNo) && ordYes === orderFails,
+        `page says fails=${ordYes}, data says ${orderFails}`);
+
+      const flatYes = /Nor is there a gradient to read\./i.test(txt);
+      const flatNo = /There is a gradient with distance\./i.test(txt);
+      check('P57 the page states the gradient verdict the data gave',
+        (flatYes || flatNo) && !(flatYes && flatNo) && flatYes === flat,
+        `page says flat=${flatYes}, data says ${flat} (rho ${DP.nir_rank_rho})`);
+
+      // The three numbers the section's argument rests on, each built from the
+      // committed record rather than typed -- the U+2212 and U+00A0 lesson.
+      const sg = (v, dp) => sgn(v, dp === undefined ? 4 : dp);
+      const want55 = [sg(coh.deep.median_d_nir), sg(coh.near.median_d_nir),
+                      sg(DP.nir_rank_rho, 3), String(DP.nir_rank_n)];
+      const miss55 = want55.filter((x) => !txt.includes(x));
+      check('P58 the page prints the deep band, the shallow band and the rho',
+        miss55.length === 0, JSON.stringify(miss55));
+
+      // The control's whole job is to be LARGER than the thing it bounds, and
+      // the page has to print both sides of that comparison or the reader
+      // cannot check it.
+      const want56 = [sg(DP.gradient.cohort.nir), sg(DP.gradient.dry.nir)];
+      const miss56 = want56.filter((x) => !txt.includes(x));
+      check('P59 the page prints both sides of the boundary comparison',
+        miss56.length === 0 && DP.gradient.dry.nir > DP.gradient.cohort.nir,
+        JSON.stringify(miss56));
+
+      // The two limits that stop this section over-claiming: distance is not
+      // depth, and this does not separate the surviving mechanisms. Each
+      // literal is a clause only this paragraph has -- a phrase shared across
+      // a long page is a check on the page's vocabulary, not on the paragraph.
+      const want57 = ['Distance to the edge is not a depth',
+                      'does <strong>not</strong> do is divide suspended',
+                      'a bound is not a separation',
+                      'the dry control bounds the boundary, not everything'];
+      const html = await pg.content();
+      const miss57 = want57.filter((x) => !html.includes(x));
+      check('P60 the section states its limits and what it cannot separate',
+        miss57.length === 0, JSON.stringify(miss57));
+
+      // Both inks, named rather than counted: this figure also draws a zero
+      // rule and six gridlines, so a floor of "two or more distinct strokes"
+      // would be met by furniture -- which is exactly how P53 came to be a
+      // check that could not fail.
+      const pinks = await pg.$$eval('svg[aria-labelledby^="tdp-"]', (ns) =>
+        ns.map((n) => ({ v: n.getAttribute('class'),
+          inks: [...new Set([...n.querySelectorAll('path[stroke]')]
+            .map((q) => q.getAttribute('stroke')))] })));
+      const need = ['#b1762a', '#8e8b81'];
+      check('P61 each variant of the profile chart draws both series inks',
+        pinks.length === 2
+        && pinks.every((x) => need.every((k) => x.inks.includes(k))),
+        JSON.stringify(pinks) + ' need ' + JSON.stringify(need));
+
+      // VISIBLE paths, not elements: a figure reduced to its two medians is a
+      // summary dressed as a record, and a count of elements passes it. One
+      // path per season per population, plus the two medians.
+      const ppaths = await pg.$$eval('svg[aria-labelledby^="tdp-"]', (ns) =>
+        ns.map((n) => [...n.querySelectorAll('path[stroke]')]
+          .filter((q) => Number(getComputedStyle(q).strokeOpacity) > 0.01)
+          .length));
+      check('P62 the profile chart draws every season, not just the medians',
+        ppaths.length === 2
+        && ppaths.every((n) => n >= DP.seasons * 2),
+        JSON.stringify(ppaths) + ` for ${DP.seasons} seasons x 2 populations`);
+
+      // The dry control must be on the page as a control, moving the other
+      // way: 21 December's opposite-signs finding, at every distance.
+      check('P63 the data behind the figure has the control moving the other way',
+        names.every((n) => dry[n].median_d_nir < 0 && coh[n].median_d_nir > 0),
+        JSON.stringify(names.map((n) => [coh[n].median_d_nir,
+                                         dry[n].median_d_nir])));
+    }
     await pg.close();
   }
 
@@ -930,6 +1035,54 @@ function getControls() { return [
     file: PAGE,
     find: /<svg [^>]*aria-labelledby="tsp-w[^>]*>[\s\S]*?<\/svg>/,
     repl: (m) => m.split('#9c3b2e').join('#b1762a') },
+  // ---- where the optical record stops ----
+  // Three verdicts, each written into the generator as two mutually exclusive
+  // sentences. Each control puts the sentence the data did NOT support on the
+  // page and leaves every number beside it correct, which is the shape P46/P47
+  // were built for and the shape P50 failed to have.
+  { name: 'the every-distance verdict stated the way the data did NOT go',
+    file: PAGE, find: 'The water brightens at every distance.',
+    repl: 'The brightening is not present at every distance.' },
+  { name: 'the per-stratum ordering verdict inverted',
+    file: PAGE, find: 'ordering fails in every one of them',
+    repl: 'ordering holds in at least one of them' },
+  { name: 'the gradient verdict stated the way the data did NOT go',
+    file: PAGE, find: 'Nor is there a gradient to read.',
+    repl: 'There is a gradient with distance.' },
+  { name: 'the distance-is-not-a-depth limit removed',
+    // Without it the section reads as a bathymetric measurement, which is the
+    // one thing this instrument cannot be.
+    file: PAGE, find: 'Distance to the edge is not a depth',
+    repl: 'Distance to the edge is a depth' },
+  { name: 'the bound is upgraded to a separation',
+    file: PAGE, find: 'a bound is not a separation',
+    repl: 'a bound is a separation' },
+  { name: 'the section claims it separates the surviving mechanisms',
+    file: PAGE, find: 'does <strong>not</strong> do is divide suspended',
+    repl: 'does do is divide suspended' },
+  { name: 'the boundary control number dropped from the prose',
+    // The control's size is half of the comparison the reader is asked to
+    // make; printing only the water side states nothing.
+    file: PAGE, find: 'near-edge anomaly of +0.0140',
+    repl: 'near-edge anomaly of its own' },
+  { name: 'the deepest band figure dropped from the prose',
+    file: PAGE, find: '+0.0266 at 450', repl: 'a rise at 450' },
+  { name: 'the profile chart loses a colour in ONE variant',
+    // Per variant and a FUNCTION replacer, so the mutation is as wide as the
+    // thing it claims to break: the wide variant holds 49 occurrences of the
+    // control's ink and a capture-and-prefix regex would recolour one of them.
+    file: PAGE,
+    find: /<svg [^>]*aria-labelledby="tdp-w[\s\S]*?<\/svg>/,
+    repl: (m) => m.split('#8e8b81').join('#b1762a') },
+  { name: 'the profile chart draws only its two medians',
+    // A summary dressed as a record. The season paths go to zero opacity --
+    // present in the DOM, drawn nowhere -- so a count of elements passes it
+    // and only a check that reads the computed opacity does not.
+    file: PAGE,
+    find: /<svg [^>]*aria-labelledby="tdp-[\s\S]*?<\/svg>/g,
+    repl: (m) => m.split('stroke-opacity="0.55"')
+                  .join('stroke-opacity="0"') },
+
   { name: 'the spectral chart draws only its rays',
     // A summary dressed as a record, exactly as for the cohort chart. The
     // season points go; the three rays stay, so it still looks like a figure.

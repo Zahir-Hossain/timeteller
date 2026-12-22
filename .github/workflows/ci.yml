@@ -444,6 +444,21 @@ jobs:
           python3 tools/radar/summarise.py
           git diff --exit-code -- tools/radar/data \
             tools/radar/cache/turbidity.json
+      - name: Recompute the depth stratification from its committed record
+        run: |
+          # The same shape again, for the section that asks whether either
+          # elimination above survives being computed at each distance from
+          # the mapped water edge. 40 KB of per-stratum medians, no imagery.
+          #
+          # What it catches and what it does not is unchanged: a published
+          # figure drifting from the record it came from, yes; a population
+          # built wrongly, no. The cross-module check that this is the same
+          # cohort turbidity.py measured -- T18.13, worst difference 0.0 km2
+          # over nine seasons -- is what stands behind that.
+          python3 tools/radar/depth.py verify
+          python3 tools/radar/summarise.py
+          git diff --exit-code -- tools/radar/data \
+            tools/radar/cache/depth.json
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

@@ -28,6 +28,17 @@ OUT = os.path.join(HERE, "..", "..", "chapters", "radar", "index.html")
 NB = " "       # narrow no-break space, thousands separator
 NBSP = " "     # before a unit: a thin space is breakable and would split
 MINUS = "−"
+EN = "–"        # a range dash, not a minus sign
+
+
+def _sg(v, dp=4):
+    """A signed number with a real minus sign, built on its own line.
+
+    Never ``f"...".replace("-", MINUS)`` after implicitly concatenated
+    literals: Python joins them at parse time and the replace then rewrites
+    attribute names too, which put U+2212 inside ``font-size`` on 22 December.
+    """
+    return f"{v:+.{dp}f}".replace("-", MINUS)
 
 
 def thou(n):
@@ -321,7 +332,7 @@ def main():
     # every line of one colour goes one way and nearly every line of the other
     # goes the other.
     mx_ = d.get("mixing")
-    charts6 = {"cohort": "", "spectral": ""}
+    charts6 = {"cohort": "", "spectral": "", "profile": ""}
     if mx_ and mx_.get("cohorts"):
         co_ = mx_["cohorts"]
         charts6["cohort"] = (
@@ -339,6 +350,17 @@ def main():
                                               tb_["verdict"], True) + "\n"
                                + chart.spectral(tb_["per_season"],
                                                 tb_["verdict"], False))
+
+    # ---- where the optical record stops -----------------------------------
+    # A profile, not a scatter: the question is whether a change DEPENDS on a
+    # distance, so distance is the x axis and the finding is the shape of the
+    # line over it. Both series are the same quantity in the same unit, so one
+    # vertical axis and nothing to index.
+    dp_ = d.get("depth")
+    if dp_:
+        charts6["profile"] = (
+            chart.profile(dp_["per_season"], dp_, dp_["strata"], True) + "\n"
+            + chart.profile(dp_["per_season"], dp_, dp_["strata"], False))
 
     figs = _figs(d, base, ma, peak_m, trough_m, optical, agree)
     body = _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
@@ -1651,6 +1673,158 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"the same correction as the index under test, so this is a third "
           f"description and not a third instrument — this chapter's standing "
           f"caveat, now in a third set of clothes.</p>")
+        A("</section>")
+
+    # ---- where the optical record stops ------------------------------------
+    dp_ = d.get("depth")
+    if dp_:
+        dcoh, ddry = dp_["cohort"], dp_["dry"]
+        snames = [x["name"] for x in dp_["strata"]]
+        smetres = {x["name"]: x["metres"] for x in dp_["strata"]}
+        near_m = smetres["near"].replace("-", EN)
+        deep_m = smetres["deep"]
+        # Every direction below is READ from the record, never asserted. Two
+        # mutually exclusive clauses are written for each verdict so a page
+        # check can insist exactly one is present and that it agrees with the
+        # data -- the P46/P47 shape, after a check that asserted the answer the
+        # section expected went red against correct code on 18 December.
+        all_up = all(dcoh[n]["median_d_nir"] > 0 for n in snames)
+        order_fails = all(dcoh[n]["shallowing_order"] is False
+                          for n in snames)
+        ratios = [dcoh[n]["nir_over_green"] for n in snames]
+        gc = dp_["gradient"]["cohort"]["nir"]
+        gd = dp_["gradient"]["dry"]["nir"]
+        gmult = round(gd / gc, 1) if gc else None
+        flat = abs(dp_["nir_rank_rho"]) < 0.3
+        peak = max(snames, key=lambda n: dcoh[n]["median_d_nir"])
+        share = round(100 * dcoh["deep"]["median_d_nir"]
+                      / dcoh["near"]["median_d_nir"])
+
+        A('<section><h2 class="sec">Where the optical record stops</h2>')
+        A(f"<p>Both verdicts above were computed on the cohort "
+          f"<strong>pooled</strong>, and that is a gap worth closing before "
+          f"either is believed. A cohort pixel is at least "
+          f"{dp_['interior_from']} cells inside the mapped water edge, which "
+          f"runs from {near_m} to the middle of a beel kilometres across. If "
+          f"the shallow margin and the deep interior behave differently, a "
+          f"pooled ordering is the average of two spectra and the elimination "
+          f"of a brightening bed rests on that average rather than on "
+          f"anything about depth. So the same question, asked again at "
+          f"<strong>four distances</strong> from the edge.</p>")
+        A(f"<p><strong>Distance to the edge is not a depth, and it is useful "
+          f"anyway.</strong> It is an erosion count in 30{NBSP}m pixels; a "
+          f"beel's bed is not a cone, these basins hold deep central pools "
+          f"and broad shallow fringes, and nothing in this archive measures "
+          f"bathymetry. What the count supports is one-sided. It cannot say a "
+          f"near-edge pixel is shallow. It can say that a pixel "
+          f"{deep_m.replace(' and more', '')} inside a shrinking water body "
+          f"is very unlikely to be the few centimetres deep that bed "
+          f"reflectance in near-infrared would need — water absorbs that band "
+          f"at an order of 2 to 10 per metre, which extinguishes a bed within "
+          f"centimetres. That is the half the shallowing hypothesis "
+          f"needs.</p>")
+
+        A(f'<figure class="chartwrap">{charts6["profile"]}</figure>')
+        A(f'<p class="cap">Near-infrared change by distance inside the mapped '
+          f'water edge, {dp_["seasons"]} seasons. One thin line per season per '
+          f'population; the heavy line is the median. Both series are surface '
+          f'reflectance change, so there is one vertical axis and zero is a '
+          f'drawn rule. A stratum holding fewer than '
+          f'{thou(dp_["min_stratum_px"])} pixels in a season is not drawn for '
+          f'that season.</p>')
+
+        A(f"<p>"
+          + (f"<strong>The water brightens at every distance.</strong> "
+             if all_up else
+             f"<strong>The brightening is not present at every "
+             f"distance.</strong> ")
+          + f"The median change runs "
+          f"{_sg(dcoh['near']['median_d_nir'])} at {near_m} to "
+          f"{_sg(dcoh['deep']['median_d_nir'])} at {deep_m} — and the "
+          f"deepest band matters most, because it is the one where no bed can "
+          f"be contributing. It brightens in "
+          f"{dcoh['deep']['up_nir']} of {dcoh['deep']['n_nir']} seasons, and "
+          f"carries <strong>{share}%</strong> of the rise the shallowest band "
+          f"shows.</p>")
+
+        A(f"<p>"
+          + (f"<strong>And shallowing's ordering fails in every one of "
+             f"them.</strong> " if order_fails else
+             f"<strong>Shallowing's ordering holds in at least one of "
+             f"them.</strong> ")
+          + f"A brightening bed must raise green most and near-infrared least. "
+          f"Near-infrared rose more than green in all four bands, by a factor "
+          f"of {min(ratios)} to {max(ratios)}, and the band where the ratio "
+          f"comes closest to parity is <strong>{deep_m}</strong> — the "
+          f"<em>deepest</em>, not the shallowest. If a bed were contributing "
+          f"anywhere it would be at the margin, and the margin is where the "
+          f"measurement sits furthest from what a bed predicts.</p>")
+
+        A(f"<p>"
+          + (f"<strong>Nor is there a gradient to read.</strong> " if flat else
+             f"<strong>There is a gradient with distance.</strong> ")
+          + f"Ranked over every one of the {dp_['nir_rank_n']} "
+          f"season-by-stratum cells the record holds, the correlation between "
+          f"the brightening and the distance band is "
+          f"{_sg(dp_['nir_rank_rho'], 3)} — and the profile's own high point "
+          f"is the <strong>{peak}</strong> band, not the shallowest. Whatever "
+          f"is happening to this water is happening throughout it.</p>")
+
+        A(f"<p><strong>The small difference that is left is smaller than the "
+          f"artefact measured beside it.</strong> A boundary that moves "
+          f"between the two looks is the other explanation for any "
+          f"distance-dependence here, and it has nothing to do with water: a "
+          f"30{NBSP}m pixel's response is not confined to its own 30{NBSP}m, "
+          f"so dry ground encroaching on a pixel's neighbourhood raises its "
+          f"later near-infrared whether or not anything happened in the "
+          f"water. The control is the mirror image, on the same class "
+          f"boundaries — ground both instruments call dry at both looks, "
+          f"stratified by distance <em>outward</em> from the same edge. "
+          f"Across the same span it shows a near-edge anomaly of "
+          f"{_sg(gd)} against the water side's {_sg(gc)}, "
+          + (f"<strong>{gmult} times larger</strong>, " if gmult else "")
+          + f"on ground where no water-column mechanism can act at all. So "
+          f"even the little that is left on the water side need not be "
+          f"depth.</p>")
+
+        A(f"<p>The control has two candidate explanations of its own and this "
+          f"does not separate them: the point spread function above, and "
+          f"<strong>boro paddy, which follows the receding water</strong> — "
+          f"ground near the late edge may be under a younger crop than ground "
+          f"far from it, and its NDVI does fall {_sg(dp_['gradient']['dry']['ndvi'])} "
+          f"less near the edge than deep in the dry floodplain. It does not "
+          f"need separating. The control's only job here is to put a size on "
+          f"how much of a distance-dependence the boundary alone can "
+          f"manufacture, and it is larger than the whole of what the water "
+          f"side shows.</p>")
+
+        A(f"<p><strong>So this is where the optical record stops, and it is "
+          f"worth saying so plainly rather than leaving the question "
+          f"open.</strong> What this section adds is that the two "
+          f"eliminations above are not artefacts of pooling: they hold at "
+          f"{near_m} from the edge and at {deep_m}, and the brightening they "
+          f"are about is present throughout the water body rather than at its "
+          f"rim. What it does <strong>not</strong> do is divide suspended "
+          f"sediment from a residual shallowing contribution. It bounds that "
+          f"contribution — at most {_sg(gc)} of the shallowest band's "
+          f"{_sg(dcoh['near']['median_d_nir'])}, and nothing at all of the "
+          f"deepest band's — and a bound is not a separation. Dividing them "
+          f"needs bathymetry, or a water-quality record of these beels on "
+          f"these dates. Neither is in this archive, and nothing in these "
+          f"bands is going to supply it.</p>")
+
+        A(f"<p>Four limits, plainly. <strong>Distance to the edge is "
+          f"horizontal</strong>, and every sentence above that reads as "
+          f"\u201cdepth\u201d means distance. <strong>The deepest band is "
+          f"{dcoh['deep']['seasons']} seasons, not {dp_['seasons']}</strong>: "
+          f"one season's water body never reaches "
+          f"{thou(dp_['min_stratum_px'])} pixels that far inside the edge. "
+          f"<strong>Green, red and near-infrared come off the same platform "
+          f"through the same correction</strong> as the index that selected "
+          f"these pixels — this chapter's standing caveat, unchanged. And "
+          f"<strong>the dry control bounds the boundary, not everything</strong>: "
+          f"it cannot rule out a mechanism that acts on open water alone, "
+          f"which is exactly what the surviving explanation is.</p>")
         A("</section>")
 
     A('<section><h2 class="sec">Every month, every rung</h2>')

@@ -1520,11 +1520,263 @@ def t_turbidity_measured():
           f"{c['median_d_nir']:+.3f} exceeds d green "
           f"{c['median_d_green']:+.3f}, reversing the shallowing prediction)")
 
+def t_depth():
+    """``depth``'s stratification arithmetic, on fixtures with known answers.
+
+    The module's output is a set of medians taken inside distance strata, so
+    the code that can be wrong invisibly is the code that decides which pixels
+    a stratum holds. A stratum that quietly reaches one class too far, or a
+    deeper erosion cap that changes the map the cohort is selected on, would
+    hand the section a gradient rather than an error.
+    """
+    import depth as dp
+    import mixing
+
+    def block(h, w, pad=2):
+        """A solid water rectangle inside a land border."""
+        a = np.zeros((h + 2 * pad, w + 2 * pad), bool)
+        a[pad:pad + h, pad:pad + w] = True
+        return a
+
+    # The new ``cap`` keyword must not be able to move a published figure. The
+    # fixture is deeper than the default cap, so the two maps CAN differ and
+    # the check is not vacuous: the deep map reaches 11 where the default stops
+    # at 5.
+    w = block(21, 21, pad=3)
+    dflt = mixing.depth_map(w, ~w)
+    expl = mixing.depth_map(w, ~w, cap=max(mixing.DEPTHS))
+    deep = mixing.depth_map(w, ~w, cap=dp.CAP)
+    # The first version of this pair compared the default call against
+    # ``cap=max(DEPTHS)`` and asserted ``dflt.max() == max(DEPTHS)``. Both read
+    # their answer out of the constant under test, so a control that widened
+    # ``DEPTHS`` moved the two sides together and was caught somewhere else
+    # entirely. The expected depths are LITERALS: a 21x21 block of water erodes
+    # to 11 at its centre, and the default cap stops that at 5.
+    check("T18.1 the default cap is still the five classes mixing published",
+          max(mixing.DEPTHS) == 5 and dflt.max() == 5 and expl.max() == 5,
+          f"DEPTHS max {max(mixing.DEPTHS)}, default map max {dflt.max()}")
+    check("T18.2 and a deeper cap resolves classes the default collapses",
+          deep.max() == 11 and int((deep == 11).sum()) == 1,
+          f"default max {dflt.max()}, deep max {deep.max()}, "
+          f"{int((deep == 11).sum())} pixel(s) at the centre")
+    # Where the default has not saturated, the two must agree pixel for pixel,
+    # or the deeper erosion is a different algorithm rather than a longer one.
+    unsat = dflt < max(mixing.DEPTHS)
+    check("T18.3 the two maps agree wherever the default has not saturated",
+          np.array_equal(dflt[unsat], deep[unsat]),
+          f"{int(unsat.sum())} unsaturated pixels")
+
+    # The strata must tile [INTERIOR_FROM, CAP] exactly: contiguous, no gap, no
+    # overlap, starting where the cohort starts and ending at the cap. A gap
+    # would silently drop cohort pixels from every table on the page.
+    names = [n for n, _l, _h in dp.STRATA]
+    los = [lo for _n, lo, _h in dp.STRATA]
+    his = [hi for _n, _l, hi in dp.STRATA]
+    check("T18.4 the strata tile the cohort's whole depth range",
+          los[0] == dp.INTERIOR_FROM and his[-1] == dp.CAP
+          and all(b == a + 1 for a, b in zip(his, los[1:]))
+          and len(set(names)) == len(names),
+          f"{list(zip(names, los, his))}")
+
+    # A stratum must hold its own classes and nothing else. The fixture puts a
+    # wildly different level in every class, so a stratum reaching one class
+    # too far moves its median.
+    smap = np.array([[1, 2, 3, 4, 5, 6, 7, 8, 9]], np.uint8)
+    b = {"green": np.array([[0.0, 0.0, 0.3, 0.3, 0.9, 0.9, 0.9, 0.9, 0.5]],
+                           np.float32)}
+    b["red"] = b["nir"] = b["green"]
+    b["ndvi"] = np.zeros((1, 9), np.float32)
+    b["ndvi_ok"] = np.ones((1, 9), bool)
+    mask = np.ones((1, 9), bool)
+    near = dp._by_stratum(b, b, mask, smap, (3, 4))
+    mid = dp._by_stratum(b, b, mask, smap, (5, 8))
+    check("T18.5 a stratum selects only its own classes",
+          near["n"] == 2 and near["early"]["green"] == 0.3
+          and mid["n"] == 4 and mid["early"]["green"] == 0.9,
+          f"near n={near['n']} g={near['early']['green']}, "
+          f"mid n={mid['n']} g={mid['early']['green']}")
+
+    # Every delta in the record must be a same-pixel delta. The same bands at
+    # both looks must give exactly zero, in every band, or something in the
+    # path is reading a different population at the two looks.
+    check("T18.6 an unchanged pair gives exactly zero change",
+          all(v == 0 for v in mid["d"].values()), f"{mid['d']}")
+
+    # The small-sample floor has to be a floor, not a comment -- and the
+    # fixture has to straddle it. The first version of this check used the
+    # nine-pixel fixture above, where EVERY stratum is below the floor, so the
+    # "enough" half of it could not pass: a fixture smaller than the constant
+    # under test fails for a reason that has nothing to do with the code.
+    wide = np.full((1, 2 * dp.MIN_STRATUM_PX), 5, np.uint8)
+    wide[0, :dp.MIN_STRATUM_PX - 1] = 3          # one short of the floor
+    wb = {k: np.zeros(wide.shape, np.float32) for k in ("green", "red", "nir",
+                                                        "ndvi")}
+    wb["ndvi_ok"] = np.ones(wide.shape, bool)
+    wmask = np.ones(wide.shape, bool)
+    thin = dp._by_stratum(wb, wb, wmask, wide, (3, 4))
+    fat = dp._by_stratum(wb, wb, wmask, wide, (5, 8))
+    check("T18.7 the pixel floor admits one stratum and refuses the other",
+          thin["n"] == dp.MIN_STRATUM_PX - 1 and not thin["enough"]
+          and fat["n"] == dp.MIN_STRATUM_PX + 1 and fat["enough"],
+          f"thin n={thin['n']} enough={thin['enough']}, "
+          f"fat n={fat['n']} enough={fat['enough']}")
+
+    # The dry control exchanges the two masks' roles: water stops the erosion
+    # and dry ground is eroded, so distance grows OUTWARD from the water.
+    cells = {"D": np.zeros((1, 7), bool), "B": np.zeros((1, 7), bool),
+             "N": np.zeros((1, 7), bool)}
+    cells["B"][0, 0] = True
+    bb = {"valid": np.ones((1, 7), bool)}
+    away = dp._away_map(cells, bb)
+    check("T18.8 the control's distance grows outward from the water",
+          away[0, 0] == 0 and list(away[0, 1:5]) == [1, 2, 3, 4],
+          f"{list(away[0])}")
+
+    # The verdict must be COMPUTED from the three medians rather than asserted,
+    # so the prose cannot state a direction the data did not take. Shallowing
+    # requires green to rise most and near-infrared least; the second fixture
+    # is the measured ordering, which must come back False.
+    check("T18.9 shallowing's ordering is recognised when it happens",
+          dp.shallowing_order(0.03, 0.02, 0.01) is True
+          and dp.shallowing_order(0.0216, 0.0276, 0.0322) is False,
+          "")
+    check("T18.10 and an absent band gives no verdict rather than a false one",
+          dp.shallowing_order(None, 0.02, 0.01) is None
+          and dp.shallowing_order(0.03, None, 0.01) is None, "")
+    # A ratio against a structural zero passes any check and says nothing.
+    check("T18.11 the NIR-to-green ratio refuses a zero denominator",
+          dp.nir_over_green(0.02, 0.04) == 2.0
+          and dp.nir_over_green(0.0, 0.04) is None
+          and dp.nir_over_green(1e-12, 0.04) is None, "")
+
+
+def t_depth_measured():
+    """What the committed depth record actually says, as literals.
+
+    Every expected value here was copied from ``cache/depth.json`` after the
+    pass that produced it, never recomputed by the code under test. The
+    directions are what the section's prose rests on, so each is asserted as a
+    direction and a magnitude rather than as a sign alone.
+    """
+    import depth as dp
+    print("\nT18 the depth stratification of the brightening")
+    st = json.load(open(os.path.join(HERE, "cache", "depth.json")))
+    tb = json.load(open(os.path.join(HERE, "cache", "turbidity.json")))
+    names = [s["name"] for s in st["strata"]]
+    coh = st["cohort"]
+    dry = st["dry"]
+
+    check("T18.12 the record covers the same nine seasons as turbidity's",
+          st["seasons"] == tb["seasons"] == 9
+          and [p["water_year"] for p in st["per_season"]]
+          == [p["water_year"] for p in tb["per_season"]],
+          f"{st['seasons']} and {tb['seasons']}")
+
+    # Two independently written modules selecting the same pixels. This is the
+    # check that makes "the same cohort, stratified" a tested fact rather than
+    # two constants that happen to match.
+    tbp = {p["water_year"]: p["cohort_km2"] for p in tb["per_season"]}
+    worst = max(abs(p["cohort_km2"] - tbp[p["water_year"]])
+                for p in st["per_season"])
+    check("T18.13 and it is turbidity's cohort, to the last decimal",
+          worst == 0.0, f"worst difference {worst} km2")
+
+    # The strata must partition the cohort, season by season. The tolerance
+    # allows for four values each rounded to 2 dp before being added -- the
+    # 16 December lesson, that a tolerance must allow for its components being
+    # rounded first.
+    worst = max(abs(sum(p["cohort"][n]["km2"] for n in names) - p["cohort_km2"])
+                for p in st["per_season"])
+    check("T18.14 the four strata partition the cohort in every season",
+          worst <= 0.02, f"worst {worst} km2 against a 0.02 tolerance")
+
+    # The finding, as a direction and a magnitude, in every stratum.
+    check("T18.15 the water brightens in near-infrared at every distance",
+          all(coh[n]["median_d_nir"] > 0.02 for n in names),
+          str([coh[n]["median_d_nir"] for n in names]))
+    check("T18.16 including 450 m or more inside the mapped edge",
+          coh["deep"]["median_d_nir"] >= 0.025
+          and coh["deep"]["up_nir"] >= 6,
+          f"{coh['deep']['median_d_nir']} up in "
+          f"{coh['deep']['up_nir']} of {coh['deep']['n_nir']}")
+
+    # Shallowing's prediction is an ORDERING, and it has to fail in every
+    # stratum or 22 December's elimination was an artefact of pooling the
+    # shallow margin with the deep interior.
+    check("T18.17 shallowing's ordering fails in every stratum",
+          all(coh[n]["shallowing_order"] is False for n in names),
+          str([coh[n]["shallowing_order"] for n in names]))
+    check("T18.18 near-infrared rises more than green in every stratum",
+          all(coh[n]["nir_over_green"] > 1.0 for n in names),
+          str([coh[n]["nir_over_green"] for n in names]))
+
+    # And the quantity the section's headline rests on: there is no monotone
+    # gradient with distance. A one-sided claim check accepts the reverse of
+    # the claim, so this asserts the magnitude of the correlation, not its sign.
+    check("T18.19 the brightening has no gradient with distance to the edge",
+          st["nir_rank_n"] >= 30 and abs(st["nir_rank_rho"]) < 0.3,
+          f"rho {st['nir_rank_rho']} over {st['nir_rank_n']} cells")
+
+    # The boundary control. Its whole job is to be bigger than the thing it
+    # bounds; if the cohort's residual gradient were the larger of the two this
+    # section could not say the gradient is not depth.
+    gc = st["gradient"]["cohort"]["nir"]
+    gd = st["gradient"]["dry"]["nir"]
+    check("T18.20 the dry control's own near-edge anomaly is the larger",
+          gd > gc > 0 and gd / gc >= 2.0,
+          f"dry {gd} against cohort {gc}, {round(gd / gc, 2)}x")
+
+    # 21 December's finding, reproduced at every distance: the two populations
+    # move in opposite directions, which nothing acting on the whole scene can
+    # do. The control must darken where the water brightens.
+    check("T18.21 the dry control darkens in NIR at every distance",
+          all(dry[n]["median_d_nir"] < -0.03 for n in names),
+          str([dry[n]["median_d_nir"] for n in names]))
+
+    # The December split, which is the same phenomenon as the lateness
+    # correlation, must hold inside every stratum rather than only pooled.
+    dec = sorted(p["water_year"] for p in st["per_season"]
+                 if p["late"][5:7] == "12")
+    for n in names:
+        down = sorted(p["water_year"] for p in st["per_season"]
+                      if p["cohort"][n]["enough"]
+                      and p["cohort"][n]["d"]["nir"] is not None
+                      and p["cohort"][n]["d"]["nir"] < 0)
+        check(f"T18.22 {n}: the seasons that do not brighten are the "
+              f"December-ending ones", down == dec and len(down) == 2,
+              f"down {down}, December {dec}")
+
+    # The record must be in the page's data file, or the page is quoting
+    # something that is not committed.
+    d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    dep = d.get("depth")
+    check("T18.23 the depth record is in the data file", bool(dep), "")
+    if dep:
+        check("T18.24 and its strata and headline are the module's",
+              [s["name"] for s in dep["strata"]] == names
+              and dep["nir_rank_rho"] == st["nir_rank_rho"]
+              and dep["cohort"]["deep"]["median_d_nir"]
+              == coh["deep"]["median_d_nir"],
+              f"rho {dep['nir_rank_rho']}")
+        check("T18.25 every season in it is one of turbidity's dates",
+              {p["late"] for p in dep["per_season"]}
+              == {p["late"] for p in tb["per_season"]}, "")
+
+    print(f"     (measured directions: NIR rises at every distance -- "
+          f"{coh['near']['median_d_nir']:+.4f} at 90-120 m to "
+          f"{coh['deep']['median_d_nir']:+.4f} at 450 m and beyond, rank "
+          f"correlation {st['nir_rank_rho']}; NIR/green "
+          f"{coh['near']['nir_over_green']} to "
+          f"{coh['deep']['nir_over_green']}, above 1 everywhere, which "
+          f"shallowing forbids)")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
          t_palette, t_committed, t_chart, t_network_guard, t_geometry,
          t_polarization, t_polarization_measured, t_optical,
          t_optical_measured, t_mixing, t_mixing_measured,
-         t_turbidity, t_turbidity_measured)
+         t_turbidity, t_turbidity_measured,
+         t_depth, t_depth_measured)
 
 
 def run_all():

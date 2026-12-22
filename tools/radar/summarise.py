@@ -283,6 +283,15 @@ def main():
     if os.path.exists(tb):
         out["turbidity"] = json.load(open(tb))
 
+    # And whether that answer survives being asked at each distance from the
+    # mapped water edge. ``depth.py`` writes one file: the same cohort in four
+    # distance strata, plus the dry control that bounds the boundary artefact.
+    # 9 seasons x 4 strata x 2 populations, so the whole thing belongs here --
+    # the figure draws the per-season records, not only the pooled medians.
+    dpj = os.path.join(CACHE, "depth.json")
+    if os.path.exists(dpj):
+        out["depth"] = json.load(open(dpj))
+
     # The cross-orbit pair list is 233 rows and the page draws it from the
     # cache, the same way it draws the optical scatter from ``pairs.json``.
     # Only its summary belongs in the data file every number is asserted from.

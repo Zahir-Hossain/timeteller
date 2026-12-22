@@ -99,13 +99,21 @@ AREA_DP = 2
 SHARE_DP = 3
 
 
-def depth_map(water, land, outside=False):
-    """Iterated 4-connected erosion depth of ``water``, capped at ``max(DEPTHS)``.
+def depth_map(water, land, outside=False, cap=None):
+    """Iterated 4-connected erosion depth of ``water``, capped at ``cap``.
 
-    Returns uint8: 0 off the mask, 1 for an edge pixel, up to ``max(DEPTHS)``
-    for everything that survives that many erosions. ``land`` says which
+    Returns uint8: 0 off the mask, 1 for an edge pixel, up to ``cap`` for
+    everything that survives that many erosions. ``land`` says which
     neighbours end an erosion; anything that is neither water nor land is
     treated as absent, which is what makes the two treatments differ.
+
+    ``cap`` defaults to ``max(DEPTHS)``, which is every caller in this module
+    and in ``turbidity.py``. ``depth.py`` asks for a deeper one, because it
+    needs distance-to-edge as a *variable* rather than as the two classes
+    "edge" and "interior", and at the default cap 79% of the cohort lands in
+    one bucket. ``t_depth_cap_default`` asserts that passing the default
+    explicitly reproduces the capped map exactly, so the deeper cap cannot
+    change a published figure.
 
     Written with slicing rather than ``scipy.ndimage`` on purpose: the only
     third-party import in this chapter's pipelines is numpy and rasterio, and a
@@ -114,7 +122,7 @@ def depth_map(water, land, outside=False):
     (which has no interior at any depth), and a solid block whose centre reaches
     the cap.
     """
-    cap = max(DEPTHS)
+    cap = max(DEPTHS) if cap is None else int(cap)
     out = np.zeros(water.shape, np.uint8)
     cur = water.copy()
     for d in range(1, cap + 1):

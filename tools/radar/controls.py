@@ -1069,6 +1069,151 @@ def _c_turbidity_record_dropped_from_data():
     return lambda: p.write_bytes(before)
 
 
+def _c_depth_strata_overlap():
+    """Two strata claim the same class, so the cohort is double-counted.
+
+    The strata exist to partition the cohort. If one reaches a class its
+    neighbour already holds, every pixel in that class is in two medians and
+    the per-season areas stop adding to the cohort -- which is the quiet
+    version of this defect, because each stratum's median still looks sane.
+    """
+    import depth as dp
+    orig = dp.STRATA
+    dp.STRATA = (("near", 3, 5), ("mid", 5, 8), ("far", 9, 14),
+                 ("deep", 15, dp.CAP))
+    return lambda: setattr(dp, "STRATA", orig)
+
+
+def _c_depth_strata_gap():
+    """A class belongs to no stratum, so part of the cohort is never counted."""
+    import depth as dp
+    orig = dp.STRATA
+    dp.STRATA = (("near", 3, 4), ("mid", 6, 8), ("far", 9, 14),
+                 ("deep", 15, dp.CAP))
+    return lambda: setattr(dp, "STRATA", orig)
+
+
+def _c_depth_cap_changes_the_default():
+    """The deeper cap leaks into the DEFAULT map every other module uses.
+
+    This is the one way adding ``cap`` could have moved a published figure:
+    the cohort, the mixing decomposition and the turbidity record are all
+    selected on the capped map. A default that quietly erodes further is a
+    silent change to three sections at once.
+    """
+    import mixing
+    orig = mixing.DEPTHS
+    mixing.DEPTHS = (1, 2, 3, 4, 5, 6, 7, 8)
+    return lambda: setattr(mixing, "DEPTHS", orig)
+
+
+def _c_depth_verdict_ordering_inverted():
+    """``shallowing_order`` answers the question backwards.
+
+    The verdict is what the prose is written from, so an inverted test puts
+    the sentence the data did not support on the page while every number
+    beside it stays right.
+    """
+    import depth as dp
+    orig = dp.shallowing_order
+    dp.shallowing_order = lambda g, r, n: (None if None in (g, r, n)
+                                           else bool(n > r > g))
+    return lambda: setattr(dp, "shallowing_order", orig)
+
+
+def _c_depth_ratio_divides_by_zero():
+    """The NIR-to-green ratio stops guarding its denominator.
+
+    A ratio against a structural zero passes any check and says nothing --
+    18 December's lesson, which this module inherited deliberately.
+    """
+    import depth as dp
+    orig = dp.nir_over_green
+    dp.nir_over_green = lambda g, n: (None if g is None or n is None
+                                      else round(n / (g or 1e-18), 3))
+    return lambda: setattr(dp, "nir_over_green", orig)
+
+
+def _c_depth_stratum_floor_removed():
+    """The small-sample floor stops excluding a stratum with too few pixels.
+
+    Without it a median over a handful of pixels enters the pooled figures
+    and the page's deepest band is carried by noise.
+    """
+    import depth as dp
+    orig = dp.MIN_STRATUM_PX
+    dp.MIN_STRATUM_PX = 0
+    return lambda: setattr(dp, "MIN_STRATUM_PX", orig)
+
+
+def _c_depth_cohort_drifts_from_turbidity():
+    """The depth cohort stops being the one turbidity measured (on disk).
+
+    The whole section is "the same cohort, stratified". If the two drift,
+    the page is stratifying one population and quoting eliminations computed
+    on another.
+    """
+    import json
+    p = HERE / "cache" / "depth.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    for row in d["per_season"]:
+        row["cohort_km2"] += 3.0
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_depth_deep_band_faked_flat():
+    """The deepest band is made to stop brightening (on disk).
+
+    This is the band the argument rests on: it is the one where no reflecting
+    bed can contribute. If it stopped rising, the section's conclusion would
+    have to change, and something must say so.
+    """
+    import json
+    p = HERE / "cache" / "depth.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    d["cohort"]["deep"]["median_d_nir"] = -0.001
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_depth_control_made_smaller_than_the_gradient():
+    """The boundary control stops being larger than what it bounds (on disk).
+
+    The control's only job is to be bigger than the water side's residual
+    gradient. If it is not, the section cannot say the little that is left
+    need not be depth -- and that sentence is on the page.
+    """
+    import json
+    p = HERE / "cache" / "depth.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    d["gradient"]["dry"]["nir"] = d["gradient"]["cohort"]["nir"] / 2
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_depth_record_dropped_from_data():
+    """The section's record never reaches the page's data file (on disk)."""
+    import json
+    p = HERE / "data" / "radar.json"
+    before = p.read_bytes()
+    d = json.loads(before)
+    d.pop("depth", None)
+    p.write_text(json.dumps(d, indent=1))
+    return lambda: p.write_bytes(before)
+
+
+def _c_depth_chart_one_ink():
+    """The profile chart draws its control in the cohort's ink."""
+    import chart as C
+    orig = C.NEUTRAL
+    C.NEUTRAL = C.OPTICAL_INK
+    return lambda: setattr(C, "NEUTRAL", orig)
+
+
 def _c_turbidity_chart_one_ink():
     """The spectral chart draws its vegetation ray in the cohort's ink."""
     import chart as C
@@ -1138,6 +1283,22 @@ CONTROLS = {
         _c_turbidity_vegetation_vector_faked,
     "the shallowing ordering reversed in the record (on disk)":
         _c_turbidity_shallowing_ordering_faked,
+    "the depth strata overlap": _c_depth_strata_overlap,
+    "the depth strata leave a gap": _c_depth_strata_gap,
+    "the deeper erosion cap leaks into the default":
+        _c_depth_cap_changes_the_default,
+    "the depth ordering verdict inverted": _c_depth_verdict_ordering_inverted,
+    "the depth ratio divides by a structural zero":
+        _c_depth_ratio_divides_by_zero,
+    "the depth stratum pixel floor removed": _c_depth_stratum_floor_removed,
+    "the depth cohort drifts from turbidity's (on disk)":
+        _c_depth_cohort_drifts_from_turbidity,
+    "the deepest band faked flat (on disk)": _c_depth_deep_band_faked_flat,
+    "the boundary control made smaller than the gradient (on disk)":
+        _c_depth_control_made_smaller_than_the_gradient,
+    "the depth record dropped from the data file (on disk)":
+        _c_depth_record_dropped_from_data,
+    "the profile chart drawn in one ink": _c_depth_chart_one_ink,
     "the turbidity cohort drifts from mixing's (on disk)":
         _c_turbidity_cohort_drifts_from_mixing,
     "the vegetation reference separates from the dry control (on disk)":
@@ -1181,10 +1342,20 @@ CONTROLS = {
         _c_mix_cohort_leaves_its_season,
 }
 
+# Every file any control rewrites on disk. The module docstring promises that
+# each is verified by SHA-256 before the report is printed, and three of them
+# were missing from this list: `turbidity.json` and `turbidity_pairs.json` have
+# been rewritten by controls since 22 December, and `depth.json` since the
+# profile section landed. A restore nobody verifies is the half of this harness
+# that matters -- a control that fails to put a cache back reports the wrong
+# answer confidently for every control after it.
 TOUCHED = [HERE / "cache" / "mixing_pairs.json",
            HERE / "page" / "shader.js", HERE / "data" / "cells.u8",
            HERE / "data" / "radar.json", HERE / "data" / "scenes_check.json",
-           HERE / "cache" / "optical_pairs.json"]
+           HERE / "cache" / "optical_pairs.json",
+           HERE / "cache" / "turbidity.json",
+           HERE / "cache" / "turbidity_pairs.json",
+           HERE / "cache" / "depth.json"]
 
 
 def run():
