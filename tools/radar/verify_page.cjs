@@ -882,6 +882,73 @@ async function stats(page) {
         JSON.stringify(names.map((n) => [coh[n].median_d_nir,
                                          dry[n].median_d_nir])));
     }
+
+    // ---- the national water-quality record, and the prose about it --------
+    // A paragraph of pure prose: no figure, no chart, nothing any clipping or
+    // ink check can see. 23 December's lesson was that the page suite reads a
+    // sentence only where a check names the clause it wants, and this is a
+    // paragraph whose whole value is in the precision of its wording, so every
+    // figure in it is asserted against the record it was computed from.
+    {
+      const MON = JSON.parse(fs.readFileSync(
+        path.join(__dirname, 'data', 'monitoring.json'), 'utf8'));
+      const body = await pg.$eval('body', (n) => n.innerText);
+      const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
+
+      // The three reasons, each named by the clause only this paragraph has.
+      // Not a shared phrase: P43 was once satisfied by a sentence two other
+      // sections of this page also carry.
+      const clauses = {
+        place: 'suspended solids is not among them',
+        season: 'holds no early look to pair with',
+        subject: 'record of flowing rivers',
+      };
+      const missing = Object.entries(clauses)
+        .filter(([, t]) => !body.includes(t)).map(([k]) => k);
+      check('P65 the record paragraph states all three reasons it cannot reach',
+        missing.length === 0 && MON.reasons.length === 3,
+        JSON.stringify({ missing, reasons: MON.reasons }));
+
+      // The count is spelled from reasons.length, so a reason added without a
+      // clause, or a clause added without the count, is a red build. The first
+      // draft said "three reasons" over a list of four.
+      check('P66 and the count it prints matches the number of reasons',
+        body.includes(`for ${words[MON.reasons.length]} reasons each sufficient`),
+        `expected the word ${words[MON.reasons.length]}`);
+
+      // Every figure in the paragraph, against the record it came from.
+      const figs = [
+        `${MON.surma_ss_lo}\u2013${MON.surma_ss_hi}\u00a0mg/L`,
+        `${MON.nearest_ss_km_outside}\u00a0km outside the window`,
+        `its ${MON.inside_window} stations inside this window`,
+        `publish ${MON.inside_window_params.length} parameters`,
+        `late look in ${MON.late_march_seasons} of ${MON.seasons} seasons`,
+        `on the ${MON.nearest_ss_river} in ${MON.years_read.slice(-1)[0]}`,
+      ];
+      const badFigs = figs.filter((t) => !body.includes(t));
+      check('P67 every figure in it agrees with the committed record',
+        badFigs.length === 0, JSON.stringify(badFigs));
+
+      // The record samples no October, which is the whole of the season leg.
+      // If that ever changes the prose must change with it.
+      check('P68 the page says never October, and the record agrees',
+        body.includes('never October') && MON.has_october === false
+        && MON.ss_inside_window === 0,
+        JSON.stringify({ hasOct: MON.has_october,
+                         ssInside: MON.ss_inside_window }));
+
+      // A tripwire on the claim this paragraph replaced. The page used to say
+      // no such record was known to exist; one does, and a future edit must
+      // not quietly restore the weaker sentence.
+      check('P69 the superseded "none is known to exist" claim is gone',
+        !body.includes('none is known to exist'), '');
+
+      // And the citation, which is what makes the figures checkable by a
+      // reader rather than only by this suite.
+      check('P70 the footer cites the report the figures come from',
+        body.includes('Surface and Ground Water Quality Report 2023'), '');
+    }
+
     await pg.close();
   }
 
@@ -1105,6 +1172,39 @@ function getControls() { return [
     repl: (m) => m.split('stroke-opacity="0.55"')
                   .join('stroke-opacity="0"') },
 
+  // ---- the national water-quality record ----
+  // Eight controls on a paragraph with no figure in it. Nothing here can be
+  // caught by a clipping, fit or ink check: the 23 December lesson was that a
+  // glyph swap inside a label was invisible to ninety-five checks and visible
+  // to the one written for it, and a paragraph of prose is that case entire.
+  { name: 'the place reason loses its clause',
+    file: PAGE, find: 'suspended solids is not among them',
+    repl: 'the parameter set is what it is' },
+  { name: 'the season reason loses its clause',
+    file: PAGE, find: 'holds no early look to pair with',
+    repl: 'holds a look to pair with' },
+  { name: 'the subject reason loses its clause',
+    file: PAGE, find: 'record of flowing rivers',
+    repl: 'record of this basin' },
+  { name: 'the reason count disagrees with the reasons listed',
+    // The defect the first draft of this paragraph actually had: it said
+    // three and listed four. The count is spelled from reasons.length now.
+    file: PAGE, find: 'for three reasons each sufficient',
+    repl: 'for four reasons each sufficient' },
+  { name: 'the distance to the nearest station is overstated',
+    file: PAGE, find: '4.2\u00a0km outside the window',
+    repl: '9.9\u00a0km outside the window' },
+  { name: 'the record is said to sample October after all',
+    file: PAGE, find: 'never October', repl: 'including October' },
+  { name: 'the superseded none-is-known claim is restored',
+    // The sentence this paragraph was written to replace. A future edit must
+    // not quietly put it back, which is what P69 is a tripwire for.
+    file: PAGE, find: 'nothing here counts a particle.',
+    repl: 'nothing here counts a particle, and none is known to exist.' },
+  { name: 'the citation is dropped from the footer',
+    file: PAGE, find: 'Surface and Ground Water Quality Report 2023',
+    repl: 'a government monitoring report' },
+
   { name: 'the spectral chart draws only its rays',
     // A summary dressed as a record, exactly as for the cohort chart. The
     // season points go; the three rays stay, so it still looks like a figure.
@@ -1162,7 +1262,22 @@ function controls() {
     if (sha(c.file) !== before) { console.log('RESTORE FAILED'); process.exit(2); }
     const failed = [...r.out.matchAll(/^  FAIL  (\S+)/gm)].map((m) => m[1]);
     if (r.code === 0) { console.log(`${c.name}: NOTICED BY NOTHING`); missed++; }
-    else {
+    else if (!failed.length) {
+      // A non-zero exit with no FAIL line is a CRASH, not a catch, and until
+      // 24 December this branch printed it as "caught by: NOTHING" -- the same
+      // words a genuine blind spot gets. One control was reported that way and
+      // cost an hour: a second WebGL suite had been left running alongside the
+      // harness and killed the child, and a clean rerun showed the check
+      // catching the break exactly. The harness cannot tell the two apart, so
+      // it must not pretend to; a crash is counted as not-caught so that it
+      // cannot pass quietly, and says what to do about it.
+      console.log(`\n${c.name}`);
+      console.log('  CRASHED: exited ' + r.code + ' with no FAIL line. This is '
+        + 'NOT a catch and NOT a blind spot -- the child did not finish. '
+        + 'Re-run this control alone, with nothing else using the GPU.');
+      console.log(`  last output: ${r.out.trim().split('\n').slice(-3).join(' | ')}`);
+      missed++;
+    } else {
       console.log(`\n${c.name}`);
       console.log(`  caught by: ${failed.join(', ') || 'NOTHING'}`);
       console.log(`  blind to : ${basePass.filter((p) => !failed.includes(p)).join(', ')}`);

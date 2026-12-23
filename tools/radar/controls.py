@@ -1221,6 +1221,131 @@ def _c_turbidity_chart_one_ink():
     C.CONVERT_INK = C.OPTICAL_INK
     return lambda: setattr(C, "CONVERT_INK", orig)
 
+# ------------------------------------- the national water-quality record
+
+
+def _c_mon_inside_station_measures_ss():
+    """A station inside the window starts publishing suspended solids.
+
+    The chapter's whole claim about this record is that the programme measures
+    suspended solids and does not do it anywhere inside this window. This is the
+    break that claim exists to exclude.
+    """
+    import monitoring as mon
+    before = mon.STATIONS
+    mon.STATIONS = tuple(
+        dict(st, params=tuple(st["params"]) + (mon.SS,))
+        if st["river"] == "Kushiyara" else st for st in before)
+
+    def undo():
+        mon.STATIONS = before
+    return undo
+
+
+def _c_mon_nobody_measures_ss():
+    """No station anywhere measures suspended solids.
+
+    This makes the finding vacuous rather than false: "none inside the window"
+    is trivially true of a record that measures none at all, which is a much
+    weaker statement than the page makes. T19.7 exists for this break alone.
+    """
+    import monitoring as mon
+    before = mon.STATIONS
+    mon.STATIONS = tuple(
+        dict(st, params=tuple(x for x in st["params"] if x != mon.SS))
+        for st in before)
+
+    def undo():
+        mon.STATIONS = before
+    return undo
+
+
+def _c_mon_station_leaves_the_window():
+    """Fenchuganj is moved north, out of the window.
+
+    If the two inside stations are not in fact inside, the paragraph's "Place"
+    reason is about nothing.
+    """
+    import monitoring as mon
+    before = mon.STATIONS
+    mon.STATIONS = tuple(
+        dict(st, lat=25.4) if st["river"] == "Kushiyara" else st
+        for st in before)
+
+    def undo():
+        mon.STATIONS = before
+    return undo
+
+
+def _c_mon_record_gains_october():
+    """The record starts sampling October.
+
+    October is this chapter's commonest early look, so a record that sampled it
+    could in principle be paired with the chapter's own and the "Season" reason
+    would fall. The break must be caught.
+    """
+    import monitoring as mon
+    before = dict(mon.MONTHS_SAMPLED)
+    mon.MONTHS_SAMPLED = {2023: {"Surma": ("March", "June", "October"),
+                                 "Kushiyara": ("March", "July")}}
+
+    def undo():
+        mon.MONTHS_SAMPLED = before
+    return undo
+
+
+def _c_mon_narrative_drifts_from_the_annex():
+    """The transcribed narrative range stops matching the annex table.
+
+    The 2023 report states a suspended-solids range in prose and tabulates the
+    same readings station by station. They were transcribed separately, so a
+    disagreement means one of the two transcriptions is wrong -- which is the
+    only evidence available here that either is right.
+    """
+    import monitoring as mon
+    before = dict(mon.SURMA_SS_MG_L)
+    mon.SURMA_SS_MG_L = {**before, 2023: (40, 90)}
+
+    def undo():
+        mon.SURMA_SS_MG_L = before
+    return undo
+
+
+def _c_mon_window_widened():
+    """The measurement window is widened past the Surma stations.
+
+    Every "inside" and "outside" claim in the paragraph is relative to the
+    window, so the window is a constant the prose depends on.
+    """
+    import grid
+    import monitoring as mon
+    before = grid.WINDOW_WGS84
+    before_mon = mon.WINDOW_WGS84
+    grid.WINDOW_WGS84 = (91.55, 24.25, 92.25, 25.20)
+    mon.WINDOW_WGS84 = grid.WINDOW_WGS84
+
+    def undo():
+        grid.WINDOW_WGS84 = before
+        mon.WINDOW_WGS84 = before_mon
+    return undo
+
+
+def _c_mon_chapter_season_count_drifts():
+    """The transcribed season count drifts from the chapter's own record.
+
+    The module carries chapter-side figures as constants so the page can quote
+    them; they are only safe while something checks them against the data.
+    """
+    import monitoring as mon
+    before = mon.CHAPTER_SEASONS, mon.CHAPTER_LATE_MARCH_SEASONS
+    mon.CHAPTER_SEASONS = 11
+    mon.CHAPTER_LATE_MARCH_SEASONS = 5
+
+    def undo():
+        mon.CHAPTER_SEASONS, mon.CHAPTER_LATE_MARCH_SEASONS = before
+    return undo
+
+
 CONTROLS = {
     "the window moved off chapter nine's": _c_grid_detached,
     "grid phase set to 0 (half a pixel off the Landsat grid)": _c_grid_phase_lost,
@@ -1340,6 +1465,20 @@ CONTROLS = {
         _c_mix_december_clause_double_counts,
     "a cohort's later look is moved before its earlier one":
         _c_mix_cohort_leaves_its_season,
+    "a station inside the window starts measuring suspended solids":
+        _c_mon_inside_station_measures_ss,
+    "no station anywhere measures suspended solids (the vacuous version)":
+        _c_mon_nobody_measures_ss,
+    "the Kushiyara stations are moved out of the window":
+        _c_mon_station_leaves_the_window,
+    "the monitoring record gains an October sample":
+        _c_mon_record_gains_october,
+    "the transcribed narrative range drifts from the annex table":
+        _c_mon_narrative_drifts_from_the_annex,
+    "the window is widened past the Surma stations":
+        _c_mon_window_widened,
+    "the transcribed season count drifts from the chapter's record":
+        _c_mon_chapter_season_count_drifts,
 }
 
 # Every file any control rewrites on disk. The module docstring promises that

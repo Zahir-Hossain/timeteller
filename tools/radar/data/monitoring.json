@@ -1,0 +1,54 @@
+{
+ "citation": "Department of Environment, Government of the People's Republic of Bangladesh, Surface and Ground Water Quality Report 2023 (published 20 June 2024); and the 2022 and 2021 editions of the same series.",
+ "has_october": false,
+ "inside_window": 2,
+ "inside_window_names": [
+  "Fenchuganj Bridge Point",
+  "Fenchuganj Fertilizer Industry Point"
+ ],
+ "inside_window_params": [
+  "BOD",
+  "COD",
+  "DO",
+  "EC",
+  "TDS",
+  "pH"
+ ],
+ "late_march_seasons": 2,
+ "months": [
+  "March",
+  "June",
+  "July"
+ ],
+ "months_by_river": {
+  "Kushiyara": [
+   "March",
+   "July"
+  ],
+  "Surma": [
+   "March",
+   "June"
+  ]
+ },
+ "nearest_ss_km_outside": 4.2,
+ "nearest_ss_name": "Kin Bridge Point",
+ "nearest_ss_river": "Surma",
+ "reasons": [
+  "place",
+  "season",
+  "subject"
+ ],
+ "seasons": 9,
+ "shared_months": [
+  "March"
+ ],
+ "ss_inside_window": 0,
+ "stations": 6,
+ "surma_ss_hi": 72,
+ "surma_ss_lo": 52,
+ "years_read": [
+  2021,
+  2022,
+  2023
+ ]
+}

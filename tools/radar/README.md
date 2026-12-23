@@ -34,8 +34,9 @@ own occurrence, never a count of thresholded pixels.
 | `build_page.py` | `chapters/radar/index.html`, asserting the claims its prose makes |
 | `turbidity.py` | what KIND of brightening it is: green, red and NIR on four fixed populations across nine seasons → `cache/turbidity.json`; `--verify` recomputes it from the committed per-pair record |
 | `depth.py` | whether either elimination survives being asked at each distance from the mapped water edge, plus the dry-ground boundary control → `cache/depth.json`; `verify` recomputes it from the committed per-pair record |
-| `test_radar.py` | **231** unit checks; `--controls` runs **76** negative controls |
-| `verify_page.cjs` | **97** rendered-page checks at four cases; `--control` runs **43** |
+| `monitoring.py` | the national water-quality record for this basin, transcribed from the Department of Environment's reports, with every "inside the window" and "how far outside" claim **computed** from `grid.WINDOW_WGS84` → `data/monitoring.json`; `--check` recomputes it with no network |
+| `test_radar.py` | **252** unit checks; `--controls` runs **83** negative controls |
+| `verify_page.cjs` | **103** rendered-page checks at four cases; `--control` runs **52** |
 
 ## Reproducing
 

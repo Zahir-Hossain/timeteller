@@ -1771,12 +1771,127 @@ def t_depth_measured():
           f"shallowing forbids)")
 
 
+def t_monitoring():
+    print("\nT19  the national water-quality record, and why it does not reach")
+    import monitoring as mon
+    s = mon.summary()
+
+    # The window is the thing every claim below is relative to, so assert it as
+    # a literal rather than reading it out of the module under test. Widen the
+    # window and the inside/outside findings move; this is what says so.
+    check("T19.1 the window is the one the prose assumes",
+          tuple(WINDOW_WGS84) == (91.55, 24.25, 92.25, 24.85),
+          f"{tuple(WINDOW_WGS84)}")
+
+    fen = [st for st in mon.STATIONS if st["river"] == "Kushiyara"]
+    check("T19.2 both Kushiyara stations are inside the window",
+          len(fen) == 2 and all(mon.inside_window(st) for st in fen),
+          f"{[(st['name'][:24], mon.inside_window(st)) for st in fen]}")
+    # 16.96 km, copied from the output. The margin is the point: a few km of
+    # geocoding error cannot move this station across the boundary.
+    check("T19.3 and they clear it by about 17 km, not by a pixel",
+          all(abs(mon.margin_km(st) - 16.96) < 0.05 for st in fen),
+          f"{[round(mon.margin_km(st), 2) for st in fen]}")
+
+    kin = next(st for st in mon.STATIONS if st["name"] == "Kin Bridge Point")
+    check("T19.4 Kin Bridge Point is outside the window",
+          not mon.inside_window(kin), f"margin {mon.margin_km(kin):+.2f} km")
+    check("T19.5 by 4.2 km, which is the figure the page quotes",
+          abs(mon.margin_km(kin) + 4.17) < 0.05,
+          f"{mon.margin_km(kin):+.2f} km")
+
+    # ---- the finding, and the check that stops it being vacuous -----------
+    # T19.6 is the chapter's claim. On its own it would pass a record in which
+    # NOBODY measures suspended solids anywhere, which would be a different and
+    # much weaker statement, so T19.7 asserts the programme does measure them.
+    # Together they say: it measures them, and not here.
+    check("T19.6 no station inside the window measures suspended solids",
+          mon.ss_inside_window() == () and s["ss_inside_window"] == 0,
+          f"{[st['name'] for st in mon.ss_inside_window()]}")
+    check("T19.7 and the programme does measure them, elsewhere",
+          len(mon.ss_stations()) >= 2,
+          f"{[st['name'] for st in mon.ss_stations()]}")
+
+    inside_params = set(s["inside_window_params"])
+    check("T19.8 the inside stations measure six parameters, none of them SS",
+          inside_params == {"pH", "DO", "BOD", "COD", "TDS", "EC"}
+          and mon.SS not in inside_params,
+          f"{sorted(inside_params)}")
+
+    # ---- the months, which kill it a second time -------------------------
+    check("T19.9 the record samples March but never October",
+          "March" in s["months"] and not s["has_october"],
+          f"{s['months']}")
+
+    # ---- the boundary itself ---------------------------------------------
+    w, so, e, n = WINDOW_WGS84
+    on_edge = dict(lat=n, lon=(w + e) / 2, params=(), name="x", river="x")
+    just_out = dict(lat=n + 0.01, lon=(w + e) / 2, params=(), name="x",
+                    river="x")
+    check("T19.10 a station on the northern edge counts as inside",
+          mon.inside_window(on_edge), "")
+    check("T19.11 and 0.01 deg beyond it does not",
+          not mon.inside_window(just_out),
+          f"margin {mon.margin_km(just_out):+.3f} km")
+    check("T19.12 margin_km is positive inside and negative outside",
+          mon.margin_km(on_edge) >= 0 > mon.margin_km(just_out), "")
+
+    # ---- the transcription, cross-checked against the document itself ----
+    # The 2023 report states a Surma suspended-solids range in its narrative
+    # AND tabulates the same measurements station by station in its annex. The
+    # two were transcribed separately, so they agree only if both are right.
+    tbl = [v for row in mon.SURMA_SS_2023_BY_STATION.values()
+           for v in row.values()]
+    check("T19.13 the narrative range matches the annex table it summarises",
+          (min(tbl), max(tbl)) == mon.SURMA_SS_MG_L[2023] == (52, 72),
+          f"table {min(tbl)}-{max(tbl)}, narrative {mon.SURMA_SS_MG_L[2023]}")
+    check("T19.14 the annex holds eight readings: four stations, two months",
+          len(tbl) == 8 and all(
+              set(r) == {"March", "July"}
+              for r in mon.SURMA_SS_2023_BY_STATION.values()),
+          f"{len(tbl)} readings")
+    # The months are what make this a stop rather than a weak comparison: one
+    # month is shared with the chapter and it is a LATE-look month, so there is
+    # no early look to pair it with and no change can be formed at all.
+    check("T19.16 exactly one month is shared with the chapter, and it is March",
+          tuple(s["shared_months"]) == ("March",),
+          f"{s['shared_months']}")
+    check("T19.17 March is a late look here and no sampled month is an early one",
+          "March" in mon.CHAPTER_LATE_MONTHS
+          and not set(s["months"]) & set(mon.CHAPTER_EARLY_MONTHS),
+          f"sampled {s['months']}, early {list(mon.CHAPTER_EARLY_MONTHS)}")
+    check("T19.18 the two rivers' midsummer months differ: June and July",
+          s["months_by_river"]["Surma"] == ["March", "June"]
+          and s["months_by_river"]["Kushiyara"] == ["March", "July"],
+          f"{s['months_by_river']}")
+
+    # The chapter-side figures in this module are transcribed, so they are
+    # cross-checked against the chapter's own record. A season added to the
+    # pipeline moves the data and not this constant, and this is what says so.
+    _d = json.load(open(os.path.join(HERE, "data", "radar.json")))
+    _ps = _d["turbidity"]["per_season"]
+    _march = sum(1 for r in _ps if r["late"][5:7] == "03")
+    check("T19.19 the season count matches the chapter's own record",
+          mon.CHAPTER_SEASONS == _d["turbidity"]["seasons"] == len(_ps) == 9,
+          f"module {mon.CHAPTER_SEASONS}, data {_d['turbidity']['seasons']}")
+    check("T19.20 and so does the count of late looks falling in March",
+          mon.CHAPTER_LATE_MARCH_SEASONS == _march == 2,
+          f"module {mon.CHAPTER_LATE_MARCH_SEASONS}, data {_march}")
+    _early_mo = {r["early"][5:7] for r in _ps}
+    check("T19.21 no early look falls in a month the record samples",
+          not (_early_mo & {"03", "06", "07"}), f"early months {sorted(_early_mo)}")
+
+    check("T19.15 the station count matches the report's own 04 + 02",
+          s["stations"] == 6 and s["inside_window"] == 2,
+          f"{s['stations']} stations, {s['inside_window']} inside")
+
+
 TESTS = (t_grid, t_passes, t_decibels, t_areas, t_cells, t_gross,
          t_palette, t_committed, t_chart, t_network_guard, t_geometry,
          t_polarization, t_polarization_measured, t_optical,
          t_optical_measured, t_mixing, t_mixing_measured,
          t_turbidity, t_turbidity_measured,
-         t_depth, t_depth_measured)
+         t_depth, t_depth_measured, t_monitoring)
 
 
 def run_all():

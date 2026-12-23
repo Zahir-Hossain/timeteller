@@ -459,6 +459,22 @@ jobs:
           python3 tools/radar/summarise.py
           git diff --exit-code -- tools/radar/data \
             tools/radar/cache/depth.json
+      - name: Recompute the national water-quality record from the module
+        run: |
+          # monitoring.py reads nothing and fetches nothing: the record it
+          # writes is a pure function of its own transcribed constants and of
+          # chapter nine's window. So the committed file must reproduce
+          # exactly, and the paragraph on the page quotes that file through
+          # P65-P70. A figure cannot drift from the transcription behind it
+          # without this going red.
+          #
+          # What it does NOT catch, said plainly: whether the transcription
+          # matches the PDF. Nothing on a runner can check that. The evidence
+          # for the transcription is T19.13 -- the report states a
+          # suspended-solids range in prose and tabulates the same readings
+          # station by station, the two were transcribed separately, and they
+          # agree at 52-72 mg/L.
+          python3 tools/radar/monitoring.py --check
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/radar/build_page.py
       - name: Built page checks at four cases

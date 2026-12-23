@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import chart  # noqa: E402
+import monitoring  # noqa: E402
 import palette  # noqa: E402
 from summarise import MONTH_LABELS, MONTHS, MONSOON  # noqa: E402
 
@@ -396,6 +397,45 @@ def main():
     open(OUT, "w").write(html)
     print(f"wrote {OUT} ({len(html):,} bytes; payload {len(payload):,} b64)")
     return html
+
+
+def _word(n):
+    """Small integers as words, because prose counts read badly as digits."""
+    return ("zero", "one", "two", "three", "four", "five", "six")[n]
+
+
+def _doe():
+    """The national water-quality record, as a clause computed from the record.
+
+    This paragraph used to say that no water-quality record for these beels was
+    known to exist. One does exist for this river system, and establishing how
+    far short of this claim it falls is a stronger sentence than either an
+    absence of knowledge or a bare citation. Every figure comes from
+    ``monitoring.summary()``, so the prose cannot drift from the transcription
+    it describes; ``tools/radar/monitoring.py`` holds the search and its limits.
+    """
+    m = monitoring.summary()
+    return (
+        f"<strong>That is not for want of a national record, and the record "
+        f"comes nearer than \u201cnone is known\u201d would suggest.</strong> "
+        f"Bangladesh\u2019s Department of Environment does measure suspended "
+        f"solids in this river system \u2014 {m['surma_ss_lo']}"
+        f"\u2013{m['surma_ss_hi']}{NBSP}mg/L on the {m['nearest_ss_river']} in "
+        f"{m['years_read'][-1]} \u2014 and it samples in March, which is this "
+        f"chapter\u2019s late look in {m['late_march_seasons']} of "
+        f"{m['seasons']} seasons. It still cannot reach this claim, for "
+        f"{_word(len(m['reasons']))} reasons each sufficient on its own. "
+        f"<strong>Place</strong>: its {m['inside_window']} stations inside this "
+        f"window, on the Kushiyara at Fenchuganj, publish "
+        f"{len(m['inside_window_params'])} parameters and suspended solids is "
+        f"not among them, while the nearest station that does measure them sits "
+        f"{m['nearest_ss_km_outside']}{NBSP}km outside the window. "
+        f"<strong>Season</strong>: March is the <em>only</em> month the series "
+        f"shares with this chapter \u2014 it samples midsummer otherwise and "
+        f"never October \u2014 so it holds no early look to pair with, and a "
+        f"change between two looks is the shape every number above is. "
+        f"<strong>Subject</strong>: it is a record of flowing rivers, where "
+        f"this cohort is standing water in beels.")
 
 
 def _sgn(v, dp):
@@ -1658,8 +1698,8 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
         A(f"<p>Four limits, and the first is the size of the claim. "
           f"<strong>Sediment is the survivor of two eliminations, not a "
           f"measurement of sediment.</strong> No water-quality record was "
-          f"consulted for these beels on these dates, and none is known to "
-          f"exist; nothing here counts a particle. <strong>A mixture is still "
+          f"consulted for these beels on these dates; nothing here counts a "
+          f"particle. <strong>A mixture is still "
           f"available</strong> — this bounds how much of the brightening "
           f"growth can account for, it does not drive it to zero. "
           f"<strong>The vegetation reference and the dry control turned out "
@@ -1673,6 +1713,8 @@ def _body(d, base, ma, peak_m, trough_m, optical, agree, cmp_, charts,
           f"the same correction as the index under test, so this is a third "
           f"description and not a third instrument — this chapter's standing "
           f"caveat, now in a third set of clothes.</p>")
+
+        A("<p>" + _doe() + "</p>")
         A("</section>")
 
     # ---- where the optical record stops ------------------------------------
@@ -1902,7 +1944,10 @@ def _footer(d):
             "Contains modified Copernicus Sentinel data processed by ESA and "
             "Microsoft Planetary Computer; Landsat courtesy of the U.S. "
             "Geological Survey. Mark colours audited for contrast and for "
-            "protanopia, deuteranopia and tritanopia separation.")
+            "protanopia, deuteranopia and tritanopia separation. "
+            "Suspended-solids figures quoted above are transcribed from the "
+            + monitoring.CITATION + " No field measurement of any kind was "
+            "used in the analysis itself.")
 
 
 if __name__ == "__main__":
