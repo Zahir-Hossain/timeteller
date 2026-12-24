@@ -21,10 +21,10 @@ token fetched at run time.
 ## Checking it
 
 ```bash
-python3 tools/chars/test_chars.py                 # 26 checks on synthetic rasters
-python3 tools/chars/test_chars.py --controls      # break it six ways on purpose
-node    tools/chars/verify_page.cjs               # 28 checks on the rendered page
-node    tools/chars/verify_page.cjs --control     # break the page six ways on purpose
+python3 tools/chars/test_chars.py                 # 37 checks: synthetic rasters + the committed corridor
+python3 tools/chars/test_chars.py --controls      # break it twelve ways on purpose
+node    tools/chars/verify_page.cjs               # 47 checks on the rendered page
+node    tools/chars/verify_page.cjs --control     # break the page seven ways on purpose
 ```
 
 The `--controls` runs are the point. They break the measurement, or the page, in
@@ -51,13 +51,13 @@ wrapped from outside before any page script runs.
 |---|---|
 | `grid.py` | the fixed 30 m measurement grid, snapped to Landsat's own global grid |
 | `fetch.py` | scene selection and windowed reads; the Landsat 7 SLC-off exclusion |
-| `corridor.py` | the JRC-derived river corridor that keeps flooded paddy out |
+| `corridor.py` | the JRC-derived river corridor that keeps flooded paddy out; `load()` refuses to fetch |
 | `measure.py` | MNDWI, the river, the enclosed-land definition, survival |
 | `run.py` | fetch and cache one dry season per year |
 | `analyse.py` | measure every cached season and write `data/` |
 | `build_page.py` | assemble the chapter page from `data/` |
 | `page/` | the page template, the WebGL 2 shaders and the renderer |
-| `test_chars.py` | synthetic-raster checks and their negative controls |
+| `test_chars.py` | synthetic-raster checks, the committed corridor, and their negative controls |
 | `verify_page.cjs` | rendered-page checks and their negative controls |
 
 ## Things that cost time to learn
@@ -79,3 +79,43 @@ wrapped from outside before any page script runs.
   two islands.
 * **`-I` on the Python interpreter drops the script's own directory from the
   path**, so these modules cannot import each other under it.
+
+## Recomputing it, and why the proxy is in the CI step
+
+The imagery cache is committed — 165 MB of per-season MNDWI and validity masks,
+plus the 42 kB river corridor — so `analyse.py` reproduces every published
+figure from files in the repository, with no network at all. CI runs it and
+diffs `data/`, so an analysis change that moves a number shows up as a diff
+rather than as a silent disagreement between the page and the pipeline.
+
+That step's claim is "from the committed cache, with no network", and the claim
+needed two things rather than one.
+
+**`corridor.load()` used to fetch when the cache was absent.** It rebuilt the
+corridor from the JRC Global Surface Water occurrence layer over the network,
+silently, so "recomputed offline" was conditional on a file nobody asserted was
+there: delete `cache/corridor.npz` and the offline recompute would quietly go
+online, get a corridor built from whatever JRC publishes today, and pass. The
+default now raises and names the command that rebuilds it; `__main__` opts in
+with `build_if_missing=True`, so the capability is intact and only the silence
+is gone. Measured, with the cache moved aside and HTTP blocked: the new code
+exits 1 with `FileNotFoundError … Rebuild it deliberately with: python3
+tools/chars/corridor.py`, and the previous body, reconstructed and run the same
+way, exits with `URLError: Connection refused` — it was trying to fetch.
+
+**A Python-level stub cannot make that claim for a GDAL read.** The suite
+replaces `urllib.request.urlopen`, which is the route `corridor.py` takes to the
+STAC API — but GDAL reads a COG through libcurl in C, which never touches
+Python's `urllib` or `socket`. So the CI step points libcurl (`GDAL_HTTP_PROXY`)
+and urllib (`http_proxy`) at a dead port. Controlled in both directions, because
+a refusal from an unreachable host would prove nothing:
+
+| | with the dead proxy | with no proxy |
+|---|---|---|
+| `urlopen` to Planetary Computer | `URLError: Connection refused` | `HTTP 200` |
+| `rasterio.open('/vsicurl/…')` | `CURL error: Failed to connect … via 127.0.0.1` | `HTTP response code: 404` |
+
+The page is **not** rebuilt in CI here, deliberately. A built page is not
+byte-identical across zlib versions (see `studio/roadmap.md`, 17 December), so
+there is nothing to diff, and `verify_page.cjs` running against the committed
+bytes tests the page that is actually published.

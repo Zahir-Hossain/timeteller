@@ -110,7 +110,7 @@ jobs:
   chars:
     name: Chars chapter
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -119,11 +119,42 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      # This chapter's cache IS in the repository -- 165 MB of per-season MNDWI
+      # and validity masks, plus the 42 kB river corridor -- so the whole
+      # measurement runs here with no network at all, and the committed data/
+      # is recomputed and compared byte for byte. An analysis change that moves
+      # a number shows up as a diff rather than as a silent disagreement
+      # between the page and the pipeline that made it.
+      #
+      # Until 25 December this was the only chapter whose imagery was committed
+      # and whose published figures were recomputed nowhere: the unit suite
+      # reads synthetic rasters only, and the Jamuna job recomputes two seasons
+      # of this same cache for its own chapter, never these 39.
       - run: pip install numpy scipy rasterio pillow
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Pipeline unit checks and measurement invariants
         run: python3 tools/chars/test_chars.py
+      - name: Unit negative controls
+        run: python3 tools/chars/test_chars.py --controls
+      # WHY THE PROXY. The step's claim is "from the committed cache, with no
+      # network". The suite's own guard replaces urllib's urlopen, which is the
+      # route corridor.py takes to the STAC API -- but GDAL reads a COG through
+      # libcurl in C, which never touches Python's urllib or socket module, so
+      # a Python-level stub cannot make that claim for a rasterio read. Pointing
+      # both libcurl (GDAL_HTTP_PROXY) and urllib (http_proxy) at a dead port
+      # does: anything this step tries to fetch fails instead of succeeding
+      # quietly. Verified by control, not assumed -- see tools/chars/README.md.
+      - name: Recompute every number from the committed cache, with HTTP blocked
+        env:
+          http_proxy: http://127.0.0.1:1
+          https_proxy: http://127.0.0.1:1
+          HTTP_PROXY: http://127.0.0.1:1
+          HTTPS_PROXY: http://127.0.0.1:1
+          GDAL_HTTP_PROXY: 127.0.0.1:1
+        run: |
+          python3 tools/chars/analyse.py
+          git diff --exit-code -- tools/chars/data
       - name: Built page checks at three widths
         run: node tools/chars/verify_page.cjs
 

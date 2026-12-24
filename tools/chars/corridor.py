@@ -96,9 +96,23 @@ def build():
     return corridor, meta
 
 
-def load():
+def load(build_if_missing=False):
+    """Read the committed corridor. By default REFUSE to build it.
+
+    Building fetches the JRC occurrence layer from Planetary Computer. Two CI
+    jobs call this while claiming to run from the committed cache with no
+    network at all -- the chars chapter and the Jamuna "when" chapter -- and
+    with a silent fallback that claim is conditional on a file being present:
+    delete ``cache/corridor.npz`` and an "offline" recompute quietly rebuilds
+    the corridor from a live service, gets a possibly different answer, and
+    passes. So the default raises, and ``__main__`` opts in.
+    """
     _, w, h = grid()
     if not os.path.exists(PATH):
+        if not build_if_missing:
+            raise FileNotFoundError(
+                f"{PATH} is missing and load() will not fetch it. "
+                "Rebuild it deliberately with: python3 tools/chars/corridor.py")
         return build()
     z = np.load(PATH)
     c = np.unpackbits(z["corridor"])[: h * w].reshape(h, w).astype(bool)
@@ -106,5 +120,6 @@ def load():
 
 
 if __name__ == "__main__":
-    c, meta = load()
+    # The one caller allowed to fetch: running this module IS the rebuild.
+    c, meta = load(build_if_missing=True)
     print(json.dumps(meta, indent=1))

@@ -10,13 +10,43 @@ breaks the measurement in four specific ways and reports which checks catch
 each break -- and, just as importantly, which checks do not, because a check
 that passes against a broken pipeline is not evidence that the pipeline works.
 """
+import io
+import os
 import sys
+import urllib.request
 
 import numpy as np
 from scipy import ndimage
 
+
+class NetworkUsed(RuntimeError):
+    """Raised instead of reaching the network. See the note below."""
+
+
+def _no_network(*a, **k):
+    raise NetworkUsed(
+        "this suite must not touch the network; it reads synthetic rasters and "
+        "the committed corridor cache")
+
+
+# THE STUB LIVES HERE, NOT IN THE TEST THAT NEEDS IT. A suite that CAN reach
+# the network will, given one missing cache file, and then somebody else's bad
+# afternoon is a red build -- or worse, a check that claims to read a committed
+# cache quietly reads a live service instead. Replacing ``urlopen`` turns "these
+# checks do not need the network" from an intention into a check. It is
+# installed before ``corridor`` is imported, because importing that module is
+# what makes a fetch reachable at all.
+#
+# WHAT THIS DOES NOT COVER, said plainly: GDAL reads a COG through libcurl in C,
+# which does not go through Python's socket or urllib at all. So this stub
+# catches the STAC search that precedes every raster read here, and would not
+# catch a bare ``rasterio.open`` on a remote href. The CI recompute step blocks
+# HTTP at the proxy for that reason.
+urllib.request.urlopen = _no_network
+
+import corridor
 import measure
-from grid import PIXEL_M2
+from grid import PIXEL_M2, grid
 
 HA = PIXEL_M2 / 1e4  # hectares per pixel = 0.09
 
@@ -298,6 +328,118 @@ def t_leakage_diagnostic():
           d["river_outside_frac"] == 0.0, f"got {d['river_outside_frac']}")
 
 
+
+# ------------------------------- the committed corridor, and the offline rule
+#
+# WHY THESE EXIST. Every number chapter four publishes is measured from
+# ``cache/*.npz`` and masked by ``cache/corridor.npz``, and CI now recomputes
+# the whole of ``data/`` from exactly those files with HTTP blocked. That step
+# is only worth its runner minutes if the corridor really does come off disk --
+# until tonight ``corridor.load()`` fell back to fetching the JRC occurrence
+# layer whenever the file was absent, so "recomputed offline from the committed
+# cache" was conditional on a file nobody asserted was there.
+
+
+def _corridor():
+    """Read the committed corridor THROUGH the module, so a control can reach it."""
+    return corridor.load()
+
+
+def t_corridor_refuses_to_fetch():
+    """The default must raise, not build."""
+    orig = corridor.PATH
+    corridor.PATH = os.path.join(os.path.dirname(orig), "no-such-corridor.npz")
+    try:
+        try:
+            corridor.load()
+            raised = None
+        except Exception as e:                      # noqa: BLE001 - the type is the point
+            raised = e
+    finally:
+        corridor.PATH = orig
+    check("T27 load() refuses to fetch a missing corridor instead of building it",
+          isinstance(raised, FileNotFoundError),
+          f"got {type(raised).__name__ if raised else 'no exception'}: {raised}")
+    check("T28 and the refusal names the command that rebuilds it",
+          raised is not None and "tools/chars/corridor.py" in str(raised),
+          f"message was {str(raised)!r}")
+
+
+def t_corridor_build_is_still_reachable():
+    """The refusal is a default, not a removal: __main__ still opts in."""
+    orig_path, orig_build = corridor.PATH, corridor.build
+    corridor.PATH = os.path.join(os.path.dirname(orig_path), "no-such-corridor.npz")
+    called = []
+    corridor.build = lambda: (called.append(1), (np.zeros((2, 2), bool), {}))[1]
+    try:
+        corridor.load(build_if_missing=True)
+    finally:
+        corridor.PATH, corridor.build = orig_path, orig_build
+    check("T29 build_if_missing=True still reaches build(), so the capability is intact",
+          called == [1], f"build called {len(called)} times")
+
+
+def t_corridor_cache_agrees_with_its_own_metadata():
+    """A transcription check on the committed file, and nothing more than that.
+
+    ``corridor_km2`` and ``belt_km2`` were written into the cache beside the
+    arrays, so recomputing them from the arrays catches a truncated, corrupted
+    or swapped cache. It does NOT check that the corridor was built correctly:
+    both sides come from the same build. The independent evidence for the build
+    is T22-T26, which exercise the same masking on a scene whose answer is known.
+    """
+    c, meta = _corridor()
+    _, w, h = grid()
+    check("T30 the committed corridor array reproduces its recorded area",
+          abs(float(c.sum()) * PIXEL_M2 / 1e6 - meta["corridor_km2"]) < 0.01,
+          f"array {float(c.sum()) * PIXEL_M2 / 1e6:.2f} km2 vs "
+          f"recorded {meta['corridor_km2']} km2")
+    check("T31 and it is the shape of the chapter's own grid",
+          c.shape == (h, w), f"{c.shape} vs {(h, w)}")
+
+
+def t_corridor_contains_its_belt():
+    """Dilation only adds, so the unbuffered belt must be inside the corridor."""
+    c, meta = _corridor()
+    _, w, h = grid()
+    z = np.load(corridor.PATH)
+    belt = np.unpackbits(z["belt"])[: h * w].reshape(h, w).astype(bool)
+    check("T32 the committed belt reproduces its recorded area",
+          abs(float(belt.sum()) * PIXEL_M2 / 1e6 - meta["belt_km2"]) < 0.01,
+          f"array {float(belt.sum()) * PIXEL_M2 / 1e6:.2f} km2 vs "
+          f"recorded {meta['belt_km2']} km2")
+    check("T33 and the belt lies entirely inside the buffered corridor",
+          int((belt & ~c).sum()) == 0,
+          f"{int((belt & ~c).sum())} belt pixels outside the corridor")
+    check("T34 the buffer adds area rather than removing it",
+          meta["corridor_km2"] > meta["belt_km2"],
+          f"corridor {meta['corridor_km2']} vs belt {meta['belt_km2']}")
+
+
+def t_corridor_cache_was_built_with_the_settings_the_code_claims():
+    """A cache built under other settings is a different mask with the same name."""
+    _c, meta = _corridor()
+    check("T35 the cache records this module's occurrence threshold",
+          meta["occurrence_pct"] == corridor.OCCURRENCE_PCT,
+          f"cache {meta['occurrence_pct']} vs code {corridor.OCCURRENCE_PCT}")
+    check("T36 and this module's buffer distance",
+          float(meta["buffer_m"]) == float(corridor.BUFFER_M),
+          f"cache {meta['buffer_m']} vs code {corridor.BUFFER_M}")
+
+
+def t_the_suite_cannot_reach_the_network():
+    """The guard installed at import, asserted rather than assumed."""
+    try:
+        urllib.request.urlopen("https://planetarycomputer.microsoft.com/api/stac/v1")
+        raised = None
+    except Exception as e:                          # noqa: BLE001
+        raised = e
+    check("T37 urlopen raises in this suite, so an offline check cannot go online",
+          isinstance(raised, NetworkUsed),
+          f"got {type(raised).__name__ if raised else 'no exception'}")
+
+
+
 CHECKS = [t_mndwi_sign, t_mndwi_zero_denominator, t_one_island,
           t_border_land_is_not_an_island, t_ponds_are_not_the_river,
           t_pond_inside_an_island_stays_with_it, t_size_threshold,
@@ -306,7 +448,12 @@ CHECKS = [t_mndwi_sign, t_mndwi_zero_denominator, t_one_island,
           t_invalid_pixels_are_not_water, t_no_water_at_all,
           t_edge_diagnostic_fires, t_edge_diagnostic_quiet_when_clean,
           t_paddy_leaks_without_a_corridor, t_corridor_stops_the_leak,
-          t_leakage_diagnostic]
+          t_leakage_diagnostic,
+          t_corridor_refuses_to_fetch, t_corridor_build_is_still_reachable,
+          t_corridor_cache_agrees_with_its_own_metadata,
+          t_corridor_contains_its_belt,
+          t_corridor_cache_was_built_with_the_settings_the_code_claims,
+          t_the_suite_cannot_reach_the_network]
 
 
 def run():
@@ -334,6 +481,18 @@ CONTROLS = {
         lambda: _patch_flip_mndwi(),
     "corridor argument ignored (paddy can capture the river)":
         lambda: _patch_ignore_corridor(),
+    "corridor.load() silently fetches a missing cache again (the old behaviour)":
+        lambda: _patch_corridor_fetches_again(),
+    "the committed corridor loses its outer buffer (belt served as corridor)":
+        lambda: _patch_corridor_is_its_belt(),
+    "the cache was built at an occurrence threshold the code no longer uses":
+        lambda: _patch_occurrence_pct(),
+    "the stored belt is dilated past the corridor it is supposed to sit inside":
+        lambda: _patch_belt_escapes(),
+    "the cache was built at a buffer distance the code no longer uses":
+        lambda: _patch_buffer_m(),
+    "the no-network guard is lifted (urlopen answers instead of raising)":
+        lambda: _patch_network_allowed(),
 }
 
 
@@ -394,6 +553,81 @@ def _patch_ignore_corridor():
         return orig(green, swir, valid, threshold, corridor=None)
     measure.river_mask = broken
     return lambda: setattr(measure, "river_mask", orig)
+
+
+def _patch_corridor_fetches_again():
+    """Restore the silent fallback this night removed."""
+    orig = corridor.load
+    def broken(build_if_missing=False):
+        _, w, h = grid()
+        if not os.path.exists(corridor.PATH):
+            return corridor.build()
+        return orig(build_if_missing=build_if_missing)
+    corridor.load = broken
+    return lambda: setattr(corridor, "load", orig)
+
+
+def _patch_corridor_is_its_belt():
+    """Serve the unbuffered belt where the corridor is expected."""
+    orig = corridor.load
+    def broken(build_if_missing=False):
+        c, meta = orig(build_if_missing=build_if_missing)
+        if not os.path.exists(corridor.PATH):
+            return c, meta     # T29 points PATH at nothing; do not crash it
+        _, w, h = grid()
+        z = np.load(corridor.PATH)
+        belt = np.unpackbits(z["belt"])[: h * w].reshape(h, w).astype(bool)
+        return belt, meta
+    corridor.load = broken
+    return lambda: setattr(corridor, "load", orig)
+
+
+def _patch_occurrence_pct():
+    orig = corridor.OCCURRENCE_PCT
+    corridor.OCCURRENCE_PCT = 25
+    return lambda: setattr(corridor, "OCCURRENCE_PCT", orig)
+
+
+def _patch_belt_escapes():
+    """Grow ONLY the stored belt, so it stops lying inside the corridor.
+
+    An earlier version of this control grew whatever ``np.unpackbits`` returned,
+    which grew the corridor and the belt together and left ``belt & ~corridor``
+    empty -- a mutation as wide as both sides of the check it was aimed at, and
+    so invisible to it. One side only is the whole point.
+    """
+    orig = np.load
+    def broken(path, *a, **k):
+        z = orig(path, *a, **k)
+        if os.path.basename(str(path)) != "corridor.npz":
+            return z
+        _, w, h = grid()
+        belt = np.unpackbits(z["belt"])[: h * w].reshape(h, w).astype(bool)
+        grown = ndimage.binary_dilation(belt, iterations=40)
+        return {"corridor": z["corridor"], "belt": np.packbits(grown),
+                "meta": z["meta"]}
+    np.load = broken
+    return lambda: setattr(np, "load", orig)
+
+
+def _patch_buffer_m():
+    orig = corridor.BUFFER_M
+    corridor.BUFFER_M = 300.0
+    return lambda: setattr(corridor, "BUFFER_M", orig)
+
+
+
+def _patch_network_allowed():
+    """Defeat the guard WITHOUT going online: a stub that answers quietly.
+
+    Restoring the real ``urlopen`` would make this control reach a live service,
+    which is the thing the guard exists to prevent. The point is only that
+    something notices the guard is gone.
+    """
+    orig = urllib.request.urlopen
+    urllib.request.urlopen = lambda *a, **k: io.BytesIO(b"{}")
+    return lambda: setattr(urllib.request, "urlopen", orig)
+
 
 
 def controls():
