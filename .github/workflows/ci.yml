@@ -145,15 +145,22 @@ jobs:
       # both libcurl (GDAL_HTTP_PROXY) and urllib (http_proxy) at a dead port
       # does: anything this step tries to fetch fails instead of succeeding
       # quietly. Verified by control, not assumed -- see tools/chars/README.md.
+      #
+      # The proxy is set ON THE COMMAND and not in a step-level `env:` block.
+      # Run 51654480313 was a startup failure -- zero jobs, and the run named
+      # after the workflow's path because GitHub could not read its name -- on a
+      # diff whose only novel construct was an `env:` mapping of http_proxy,
+      # HTTP_PROXY, https_proxy, HTTPS_PROXY and GDAL_HTTP_PROXY. The YAML
+      # parsed locally, held no duplicate keys and was pure ASCII, so the
+      # rejection was the Actions schema and not the syntax. Setting them per
+      # command is equivalent, keeps the scope visible where it applies, and
+      # sidesteps the question.
       - name: Recompute every number from the committed cache, with HTTP blocked
-        env:
-          http_proxy: http://127.0.0.1:1
-          https_proxy: http://127.0.0.1:1
-          HTTP_PROXY: http://127.0.0.1:1
-          HTTPS_PROXY: http://127.0.0.1:1
-          GDAL_HTTP_PROXY: 127.0.0.1:1
         run: |
-          python3 tools/chars/analyse.py
+          env http_proxy=http://127.0.0.1:1 https_proxy=http://127.0.0.1:1 \
+              HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 \
+              GDAL_HTTP_PROXY=127.0.0.1:1 no_proxy= \
+              python3 tools/chars/analyse.py
           git diff --exit-code -- tools/chars/data
       - name: Built page checks at three widths
         run: node tools/chars/verify_page.cjs
