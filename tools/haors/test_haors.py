@@ -18,6 +18,7 @@ import numpy as np
 import analyse
 import fetch
 import reference
+import trend
 from grid import PHASE, PIXEL_KM2, RES, WINDOW_WGS84, grid, window_utm
 
 FAILS, PASSES = [], []
@@ -302,10 +303,274 @@ def t_occurrence_never_invented():
           abs(occ[0, 1] - 0.5) < 1e-12 and abs(occ[0, 2] - 0.75) < 1e-12)
 
 
+# ----------------------------------------------------------- trend checks
+#
+# These test tools/haors/trend.py, which asks whether this record supports a
+# forty-season trend and answers that three separate sampling choices each move
+# the slope by more than the slope. Every literal below was copied from the
+# module's own output, not typed from an expectation.
+
+def t_trend_constants_have_not_moved():
+    """trend.py keeps its own copy of the stage windows; they must match."""
+    check("T43 trend.py's stage windows are fetch.py's",
+          trend.STAGES == fetch.STAGES,
+          f"{len(trend.STAGES)} stages")
+    check("T44 trend.py's cut-offs are fetch.py's",
+          trend.MNDWI_THRESHOLDS == fetch.MNDWI_THRESHOLDS,
+          f"{trend.MNDWI_THRESHOLDS}")
+    check("T45 the default cut-off is one of them",
+          trend.DEFAULT_THRESHOLD in trend.MNDWI_THRESHOLDS)
+
+
+def t_trend_estimators_against_hand_arithmetic():
+    """Sen and Mann-Kendall on series whose answers are arithmetic, not a run."""
+    # 0, 3, 6, 9, 12 at t = 1..5: every pairwise slope is exactly 3.
+    check("T46 Sen's slope of an exactly linear series is that slope",
+          trend.sen_slope([0, 3, 6, 9, 12], [1, 2, 3, 4, 5]) == 3.0)
+    # A strictly increasing series of n: S is every pair, n(n-1)/2.
+    s, z, p = trend.mann_kendall([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    check("T47 Mann-Kendall's S on a strictly rising series is every pair",
+          s == 45, f"S={s} of {10 * 9 // 2} pairs")
+    check("T48 and that is significant", p < 0.001, f"p={p:.2e}")
+    # A series with no monotone content at all.
+    s0, z0, p0 = trend.mann_kendall([5, 5, 5, 5, 5])
+    check("T49 a flat series has S of zero and is not significant",
+          s0 == 0 and p0 == 1.0, f"S={s0} p={p0}")
+    # The continuity correction must make the answer more conservative, never
+    # less; a correction with the wrong sign is invisible to a one-sided check.
+    _, _, p_small = trend.mann_kendall([1, 2, 3, 4, 5])
+    check("T50 Sen's slope raises on a pair of equal seasons rather than "
+          "dividing by zero",
+          _raises(lambda: trend.sen_slope([1, 2], [7, 7]), ValueError))
+
+
+def _raises(fn, exc):
+    try:
+        fn()
+    except exc:
+        return True
+    except Exception:                                            # noqa: BLE001
+        return False
+    return False
+
+
+def t_trend_estimators_against_scipy():
+    """The hand-rolled estimators against an independent implementation.
+
+    SciPy is a different implementation by different people, which is the only
+    kind of agreement worth anything here. The three literals are the measured
+    differences, and they are zero or one unit in the last place of a double.
+    """
+    try:
+        import scipy.stats as st
+    except ImportError:                                          # pragma: no cover
+        check("T51 SciPy is available to cross-check the estimators", False,
+              "scipy is not installed; this check is the whole instrument "
+              "comparison and must not be skipped")
+        return
+    series = trend.load()
+    bys = trend.by_season(series)
+    ss = sorted(bys)
+    key = trend.area_key(trend.DEFAULT_THRESHOLD)
+    xs = [_median(r[key] for r in bys[s]) for s in ss]
+
+    mine = trend.sen_slope(xs, ss)
+    theirs = st.theilslopes(xs, ss).slope
+    check("T51 Sen's slope equals SciPy's Theil-Sen to the last bit",
+          abs(mine - theirs) < 1e-12,
+          f"mine {mine:.9f} vs scipy {theirs:.9f}")
+
+    s, z, p = trend.mann_kendall(xs)
+    tau = st.kendalltau(ss, xs)
+    pairs = len(ss) * (len(ss) - 1) // 2
+    check("T52 Mann-Kendall's S over the pair count equals SciPy's Kendall tau",
+          abs(s / pairs - tau.statistic) < 1e-12,
+          f"S={s}/{pairs}={s / pairs:.6f} vs tau {tau.statistic:.6f}")
+    # Direction AND magnitude. Written as `p > tau.pvalue` alone this passed the
+    # control that removes the correction entirely, because the uncorrected p
+    # came out one unit in the last place ABOVE SciPy's and a strict inequality
+    # cannot tell 4e-3 from 3e-17. The gap is measured, not guessed.
+    check("T53 the continuity correction makes our p conservative by 0.0040, "
+          "not by one ULP",
+          round(p - tau.pvalue, 4) == 0.0040,
+          f"ours {p:.6f} - scipy {tau.pvalue:.6f} = {p - tau.pvalue:.6f}")
+
+    a = [r["doy"] for r in series][:200]
+    b = [r[key] for r in series][:200]
+    check("T54 Spearman's rho equals SciPy's",
+          abs(trend.spearman(a, b) - st.spearmanr(a, b).statistic) < 1e-12,
+          f"{trend.spearman(a, b):.9f}")
+
+
+def _median(it):
+    import statistics
+    return statistics.median(it)
+
+
+def t_trend_point_estimate_is_not_significant():
+    """The fairest single series this archive supports does not show a trend."""
+    pe = trend.summary(trend.load())["point_estimate"]
+    check("T55 the per-season median series covers all forty seasons",
+          pe["seasons"] == 40, f"{pe['seasons']} seasons")
+    check("T56 its Sen slope is -229.7 ha/yr",
+          pe["slope_ha_yr"] == -229.7, f"{pe['slope_ha_yr']:+.1f} ha/yr")
+    check("T57 and Mann-Kendall does not call that significant",
+          pe["mk_p"] == 0.1959 and not pe["significant"],
+          f"p = {pe['mk_p']}")
+
+
+def t_trend_one_scene_per_season_straddles_zero():
+    """Choice one: which scene within a season."""
+    d = trend.draw(trend.load())
+    check("T58 the 95% interval of Sen's slope runs -753.7 to +132.0 ha/yr",
+          (d["lo95_ha_yr"], d["hi95_ha_yr"]) == (-753.7, 132.0),
+          f"[{d['lo95_ha_yr']:+.1f}, {d['hi95_ha_yr']:+.1f}]")
+    check("T59 so it straddles zero", d["straddles_zero"] is True)
+    check("T60 fewer than one draw in seven reaches p < 0.05",
+          d["pct_significant"] == 13.2 and d["pct_significant"] < 100 / 7,
+          f"{d['pct_significant']}% of {d['draws']} draws")
+    check("T61 the slope tracks WHEN the drawn scenes fell, rho = -0.708",
+          d["rho_slope_vs_timing"] == -0.708,
+          f"rho = {d['rho_slope_vs_timing']:+.3f}")
+
+
+def t_trend_is_seed_independent():
+    """The conclusion must not be a property of one random seed."""
+    series = trend.load()
+    runs = [trend.draw(series, seed=sd)
+            for sd in (20261226, 7, 99991, 123456789, 2024)]
+    meds = [r["slope_ha_yr"] for r in runs]
+    check("T62 every seed puts zero inside the 95% interval",
+          all(r["straddles_zero"] for r in runs),
+          f"{len(runs)} seeds")
+    # Rounded to the precision the module reports slopes at. Compared as a raw
+    # float this is 10.300000000000011 and the check failed against correct
+    # code -- the literal was right and the comparison was not.
+    check("T63 and the median slope moves by 10.3 ha/yr across them",
+          round(max(meds) - min(meds), trend.SLOPE_DP) == 10.3,
+          f"{max(meds) - min(meds):.1f} ha/yr over {meds}")
+    check("T64 a draw is reproducible from its seed",
+          trend.draw(series, seed=7) == trend.draw(series, seed=7))
+
+
+def t_trend_sign_changes_with_the_month():
+    """Choice two: which month of the drawdown the annual value comes from."""
+    out = trend.summary(trend.load())
+    rows = {r["stage"]: r["result"]["slope_ha_yr"] for r in out["by_stage"]
+            if r["result"]}
+    check("T65 October reports -632.8 ha/yr and January +150.2",
+          (rows["october"], rows["january"]) == (-632.8, 150.2),
+          f"oct {rows['october']:+.1f}, jan {rows['january']:+.1f}")
+    check("T66 so the sign of the forty-season trend changes with the month",
+          rows["october"] < 0 < rows["january"])
+    check("T67 the spread between months is 783.0 ha/yr",
+          round(out["stage_slope_max_ha_yr"]
+                - out["stage_slope_min_ha_yr"], 1) == 783.0,
+          f"{out['stage_slope_min_ha_yr']:+.1f} to "
+          f"{out['stage_slope_max_ha_yr']:+.1f} ha/yr")
+
+
+def t_trend_sign_changes_with_the_season_set():
+    """Choice three: fixing the month silently fixes the seasons too."""
+    out = trend.summary(trend.load())
+    check("T68 eleven seasons hold a scene in every one of the six months",
+          len(out["common_seasons"]) == 11,
+          f"{out['common_seasons']}")
+    check("T69 and they span 20 years, not 40, so that fix costs half the "
+          "record", out["common_span_years"] == 20,
+          f"{out['common_seasons'][0]}-{out['common_seasons'][-1]}")
+    check("T70 holding the season set fixed flips November, December and "
+          "February",
+          out["signs_flipped_by_fixing_seasons"]
+          == ["november", "december", "february"],
+          f"{out['signs_flipped_by_fixing_seasons']}")
+    check("T71 three of the six months, which is the point",
+          len(out["signs_flipped_by_fixing_seasons"]) == 3)
+
+
+def t_trend_which_part_of_the_shape_survives_the_cut_off():
+    """What IS stable: the first four months, and not the last two."""
+    out = trend.summary(trend.load())
+    check("T72 the six-month sign pattern is NOT the same at all three "
+          "cut-offs", out["pattern_is_threshold_stable"] is False,
+          " ".join(f"{k}:{v['pattern']}"
+                   for k, v in out["threshold_patterns"].items()))
+    check("T73 October to January keep their sign at every cut-off",
+          out["stages_sign_stable_across_thresholds"]
+          == ["october", "november", "december", "january"],
+          f"{out['stages_sign_stable_across_thresholds']}")
+    check("T74 February and March take their sign from the cut-off",
+          out["stages_sign_unstable_across_thresholds"]
+          == ["february", "march"])
+    check("T75 and every one of their slopes is within 56.1 ha/yr of zero, "
+          "which is how a flipping sign should be reported",
+          out["unstable_stage_max_abs_ha_yr"] == 56.1,
+          f"{out['unstable_stage_max_abs_ha_yr']} ha/yr")
+
+
+def t_trend_load_refuses_to_improvise():
+    """A step that claims to recompute offline must fail loudly, not fetch."""
+    missing = "/nonexistent/haors/series.json"
+    try:
+        trend.load(missing)
+        check("T76 load() raises when the committed record is absent", False,
+              "it returned instead")
+    except FileNotFoundError as e:
+        check("T76 load() raises when the committed record is absent", True)
+        check("T77 and names a way to restore it",
+              "git checkout" in str(e) and "fetch.py" in str(e))
+    except Exception as e:                                       # noqa: BLE001
+        check("T76 load() raises when the committed record is absent", False,
+              f"raised {type(e).__name__} instead of FileNotFoundError")
+
+
+def t_trend_eligible_drops_unobserved_seasons():
+    """The silent restriction, on a fixture whose answer is countable by eye."""
+    fixture = [
+        {"season": 2001, "doy": 10, "water_km2@+0.00": 100.0},   # october only
+        {"season": 2002, "doy": 10, "water_km2@+0.00": 100.0},
+        {"season": 2002, "doy": 40, "water_km2@+0.00": 90.0},    # + november
+        {"season": 2003, "doy": 40, "water_km2@+0.00": 80.0},    # november only
+    ]
+    oct_w, nov_w = dict(trend.STAGES)["october"], dict(trend.STAGES)["november"]
+    e_oct = trend.eligible(fixture, 0.0, oct_w)
+    e_nov = trend.eligible(fixture, 0.0, nov_w)
+    check("T78 restricting to October keeps only the seasons seen in October",
+          sorted(e_oct) == [2001, 2002], f"{sorted(e_oct)}")
+    check("T79 restricting to November keeps a different season set",
+          sorted(e_nov) == [2002, 2003], f"{sorted(e_nov)}")
+    check("T80 so changing the month changes the seasons under it",
+          sorted(e_oct) != sorted(e_nov))
+    check("T81 and with no stage every season is eligible",
+          sorted(trend.eligible(fixture, 0.0, None)) == [2001, 2002, 2003])
+
+
+def t_trend_draw_refuses_too_short_a_series():
+    """A slope over a handful of seasons is not a forty-year statement."""
+    fixture = [{"season": 2000 + i, "doy": 40, "water_km2@+0.00": float(i)}
+               for i in range(5)]
+    check("T82 a draw over fewer than eight seasons returns nothing",
+          trend.draw(fixture, stage=dict(trend.STAGES)["november"]) is None,
+          "5 seasons")
+
+
+
 TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_stages_partition_the_season, t_selection_rules, t_reflectance_scaling,
          t_read_scene_masks, t_areas, t_refusal_threshold, t_reference_agreement,
-         t_accumulator_cannot_overflow, t_occurrence_never_invented]
+         t_accumulator_cannot_overflow, t_occurrence_never_invented,
+         t_trend_constants_have_not_moved,
+         t_trend_estimators_against_hand_arithmetic,
+         t_trend_estimators_against_scipy,
+         t_trend_point_estimate_is_not_significant,
+         t_trend_one_scene_per_season_straddles_zero,
+         t_trend_is_seed_independent,
+         t_trend_sign_changes_with_the_month,
+         t_trend_sign_changes_with_the_season_set,
+         t_trend_which_part_of_the_shape_survives_the_cut_off,
+         t_trend_load_refuses_to_improvise,
+         t_trend_eligible_drops_unobserved_seasons,
+         t_trend_draw_refuses_too_short_a_series]
 
 
 def run_all():

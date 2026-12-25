@@ -298,7 +298,11 @@ jobs:
       # 45 minutes because the page draws 82,863 instanced marks on a runner
       # with no GPU, so every frame is a software rasterisation. The page suite
       # waits on conditions and never on the clock, for that reason.
-      - run: pip install numpy rasterio
+      # scipy is here for the trend checks alone: they compare this chapter's
+      # hand-rolled Mann-Kendall, Sen and Spearman against an independent
+      # implementation, which is the only kind of agreement worth having for an
+      # estimator written in fifteen lines.
+      - run: pip install numpy rasterio scipy
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Pipeline unit checks
@@ -308,6 +312,21 @@ jobs:
       - name: Recompute every number from the committed cache
         run: |
           python3 tools/haors/summarise.py
+          git diff --exit-code -- tools/haors/data
+      # trend.py and trend_chart.py read cache/series.json -- one row per
+      # accepted scene -- and nothing else. Their imports are collections, json,
+      # math, os and statistics, so no proxy is set on this step: a network
+      # guard over a module that cannot reach the network is a check that cannot
+      # fail, and this repository has one of those on record already. The
+      # offline claim was instead demonstrated, under a dead proxy controlled in
+      # both directions, and recorded in timeteller/haor-trend.md.
+      #
+      # The draw is seeded and its generator is a plain 64-bit LCG rather than
+      # `random`, so this diff is a real comparison between two machines.
+      - name: Recompute the trend record from the committed per-scene series
+        run: |
+          python3 tools/haors/trend.py
+          python3 tools/haors/trend_chart.py
           git diff --exit-code -- tools/haors/data
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/haors/build_page.py

@@ -39,8 +39,18 @@ python3 tools/haors/monsoon.py --build      # the monsoon census, for one claim
 python3 tools/haors/reference.py            # reference land and water masks
 python3 tools/haors/analyse.py              # the one pass: quality + curve + map
 python3 tools/haors/summarise.py            # derive data/ from the cache
+python3 tools/haors/trend.py                # the trend question: data/trend.json
+python3 tools/haors/trend_chart.py          # and its figure, two widths
 python3 tools/haors/build_page.py           # assemble the page
 ```
+
+`trend.py` and `trend_chart.py` are the odd pair here: they read
+`cache/series.json` and nothing else, import only the standard library, and so
+run on a machine with neither GDAL nor numpy. They ask whether this record
+supports a forty-season trend and answer that three separate sampling choices --
+which scene within a season, which month of the drawdown, and which seasons have
+a usable scene at all -- each move the slope by more than the slope. CI
+recomputes both and diffs them.
 
 `cache/candidates.json`, `cache/monsoon.json`, `cache/reference.npz`,
 `cache/quality.json`, `cache/series.json` and `cache/pooled.npz` are committed, so
@@ -52,8 +62,8 @@ short-lived token fetched at run time.
 ## Checking it
 
 ```bash
-python3 tools/haors/test_haors.py              # offline unit checks
-python3 tools/haors/test_haors.py --controls   # break it 21 ways, see what catches
+python3 tools/haors/test_haors.py              # 87 offline unit checks
+python3 tools/haors/test_haors.py --controls   # break it 32 ways, see what catches
 node tools/haors/verify_page.cjs               # the rendered page, three widths
 node tools/haors/verify_page.cjs --control     # break the page, see what catches
 ```
@@ -62,6 +72,16 @@ The unit suite is **offline by construction**: `run_all` replaces `urlopen` with
 something that raises, so "these checks do not need the network" is a check and
 not an intention. One of the controls restores real href signing to prove that
 guard works.
+
+That guard is the right instrument for a STAC search and **no instrument at all
+for a raster read**, since GDAL fetches through libcurl in C and never touches
+`urllib`. The trend module needs neither: it imports `collections`, `json`,
+`math`, `os` and `statistics`, so there is nothing in it that could reach the
+network, and its CI step deliberately carries no proxy block -- a network guard
+over a module that cannot reach the network is a check that cannot fail.
+
+Four of the trend checks compare this chapter's hand-rolled Mann-Kendall, Sen
+and Spearman against SciPy's, which is why the CI job installs it.
 
 ## Two faults this pipeline had, kept on record
 

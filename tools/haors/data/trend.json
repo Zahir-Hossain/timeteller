@@ -1,0 +1,354 @@
+{
+ "scenes": 312,
+ "seasons": 40,
+ "threshold": 0.0,
+ "draws": 4000,
+ "stage_draws": 1500,
+ "seed": 20261226,
+ "point_estimate": {
+  "seasons": 40,
+  "slope_ha_yr": -229.7,
+  "mk_s": -112,
+  "mk_z": -1.293,
+  "mk_p": 0.1959,
+  "significant": false
+ },
+ "whole_season": {
+  "seasons": 40,
+  "first_season": 1987,
+  "last_season": 2026,
+  "draws": 4000,
+  "slope_ha_yr": -305.9,
+  "lo95_ha_yr": -753.7,
+  "hi95_ha_yr": 132.0,
+  "straddles_zero": true,
+  "pct_significant": 13.2,
+  "pct_positive": 8.7,
+  "median_p": 0.268,
+  "rho_slope_vs_timing": -0.708
+ },
+ "by_stage": [
+  {
+   "stage": "october",
+   "window": [
+    0,
+    30
+   ],
+   "result": {
+    "seasons": 28,
+    "first_season": 1988,
+    "last_season": 2026,
+    "draws": 1500,
+    "slope_ha_yr": -632.8,
+    "lo95_ha_yr": -815.6,
+    "hi95_ha_yr": -542.7,
+    "straddles_zero": false,
+    "pct_significant": 100.0,
+    "pct_positive": 0.0,
+    "median_p": 0.002,
+    "rho_slope_vs_timing": -0.435
+   }
+  },
+  {
+   "stage": "november",
+   "window": [
+    31,
+    60
+   ],
+   "result": {
+    "seasons": 31,
+    "first_season": 1988,
+    "last_season": 2026,
+    "draws": 1500,
+    "slope_ha_yr": -410.7,
+    "lo95_ha_yr": -566.8,
+    "hi95_ha_yr": -256.8,
+    "straddles_zero": false,
+    "pct_significant": 27.7,
+    "pct_positive": 0.0,
+    "median_p": 0.083,
+    "rho_slope_vs_timing": -0.163
+   }
+  },
+  {
+   "stage": "december",
+   "window": [
+    61,
+    91
+   ],
+   "result": {
+    "seasons": 28,
+    "first_season": 1989,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": -165.0,
+    "lo95_ha_yr": -269.1,
+    "hi95_ha_yr": -14.8,
+    "straddles_zero": false,
+    "pct_significant": 0.1,
+    "pct_positive": 1.6,
+    "median_p": 0.396,
+    "rho_slope_vs_timing": 0.216
+   }
+  },
+  {
+   "stage": "january",
+   "window": [
+    92,
+    122
+   ],
+   "result": {
+    "seasons": 31,
+    "first_season": 1987,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": 150.2,
+    "lo95_ha_yr": 25.0,
+    "hi95_ha_yr": 267.2,
+    "straddles_zero": false,
+    "pct_significant": 0.0,
+    "pct_positive": 99.1,
+    "median_p": 0.563,
+    "rho_slope_vs_timing": -0.683
+   }
+  },
+  {
+   "stage": "february",
+   "window": [
+    123,
+    150
+   ],
+   "result": {
+    "seasons": 27,
+    "first_season": 1992,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": 128.8,
+    "lo95_ha_yr": -67.8,
+    "hi95_ha_yr": 326.6,
+    "straddles_zero": true,
+    "pct_significant": 0.8,
+    "pct_positive": 86.3,
+    "median_p": 0.559,
+    "rho_slope_vs_timing": -0.7
+   }
+  },
+  {
+   "stage": "march",
+   "window": [
+    151,
+    181
+   ],
+   "result": {
+    "seasons": 28,
+    "first_season": 1988,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": -66.9,
+    "lo95_ha_yr": -91.4,
+    "hi95_ha_yr": -41.0,
+    "straddles_zero": false,
+    "pct_significant": 0.0,
+    "pct_positive": 0.0,
+    "median_p": 0.277,
+    "rho_slope_vs_timing": -0.492
+   }
+  }
+ ],
+ "common_seasons": [
+  2006,
+  2007,
+  2008,
+  2009,
+  2013,
+  2014,
+  2016,
+  2018,
+  2022,
+  2024,
+  2025
+ ],
+ "common_span_years": 20,
+ "by_stage_common": [
+  {
+   "stage": "october",
+   "window": [
+    0,
+    30
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": -148.5,
+    "lo95_ha_yr": -624.2,
+    "hi95_ha_yr": -14.3,
+    "straddles_zero": false,
+    "pct_significant": 0.0,
+    "pct_positive": 0.0,
+    "median_p": 0.876,
+    "rho_slope_vs_timing": -0.033
+   }
+  },
+  {
+   "stage": "november",
+   "window": [
+    31,
+    60
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": 374.8,
+    "lo95_ha_yr": -214.7,
+    "hi95_ha_yr": 939.8,
+    "straddles_zero": true,
+    "pct_significant": 0.8,
+    "pct_positive": 84.7,
+    "median_p": 0.533,
+    "rho_slope_vs_timing": 0.147
+   }
+  },
+  {
+   "stage": "december",
+   "window": [
+    61,
+    91
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": 285.9,
+    "lo95_ha_yr": -259.7,
+    "hi95_ha_yr": 867.2,
+    "straddles_zero": true,
+    "pct_significant": 0.0,
+    "pct_positive": 74.3,
+    "median_p": 0.64,
+    "rho_slope_vs_timing": 0.46
+   }
+  },
+  {
+   "stage": "january",
+   "window": [
+    92,
+    122
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": 478.2,
+    "lo95_ha_yr": 133.4,
+    "hi95_ha_yr": 1125.1,
+    "straddles_zero": false,
+    "pct_significant": 0.0,
+    "pct_positive": 98.7,
+    "median_p": 0.436,
+    "rho_slope_vs_timing": -0.464
+   }
+  },
+  {
+   "stage": "february",
+   "window": [
+    123,
+    150
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": -16.7,
+    "lo95_ha_yr": -779.6,
+    "hi95_ha_yr": 495.6,
+    "straddles_zero": true,
+    "pct_significant": 0.0,
+    "pct_positive": 46.9,
+    "median_p": 0.64,
+    "rho_slope_vs_timing": -0.809
+   }
+  },
+  {
+   "stage": "march",
+   "window": [
+    151,
+    181
+   ],
+   "result": {
+    "seasons": 11,
+    "first_season": 2006,
+    "last_season": 2025,
+    "draws": 1500,
+    "slope_ha_yr": -22.3,
+    "lo95_ha_yr": -173.7,
+    "hi95_ha_yr": 63.3,
+    "straddles_zero": true,
+    "pct_significant": 0.0,
+    "pct_positive": 44.1,
+    "median_p": 0.755,
+    "rho_slope_vs_timing": -0.757
+   }
+  }
+ ],
+ "signs_flipped_by_fixing_seasons": [
+  "november",
+  "december",
+  "february"
+ ],
+ "stage_slope_min_ha_yr": -632.8,
+ "stage_slope_max_ha_yr": 150.2,
+ "threshold_patterns": {
+  "-0.10": {
+   "pattern": "-++++-",
+   "slopes_ha_yr": [
+    -397.2,
+    388.2,
+    282.9,
+    838.2,
+    56.1,
+    -35.8
+   ]
+  },
+  "+0.00": {
+   "pattern": "-+++--",
+   "slopes_ha_yr": [
+    -148.5,
+    374.8,
+    285.9,
+    478.2,
+    -16.7,
+    -22.3
+   ]
+  },
+  "+0.10": {
+   "pattern": "-+++-+",
+   "slopes_ha_yr": [
+    -189.9,
+    246.7,
+    249.2,
+    227.9,
+    -9.8,
+    12.3
+   ]
+  }
+ },
+ "pattern_is_threshold_stable": false,
+ "stages_sign_stable_across_thresholds": [
+  "october",
+  "november",
+  "december",
+  "january"
+ ],
+ "stages_sign_unstable_across_thresholds": [
+  "february",
+  "march"
+ ],
+ "unstable_stage_max_abs_ha_yr": 56.1
+}

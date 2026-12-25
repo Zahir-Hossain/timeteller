@@ -19,6 +19,7 @@ import fetch
 import grid
 import reference
 import test_haors as T
+import trend
 
 
 def _c_season_boundary_lost():
@@ -226,6 +227,199 @@ def _c_network_allowed():
     return lambda: setattr(T, "run_all", orig)
 
 
+# ----------------------------------------------------- trend controls
+#
+# Aimed at tools/haors/trend.py. Each one breaks a specific claim the trend
+# section makes; several are deliberately narrow, because a control as wide as
+# the whole module tells you only that something broke.
+
+def _c_trend_stage_windows_detached():
+    """trend.py's own copy of the stage windows drifts from fetch.py's."""
+    orig = trend.STAGES
+    trend.STAGES = tuple((n, (lo, hi + 5)) for n, (lo, hi) in orig)
+    return lambda: setattr(trend, "STAGES", orig)
+
+
+def _c_trend_sen_uses_the_mean():
+    """Sen's slope becomes the MEAN pairwise slope, losing its robustness.
+
+    Narrow on purpose: on an exactly linear series every pairwise slope is
+    equal, so the mean and the median agree and the hand-arithmetic check cannot
+    see this. Only the comparison against an independent implementation can.
+    """
+    orig = trend.sen_slope
+    import statistics
+
+    def mean_slope(xs, ts):
+        sl = [(xs[j] - xs[i]) / (ts[j] - ts[i])
+              for i in range(len(xs)) for j in range(i + 1, len(xs))
+              if ts[j] != ts[i]]
+        if not sl:
+            raise ValueError("no pair of distinct seasons to take a slope over")
+        return statistics.fmean(sl)
+
+    trend.sen_slope = mean_slope
+    return lambda: setattr(trend, "sen_slope", orig)
+
+
+def _c_trend_continuity_correction_dropped():
+    """Mann-Kendall loses the continuity correction, making p slightly looser."""
+    orig = trend.mann_kendall
+    import collections
+    import math
+
+    def uncorrected(xs):
+        n = len(xs)
+        st = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                d = xs[j] - xs[i]
+                st += (d > 0) - (d < 0)
+        tied = sum(t * (t - 1) * (2 * t + 5)
+                   for t in collections.Counter(xs).values() if t > 1)
+        var = (n * (n - 1) * (2 * n + 5) - tied) / 18.0
+        if var <= 0:
+            return st, 0.0, 1.0
+        z = st / math.sqrt(var)
+        return st, z, math.erfc(abs(z) / math.sqrt(2))
+
+    trend.mann_kendall = uncorrected
+    return lambda: setattr(trend, "mann_kendall", orig)
+
+
+def _c_trend_common_seasons_union():
+    """The common season set becomes the union, so nothing is actually held."""
+    orig = trend.common_seasons
+    trend.common_seasons = lambda series: sorted(trend.by_season(series))
+    return lambda: setattr(trend, "common_seasons", orig)
+
+
+def _c_trend_eligible_ignores_the_stage():
+    """The month restriction stops restricting anything."""
+    orig = trend.eligible
+
+    def all_scenes(series, threshold, stage=None, seasons=None):
+        return orig(series, threshold, None, seasons)
+
+    trend.eligible = all_scenes
+    return lambda: setattr(trend, "eligible", orig)
+
+
+def _c_trend_eligible_falls_back_to_all_scenes():
+    """A season with no scene in the month quietly contributes its others.
+
+    This is the subtle one: the season set stops shrinking when the month is
+    fixed, so the third sampling choice becomes invisible while every month
+    still appears to be measured on its own scenes.
+    """
+    orig = trend.eligible
+
+    def with_fallback(series, threshold, stage=None, seasons=None):
+        out = dict(orig(series, threshold, stage, seasons))
+        for season, rows in trend.by_season(series).items():
+            if seasons is not None and season not in seasons:
+                continue
+            out.setdefault(season, rows)
+        return out
+
+    trend.eligible = with_fallback
+    return lambda: setattr(trend, "eligible", orig)
+
+
+def _c_trend_draw_pins_the_first_scene():
+    """Every season contributes its first scene, so the draw stops drawing."""
+    orig = trend._Rand.choice
+    trend._Rand.choice = lambda self, seq: seq[0]
+    return lambda: setattr(trend._Rand, "choice", orig)
+
+
+def _c_trend_rand_is_not_reproducible():
+    """The generator stops being a function of its seed."""
+    orig = trend._Rand.below
+    import random as _r
+    trend._Rand.below = lambda self, n: _r.randrange(n)
+    return lambda: setattr(trend._Rand, "below", orig)
+
+
+def _c_trend_zero_band_papers_over_the_flip():
+    """A wide 'near zero' band in the sign pattern hides the cut-off disagreement.
+
+    The temptation this guards against is real: call anything under 100 ha/yr
+    zero and all three cut-offs report the same pattern, and the section's
+    honesty about which months flip disappears.
+    """
+    orig = trend.sign_pattern
+
+    def banded(table):
+        out = ""
+        for row in table:
+            r = row["result"]
+            if r is None:
+                out += "."
+            elif abs(r["slope_ha_yr"]) < 100:
+                out += "0"
+            else:
+                out += "+" if r["slope_ha_yr"] > 0 else "-"
+        return out
+
+    trend.sign_pattern = banded
+    return lambda: setattr(trend, "sign_pattern", orig)
+
+
+def _c_trend_load_improvises():
+    """load() returns an empty record instead of raising when the cache is gone."""
+    orig = trend.load
+    trend.load = lambda path=trend.SERIES: (
+        orig(path) if __import__("os").path.exists(path) else [])
+    return lambda: setattr(trend, "load", orig)
+
+
+def _c_trend_load_message_loses_its_instruction():
+    """load() still raises, but stops telling you how to get the file back.
+
+    Written because the control above it -- load() returning an empty record --
+    is caught by T76 and cannot reach T77, which lives inside T76's except
+    branch. Without this, T77 would be a check no control had ever exercised.
+    """
+    orig = trend.load
+
+    def terse(path=trend.SERIES):
+        import os
+        if not os.path.exists(path):
+            raise FileNotFoundError(path)
+        return orig(path)
+
+    trend.load = terse
+    return lambda: setattr(trend, "load", orig)
+
+
+def _c_trend_draw_floor_removed():
+    """A slope over a handful of seasons is reported as a forty-year statement."""
+    orig = trend.draw
+
+    def no_floor(series, threshold=trend.DEFAULT_THRESHOLD, stage=None,
+                 seasons=None, draws=trend.DRAWS, seed=trend.SEED):
+        elig = trend.eligible(series, threshold, stage, seasons)
+        if 2 <= len(elig) < 8:
+            ss = sorted(elig)
+            key = trend.area_key(threshold)
+            rnd = trend._Rand(seed)
+            pick = [rnd.choice(elig[s]) for s in ss]
+            xs = [r[key] for r in pick]
+            return {"seasons": len(ss), "first_season": ss[0],
+                    "last_season": ss[-1], "draws": 1,
+                    "slope_ha_yr": round(
+                        trend.sen_slope(xs, ss) * trend.HA_PER_KM2, 1),
+                    "lo95_ha_yr": 0.0, "hi95_ha_yr": 0.0,
+                    "straddles_zero": False, "pct_significant": 0.0,
+                    "pct_positive": 0.0, "median_p": 1.0,
+                    "rho_slope_vs_timing": 0.0}
+        return orig(series, threshold, stage, seasons, draws, seed)
+
+    trend.draw = no_floor
+    return lambda: setattr(trend, "draw", orig)
+
+
 CONTROLS = {
     "the season boundary moved to 1 January": _c_season_boundary_lost,
     "two stages overlap (a scene counted twice)": _c_stages_overlap,
@@ -252,17 +446,61 @@ CONTROLS = {
     "one stage dropped from the accumulation": _c_stage_accumulators_merged,
     "area rounding coarsened to hundreds of km2": _c_area_rounding_coarsened,
     "href signing restored (the suite can reach the network)": _c_network_allowed,
+    "trend.py's stage windows drift from fetch.py's":
+        _c_trend_stage_windows_detached,
+    "Sen's slope becomes the mean pairwise slope": _c_trend_sen_uses_the_mean,
+    "Mann-Kendall loses its continuity correction":
+        _c_trend_continuity_correction_dropped,
+    "the common season set becomes the union": _c_trend_common_seasons_union,
+    "the month restriction stops restricting": _c_trend_eligible_ignores_the_stage,
+    "a season unobserved in a month contributes its other scenes":
+        _c_trend_eligible_falls_back_to_all_scenes,
+    "every season contributes its first scene (the draw stops drawing)":
+        _c_trend_draw_pins_the_first_scene,
+    "the draw's generator stops being a function of its seed":
+        _c_trend_rand_is_not_reproducible,
+    "a wide near-zero band hides the cut-off disagreement":
+        _c_trend_zero_band_papers_over_the_flip,
+    "trend.load() returns an empty record instead of raising":
+        _c_trend_load_improvises,
+    "trend.load()'s error stops naming a way to restore the file":
+        _c_trend_load_message_loses_its_instruction,
+    "the draw's eight-season floor removed": _c_trend_draw_floor_removed,
 }
 
 
-def main():
+def main(only=None):
+    """``only`` is a comma-separated list of substrings; a control is run if any
+    of them appears in its name.
+
+    A run of the whole set costs about eleven minutes, and a new section's
+    controls rarely share a word, so the filter takes a list. Selecting NOTHING
+    exits 2 rather than 0: a run that proves nothing while reporting success is
+    the vacuous-check trap wearing a shell script.
+    """
+    import sys as _sys
+    if only is None:
+        for arg in _sys.argv[1:]:
+            if arg.startswith("--only="):
+                only = arg.split("=", 1)[1]
     base_pass, base_fail = T.run_all()
     print(f"\nbaseline: {len(base_pass)} passed, {len(base_fail)} failed\n")
     if base_fail:
         print("baseline is not clean; controls are meaningless until it is")
         return 2
+    wanted = CONTROLS
+    if only:
+        terms = [t.strip() for t in only.split(",") if t.strip()]
+        wanted = {n: p for n, p in CONTROLS.items()
+                  if any(t in n for t in terms)}
+        if not wanted:
+            print(f"--only={only!r} selected none of the {len(CONTROLS)} "
+                  f"controls; refusing to report success on an empty run")
+            return 2
+        print(f"--only={only!r} selected {len(wanted)} of {len(CONTROLS)} "
+              f"controls\n")
     rows = []
-    for name, patch in CONTROLS.items():
+    for name, patch in wanted.items():
         print(f"--- control: {name}")
         undo = patch()
         try:
