@@ -10,12 +10,15 @@ checks catch each break -- and, just as importantly, which checks do not, becaus
 a check that passes against a broken pipeline is not evidence that it works.
 """
 import datetime as dt
+import math
+import statistics
 import sys
 import urllib.request
 
 import numpy as np
 
 import analyse
+import changepoint
 import fetch
 import reference
 import trend
@@ -555,6 +558,449 @@ def t_trend_draw_refuses_too_short_a_series():
 
 
 
+# ------------------------------------------------- the change-point question
+
+_CP_SUMMARY = []
+
+
+def cp_summary():
+    """``changepoint.summary()`` once per suite run, not once per check.
+
+    It costs about four seconds. A dozen checks read it and the control harness
+    re-runs the whole suite once per control, so memoising it is the difference
+    between a ten-minute control run and an hour of it. The cache is cleared at
+    the start of every run (see ``run_all``) so a control that changes the
+    module cannot be served a pre-control answer -- which would be a check
+    reading its answer out of a stale cache, and silently blind.
+    """
+    if not _CP_SUMMARY:
+        _CP_SUMMARY.append(changepoint.summary())
+    return _CP_SUMMARY[0]
+
+
+def t_changepoint_rank_identity_matches_the_definition():
+    """The O(n log n) form against the O(n^3) double loop it replaces.
+
+    ``pettitt_u`` computes Mann-Whitney's sum of signs from ranks. The identity
+    is algebra and the algebra is not taken on trust: the definition is written
+    out here as a literal double loop and the two are compared on the committed
+    series and on random series with ties forced, because ties are where a rank
+    identity goes wrong if it is going to.
+    """
+    import random as _random
+
+    def by_definition(xs):
+        n = len(xs)
+        out = []
+        for t in range(1, n):
+            u = 0
+            for i in range(t):
+                for j in range(t, n):
+                    d = xs[i] - xs[j]
+                    u += (d > 0) - (d < 0)
+            out.append(u)
+        return out
+
+    bys = trend.by_season(trend.load())
+    key = trend.area_key(trend.DEFAULT_THRESHOLD)
+    real = [statistics.median(r[key] for r in bys[s]) for s in sorted(bys)]
+    check("T83 the rank identity reproduces the definition on the committed "
+          "series", max(abs(a - b) for a, b in
+                        zip(changepoint.pettitt_u(real), by_definition(real)))
+          == 0.0)
+
+    rng = _random.Random(83)
+    worst = 0.0
+    for trial in range(200):
+        n = rng.randint(5, 22)
+        xs = [round(rng.gauss(500, 120), rng.choice([0, 1, 2]))
+              for _ in range(n)]
+        if trial % 3 == 0:                      # force heavy ties
+            xs = [round(v / 50) * 50 for v in xs]
+        worst = max(worst, max(abs(a - b) for a, b in
+                               zip(changepoint.pettitt_u(xs),
+                                   by_definition(xs))))
+    check("T84 and on 200 random series with ties forced in a third of them",
+          worst == 0.0, f"worst |difference| {worst}")
+
+
+def t_changepoint_against_scipy():
+    """A third route to the same statistic, through somebody else's library.
+
+    Pettitt's ``U(t)`` is the Mann-Whitney sum of signs between the first t
+    values and the rest, and SciPy's ``mannwhitneyu`` reports the same quantity
+    in its own convention: with midranks for ties,
+    ``U(t) = 2 * mannwhitneyu(xs[:t], xs[t:]).statistic - t * (n - t)``.
+    So the committed series is checked at EVERY split, not just at the maximum
+    -- a check at the argmax alone would pass an implementation that got the
+    other splits wrong and happened to peak in the same place.
+    """
+    try:
+        from scipy.stats import mannwhitneyu
+    except Exception as e:                                      # noqa: BLE001
+        check("T85 SciPy is available to cross-check Pettitt's statistic",
+              False, f"{type(e).__name__}: {e}")
+        return
+    check("T85 SciPy is available to cross-check Pettitt's statistic", True)
+
+    bys = trend.by_season(trend.load())
+    key = trend.area_key(trend.DEFAULT_THRESHOLD)
+    xs = [statistics.median(r[key] for r in bys[s]) for s in sorted(bys)]
+    n = len(xs)
+    ours = changepoint.pettitt_u(xs)
+    theirs = [2.0 * mannwhitneyu(xs[:t], xs[t:],
+                                 alternative="two-sided",
+                                 method="asymptotic").statistic
+              - t * (n - t) for t in range(1, n)]
+    worst = max(abs(a - b) for a, b in zip(ours, theirs))
+    check(f"T86 U(t) equals SciPy's Mann-Whitney U at all {n - 1} splits of "
+          f"the committed series", worst < 1e-9, f"worst difference {worst}")
+
+
+def t_changepoint_against_hand_arithmetic():
+    """A four-value series whose statistic can be written out in full.
+
+    xs = [1, 2, 3, 4], ranks [1, 2, 3, 4], U(t) = 2*sum(ranks[:t]) - 5t, so
+    U = (-3, -4, -3); K = 4 at split 2; p = 2*exp(-6*16/80) = 2*exp(-1.2).
+    """
+    u = changepoint.pettitt_u([1, 2, 3, 4])
+    check("T87 U(t) over [1,2,3,4] is (-3, -4, -3)", u == [-3.0, -4.0, -3.0],
+          f"{u}")
+    k, split, p = changepoint.pettitt([1, 2, 3, 4])
+    check("T88 K is 4 at split 2", (k, split) == (4.0, 2), f"{k}, {split}")
+    check("T89 and p is 2*exp(-1.2) = 0.602388",
+          abs(p - 2 * math.exp(-1.2)) < 1e-12 and abs(p - 0.602388) < 1e-6,
+          f"{p:.6f}")
+    check("T90 the step across that split is +2.0",
+          changepoint.step([1, 2, 3, 4], 2) == 2.0)
+    check("T91 and reversing the series negates U",
+          changepoint.pettitt_u([4, 3, 2, 1]) == [3.0, 4.0, 3.0])
+
+
+def t_changepoint_p_is_clamped_and_the_clamp_fires():
+    """Pettitt's approximation exceeds 1 for a small K against a short series.
+
+    An unclamped value above 1 printed as a probability is a nonsense a reader
+    cannot check. The clamp is asserted to FIRE rather than merely to exist: a
+    flat series gives K = 0, for which the approximation returns exactly 2.
+    """
+    k, _split, p = changepoint.pettitt([5, 5, 5, 5])
+    check("T92 a flat series gives K = 0", k == 0.0)
+    check("T93 whose unclamped p would be 2.0, and is reported as 1.0",
+          p == 1.0 and changepoint.P_MAX == 1.0,
+          f"p={p}, 2*exp(0)={2 * math.exp(0)}")
+
+
+def t_changepoint_coarse_stages_are_unions_of_the_fine_ones():
+    """A coarser definition must merge boundaries, not move them.
+
+    If a coarse window started a day early it would reclassify scenes, and the
+    comparison between the two definitions would be between two different
+    questions rather than between two resolutions of one.
+    """
+    fine = [w for _n, w in trend.STAGES]
+    coarse = [w for _n, w in changepoint.COARSE_STAGES]
+    check("T94 there are three coarse stages against six fine ones",
+          (len(coarse), len(fine)) == (3, 6))
+    merged = [(fine[2 * i][0], fine[2 * i + 1][1]) for i in range(3)]
+    check("T95 and each is exactly two fine stages merged", coarse == merged,
+          f"{coarse} vs {merged}")
+    check("T96 so the coarse stages still span the whole season, 0 to 181",
+          (coarse[0][0], coarse[-1][1]) == (0, 181))
+
+
+def t_changepoint_common_seasons_agrees_with_trend_at_the_fine_stages():
+    """Two modules, one idea: the generalised function at the fine stages must
+    reproduce ``trend.common_seasons`` exactly, or there are two implementations
+    of 'observed in every stage' and only one of them is tested.
+    """
+    series = trend.load()
+    check("T97 common_seasons(STAGES) equals trend.common_seasons",
+          changepoint.common_seasons(series, trend.STAGES)
+          == trend.common_seasons(series))
+
+
+def t_changepoint_coarsening_buys_back_most_of_the_record():
+    """The constructive half: what the third choice costs at each resolution."""
+    out = cp_summary()
+    check("T98 eleven seasons are observed in all six 30-day windows, "
+          "spanning 20 years",
+          (out["fine_common_seasons"], out["fine_common_span_years"])
+          == (11, 20),
+          f"{out['fine_common_seasons']} over {out['fine_common_span_years']}")
+    check("T99 twenty-eight are observed in all three 60-day windows, "
+          "spanning 38",
+          (out["coarse_common_seasons"], out["coarse_common_span_years"])
+          == (28, 38),
+          f"{out['coarse_common_seasons']} over "
+          f"{out['coarse_common_span_years']}")
+    check("T100 and that set reaches back to 1988, where the fine one starts "
+          "in 2006",
+          out["coarse_common_first"] == 1988
+          and trend.common_seasons(trend.load())[0] == 2006)
+
+
+def t_changepoint_point_estimate_is_located_but_not_significant():
+    pe = cp_summary()["point_estimate"]
+    check("T101 the per-season median series breaks after season 2002",
+          pe["break_after_season"] == 2002, str(pe["break_after_season"]))
+    check("T102 with K = 180 and p = 0.1033",
+          (pe["k"], pe["p"]) == (180.0, 0.1033), f"{pe['k']}, {pe['p']}")
+    check("T103 which Mann-Kendall's threshold does not call significant",
+          pe["significant"] is False)
+    check("T104 and the step is downward, -86.8 km2 (514.7 to 427.9)",
+          (pe["step_km2"], pe["mean_before_km2"], pe["mean_after_km2"])
+          == (-86.8, 514.7, 427.9), str(pe))
+
+
+def t_changepoint_is_located_more_firmly_than_it_is_established():
+    """The finding that goes the OTHER way from trend.py's.
+
+    Where the slope's SIGN does not survive the resample, the break's LOCATION
+    and DIRECTION largely do -- and it still is not significant. Those are three
+    separate claims and each is asserted separately, because "the break is
+    robust" would be true of two of them and false of the third.
+    """
+    w = cp_summary()["whole_season"]
+    check("T105 the modal break season is 2002, in 22.1% of 4000 draws",
+          (w["modal_break"], w["modal_break_pct"]) == (2002, 22.1), str(w))
+    check("T106 and the 95% interval of break seasons is 1991 to 2018",
+          (w["lo95_break"], w["hi95_break"]) == (1991, 2018))
+    check("T107 the step is DOWNWARD in 91.0% of draws", w["pct_step_down"]
+          == 91.0, str(w["pct_step_down"]))
+    check("T108 while only 7.1% of draws reach p < 0.05, so the break is "
+          "located far more firmly than it is established",
+          w["pct_significant"] == 7.1 and w["pct_step_down"] > 10
+          * w["pct_significant"], str(w["pct_significant"]))
+
+
+def t_changepoint_the_month_moves_the_break_by_fourteen_years():
+    """trend.py's second choice, asked of the break instead of the slope."""
+    fine = {r["stage"]: r for r in cp_summary()["by_stage_fine"]}
+    oct_b = fine["october"]["water"]["modal_break"]
+    jan_b = fine["january"]["water"]["modal_break"]
+    check("T109 October's modal break is 2008 and January's is 2014",
+          (oct_b, jan_b) == (2008, 2014), f"{oct_b}, {jan_b}")
+    check("T110 March's is 2000, so the month moves the break by 14 years",
+          fine["march"]["water"]["modal_break"] == 2000
+          and jan_b - fine["march"]["water"]["modal_break"] == 14)
+    check("T111 and it flips the direction: October steps down in 100% of "
+          "draws, January in 1.3%",
+          (fine["october"]["water"]["pct_step_down"],
+           fine["january"]["water"]["pct_step_down"]) == (100.0, 1.3),
+          f"{fine['october']['water']['pct_step_down']}, "
+          f"{fine['january']['water']['pct_step_down']}")
+
+
+def t_changepoint_only_october_reaches_significance():
+    out = cp_summary()
+    check("T112 October is the only month whose break is significant in most "
+          "draws", out["stages_with_significant_water_break"] == ["october"],
+          str(out["stages_with_significant_water_break"]))
+    oct_w = {r["stage"]: r for r in out["by_stage_fine"]}["october"]["water"]
+    check("T113 at 79.4% of draws", oct_w["pct_significant"] == 79.4,
+          str(oct_w["pct_significant"]))
+
+
+def t_changepoint_the_timing_control_clears_every_month():
+    """The control that matters: a break in the water, or in when it was seen?
+
+    The same draws' day-of-season is run through the same test. A stage whose
+    water break were really a break in scene timing would break in the same
+    place in the timing series.
+    """
+    out = cp_summary()
+    check("T114 no month shows a significant break in WHEN the satellite "
+          "looked", out["stages_with_significant_timing_break"] == [],
+          str(out["stages_with_significant_timing_break"]))
+    fine = {r["stage"]: r for r in out["by_stage_fine"]}
+    oct_row = fine["october"]
+    check("T115 October's timing break is at 1994, fourteen years from its "
+          "water break at 2008",
+          (oct_row["timing"]["modal_break"], oct_row["water"]["modal_break"])
+          == (1994, 2008),
+          f"{oct_row['timing']['modal_break']}, "
+          f"{oct_row['water']['modal_break']}")
+    check("T116 and its timing break is significant in 0.0% of draws against "
+          "the water break's 79.4%",
+          oct_row["timing"]["pct_significant"] == 0.0
+          and oct_row["water"]["pct_significant"] == 79.4)
+
+
+def t_changepoint_the_platform_control_splits_three_ways():
+    """Location and direction survive every drop; significance survives some.
+
+    Three separate claims again. The honest one is the third: every drop also
+    removes seasons, so this record cannot separate a platform effect from the
+    loss of record length, and the page says so rather than choosing.
+    """
+    rows = {v["variant"]: v for v in cp_summary()["platform_control"]}
+    real = [v for n, v in rows.items()
+            if n != "all platforms" and not v["no_op"]]
+    check("T117 four platform drops actually remove October scenes",
+          len(real) == 4, f"{len(real)} of {len(rows) - 1}")
+    check("T118 every one of them still steps downward in 100% of draws",
+          all(v["result"]["pct_step_down"] == 100.0 for v in real),
+          str([v["result"]["pct_step_down"] for v in real]))
+    check("T119 and every one still puts the break between 2005 and 2008",
+          all(2005 <= v["result"]["modal_break"] <= 2008 for v in real),
+          str([v["result"]["modal_break"] for v in real]))
+    sig = {n: v["result"]["pct_significant"] for n, v in rows.items()}
+    check("T120 but significance dies on the two drops that cost 6 and 10 "
+          "seasons (Landsat 7 and 5) and survives the two that cost 4 and 1",
+          sig["without landsat-5"] == 0.0 and sig["without landsat-7"] == 0.0
+          and sig["without landsat-8"] == 95.5
+          and sig["without landsat-9"] == 79.1, str(sig))
+    check("T121 so the significance is fragile, and every drop removes "
+          "seasons as well as a platform",
+          all(v["seasons_lost"] > 0 for v in real),
+          str([(v["variant"], v["seasons_lost"]) for v in real]))
+
+
+def t_changepoint_a_drop_that_removes_nothing_is_reported_as_a_no_op():
+    """Landsat 4 flies in this record and never in October.
+
+    Dropping it reproduces the baseline exactly, which is a control that cannot
+    fail, and it is invisible unless it is counted. This asserts both halves:
+    that the no-op is flagged, and that it is a no-op for the stated reason.
+    """
+    series = trend.load()
+    rows = {v["variant"]: v for v in cp_summary()["platform_control"]}
+    check("T122 'without landsat-4' removes no October scene and is flagged "
+          "as a no-op",
+          rows["without landsat-4"]["no_op"] is True
+          and rows["without landsat-4"]["scenes_dropped"] == 0)
+    l4 = [r for r in series if r["platform"] == "landsat-4"]
+    check("T123 because the record's two Landsat 4 scenes are both in January",
+          len(l4) == 2 and all(92 <= r["doy"] <= 122 for r in l4),
+          str([(r["date"], r["doy"]) for r in l4]))
+    check("T124 and the four real drops are not flagged as no-ops",
+          sum(1 for v in rows.values() if v["no_op"]) == 2,
+          str([v["variant"] for v in rows.values() if v["no_op"]]))
+
+
+def t_changepoint_the_second_break_is_not_there():
+    """The reference reports TWO change points; this record supports neither.
+
+    Splitting at the first break and testing each half is the usual recursion,
+    and the usual caveat is that the second test was chosen by the first one's
+    answer. It does not arise here: neither half reaches significance.
+    """
+    halves = {h["half"]: h for h in cp_summary()["segmented"]}
+    check("T125 the record splits into 16 seasons before 2002 and 24 after",
+          (halves["before"]["seasons"], halves["after"]["seasons"]) == (16, 24),
+          str([(h, halves[h]["seasons"]) for h in halves]))
+    # A half shorter than the floor comes back with result None. Reading
+    # through it would raise, and a check that RAISES stops every check after
+    # it in this function and is reported by function name rather than by id --
+    # which is how a crash comes to look like a catch. So the None is a stated
+    # failure instead.
+    missing = [h for h, v in halves.items() if v["result"] is None]
+    if not check("T126 both halves are long enough to test for a second break",
+                 not missing, f"no result for {missing}"):
+        for cid, text in (("T127", "the earlier half breaks after 1999 at "
+                                   "p = 0.4456"),
+                          ("T128", "the later half after 2014 at p = 0.7057"),
+                          ("T129", "so neither half carries a significant "
+                                   "second break")):
+            check(f"{cid} {text}", False, "a half was too short to test")
+        return
+    check("T127 the earlier half breaks after 1999 at p = 0.4456",
+          (halves["before"]["result"]["break_after_season"],
+           halves["before"]["result"]["p"]) == (1999, 0.4456),
+          str(halves["before"]["result"]))
+    check("T128 the later half after 2014 at p = 0.7057",
+          (halves["after"]["result"]["break_after_season"],
+           halves["after"]["result"]["p"]) == (2014, 0.7057),
+          str(halves["after"]["result"]))
+    check("T129 so neither half carries a significant second break",
+          not any(h["result"]["significant"] for h in halves.values()))
+
+
+def t_changepoint_the_coarse_shape_survives_fixing_the_season_set():
+    """What trend.py could only establish over 20 years, over 38.
+
+    At six 30-day windows, fixing the season set flipped three of six signs.
+    At three 60-day windows it flips one of three, and that one sits within
+    36.3 ha/yr of zero -- which is the honest way to report a flipping sign.
+    """
+    out = cp_summary()
+    coarse = {r["stage"]: r for r in out["by_stage_coarse"]}
+    early_a = coarse["early"]["all_seasons"]["median_slope_ha_yr"]
+    early_b = coarse["early"]["common_seasons"]["median_slope_ha_yr"]
+    late_a = coarse["late"]["all_seasons"]["median_slope_ha_yr"]
+    late_b = coarse["late"]["common_seasons"]["median_slope_ha_yr"]
+    check("T129 the early season falls on both season sets, -622.1 and "
+          "-410.8 ha/yr", (early_a, early_b) == (-622.1, -410.8),
+          f"{early_a}, {early_b}")
+    check("T130 the late season rises on both, +123.6 and +193.7",
+          (late_a, late_b) == (123.6, 193.7), f"{late_a}, {late_b}")
+    check("T131 so early and late keep their sign where three of six fine "
+          "months did not",
+          out["coarse_stages_sign_stable"] == ["early", "late"],
+          str(out["coarse_stages_sign_stable"]))
+    check("T132 the middle is the one that flips, and every one of its "
+          "slopes is within 36.3 ha/yr of zero",
+          out["coarse_stages_sign_unstable"] == ["mid"]
+          and out["unstable_coarse_max_abs_ha_yr"] == 36.3,
+          f"{out['coarse_stages_sign_unstable']}, "
+          f"{out['unstable_coarse_max_abs_ha_yr']}")
+    check("T133 and the early season's fall is the largest thing in the "
+          "record: down in 100% of draws on both sets",
+          coarse["early"]["all_seasons"]["pct_step_down"] == 100.0
+          and coarse["early"]["common_seasons"]["pct_step_down"] == 100.0)
+
+
+def t_changepoint_thresholds_are_what_the_prose_says():
+    """The two thresholds this module's verdicts rest on, as literals.
+
+    Every "significant" and every "in most draws" on the page is one of these
+    two numbers. A check that read them out of the module would pass whatever
+    they were set to, so they are written out here instead.
+    """
+    check("T134 the significance level is 0.05", changepoint.ALPHA == 0.05,
+          str(changepoint.ALPHA))
+    check("T135 and 'in most draws' means more than half of them",
+          changepoint.MOST_DRAWS_PCT == 50.0,
+          str(changepoint.MOST_DRAWS_PCT))
+    check("T136 the draw counts are 4000 for the whole season and 1500 per "
+          "stage", (changepoint.DRAWS, changepoint.STAGE_DRAWS) == (4000, 1500),
+          f"{changepoint.DRAWS}, {changepoint.STAGE_DRAWS}")
+    check("T137 and the seed is trend.py's, so the two modules draw the same "
+          "scenes", changepoint.SEED == trend.SEED == 20261226,
+          f"{changepoint.SEED}, {trend.SEED}")
+
+
+def t_changepoint_is_reproducible_from_its_seed():
+    series = trend.load()
+    a = changepoint.stress(series, draws=200, seed=4242)
+    b = changepoint.stress(series, draws=200, seed=4242)
+    c = changepoint.stress(series, draws=200, seed=4243)
+    check("T138 the same seed gives the same answer", a == b)
+    check("T139 and a different seed gives a different draw", a != c)
+    check("T140 while the conclusion holds on both: the step is down in most "
+          "draws and significance is rare",
+          all(x["pct_step_down"] > 80 and x["pct_significant"] < 20
+              for x in (a, c)),
+          f"{a['pct_step_down']}/{a['pct_significant']}, "
+          f"{c['pct_step_down']}/{c['pct_significant']}")
+
+
+def t_changepoint_refuses_a_series_it_cannot_test():
+    try:
+        changepoint.pettitt_u([7])
+    except ValueError as e:
+        check("T141 Pettitt's test raises on a one-value series", True)
+        check("T142 and says what it needs", "at least two" in str(e), str(e))
+    else:
+        check("T141 Pettitt's test raises on a one-value series", False,
+              "it returned instead")
+        check("T142 and says what it needs", False, "no exception raised")
+    check("T143 stress() returns None rather than a verdict on too few "
+          "seasons",
+          changepoint.stress(trend.load(), stage=(0, 2)) is None)
+
+
 TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_stages_partition_the_season, t_selection_rules, t_reflectance_scaling,
          t_read_scene_masks, t_areas, t_refusal_threshold, t_reference_agreement,
@@ -570,7 +1016,26 @@ TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_trend_which_part_of_the_shape_survives_the_cut_off,
          t_trend_load_refuses_to_improvise,
          t_trend_eligible_drops_unobserved_seasons,
-         t_trend_draw_refuses_too_short_a_series]
+         t_trend_draw_refuses_too_short_a_series,
+         t_changepoint_rank_identity_matches_the_definition,
+         t_changepoint_against_scipy,
+         t_changepoint_against_hand_arithmetic,
+         t_changepoint_p_is_clamped_and_the_clamp_fires,
+         t_changepoint_coarse_stages_are_unions_of_the_fine_ones,
+         t_changepoint_common_seasons_agrees_with_trend_at_the_fine_stages,
+         t_changepoint_coarsening_buys_back_most_of_the_record,
+         t_changepoint_point_estimate_is_located_but_not_significant,
+         t_changepoint_is_located_more_firmly_than_it_is_established,
+         t_changepoint_the_month_moves_the_break_by_fourteen_years,
+         t_changepoint_only_october_reaches_significance,
+         t_changepoint_the_timing_control_clears_every_month,
+         t_changepoint_the_platform_control_splits_three_ways,
+         t_changepoint_a_drop_that_removes_nothing_is_reported_as_a_no_op,
+         t_changepoint_the_second_break_is_not_there,
+         t_changepoint_the_coarse_shape_survives_fixing_the_season_set,
+         t_changepoint_thresholds_are_what_the_prose_says,
+         t_changepoint_is_reproducible_from_its_seed,
+         t_changepoint_refuses_a_series_it_cannot_test]
 
 
 def run_all():
@@ -583,7 +1048,7 @@ def run_all():
     fires into a place the code under test immediately overwrites is not a
     control.
     """
-    FAILS.clear(); PASSES.clear()
+    FAILS.clear(); PASSES.clear(); _CP_SUMMARY.clear()
     orig_urlopen, orig_sign = urllib.request.urlopen, fetch.sign
 
     def no_network(*a, **k):

@@ -41,16 +41,31 @@ python3 tools/haors/analyse.py              # the one pass: quality + curve + ma
 python3 tools/haors/summarise.py            # derive data/ from the cache
 python3 tools/haors/trend.py                # the trend question: data/trend.json
 python3 tools/haors/trend_chart.py          # and its figure, two widths
+python3 tools/haors/changepoint.py          # the step question: data/changepoint.json
 python3 tools/haors/build_page.py           # assemble the page
 ```
 
-`trend.py` and `trend_chart.py` are the odd pair here: they read
-`cache/series.json` and nothing else, import only the standard library, and so
-run on a machine with neither GDAL nor numpy. They ask whether this record
-supports a forty-season trend and answer that three separate sampling choices --
-which scene within a season, which month of the drawdown, and which seasons have
-a usable scene at all -- each move the slope by more than the slope. CI
-recomputes both and diffs them.
+`trend.py`, `trend_chart.py` and `changepoint.py` are the odd group here: they
+read `cache/series.json` and nothing else, import only the standard library, and
+so run on a machine with neither GDAL nor numpy. CI recomputes all three and
+diffs them.
+
+`trend.py` asks whether this record supports a forty-season **trend**, and
+answers that three separate sampling choices -- which scene within a season,
+which month of the drawdown, and which seasons have a usable scene at all --
+each move the slope by more than the slope.
+
+`changepoint.py` asks the companion question, because the study this chapter
+answers asks it too: where does the record **break**? Pettitt's test, through
+the same three choices, plus two controls the slope work did not need -- the
+same draws' *day-of-season* run through the same test, and each Landsat platform
+dropped from the record in turn with the cost of each drop reported in seasons.
+Its answers differ in shape from the slope's: the break is **located** far more
+firmly than it is **established**, and it is almost always a step down. It also
+carries the one constructive finding of the pair: coarsening the stage
+definition from six 30-day windows to three 60-day ones takes the set of seasons
+observed in every stage from **11 spanning 20 years to 28 spanning 38**, so the
+third choice largely stops biting.
 
 `cache/candidates.json`, `cache/monsoon.json`, `cache/reference.npz`,
 `cache/quality.json`, `cache/series.json` and `cache/pooled.npz` are committed, so
@@ -62,8 +77,8 @@ short-lived token fetched at run time.
 ## Checking it
 
 ```bash
-python3 tools/haors/test_haors.py              # 87 offline unit checks
-python3 tools/haors/test_haors.py --controls   # break it 32 ways, see what catches
+python3 tools/haors/test_haors.py              # 149 offline unit checks
+python3 tools/haors/test_haors.py --controls   # break it 47 ways, see what catches
 node tools/haors/verify_page.cjs               # the rendered page, three widths
 node tools/haors/verify_page.cjs --control     # break the page, see what catches
 ```
@@ -75,13 +90,20 @@ guard works.
 
 That guard is the right instrument for a STAC search and **no instrument at all
 for a raster read**, since GDAL fetches through libcurl in C and never touches
-`urllib`. The trend module needs neither: it imports `collections`, `json`,
-`math`, `os` and `statistics`, so there is nothing in it that could reach the
-network, and its CI step deliberately carries no proxy block -- a network guard
-over a module that cannot reach the network is a check that cannot fail.
+`urllib`. The trend and change-point modules need neither: between them they import
+`collections`, `json`, `math`, `os` and `statistics`, so there is nothing in
+either that could reach the network, and their CI steps deliberately carry no
+proxy block -- a network guard over a module that cannot reach the network is a
+check that cannot fail.
 
 Four of the trend checks compare this chapter's hand-rolled Mann-Kendall, Sen
-and Spearman against SciPy's, which is why the CI job installs it.
+and Spearman against SciPy's, which is why the CI job installs it. Pettitt's
+statistic gets the same treatment one rung harder: it is computed from a rank
+identity, checked against the definition's own double loop on the committed
+series and on 200 random series with ties forced, and checked against SciPy's
+Mann-Whitney U **at every one of the 39 splits** rather than only at the
+maximum -- a check at the argmax alone would pass an implementation that got
+the other splits wrong and happened to peak in the same place.
 
 ## Two faults this pipeline had, kept on record
 

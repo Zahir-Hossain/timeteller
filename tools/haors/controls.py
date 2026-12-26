@@ -18,6 +18,7 @@ import analyse
 import fetch
 import grid
 import reference
+import changepoint
 import test_haors as T
 import trend
 
@@ -420,6 +421,230 @@ def _c_trend_draw_floor_removed():
     return lambda: setattr(trend, "draw", orig)
 
 
+# ---------------------------------------------- the change-point question
+
+def _c_cp_rank_identity_loses_its_factor_of_two():
+    """U(t) becomes sum(ranks[:t]) - t(n+1)/1, dropping the 2.
+
+    The identity's commonest arithmetic slip. It still peaks in roughly the
+    right place on a monotone series, which is why the cross-checks compare
+    every split rather than only the argmax.
+    """
+    orig = changepoint.pettitt_u
+
+    def half(xs):
+        n = len(xs)
+        if n < 2:
+            raise ValueError("Pettitt's test needs at least two values")
+        r = changepoint.ranks(xs)
+        out, run = [], 0.0
+        for t in range(1, n):
+            run += r[t - 1]
+            out.append(run - t * (n + 1))
+        return out
+
+    changepoint.pettitt_u = half
+    return lambda: setattr(changepoint, "pettitt_u", orig)
+
+
+def _c_cp_ties_get_ordinal_ranks():
+    """Tied values get consecutive ranks instead of sharing a midrank.
+
+    Aimed squarely at the tie handling, which is the half of a rank identity
+    that a check on tie-free data cannot see.
+    """
+    orig = changepoint.ranks
+
+    def ordinal(xs):
+        order = sorted(range(len(xs)), key=lambda i: xs[i])
+        out = [0.0] * len(xs)
+        for pos, i in enumerate(order):
+            out[i] = pos + 1.0
+        return out
+
+    changepoint.ranks = ordinal
+    return lambda: setattr(changepoint, "ranks", orig)
+
+
+def _c_cp_p_is_not_clamped():
+    """The approximation is allowed to report a probability above 1."""
+    orig = changepoint.P_MAX
+    changepoint.P_MAX = 99.0
+    return lambda: setattr(changepoint, "P_MAX", orig)
+
+
+def _c_cp_coarse_stage_boundary_moved():
+    """A coarse window opens a day early, so it is no longer a union.
+
+    One day, which reclassifies scenes and quietly turns the coarse/fine
+    comparison into a comparison of two different questions.
+    """
+    orig = changepoint.COARSE_STAGES
+    changepoint.COARSE_STAGES = (("early", (0, 60)), ("mid", (60, 122)),
+                                 ("late", (123, 181)))
+    return lambda: setattr(changepoint, "COARSE_STAGES", orig)
+
+
+def _c_cp_coarse_stages_stop_covering_the_season():
+    """Three 30-day windows instead of three 60-day ones.
+
+    Still three stages, still ordered, still inside the season -- and half the
+    season now belongs to no stage, so the "coarser" set is narrower rather
+    than coarser.
+    """
+    orig = changepoint.COARSE_STAGES
+    changepoint.COARSE_STAGES = (("early", (0, 30)), ("mid", (61, 91)),
+                                 ("late", (123, 150)))
+    return lambda: setattr(changepoint, "COARSE_STAGES", orig)
+
+
+def _c_cp_common_seasons_becomes_the_union():
+    """A season counts as commonly observed if ANY stage saw it."""
+    orig = changepoint.common_seasons
+
+    def union(series, stages=changepoint.COARSE_STAGES):
+        bys = trend.by_season(series)
+        out = set()
+        for _n, w in stages:
+            out |= {s for s, rows in bys.items()
+                    if any(w[0] <= r["doy"] <= w[1] for r in rows)}
+        return sorted(out)
+
+    changepoint.common_seasons = union
+    return lambda: setattr(changepoint, "common_seasons", orig)
+
+
+def _c_cp_timing_control_reads_the_water_again():
+    """The timing control stops being a control: it tests the water area.
+
+    This is the one control the whole timing argument rests on. If the control
+    series were accidentally wired to the same quantity as the measurement, it
+    would agree with it perfectly and be reported as a clean result.
+    """
+    orig = changepoint.summary
+    key = trend.area_key(trend.DEFAULT_THRESHOLD)
+
+    def wired_wrong(series=None):
+        real = changepoint.stress
+
+        def same(*a, **k):
+            if k.get("field") == "doy":
+                k["field"] = key
+            return real(*a, **k)
+
+        changepoint.stress = same
+        try:
+            return orig(series)
+        finally:
+            changepoint.stress = real
+
+    changepoint.summary = wired_wrong
+    return lambda: setattr(changepoint, "summary", orig)
+
+
+def _c_cp_platform_control_drops_nothing():
+    """Every platform variant keeps the whole record, so none is a real drop."""
+    orig = changepoint.platform_control
+
+    def hollow(series, stage, threshold=trend.DEFAULT_THRESHOLD,
+               draws=changepoint.STAGE_DRAWS):
+        rows = orig(series, stage, threshold, draws)
+        base = next(r for r in rows if r["variant"] == "all platforms")
+        return [dict(r, scenes_dropped=0, seasons_lost=0, no_op=True,
+                     result=base["result"]) for r in rows]
+
+    changepoint.platform_control = hollow
+    return lambda: setattr(changepoint, "platform_control", orig)
+
+
+def _c_cp_no_op_flag_never_fires():
+    """A drop that removes nothing stops saying so."""
+    orig = changepoint.platform_control
+
+    def unflagged(*a, **k):
+        return [dict(r, no_op=False) for r in orig(*a, **k)]
+
+    changepoint.platform_control = unflagged
+    return lambda: setattr(changepoint, "platform_control", orig)
+
+
+def _c_cp_step_direction_inverted():
+    """The step is reported as before-minus-after.
+
+    Every direction claim on the page -- 91% down, October 100% down, the
+    early season falling -- reverses, and none of the locations or p-values
+    move at all, which is what makes this a one-sided control.
+    """
+    orig = changepoint.step
+    changepoint.step = lambda xs, split: -orig(xs, split)
+    return lambda: setattr(changepoint, "step", orig)
+
+
+def _c_cp_segmented_splits_at_the_middle():
+    """The second test is run on halves chosen by position, not by the first
+    break -- which is a defensible thing to do and is NOT what the page says."""
+    orig = changepoint.pettitt
+    calls = {"n": 0}
+
+    def middling(xs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return orig(xs)[0], len(xs) // 2, orig(xs)[2]
+        return orig(xs)
+
+    def patched(series=None, threshold=trend.DEFAULT_THRESHOLD, min_seasons=8):
+        calls["n"] = 0
+        changepoint.pettitt = middling
+        try:
+            return _SEGMENTED(series, threshold, min_seasons)
+        finally:
+            changepoint.pettitt = orig
+
+    _SEGMENTED = changepoint.segmented
+    changepoint.segmented = patched
+    return lambda: setattr(changepoint, "segmented", _SEGMENTED)
+
+
+def _c_cp_significance_relaxed_tenfold():
+    """Alpha goes from 0.05 to 0.5, so almost everything is 'significant'.
+
+    The point is the timing control: if a near-worthless alpha left the claim
+    'no month shows a significant timing break' standing, that claim would be
+    about the threshold and not about the timing.
+    """
+    orig = changepoint.ALPHA
+    changepoint.ALPHA = 0.5
+    return lambda: setattr(changepoint, "ALPHA", orig)
+
+
+def _c_cp_stress_ignores_the_stage():
+    """The month restriction stops restricting, so every stage sees every
+    scene and the month can no longer move anything."""
+    orig = trend.eligible
+
+    def unrestricted(series, threshold, stage=None, seasons=None):
+        return orig(series, threshold, None, seasons)
+
+    trend.eligible = unrestricted
+    return lambda: setattr(trend, "eligible", orig)
+
+
+def _c_cp_sign_stability_always_reports_stable():
+    """The coarse sign comparison stops being able to find an unstable stage."""
+    orig = changepoint.summary
+
+    def always(series=None):
+        out = orig(series)
+        out["coarse_stages_sign_stable"] = [r["stage"]
+                                            for r in out["by_stage_coarse"]]
+        out["coarse_stages_sign_unstable"] = []
+        out["unstable_coarse_max_abs_ha_yr"] = 0.0
+        return out
+
+    changepoint.summary = always
+    return lambda: setattr(changepoint, "summary", orig)
+
+
 CONTROLS = {
     "the season boundary moved to 1 January": _c_season_boundary_lost,
     "two stages overlap (a scene counted twice)": _c_stages_overlap,
@@ -466,6 +691,30 @@ CONTROLS = {
     "trend.load()'s error stops naming a way to restore the file":
         _c_trend_load_message_loses_its_instruction,
     "the draw's eight-season floor removed": _c_trend_draw_floor_removed,
+    "Pettitt's rank identity loses its factor of two":
+        _c_cp_rank_identity_loses_its_factor_of_two,
+    "tied values get ordinal ranks instead of midranks":
+        _c_cp_ties_get_ordinal_ranks,
+    "Pettitt's p is allowed above 1": _c_cp_p_is_not_clamped,
+    "a coarse stage boundary moved by one day":
+        _c_cp_coarse_stage_boundary_moved,
+    "the coarse stages stop covering the season":
+        _c_cp_coarse_stages_stop_covering_the_season,
+    "the coarse common season set becomes the union":
+        _c_cp_common_seasons_becomes_the_union,
+    "the timing control is wired to the water area":
+        _c_cp_timing_control_reads_the_water_again,
+    "the platform control drops no platform": _c_cp_platform_control_drops_nothing,
+    "a drop that removes nothing stops saying so": _c_cp_no_op_flag_never_fires,
+    "the step direction is inverted": _c_cp_step_direction_inverted,
+    "the second break is sought at the middle, not at the first break":
+        _c_cp_segmented_splits_at_the_middle,
+    "the significance level relaxed from 0.05 to 0.5":
+        _c_cp_significance_relaxed_tenfold,
+    "the stage restriction stops restricting (change point)":
+        _c_cp_stress_ignores_the_stage,
+    "the coarse sign comparison always reports stable":
+        _c_cp_sign_stability_always_reports_stable,
 }
 
 

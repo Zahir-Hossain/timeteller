@@ -279,7 +279,13 @@ jobs:
   haors:
     name: Haor drawdown chapter
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 60, raised from 45 on 27 December. The unit suite is re-run once per
+    # negative control and there are now 48 of them at about 25 s a run, so the
+    # control step alone is some twenty minutes before the page suite starts.
+    # Measured, not estimated: 33 controls took 16 minutes on the runner on
+    # 26 December. If this ever needs raising again the answer is to split the
+    # controls across jobs rather than to keep buying minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -327,6 +333,18 @@ jobs:
         run: |
           python3 tools/haors/trend.py
           python3 tools/haors/trend_chart.py
+          git diff --exit-code -- tools/haors/data
+      # changepoint.py asks the same record the companion question -- where does
+      # it break -- and carries its own two controls inside the measurement: the
+      # timing control, which runs every draw's day-of-season through the same
+      # test, and the platform control, which drops each Landsat platform and
+      # reports what each drop costs in seasons. Same inputs, same imports, same
+      # seeded LCG, so the same reasoning about the proxy applies: the offline
+      # claim is demonstrated in timeteller/changepoint.md rather than guarded
+      # by a check that could not fail.
+      - name: Recompute the change-point record from the same series
+        run: |
+          python3 tools/haors/changepoint.py
           git diff --exit-code -- tools/haors/data
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/haors/build_page.py
