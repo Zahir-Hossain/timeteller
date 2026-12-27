@@ -20,6 +20,7 @@ import grid
 import reference
 import changepoint
 import test_haors as T
+import timing
 import trend
 
 
@@ -645,6 +646,210 @@ def _c_cp_sign_stability_always_reports_stable():
     return lambda: setattr(changepoint, "summary", orig)
 
 
+# ------------------------------------------------- the coarse stages' clock
+
+
+def _c_timing_rate_pooled_instead_of_within_season():
+    """The exchange rate is taken across seasons instead of inside them.
+
+    This is the confound the module exists to separate, reintroduced in the
+    instrument that measures it: a pooled rate mixes the within-season drawdown
+    with between-season variation, and on the early stage the two differ by 43%.
+    """
+    orig = timing.rate_per_day
+
+    def pooled(series, stage, threshold=trend.DEFAULT_THRESHOLD, seasons=None,
+               min_days=timing.MIN_DISTINCT_DAYS):
+        out = orig(series, stage, threshold, seasons, min_days)
+        if out is None:
+            return None
+        out = dict(out)
+        out["ha_per_day"] = out["pooled_ha_per_day"]
+        return out
+
+    timing.rate_per_day = pooled
+    return lambda: setattr(timing, "rate_per_day", orig)
+
+
+def _c_timing_rate_sign_flipped():
+    """The clock is paid in the wrong direction, so the correction adds.
+
+    A sign error here is the most dangerous single mistake the module can make:
+    it would turn a manufactured rise into a manufactured fall and report the
+    late stage as surviving a correction that had doubled it.
+    """
+    orig = timing.rate_per_day
+
+    def flipped(*a, **k):
+        out = orig(*a, **k)
+        if out is None:
+            return None
+        out = dict(out)
+        out["ha_per_day"] = -out["ha_per_day"]
+        return out
+
+    timing.rate_per_day = flipped
+    return lambda: setattr(timing, "rate_per_day", orig)
+
+
+def _c_timing_adjustment_removed():
+    """The budget is computed and then not subtracted.
+
+    The observed figures stay correct, so every literal about them still
+    passes. Only a check that compares adjusted against observed can see this.
+    """
+    orig = timing.budget
+
+    def unadjusted(*a, **k):
+        out = orig(*a, **k)
+        if out is None:
+            return None
+        out = dict(out)
+        out["median_adjusted_ha_yr"] = out["median_observed_ha_yr"]
+        out["pct_adjusted_down"] = out["pct_observed_down"]
+        out["sign_survives"] = True
+        return out
+
+    timing.budget = unadjusted
+    return lambda: setattr(timing, "budget", orig)
+
+
+def _c_timing_drift_from_the_seasonal_mean():
+    """Drift is read from each season's mean day rather than from the draw.
+
+    What biases a draw is the timing of the scenes that draw chose, not the
+    season's average. Measured on the early stage, the mean-of-season drift is
+    0.0000 day/yr against the drawn +0.0976 -- so this control replaces a real
+    correction with none at all on the stage where the correction is smallest,
+    and is the subtler of the two drift controls.
+    """
+    orig = timing.budget
+
+    def from_means(series, stage, threshold=trend.DEFAULT_THRESHOLD,
+                   seasons=None, draws=timing.DRAWS, seed=timing.SEED,
+                   rate=None):
+        out = orig(series, stage, threshold, seasons, draws, seed, rate)
+        if out is None:
+            return None
+        import statistics as _st
+        elig = trend.eligible(series, threshold, stage, seasons)
+        ss = sorted(elig)
+        means = [_st.mean(r["doy"] for r in elig[s]) for s in ss]
+        out = dict(out)
+        out["median_drift_day_per_yr"] = round(
+            trend.sen_slope(means, ss), timing.DRIFT_DP)
+        out["manufactured_ha_yr"] = round(
+            out["rate_ha_per_day"] * out["median_drift_day_per_yr"],
+            timing.SLOPE_DP)
+        return out
+
+    timing.budget = from_means
+    return lambda: setattr(timing, "budget", orig)
+
+
+def _c_timing_min_distinct_days_dropped_to_one():
+    """One scene a season is allowed to set an exchange rate.
+
+    With the floor at one, a season holding a single scene contributes a slope
+    taken over no interval at all -- ``sen_slope`` raises on it -- so this
+    control asks whether anything notices that the refusal has been disabled.
+    """
+    orig = timing.MIN_DISTINCT_DAYS
+    timing.MIN_DISTINCT_DAYS = 1
+    return lambda: setattr(timing, "MIN_DISTINCT_DAYS", orig)
+
+
+def _c_timing_mostly_clock_threshold_raised_past_the_result():
+    """The bar for "the clock accounts for most of it" is put above 147%.
+
+    The late stage's share is 1.468, so a threshold of 2.0 reports it as
+    surviving the clock. The verdict lists are built from this constant, and a
+    threshold that decides how loudly a result speaks belongs to a control.
+    """
+    orig = timing.MOSTLY_CLOCK
+    timing.MOSTLY_CLOCK = 2.0
+    return lambda: setattr(timing, "MOSTLY_CLOCK", orig)
+
+
+def _c_timing_share_against_zero_returns_a_number():
+    """A ratio against a zero observed slope is reported instead of refused.
+
+    The guard returns None where the denominator is zero. Removed, a stage with
+    nothing happening in it reports a large share and a confident verdict that
+    the clock explains everything -- when the truth is that there is nothing to
+    explain.
+    """
+    orig = timing.budget
+
+    def no_guard(*a, **k):
+        out = orig(*a, **k)
+        if out is None:
+            return None
+        out = dict(out)
+        if out["clock_share_of_observed"] is None:
+            out["clock_share_of_observed"] = 999.0
+            out["mostly_clock"] = True
+        return out
+
+    timing.budget = no_guard
+    return lambda: setattr(timing, "budget", orig)
+
+
+def _c_timing_coarse_windows_moved():
+    """The budget is computed over windows that are not the chapter's.
+
+    A correction measured over different days from the slopes it corrects is a
+    correction for a different question. The boundaries move by a week, which
+    keeps three stages and reclassifies scenes between them.
+    """
+    orig = changepoint.COARSE_STAGES
+    changepoint.COARSE_STAGES = (("early", (0, 53)), ("mid", (54, 115)),
+                                 ("late", (116, 181)))
+    return lambda: setattr(changepoint, "COARSE_STAGES", orig)
+
+
+def _c_timing_synthetic_record_gains_a_real_trend():
+    """The positive control's record stops being clock-only.
+
+    ``synthetic_clock`` must contain no trend but the clock, or the checks that
+    assert "observed equals manufactured, and nothing is left" are asserting it
+    of a record that has a basin trend in it too. A drift of one hectare a
+    season is enough.
+    """
+    orig = timing.synthetic_clock
+
+    def with_trend(seasons, stage, rate_ha_day, drift_day_yr, base_km2=500.0,
+                   day0=None, per_season=1, spacing=8):
+        rows = orig(seasons, stage, rate_ha_day, drift_day_yr, base_km2, day0,
+                    per_season, spacing)
+        first = min(r["season"] for r in rows)
+        for r in rows:
+            for th in trend.MNDWI_THRESHOLDS:
+                r[trend.area_key(th)] += 0.01 * (r["season"] - first)
+        return rows
+
+    timing.synthetic_clock = with_trend
+    return lambda: setattr(timing, "synthetic_clock", orig)
+
+
+def _c_timing_shard_drops_a_control():
+    """A shard that silently omits one control from the set.
+
+    The shard mechanism exists so CI can split a 47-control run across jobs. A
+    partition that loses a control would mean that control never runs anywhere,
+    which is the vacuous-check trap with a workflow on top, so the union of the
+    shards is asserted rather than assumed.
+    """
+    orig = shard_of
+
+    def lossy(names, index, count):
+        got = orig(names, index, count)
+        return got[:-1] if len(got) > 1 else got
+
+    globals()["shard_of"] = lossy
+    return lambda: globals().__setitem__("shard_of", orig)
+
+
 CONTROLS = {
     "the season boundary moved to 1 January": _c_season_boundary_lost,
     "two stages overlap (a scene counted twice)": _c_stages_overlap,
@@ -715,23 +920,71 @@ CONTROLS = {
         _c_cp_stress_ignores_the_stage,
     "the coarse sign comparison always reports stable":
         _c_cp_sign_stability_always_reports_stable,
+    "the clock's exchange rate pooled instead of within-season":
+        _c_timing_rate_pooled_instead_of_within_season,
+    "the clock's exchange rate sign flipped":
+        _c_timing_rate_sign_flipped,
+    "the clock is budgeted and then not subtracted":
+        _c_timing_adjustment_removed,
+    "the drift read from the seasonal mean, not the draw":
+        _c_timing_drift_from_the_seasonal_mean,
+    "one scene a season may set an exchange rate":
+        _c_timing_min_distinct_days_dropped_to_one,
+    "the mostly-clock bar raised above the result":
+        _c_timing_mostly_clock_threshold_raised_past_the_result,
+    "a share against a zero slope is reported, not refused":
+        _c_timing_share_against_zero_returns_a_number,
+    "the coarse windows the clock is budgeted over are moved":
+        _c_timing_coarse_windows_moved,
+    "the positive control's record gains a real trend":
+        _c_timing_synthetic_record_gains_a_real_trend,
+    "a shard silently drops a control":
+        _c_timing_shard_drops_a_control,
 }
 
 
-def main(only=None):
+def shard_of(names, index, count):
+    """The ``index``-th of ``count`` deterministic slices of ``names``.
+
+    Round-robin over the names in their declared order, so adding a control
+    moves at most one control between shards and every shard keeps a mixture of
+    old and new sections rather than one shard owning the slowest.
+
+    The partition is derived from the control registry itself. A workflow that
+    named its shards by control name instead would be a count in prose: it would
+    go stale the first time a control was added, and the controls it stopped
+    naming would silently never run.
+    """
+    if not 1 <= index <= count:
+        raise ValueError(f"shard {index} of {count} is not a shard")
+    return [n for i, n in enumerate(names) if i % count == index - 1]
+
+
+def main(only=None, shard=None):
     """``only`` is a comma-separated list of substrings; a control is run if any
-    of them appears in its name.
+    of them appears in its name. ``shard`` is ``i/n`` for CI.
 
     A run of the whole set costs about eleven minutes, and a new section's
     controls rarely share a word, so the filter takes a list. Selecting NOTHING
     exits 2 rather than 0: a run that proves nothing while reporting success is
     the vacuous-check trap wearing a shell script.
+
+    ``--shard=1/2`` exists because 27 December raised this job's timeout from 45
+    minutes to 60 and said the next addition must split the controls across jobs
+    rather than buy more minutes. This is that split. **A sharded run's
+    "proves nothing about them" list is about that shard's controls only**,
+    which is weaker than the whole set's and is printed as such, so two shards'
+    reports are not read as one.
     """
     import sys as _sys
     if only is None:
         for arg in _sys.argv[1:]:
             if arg.startswith("--only="):
                 only = arg.split("=", 1)[1]
+    if shard is None:
+        for arg in _sys.argv[1:]:
+            if arg.startswith("--shard="):
+                shard = arg.split("=", 1)[1]
     base_pass, base_fail = T.run_all()
     print(f"\nbaseline: {len(base_pass)} passed, {len(base_fail)} failed\n")
     if base_fail:
@@ -747,6 +1000,22 @@ def main(only=None):
                   f"controls; refusing to report success on an empty run")
             return 2
         print(f"--only={only!r} selected {len(wanted)} of {len(CONTROLS)} "
+              f"controls\n")
+    sharded = False
+    if shard:
+        try:
+            i_s, n_s = (int(x) for x in shard.split("/", 1))
+            names = shard_of(list(wanted), i_s, n_s)
+        except (ValueError, TypeError) as e:
+            print(f"--shard={shard!r} is not i/n: {e}")
+            return 2
+        wanted = {n: p for n, p in wanted.items() if n in names}
+        if not wanted:
+            print(f"--shard={shard} selected none of the {len(CONTROLS)} "
+                  f"controls; refusing to report success on an empty run")
+            return 2
+        sharded = True
+        print(f"--shard={shard} selected {len(wanted)} of {len(CONTROLS)} "
               f"controls\n")
     rows = []
     for name, patch in wanted.items():
@@ -778,6 +1047,10 @@ def main(only=None):
     for _n, f, _p in rows:
         never -= set(f)
     print("\n" + "=" * 74)
+    if sharded or only:
+        print("THIS IS A SUBSET OF THE CONTROLS. The list below is about the")
+        print(f"{len(rows)} controls this run selected and says nothing about")
+        print("the others, so it must not be read as the whole set's.")
     print("Checks that pass under every one of these breaks, and so prove")
     print("nothing about them (they may still guard other regressions):")
     for c in sorted(never):

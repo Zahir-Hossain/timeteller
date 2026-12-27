@@ -67,6 +67,18 @@ definition from six 30-day windows to three 60-day ones takes the set of seasons
 observed in every stage from **11 spanning 20 years to 28 spanning 38**, so the
 third choice largely stops biting.
 
+`timing.py` pays for the **sampling clock** those coarse-stage slopes are read
+through, which is the control `changepoint.py` runs on its six fine stages and
+never ran on its three coarse ones. Within one stage of one season the basin is
+draining, so the area a scene reports depends on which day of the window the
+satellite looked; multiply that exchange rate (ha/day, measured *within*
+seasons) by the drift in when the drawn scenes fell (day/yr, from the same
+draws) and you have the slope the clock alone accounts for. **The two halves of
+the coarse finding then point opposite ways: the early fall survives it and the
+late rise does not.** Its positive control is a synthetic record in which
+nothing happens but the clock, where the instrument must report an observed
+slope equal to its own manufactured one and nothing left after paying it.
+
 `cache/candidates.json`, `cache/monsoon.json`, `cache/reference.npz`,
 `cache/quality.json`, `cache/series.json` and `cache/pooled.npz` are committed, so
 `summarise.py` and `build_page.py` reproduce every number without touching the
@@ -77,11 +89,20 @@ short-lived token fetched at run time.
 ## Checking it
 
 ```bash
-python3 tools/haors/test_haors.py              # 149 offline unit checks
-python3 tools/haors/test_haors.py --controls   # break it 47 ways, see what catches
-node tools/haors/verify_page.cjs               # the rendered page, three widths
-node tools/haors/verify_page.cjs --control     # break the page, see what catches
+python3 tools/haors/test_haors.py                    # 217 offline unit checks
+python3 tools/haors/test_haors.py --controls         # break it 57 ways, see what catches
+python3 tools/haors/test_haors.py --controls --shard=1/2   # half of them, for CI
+node tools/haors/verify_page.cjs                    # the rendered page, three widths
+node tools/haors/verify_page.cjs --control          # break the page, see what catches
 ```
+
+The controls are **sharded in CI across two parallel jobs**, because the unit
+suite is re-run once per control and 57 of them at about 28 s a run does not fit
+one job's budget. The partition is computed from the control registry itself
+rather than written out by name, so adding a control cannot leave it unrun, and
+the union of the shards is asserted (`T188`–`T190`). A shard selecting nothing
+exits 2. **A sharded run's "proves nothing about them" list is about that
+shard's controls only**, and says so in its own output.
 
 The unit suite is **offline by construction**: `run_all` replaces `urlopen` with
 something that raises, so "these checks do not need the network" is a check and
@@ -90,9 +111,10 @@ guard works.
 
 That guard is the right instrument for a STAC search and **no instrument at all
 for a raster read**, since GDAL fetches through libcurl in C and never touches
-`urllib`. The trend and change-point modules need neither: between them they import
-`collections`, `json`, `math`, `os` and `statistics`, so there is nothing in
-either that could reach the network, and their CI steps deliberately carry no
+`urllib`. The trend, change-point and sampling-clock modules need neither:
+between them they import `collections`, `json`, `math`, `os` and `statistics`
+and each other, checked by walking their ASTs, so there is nothing in any of
+them that could reach the network, and their CI steps deliberately carry no
 proxy block -- a network guard over a module that cannot reach the network is a
 check that cannot fail.
 

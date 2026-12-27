@@ -21,6 +21,7 @@ import analyse
 import changepoint
 import fetch
 import reference
+import timing
 import trend
 from grid import PHASE, PIXEL_KM2, RES, WINDOW_WGS84, grid, window_utm
 
@@ -1001,6 +1002,416 @@ def t_changepoint_refuses_a_series_it_cannot_test():
           changepoint.stress(trend.load(), stage=(0, 2)) is None)
 
 
+
+# -------------------------------------------- the coarse stages' sampling clock
+
+_TIMING_SUMMARY = []
+
+
+def timing_summary():
+    """``timing.summary()`` once per suite run, for cp_summary()'s reasons.
+
+    It costs about nine seconds -- three stages on two season sets plus three
+    cut-offs, at 1500 draws each. The cache is cleared at the start of every run
+    so a control cannot be served a pre-control answer.
+    """
+    if not _TIMING_SUMMARY:
+        _TIMING_SUMMARY.append(timing.summary())
+    return _TIMING_SUMMARY[0]
+
+
+def t_timing_rate_estimator_recovers_an_imposed_rate():
+    """The positive control for the number the whole budget hangs on.
+
+    ``rate_per_day`` is a median of medians over real scenes, and a hand-rolled
+    estimator is the kind of instrument this project distrusts before reading
+    its output. On a synthetic record whose area is a known linear function of
+    day-of-season and nothing else, it must return that function's slope --
+    including when the slope is positive, because a sign error would be
+    invisible on this basin, where every real rate but one is negative.
+    """
+    stage = (123, 181)
+    for imposed in (-462.9, -150.7, 300.0):
+        got = timing.rate_per_day(
+            timing.synthetic_clock(range(1988, 2026), stage, imposed, -0.39,
+                                   per_season=3), stage)
+        check(f"T144 an imposed {imposed:+.1f} ha/day is recovered as "
+              f"{imposed:+.1f}", got["ha_per_day"] == imposed,
+              str(got and got["ha_per_day"]))
+    got = timing.rate_per_day(
+        timing.synthetic_clock(range(1988, 2026), stage, -462.9, -0.39,
+                               per_season=3), stage)
+    check("T145 and over 38 seasons, every one of which qualifies",
+          got["seasons_used"] == 38, str(got["seasons_used"]))
+    check("T146 with no spread, because the synthetic record has none",
+          (got["lo"], got["hi"]) == (-462.9, -462.9),
+          f"{got['lo']}, {got['hi']}")
+
+
+def t_timing_rate_estimator_refuses_rather_than_inventing():
+    """One scene a season gives no within-season slope, and none is returned.
+
+    This is the half of the estimator that must say nothing. A season holding
+    two scenes on the SAME day is the same case -- ``sen_slope`` raises on it
+    rather than dividing by zero -- so both shapes are checked, because a rate
+    silently taken from between seasons is exactly the confound this module
+    exists to separate.
+    """
+    stage = (123, 181)
+    one = timing.synthetic_clock(range(1988, 2026), stage, -462.9, -0.39,
+                                 per_season=1)
+    check("T147 one scene a season: no rate, rather than a between-season one",
+          timing.rate_per_day(one, stage) is None)
+    same_day = timing.synthetic_clock(range(1988, 2026), stage, -462.9, -0.39,
+                                      per_season=2, spacing=0)
+    check("T148 two scenes on the same day: the same answer",
+          timing.rate_per_day(same_day, stage) is None)
+    check("T149 and the threshold is two distinct days, as the prose says",
+          timing.MIN_DISTINCT_DAYS == 2, str(timing.MIN_DISTINCT_DAYS))
+
+
+def t_timing_budget_on_a_record_where_only_the_clock_moves():
+    """The positive control for the budget: nothing happens, and it says so.
+
+    Area is a function of day-of-season alone and the day drifts, so there is
+    no trend in the basin whatever. An honest instrument must report an
+    observed slope equal to its own manufactured one and an adjusted slope of
+    zero -- and must do it for a drift of zero too, where there is nothing to
+    remove and the adjustment must not invent a correction.
+    """
+    stage = (123, 181)
+    for rate, drift in ((-462.9, -0.3921), (-150.7, 0.0976), (-462.9, 0.0)):
+        syn = timing.synthetic_clock(range(1988, 2026), stage, rate, drift)
+        b = timing.budget(syn, stage, rate=rate, draws=200)
+        check(f"T150 rate {rate:+.1f} drift {drift:+.4f}: the clock accounts "
+              f"for the whole observed slope",
+              b["manufactured_ha_yr"] == b["median_observed_ha_yr"],
+              f"{b['manufactured_ha_yr']} vs {b['median_observed_ha_yr']}")
+        check("T151 and nothing is left after paying for it",
+              abs(b["median_adjusted_ha_yr"]) < 0.05,
+              str(b["median_adjusted_ha_yr"]))
+
+
+def t_timing_the_early_fall_survives_the_clock():
+    """The record's strongest finding, and the clock buys 2-3% of it.
+
+    Literals written from the module's own output. The early stage's drawdown
+    is shallow and its drift is small and of the WRONG SIGN to manufacture a
+    fall of this size, so the adjustment barely moves it.
+    """
+    out = timing_summary()
+    st = {r["stage"]: r for r in out["by_stage"]}
+    a = st["early"]["all_seasons"]
+    b = st["early"]["common_seasons"]
+    check("T152 observed -622.1 and -410.8 ha/yr, which is what changepoint.py "
+          "reports", (a["median_observed_ha_yr"], b["median_observed_ha_yr"])
+          == (-622.1, -410.8),
+          f"{a['median_observed_ha_yr']}, {b['median_observed_ha_yr']}")
+    check("T153 the clock accounts for -14.7 and -12.6 of that",
+          (a["manufactured_ha_yr"], b["manufactured_ha_yr"]) == (-14.7, -12.6),
+          f"{a['manufactured_ha_yr']}, {b['manufactured_ha_yr']}")
+    check("T154 which is 2.4% and 3.1% of it",
+          (a["clock_share_of_observed"], b["clock_share_of_observed"])
+          == (0.024, 0.031),
+          f"{a['clock_share_of_observed']}, {b['clock_share_of_observed']}")
+    check("T155 adjusted -601.4 and -400.1, still down in 100% of draws",
+          (a["median_adjusted_ha_yr"], b["median_adjusted_ha_yr"])
+          == (-601.4, -400.1)
+          and (a["pct_adjusted_down"], b["pct_adjusted_down"]) == (100.0, 100.0),
+          f"{a['median_adjusted_ha_yr']}, {b['median_adjusted_ha_yr']}, "
+          f"{a['pct_adjusted_down']}, {b['pct_adjusted_down']}")
+    check("T156 and the sign survives on both sets",
+          a["sign_survives"] and b["sign_survives"])
+
+
+def t_timing_the_late_rise_does_not_survive_the_clock():
+    """And the other half of the finding, which points the other way.
+
+    The clock manufactures MORE than the whole observed rise, so the adjusted
+    slope changes sign on all seasons and collapses to near zero on the common
+    set. The share and the direction are both asserted: a share above 1 with
+    the sign surviving would be an arithmetic impossibility, and a share alone
+    does not say which way the correction went.
+    """
+    out = timing_summary()
+    st = {r["stage"]: r for r in out["by_stage"]}
+    a = st["late"]["all_seasons"]
+    b = st["late"]["common_seasons"]
+    check("T157 observed +123.6 and +193.7, which is what changepoint.py "
+          "reports", (a["median_observed_ha_yr"], b["median_observed_ha_yr"])
+          == (123.6, 193.7),
+          f"{a['median_observed_ha_yr']}, {b['median_observed_ha_yr']}")
+    check("T158 the clock manufactures +181.5 and +185.2 -- more than the "
+          "whole of the first",
+          (a["manufactured_ha_yr"], b["manufactured_ha_yr"]) == (181.5, 185.2)
+          and a["manufactured_ha_yr"] > a["median_observed_ha_yr"],
+          f"{a['manufactured_ha_yr']}, {b['manufactured_ha_yr']}")
+    check("T159 which is 147% and 96% of the observed slope",
+          (a["clock_share_of_observed"], b["clock_share_of_observed"])
+          == (1.468, 0.956),
+          f"{a['clock_share_of_observed']}, {b['clock_share_of_observed']}")
+    check("T160 adjusted -40.4 on all seasons: the sign does NOT survive",
+          a["median_adjusted_ha_yr"] == -40.4 and not a["sign_survives"],
+          f"{a['median_adjusted_ha_yr']}, {a['sign_survives']}")
+    check("T161 and +12.6 on the common set, which is not a rise either",
+          b["median_adjusted_ha_yr"] == 12.6, str(b["median_adjusted_ha_yr"]))
+    check("T162 the share of downward draws goes 6.4% -> 76.0% and "
+          "2.5% -> 42.4%",
+          (a["pct_observed_down"], a["pct_adjusted_down"]) == (6.4, 76.0)
+          and (b["pct_observed_down"], b["pct_adjusted_down"]) == (2.5, 42.4),
+          f"{a['pct_observed_down']}->{a['pct_adjusted_down']}, "
+          f"{b['pct_observed_down']}->{b['pct_adjusted_down']}")
+
+
+def t_timing_the_asymmetry_has_a_measured_cause():
+    """Why one stage survives and the other does not: two factors, compounding.
+
+    February and March are where the drawdown is steepest and where the drift
+    is largest, and the budget is their product, so the two multiply rather
+    than add. Both are asserted as literals because the explanation on the
+    record is built from them.
+    """
+    out = timing_summary()
+    st = {r["stage"]: r for r in out["by_stage"]}
+    early, late = st["early"]["rate"], st["late"]["rate"]
+    check("T163 the late drawdown is -462.9 ha/day against the early -150.7",
+          (early["ha_per_day"], late["ha_per_day"]) == (-150.7, -462.9),
+          f"{early['ha_per_day']}, {late['ha_per_day']}")
+    check("T164 so a day of the window costs 3.07x as much area late as early",
+          round(late["ha_per_day"] / early["ha_per_day"], 2) == 3.07,
+          str(round(late["ha_per_day"] / early["ha_per_day"], 2)))
+    da = st["early"]["all_seasons"]["median_drift_day_per_yr"]
+    db = st["late"]["all_seasons"]["median_drift_day_per_yr"]
+    check("T165 and the drift is -0.3921 day/yr late against +0.0976 early -- "
+          "four times the size and the other way",
+          (da, db) == (0.0976, -0.3921), f"{da}, {db}")
+
+
+def t_timing_the_verdict_is_computed_from_the_measurement():
+    """Which stages survive is built from the numbers, not named in a list.
+
+    A hand-written verdict is a claim that has to keep being true. These two
+    lists are derived from ``mostly_clock``, which is derived from the share,
+    so a change in the data moves them.
+    """
+    out = timing_summary()
+    check("T166 early and mid survive the clock; late is mostly clock",
+          (out["stages_surviving_the_clock"], out["stages_mostly_clock"])
+          == (["early", "mid"], ["late"]),
+          f"{out['stages_surviving_the_clock']}, {out['stages_mostly_clock']}")
+    check("T167 and the share deciding that is 0.5, as the prose says",
+          timing.MOSTLY_CLOCK == 0.5 and out["mostly_clock_share"] == 0.5,
+          str(timing.MOSTLY_CLOCK))
+    st = {r["stage"]: r for r in out["by_stage"]}
+    check("T168 the verdict agrees with the shares it is built from",
+          st["late"]["all_seasons"]["clock_share_of_observed"] >= 0.5
+          and st["early"]["all_seasons"]["clock_share_of_observed"] < 0.5)
+
+
+def t_timing_both_season_sets_are_adjusted_at_the_same_rate():
+    """The two rows differ in their season set and in nothing else.
+
+    ``summary`` passes one measured rate to both budgets deliberately. A rate
+    re-measured per season set would make the two rows differ in two ways at
+    once, and the comparison 27 December's finding rests on is between season
+    sets alone.
+    """
+    out = timing_summary()
+    for row in out["by_stage"]:
+        a, b = row["all_seasons"], row["common_seasons"]
+        if not (a and b):
+            continue
+        check(f"T169 {row['stage']}: both season sets carry the same "
+              f"{a['rate_ha_per_day']:+.1f} ha/day",
+              a["rate_ha_per_day"] == b["rate_ha_per_day"]
+              == row["rate"]["ha_per_day"],
+              f"{a['rate_ha_per_day']}, {b['rate_ha_per_day']}, "
+              f"{row['rate']['ha_per_day']}")
+
+
+def t_timing_the_verdict_does_not_turn_on_the_rate_estimator():
+    """Pooled instead of within-season: the same two conclusions.
+
+    The module uses the within-season rate and reports the pooled one beside
+    it, because on the early stage the two differ by 43%. The conclusion has to
+    survive the choice or it is a conclusion about the choice -- so the late
+    budget is recomputed at the pooled rate here and must still exceed the
+    observed slope.
+    """
+    out = timing_summary()
+    st = {r["stage"]: r for r in out["by_stage"]}
+    late, early = st["late"], st["early"]
+    check("T170 the two estimators differ: early -150.7 within, -215.7 pooled",
+          (early["rate"]["ha_per_day"], early["rate"]["pooled_ha_per_day"])
+          == (-150.7, -215.7),
+          f"{early['rate']['ha_per_day']}, "
+          f"{early['rate']['pooled_ha_per_day']}")
+    pooled_clock = (late["rate"]["pooled_ha_per_day"]
+                    * late["all_seasons"]["median_drift_day_per_yr"])
+    check("T171 at the pooled rate the clock still manufactures more than the "
+          "whole late rise (+175.7 against +123.6)",
+          round(pooled_clock, 1) == 175.7
+          and pooled_clock > late["all_seasons"]["median_observed_ha_yr"],
+          str(round(pooled_clock, 1)))
+    pooled_early = (early["rate"]["pooled_ha_per_day"]
+                    * early["all_seasons"]["median_drift_day_per_yr"])
+    check("T172 and at the pooled rate it still buys only -21.1 of the early "
+          "-622.1", round(pooled_early, 1) == -21.1
+          and abs(pooled_early) < 0.1 * 622.1, str(round(pooled_early, 1)))
+
+
+def t_timing_the_verdict_holds_at_every_cut_off():
+    """A verdict that held at one threshold would be about the threshold.
+
+    All three MNDWI cut-offs, on the common season set. The early fall must
+    stay down in 100% of draws after adjustment at every one of them, and the
+    late rise must come back inside a narrow band around zero at every one.
+    """
+    out = timing_summary()
+    seen, early_down = [], []
+    # Written from the output, not from the answer this check was drafted to
+    # expect: the loosest cut-off comes in at 99.9%, not 100%, and the first
+    # version of this check asserted 100.0 at all three and failed against
+    # correct code. The prose on the record says "all but one draw in a
+    # thousand" for the same reason.
+    for row in out["by_threshold"]:
+        st = {r["stage"]: r for r in row["by_stage"]}
+        e, l = st["early"]["budget"], st["late"]["budget"]
+        seen.append(row["threshold"])
+        early_down.append(e["pct_adjusted_down"])
+        check(f"T173 at {row['threshold']:+.2f} the early fall is still down "
+              f"in all but one draw in a thousand after adjustment",
+              e["pct_adjusted_down"] >= 99.9, str(e["pct_adjusted_down"]))
+        check(f"T174 at {row['threshold']:+.2f} the late rise adjusts to "
+              f"between 0 and +40 ha/yr", 0.0 < l["median_adjusted_ha_yr"] < 40.0,
+              str(l["median_adjusted_ha_yr"]))
+        check(f"T175 at {row['threshold']:+.2f} its downward draws rise from "
+              f"under 5% to over 30%",
+              l["pct_observed_down"] < 5.0 and l["pct_adjusted_down"] > 30.0,
+              f"{l['pct_observed_down']} -> {l['pct_adjusted_down']}")
+    check("T176 and that is all three cut-offs, not a subset",
+          seen == list(trend.MNDWI_THRESHOLDS), str(seen))
+    check("T176.1 the three measured shares are 99.9, 100.0 and 100.0",
+          early_down == [99.9, 100.0, 100.0], str(early_down))
+
+
+def t_timing_the_adjustment_is_not_a_no_op():
+    """At rate zero the adjustment must change nothing, and otherwise it must.
+
+    Both halves. A subtraction that is wired up but never reaches the result
+    would pass every literal above by accident, because the observed figures
+    are correct whatever happens to the adjusted ones.
+    """
+    series = trend.load()
+    stage = (123, 181)
+    zero = timing.budget(series, stage, rate=0.0, draws=200)
+    check("T177 rate 0: adjusted is the observed slope exactly",
+          zero["median_adjusted_ha_yr"] == zero["median_observed_ha_yr"],
+          f"{zero['median_adjusted_ha_yr']} vs "
+          f"{zero['median_observed_ha_yr']}")
+    real = timing.budget(series, stage, draws=200)
+    check("T178 at the measured rate it is not",
+          real["median_adjusted_ha_yr"] != real["median_observed_ha_yr"],
+          f"{real['median_adjusted_ha_yr']} vs "
+          f"{real['median_observed_ha_yr']}")
+
+
+def t_timing_a_share_against_zero_is_refused():
+    """A ratio against something indistinguishable from zero is not a share.
+
+    ``clock_share_of_observed`` divides by the observed slope, which can be
+    zero. Reporting a huge number there would read as "the clock explains it
+    all" when the truth is that there is nothing to explain, so it is None --
+    and ``mostly_clock`` must be None with it rather than defaulting to a
+    verdict.
+    """
+    stage = (123, 181)
+    flat = timing.synthetic_clock(range(1988, 2026), stage, 0.0, 0.0)
+    b = timing.budget(flat, stage, rate=-462.9, draws=50)
+    check("T179 a zero observed slope gives no share",
+          b["clock_share_of_observed"] is None,
+          str(b["clock_share_of_observed"]))
+    check("T180 and no verdict either", b["mostly_clock"] is None,
+          str(b["mostly_clock"]))
+
+
+def t_timing_reads_the_same_windows_as_the_chapter():
+    """One definition of the coarse stages, not two that happen to match.
+
+    ``timing`` imports ``changepoint.COARSE_STAGES`` rather than restating it,
+    and this asserts the stages the record reports really are those -- a
+    budget computed over different windows from the slopes it adjusts would be
+    a budget for a different question.
+    """
+    out = timing_summary()
+    got = [(r["stage"], tuple(r["window"])) for r in out["by_stage"]]
+    check("T181 the three windows are changepoint.COARSE_STAGES",
+          got == [(n, w) for n, w in changepoint.COARSE_STAGES], str(got))
+    check("T182 and they are the ones the budget was computed over",
+          all(r["all_seasons"]["seasons"] >= 8 for r in out["by_stage"]))
+
+
+def t_timing_is_reproducible_from_its_seed():
+    """Two runs of the same draw are the same draw.
+
+    ``_Rand`` is a 64-bit LCG for this reason: the recompute is diffed in CI
+    across two machines on two Python versions.
+    """
+    series = trend.load()
+    stage = (0, 60)
+    a = timing.budget(series, stage, draws=120, seed=7)
+    b = timing.budget(series, stage, draws=120, seed=7)
+    c = timing.budget(series, stage, draws=120, seed=8)
+    check("T183 the same seed gives the same budget", a == b)
+    check("T184 a different seed does not give an identical one",
+          a["median_adjusted_ha_yr"] != c["median_adjusted_ha_yr"]
+          or a["median_drift_day_per_yr"] != c["median_drift_day_per_yr"])
+    check("T185 and the seed is the chapter's", timing.SEED == trend.SEED)
+
+
+def t_timing_refuses_a_stage_it_cannot_test():
+    """Too few seasons is None, not a verdict, as stress() does.
+
+    A three-day window holds almost nothing, and a slope over four seasons is
+    not a slope anybody should read. The floor is the same eight seasons
+    ``changepoint.stress`` uses.
+    """
+    series = trend.load()
+    check("T186 a window with too few seasons returns None",
+          timing.budget(series, (0, 1)) is None)
+    check("T187 and so does a season set with too few in it",
+          timing.budget(series, (0, 60), seasons={1988, 1989}) is None)
+
+
+def t_timing_the_control_shards_cover_every_control():
+    """Every control runs in exactly one shard, and none runs in none.
+
+    CI splits this suite's 57 controls across two jobs, because 27 December
+    raised the job's timeout to 60 minutes and said the next addition must
+    split rather than buy more. A partition that lost a control would mean that
+    control never ran anywhere -- a check that cannot fail, with a workflow on
+    top of it -- so the union is asserted at every shard count CI might use,
+    and the out-of-range cases are refused rather than clamped.
+    """
+    import controls
+    names = list(controls.CONTROLS)
+    for n in (2, 3, 4):
+        shards = [controls.shard_of(names, i, n) for i in range(1, n + 1)]
+        flat = [x for s in shards for x in s]
+        check(f"T188 at {n} shards every control runs exactly once",
+              sorted(flat) == sorted(names) and len(flat) == len(set(flat)),
+              f"{len(flat)} selected of {len(names)}")
+        check(f"T189 and no shard is empty, which would exit 2 in CI",
+              all(shards), str([len(s) for s in shards]))
+    for bad in ((0, 2), (3, 2), (-1, 4)):
+        try:
+            controls.shard_of(names, *bad)
+            check(f"T190 shard {bad[0]}/{bad[1]} is refused", False,
+                  "it was accepted")
+        except ValueError:
+            check(f"T190 shard {bad[0]}/{bad[1]} is refused", True)
+
+
 TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_stages_partition_the_season, t_selection_rules, t_reflectance_scaling,
          t_read_scene_masks, t_areas, t_refusal_threshold, t_reference_agreement,
@@ -1035,7 +1446,23 @@ TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_changepoint_the_coarse_shape_survives_fixing_the_season_set,
          t_changepoint_thresholds_are_what_the_prose_says,
          t_changepoint_is_reproducible_from_its_seed,
-         t_changepoint_refuses_a_series_it_cannot_test]
+         t_changepoint_refuses_a_series_it_cannot_test,
+         t_timing_rate_estimator_recovers_an_imposed_rate,
+         t_timing_rate_estimator_refuses_rather_than_inventing,
+         t_timing_budget_on_a_record_where_only_the_clock_moves,
+         t_timing_the_early_fall_survives_the_clock,
+         t_timing_the_late_rise_does_not_survive_the_clock,
+         t_timing_the_asymmetry_has_a_measured_cause,
+         t_timing_the_verdict_is_computed_from_the_measurement,
+         t_timing_both_season_sets_are_adjusted_at_the_same_rate,
+         t_timing_the_verdict_does_not_turn_on_the_rate_estimator,
+         t_timing_the_verdict_holds_at_every_cut_off,
+         t_timing_the_adjustment_is_not_a_no_op,
+         t_timing_a_share_against_zero_is_refused,
+         t_timing_reads_the_same_windows_as_the_chapter,
+         t_timing_is_reproducible_from_its_seed,
+         t_timing_refuses_a_stage_it_cannot_test,
+         t_timing_the_control_shards_cover_every_control]
 
 
 def run_all():
@@ -1049,6 +1476,7 @@ def run_all():
     control.
     """
     FAILS.clear(); PASSES.clear(); _CP_SUMMARY.clear()
+    _TIMING_SUMMARY.clear()
     orig_urlopen, orig_sign = urllib.request.urlopen, fetch.sign
 
     def no_network(*a, **k):

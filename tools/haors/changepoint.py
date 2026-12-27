@@ -57,6 +57,20 @@ instead of a 20-year one. At that definition the shape is the same one
 season set is fixed: **early season down, late season up, the middle
 indistinguishable from zero.**
 
+> **28 December: half of that last sentence did not survive being checked, and
+> the check was the one this module never ran on these windows.** ``stress``
+> takes ``field="doy"`` -- the timing control -- and ``summary`` applies it to
+> each of ``trend.STAGES``' six fine windows and to none of the three coarse
+> ones whose slopes the paragraph above quotes. ``timing.py`` pays for that
+> clock and finds the two halves point opposite ways: **the early fall survives
+> it** (the clock accounts for 2.4% of -622.1 ha/yr) **and the late rise does
+> not** (the clock manufactures +181.5 ha/yr against an observed +123.6, which
+> is more than the whole of it, and the adjusted slope changes sign). February
+> and March are where the drawdown is steepest and where the drift is largest,
+> and the budget is their product. **So "late season up" should not be read off
+> this module**; the early fall is the finding that stands, and it stands
+> harder than it did. ``timeteller/sampling-clock.md``.
+
 Nothing here reads imagery or touches the network. Every figure comes from
 ``cache/series.json`` through ``trend.load``, and the only dependency is the
 standard library.

@@ -1,0 +1,353 @@
+{
+ "scenes": 312,
+ "threshold": 0.0,
+ "draws": 1500,
+ "seed": 20261226,
+ "min_distinct_days": 2,
+ "mostly_clock_share": 0.5,
+ "common_seasons": 28,
+ "by_stage": [
+  {
+   "stage": "early",
+   "window": [
+    0,
+    60
+   ],
+   "rate": {
+    "ha_per_day": -150.7,
+    "seasons_used": 30,
+    "lo": -3095.0,
+    "hi": 601.2,
+    "pooled_ha_per_day": -215.7
+   },
+   "all_seasons": {
+    "seasons": 36,
+    "first_season": 1988,
+    "last_season": 2026,
+    "draws": 1500,
+    "rate_ha_per_day": -150.7,
+    "median_drift_day_per_yr": 0.0976,
+    "median_observed_ha_yr": -622.1,
+    "pct_observed_down": 100.0,
+    "manufactured_ha_yr": -14.7,
+    "median_adjusted_ha_yr": -601.4,
+    "pct_adjusted_down": 100.0,
+    "clock_share_of_observed": 0.024,
+    "mostly_clock": false,
+    "sign_survives": true
+   },
+   "common_seasons": {
+    "seasons": 28,
+    "first_season": 1988,
+    "last_season": 2025,
+    "draws": 1500,
+    "rate_ha_per_day": -150.7,
+    "median_drift_day_per_yr": 0.0833,
+    "median_observed_ha_yr": -410.8,
+    "pct_observed_down": 100.0,
+    "manufactured_ha_yr": -12.6,
+    "median_adjusted_ha_yr": -400.1,
+    "pct_adjusted_down": 100.0,
+    "clock_share_of_observed": 0.031,
+    "mostly_clock": false,
+    "sign_survives": true
+   }
+  },
+  {
+   "stage": "mid",
+   "window": [
+    61,
+    122
+   ],
+   "rate": {
+    "ha_per_day": -22.7,
+    "seasons_used": 29,
+    "lo": -1410.4,
+    "hi": 1234.2,
+    "pooled_ha_per_day": -22.8
+   },
+   "all_seasons": {
+    "seasons": 35,
+    "first_season": 1987,
+    "last_season": 2025,
+    "draws": 1500,
+    "rate_ha_per_day": -22.7,
+    "median_drift_day_per_yr": -0.0435,
+    "median_observed_ha_yr": -19.0,
+    "pct_observed_down": 63.2,
+    "manufactured_ha_yr": 1.0,
+    "median_adjusted_ha_yr": -20.1,
+    "pct_adjusted_down": 63.4,
+    "clock_share_of_observed": 0.052,
+    "mostly_clock": false,
+    "sign_survives": true
+   },
+   "common_seasons": {
+    "seasons": 28,
+    "first_season": 1988,
+    "last_season": 2025,
+    "draws": 1500,
+    "rate_ha_per_day": -22.7,
+    "median_drift_day_per_yr": -0.1396,
+    "median_observed_ha_yr": 36.3,
+    "pct_observed_down": 38.4,
+    "manufactured_ha_yr": 3.2,
+    "median_adjusted_ha_yr": 33.9,
+    "pct_adjusted_down": 39.3,
+    "clock_share_of_observed": 0.087,
+    "mostly_clock": false,
+    "sign_survives": true
+   }
+  },
+  {
+   "stage": "late",
+   "window": [
+    123,
+    181
+   ],
+   "rate": {
+    "ha_per_day": -462.9,
+    "seasons_used": 26,
+    "lo": -1610.2,
+    "hi": 1002.0,
+    "pooled_ha_per_day": -448.0
+   },
+   "all_seasons": {
+    "seasons": 33,
+    "first_season": 1988,
+    "last_season": 2025,
+    "draws": 1500,
+    "rate_ha_per_day": -462.9,
+    "median_drift_day_per_yr": -0.3921,
+    "median_observed_ha_yr": 123.6,
+    "pct_observed_down": 6.4,
+    "manufactured_ha_yr": 181.5,
+    "median_adjusted_ha_yr": -40.4,
+    "pct_adjusted_down": 76.0,
+    "clock_share_of_observed": 1.468,
+    "mostly_clock": true,
+    "sign_survives": false
+   },
+   "common_seasons": {
+    "seasons": 28,
+    "first_season": 1988,
+    "last_season": 2025,
+    "draws": 1500,
+    "rate_ha_per_day": -462.9,
+    "median_drift_day_per_yr": -0.4,
+    "median_observed_ha_yr": 193.7,
+    "pct_observed_down": 2.5,
+    "manufactured_ha_yr": 185.2,
+    "median_adjusted_ha_yr": 12.6,
+    "pct_adjusted_down": 42.4,
+    "clock_share_of_observed": 0.956,
+    "mostly_clock": true,
+    "sign_survives": true
+   }
+  }
+ ],
+ "by_threshold": [
+  {
+   "threshold": -0.1,
+   "by_stage": [
+    {
+     "stage": "early",
+     "rate_ha_per_day": -193.5,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -193.5,
+      "median_drift_day_per_yr": 0.0833,
+      "median_observed_ha_yr": -381.9,
+      "pct_observed_down": 99.9,
+      "manufactured_ha_yr": -16.1,
+      "median_adjusted_ha_yr": -366.3,
+      "pct_adjusted_down": 99.9,
+      "clock_share_of_observed": 0.042,
+      "mostly_clock": false,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "mid",
+     "rate_ha_per_day": 173.8,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": 173.8,
+      "median_drift_day_per_yr": -0.1396,
+      "median_observed_ha_yr": 89.8,
+      "pct_observed_down": 25.9,
+      "manufactured_ha_yr": -24.3,
+      "median_adjusted_ha_yr": 113.3,
+      "pct_adjusted_down": 19.4,
+      "clock_share_of_observed": 0.27,
+      "mostly_clock": false,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "late",
+     "rate_ha_per_day": -779.8,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -779.8,
+      "median_drift_day_per_yr": -0.4,
+      "median_observed_ha_yr": 337.3,
+      "pct_observed_down": 1.3,
+      "manufactured_ha_yr": 311.9,
+      "median_adjusted_ha_yr": 30.1,
+      "pct_adjusted_down": 40.0,
+      "clock_share_of_observed": 0.925,
+      "mostly_clock": true,
+      "sign_survives": true
+     }
+    }
+   ]
+  },
+  {
+   "threshold": 0.0,
+   "by_stage": [
+    {
+     "stage": "early",
+     "rate_ha_per_day": -150.7,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -150.7,
+      "median_drift_day_per_yr": 0.0833,
+      "median_observed_ha_yr": -410.8,
+      "pct_observed_down": 100.0,
+      "manufactured_ha_yr": -12.6,
+      "median_adjusted_ha_yr": -400.1,
+      "pct_adjusted_down": 100.0,
+      "clock_share_of_observed": 0.031,
+      "mostly_clock": false,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "mid",
+     "rate_ha_per_day": -22.7,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -22.7,
+      "median_drift_day_per_yr": -0.1396,
+      "median_observed_ha_yr": 36.3,
+      "pct_observed_down": 38.4,
+      "manufactured_ha_yr": 3.2,
+      "median_adjusted_ha_yr": 33.9,
+      "pct_adjusted_down": 39.3,
+      "clock_share_of_observed": 0.087,
+      "mostly_clock": false,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "late",
+     "rate_ha_per_day": -462.9,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -462.9,
+      "median_drift_day_per_yr": -0.4,
+      "median_observed_ha_yr": 193.7,
+      "pct_observed_down": 2.5,
+      "manufactured_ha_yr": 185.2,
+      "median_adjusted_ha_yr": 12.6,
+      "pct_adjusted_down": 42.4,
+      "clock_share_of_observed": 0.956,
+      "mostly_clock": true,
+      "sign_survives": true
+     }
+    }
+   ]
+  },
+  {
+   "threshold": 0.1,
+   "by_stage": [
+    {
+     "stage": "early",
+     "rate_ha_per_day": -143.1,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -143.1,
+      "median_drift_day_per_yr": 0.0833,
+      "median_observed_ha_yr": -429.2,
+      "pct_observed_down": 100.0,
+      "manufactured_ha_yr": -11.9,
+      "median_adjusted_ha_yr": -422.7,
+      "pct_adjusted_down": 100.0,
+      "clock_share_of_observed": 0.028,
+      "mostly_clock": false,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "mid",
+     "rate_ha_per_day": -165.6,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -165.6,
+      "median_drift_day_per_yr": -0.1396,
+      "median_observed_ha_yr": -5.4,
+      "pct_observed_down": 51.7,
+      "manufactured_ha_yr": 23.1,
+      "median_adjusted_ha_yr": -29.1,
+      "pct_adjusted_down": 60.3,
+      "clock_share_of_observed": 4.312,
+      "mostly_clock": true,
+      "sign_survives": true
+     }
+    },
+    {
+     "stage": "late",
+     "rate_ha_per_day": -264.8,
+     "budget": {
+      "seasons": 28,
+      "first_season": 1988,
+      "last_season": 2025,
+      "draws": 1500,
+      "rate_ha_per_day": -264.8,
+      "median_drift_day_per_yr": -0.4,
+      "median_observed_ha_yr": 120.2,
+      "pct_observed_down": 3.0,
+      "manufactured_ha_yr": 105.9,
+      "median_adjusted_ha_yr": 15.9,
+      "pct_adjusted_down": 36.9,
+      "clock_share_of_observed": 0.881,
+      "mostly_clock": true,
+      "sign_survives": true
+     }
+    }
+   ]
+  }
+ ],
+ "stages_surviving_the_clock": [
+  "early",
+  "mid"
+ ],
+ "stages_mostly_clock": [
+  "late"
+ ]
+}

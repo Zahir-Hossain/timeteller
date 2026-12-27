@@ -279,13 +279,13 @@ jobs:
   haors:
     name: Haor drawdown chapter
     runs-on: ubuntu-latest
-    # 60, raised from 45 on 27 December. The unit suite is re-run once per
-    # negative control and there are now 48 of them at about 25 s a run, so the
-    # control step alone is some twenty minutes before the page suite starts.
-    # Measured, not estimated: 33 controls took 16 minutes on the runner on
-    # 26 December. If this ever needs raising again the answer is to split the
-    # controls across jobs rather than to keep buying minutes.
-    timeout-minutes: 60
+    # Back to 45 on 28 December, because the controls moved OUT of this job --
+    # see haors-controls below. The history is worth keeping: 45 was raised to
+    # 60 on 27 December when 47 controls took about 34 minutes on the runner,
+    # with a note that the next addition must split them across jobs rather
+    # than buy more minutes. 28 December added ten controls and did that split,
+    # so this job no longer runs any of them and 45 is comfortable again.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -313,8 +313,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Pipeline unit checks
         run: python3 tools/haors/test_haors.py
-      - name: Unit negative controls
-        run: python3 tools/haors/test_haors.py --controls
+      # The negative controls live in haors-controls, sharded. This job keeps
+      # the baseline run above, so a broken suite still fails here first.
       - name: Recompute every number from the committed cache
         run: |
           python3 tools/haors/summarise.py
@@ -346,10 +346,54 @@ jobs:
         run: |
           python3 tools/haors/changepoint.py
           git diff --exit-code -- tools/haors/data
+      # timing.py pays for the sampling clock the coarse-stage slopes are read
+      # through: the within-season drawdown rate in ha/day times the drift in
+      # which day of the window the drawn scenes fell on. Same series, same
+      # stdlib-only imports, same seeded LCG. It is the step that decides
+      # whether the early-season fall is about the basin, so a number drifting
+      # from the module that produced it has to show up as a diff.
+      - name: Recompute the sampling-clock budget from the same series
+        run: |
+          python3 tools/haors/timing.py
+          git diff --exit-code -- tools/haors/data
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/haors/build_page.py
       - name: Built page checks at three widths
         run: node tools/haors/verify_page.cjs
+
+  # Split out of the haors job on 28 December, and the reason is measured
+  # rather than estimated. The unit suite is re-run once per negative control;
+  # on 26 December 33 controls took 16 minutes on the runner, on 27 December 47
+  # took 34, and that run finished with about ten minutes of a 60-minute job to
+  # spare. 28 December adds ten more AND makes each suite run slower (the new
+  # module's summary costs about nine seconds a run), so the whole set would
+  # not have fitted. Two shards run in parallel, so the wall time roughly
+  # halves whatever the set grows to; raise the shard count rather than the
+  # timeout when it grows again.
+  #
+  # The partition is computed from the control registry itself, so adding a
+  # control cannot leave it unrun -- a shard list written out by name here
+  # would be a count in prose, stale the first time somebody added one. The
+  # union of the shards is asserted in the unit suite (T188-T190), and a shard
+  # that selects nothing exits 2 rather than reporting success on an empty run.
+  haors-controls:
+    name: Haor negative controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # No node and no Playwright: these are the UNIT controls. The page
+      # controls are run by hand, as this chapter's README records.
+      - run: pip install numpy rasterio scipy
+      - name: Unit negative controls, shard ${{ matrix.shard }}
+        run: python3 tools/haors/test_haors.py --controls --shard=${{ matrix.shard }}
 
   jamuna:
     name: Jamuna "when" chapter
@@ -568,7 +612,8 @@ jobs:
 
   notify:
     name: report failure
-    needs: [check, signing, live, dhaka, chars, hilsa, lights, sundarbans, haors, jamuna, radar]
+    needs: [check, signing, live, dhaka, chars, hilsa, lights, sundarbans, haors,
+            haors-controls, jamuna, radar]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
