@@ -24,7 +24,18 @@
  * the animation advances. A camera sway cannot move it and a frozen page
  * cannot either.
  */
-const ALIVE_MS = Number(process.env.ALIVE_MS || 12000);
+// How long a page gets to show that it is moving. Sized from the SLOWEST page
+// measured, not from a comfortable one: under the software rasteriser here and
+// on the CI runner, one step of the time axis took 1.5 s on the lights page,
+// 1.8 s on chars, 3.6 s on radar, 8.5 s on haors and 13.4 s on the Sundarbans
+// coast, which has the most instances to push. 12 s failed that last page
+// while it was running perfectly -- the check reported "scrub 1 -> 2 in
+// 13420ms", which is to say it moved just after being given up on.
+//
+// A generous budget costs nothing on a page that works, because the wait
+// returns the moment the axis moves. It costs only on a page that is actually
+// frozen, which is the case worth being slow and certain about.
+const ALIVE_MS = Number(process.env.ALIVE_MS || 30000);
 
 async function axis(page, scrub) {
   return page.$eval(scrub, (n) => Number(n.value));
@@ -94,7 +105,10 @@ async function emitChecks(br, url, emit, opts) {
   // nothing about this machine. Twice as long, and never under three seconds.
   const q = await open(true);
   const c = await axis(q, scrub);
-  const still = Math.max(3000, (moved ? took : budget) * 2);
+  // Twice what the live page needed, floored at 3 s so it is never trivially
+  // short, and capped at 20 s so the slowest page does not spend a minute
+  // proving a negative.
+  const still = Math.max(3000, Math.min((moved ? took : budget) * 2, 20000));
   await q.waitForTimeout(still);
   const d = await axis(q, scrub);
   emit(`P23 and it holds still under prefers-reduced-motion`,
