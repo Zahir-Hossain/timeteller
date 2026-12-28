@@ -1,0 +1,108 @@
+/**
+ * Is the figure ALIVE ON ARRIVAL, or does it wait to be clicked?
+ *
+ * One instrument, shared by every chapter's page suite, for the same reason
+ * tools/chartfit.cjs exists: the same checks copied into five files are five
+ * files to fix when the question turns out to be slightly wrong.
+ *
+ * WHY THIS EXISTS. Every WebGL chapter in this portfolio shipped with
+ * `playing = false`. The page drew one frame and stopped, and nothing in any
+ * suite noticed, because every check either set the state itself through the
+ * scrubber or measured a single frame. The founder found it by opening one:
+ * "you see a chunk of map and there's no animation". Two chapters -- Dhaka and
+ * the hilsa sanctuaries -- had always auto-started; five had not.
+ *
+ * WHY IT IS NOT A SCREENSHOT COMPARISON. The obvious check is to hash the
+ * canvas twice and require the two to differ. That check PASSES ON A FROZEN
+ * PAGE, because these pages also sway the camera gently while idle: the
+ * picture changes whether or not the time axis is moving, so a hash difference
+ * says nothing about the thing being claimed. It is the project's own
+ * recurring lesson -- a check can be satisfied by the wrong mechanism -- and
+ * it would have been very easy to ship here.
+ *
+ * So the instrument reads the TIME AXIS: the scrubber's own value, which only
+ * the animation advances. A camera sway cannot move it and a frozen page
+ * cannot either.
+ */
+const ALIVE_MS = Number(process.env.ALIVE_MS || 12000);
+
+async function axis(page, scrub) {
+  return page.$eval(scrub, (n) => Number(n.value));
+}
+
+/**
+ * @param br       a launched browser
+ * @param url      file:// url of the built page
+ * @param emit     the host suite's own check function
+ * @param opts     { ready, scrub = '#scrub', play = '#play', budget }
+ *                 `ready` is evaluated IN THE PAGE and must return truthy once
+ *                 the figure has drawn.
+ */
+async function emitChecks(br, url, emit, opts) {
+  const { ready, scrub = '#scrub', play = '#play', budget = ALIVE_MS } = opts;
+  const open = async (reduced) => {
+    const p = await br.newPage({ viewport: { width: 1280, height: 900 },
+      deviceScaleFactor: 1, ...(reduced ? { reducedMotion: 'reduce' } : {}) });
+    await p.goto(url, { waitUntil: 'load', timeout: 90000 });
+    await p.waitForFunction(ready, null, { timeout: 120000, polling: 250 });
+    return p;
+  };
+
+  // ---- 1. it moves by itself --------------------------------------------
+  // WAIT FOR THE EVENT, DO NOT GUESS A DURATION. A fixed settle has to be
+  // sized for the slowest machine that will ever run this, and these pages
+  // are drawn by a software rasteriser both here and on the CI runner: at
+  // ~4 frames a second over 82,863 instances, with the per-frame step capped
+  // at 50 ms, one step of the time axis takes about four seconds of wall
+  // clock where it takes 0.8 s on a real GPU. A 1.6 s settle reported this
+  // page as frozen when it was running correctly. Waiting for the change is
+  // fast when it happens and definite when it does not.
+  const p = await open(false);
+  const from = await axis(p, scrub);
+  const max = await p.$eval(scrub, (n) => Number(n.max));
+  const t0 = Date.now();
+  let moved = true;
+  try {
+    await p.waitForFunction(([sel, v]) => Number(document.querySelector(sel).value) !== v,
+      [scrub, from], { timeout: budget, polling: 100 });
+  } catch { moved = false; }
+  const took = Date.now() - t0;
+  const to = await axis(p, scrub);
+  emit(`P21 the figure is alive on arrival: the time axis advances with no click`,
+    moved, `scrub ${from} -> ${to} in ${took}ms (budget ${budget}ms)`);
+  // A page that opened at the last step of its own axis could only move by
+  // wrapping, and a one-step axis could not move at all. Both would make the
+  // check above meaningless, so the room to move is asserted beside it.
+  emit(`P21.1 and it had somewhere to go: the axis opens short of its end`,
+    max > 0 && from < max, `opens at ${from} of ${max}`);
+  // The control must not lie about the state it is in: a button reading
+  // "Play" over a figure that is already playing stops it when pressed.
+  const label = await p.$eval(play, (n) => n.textContent.trim());
+  const pressed = await p.$eval(play, (n) => n.getAttribute('aria-pressed'));
+  emit(`P22 and the control says so, in its label and to a screen reader`,
+    label === 'Pause' && pressed === 'true', `"${label}", aria-pressed=${pressed}`);
+  await p.close();
+
+  // ---- 2. and it holds still when asked to -------------------------------
+  // Autoplaying motion is exactly what prefers-reduced-motion exists to turn
+  // off, so the still path is not a fallback, it is the other half of the
+  // claim. It is also the path every screenshot check in these suites runs
+  // against, which is why it has to keep working.
+  //
+  // The wait here is DERIVED from the measurement above rather than guessed:
+  // holding still for less time than the live page needed to move would prove
+  // nothing about this machine. Twice as long, and never under three seconds.
+  const q = await open(true);
+  const c = await axis(q, scrub);
+  const still = Math.max(3000, (moved ? took : budget) * 2);
+  await q.waitForTimeout(still);
+  const d = await axis(q, scrub);
+  emit(`P23 and it holds still under prefers-reduced-motion`,
+    c === d, `scrub ${c} -> ${d} over ${still}ms, twice what it took to move`);
+  const rlabel = await q.$eval(play, (n) => n.textContent.trim());
+  emit(`P23.1 and there the control reads Play, because it is not playing`,
+    rlabel === 'Play', `"${rlabel}"`);
+  await q.close();
+}
+
+module.exports = { emitChecks, axis, ALIVE_MS };

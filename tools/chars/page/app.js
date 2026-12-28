@@ -132,7 +132,19 @@ function start(DATA) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const AZ0 = -1.02;
   let az = AZ0, el = 0.84, dist = 120, azBase = AZ0, clock = 0;
-  let epochF = 0, playing = false, mode = 0, modeTarget = 0, userTurned = false;
+    // ALIVE ON ARRIVAL. This was `playing = false` until 29 December, so every
+  // page in this portfolio loaded a single frozen frame and waited to be
+  // clicked -- which is how the founder found it: "you see a chunk of map and
+  // there's no animation". The reference these pages are built against moves
+  // the moment you land on it, and house-style rule 4 says time is the thing
+  // that animates. It now does, by default.
+  //
+  // Tied to prefers-reduced-motion rather than switched on unconditionally,
+  // because autoplaying motion is exactly what that preference exists to turn
+  // off. The page suite already creates its comparison page with
+  // reducedMotion: 'reduce', so the still path stays the one the screenshot
+  // checks run against.
+  let epochF = 0, playing = !reduced, mode = 0, modeTarget = 0, userTurned = false;
   let drag = null;
 
   // Only the drawing buffer is set here. Writing cv.style.width/height as
@@ -162,6 +174,11 @@ function start(DATA) {
   const noteEl = document.getElementById('yearnote');
   const scrub = document.getElementById('scrub');
   const playBtn = document.getElementById('play');
+  // The control must not lie about the state it is in. With autoplay on, a
+  // button reading "Play" is wrong the instant the page loads, and a reader
+  // who presses it STOPS the thing they were trying to start.
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  playBtn.setAttribute('aria-pressed', String(playing));
   const modeBtns = [...document.querySelectorAll('[data-mode]')];
   scrub.max = String(NE - 1);
 

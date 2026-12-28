@@ -11,6 +11,7 @@
  * widths and read pixels rather than the DOM wherever the DOM would lie.
  */
 const { measure } = require('../chartfit.cjs');
+const alive = require('../alive.cjs');
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
@@ -293,6 +294,16 @@ async function run(html) {
   ];
   for (const [name, s] of want)
     check('P11', `the page states the measured ${name} (${s})`, text.includes(flat(s)));
+
+  // ---- alive on arrival -------------------------------------------------
+  // Added 29 December with the fix it tests. This page shipped frozen: it
+  // drew one frame and waited for a click, and every check in this file
+  // passed, because they all set the state themselves. The instrument reads
+  // the scrubber rather than the canvas, because the idle camera sway makes
+  // the PICTURE change on a frozen page too.
+  await alive.emitChecks(browser, 'file://' + PAGE, check, {
+    ready: () => !!window.__charsReady,   // this page's flag carries no frame counter
+  });
 
   await browser.close();
   try { fs.unlinkSync(tmp); } catch (e) { /* best effort */ }

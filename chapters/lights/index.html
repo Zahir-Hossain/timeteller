@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
   --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
   /* the object's own ramp: slate for light already there, amber to pale gold
      for light that arrived later. Mirrors the Dhaka chapter deliberately. */
@@ -186,7 +186,7 @@ footer{padding-block:34px 60px;border-top:1px solid var(--rule)}
       </div>
     </div>
     <div class="ctl"><span>Lit above</span>
-      <div class="seg" role="group" aria-label="Radiance threshold"><button data-thr="2" aria-pressed="false">2</button><button data-thr="5" aria-pressed="true">5</button><button data-thr="10" aria-pressed="false">10</button><button data-thr="20" aria-pressed="false">20</button><span style="font-family:var(--mono);font-size:9.5px;color:var(--ink);padding:0 8px;align-self:center">nW/cm&sup2;&middot;sr</span></div>
+      <div class="seg" role="group" aria-label="Radiance threshold"><button data-thr="2" aria-pressed="false">2</button><button data-thr="5" aria-pressed="true">5</button><button data-thr="10" aria-pressed="false">10</button><button data-thr="20" aria-pressed="false">20</button><span style="font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);padding:0 8px;align-self:center">nW/cm&sup2;&middot;sr</span></div>
     </div>
   </div>
 </div>
@@ -782,7 +782,19 @@ function start(DATA) {
   // Once the reader drags, their angle wins and this stops applying.
   const elFor = asp => Math.min(1.26, Math.max(0.74, 0.74 + (1.62 - asp) * 0.40));
   let az = AZ0, el = 0.80, clock = 0, userTurned = false, drag = null;
-  let epochF = 0, playing = false, sentA = -1;
+    // ALIVE ON ARRIVAL. This was `playing = false` until 29 December, so every
+  // page in this portfolio loaded a single frozen frame and waited to be
+  // clicked -- which is how the founder found it: "you see a chunk of map and
+  // there's no animation". The reference these pages are built against moves
+  // the moment you land on it, and house-style rule 4 says time is the thing
+  // that animates. It now does, by default.
+  //
+  // Tied to prefers-reduced-motion rather than switched on unconditionally,
+  // because autoplaying motion is exactly what that preference exists to turn
+  // off. The page suite already creates its comparison page with
+  // reducedMotion: 'reduce', so the still path stays the one the screenshot
+  // checks run against.
+  let epochF = 0, playing = !reduced, sentA = -1;
 
   function resize() {
     const r = cv.getBoundingClientRect();
@@ -808,6 +820,11 @@ function start(DATA) {
   const noteEl = document.getElementById('yearnote');
   const scrub = document.getElementById('scrub');
   const playBtn = document.getElementById('play');
+  // The control must not lie about the state it is in. With autoplay on, a
+  // button reading "Play" is wrong the instant the page loads, and a reader
+  // who presses it STOPS the thing they were trying to start.
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  playBtn.setAttribute('aria-pressed', String(playing));
   const satBtns = [...document.querySelectorAll('[data-sat]')];
   const thrBtns = [...document.querySelectorAll('[data-thr]')];
   const legendEl = document.getElementById('legendyears');

@@ -22,6 +22,7 @@
 
 const fs = require('fs');
 const { emitChecks: chartFit } = require('../chartfit.cjs');
+const alive = require('../alive.cjs');
 const os = require('os');
 const path = require('path');
 
@@ -381,6 +382,16 @@ async function run() {
 
   check('P14 no console or page errors at any width', allErrors.length === 0,
         allErrors.slice(0, 4).join(' | '));
+
+  // ---- alive on arrival -------------------------------------------------
+  // Added 29 December with the fix it tests. This page shipped frozen: it
+  // drew one frame and waited for a click, and every check in this file
+  // passed, because they all set the state themselves. The instrument reads
+  // the scrubber rather than the canvas, because the idle camera sway makes
+  // the PICTURE change on a frozen page too.
+  await alive.emitChecks(browser, 'file://' + PAGE, check, {
+    ready: () => !!window.__lightsReady,  // this page's flag carries no frame counter
+  });
 
   await browser.close();
   const failed = results.filter(r => !r.ok);

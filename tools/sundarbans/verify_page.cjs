@@ -17,6 +17,7 @@
  */
 const { chromium } = require('playwright');
 const { measure } = require('../chartfit.cjs');
+const alive = require('../alive.cjs');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'sundarbans', 'index.html');
@@ -236,6 +237,16 @@ async function stats(page) {
     last.amber > 200 && last.blue > 200, JSON.stringify(last));
   check('P16 neither is drawn in the epoch everything is measured against',
     first.amber === 0 && first.blue === 0, JSON.stringify(first));
+  // ---- alive on arrival -------------------------------------------------
+  // Added 29 December with the fix it tests. This page shipped frozen: it
+  // drew one frame and waited for a click, and every check in this file
+  // passed, because they all set the state themselves. The instrument reads
+  // the scrubber rather than the canvas, because the idle camera sway makes
+  // the PICTURE change on a frozen page too.
+  await alive.emitChecks(br, 'file://' + PAGE, check, {
+    ready: () => window.__sundarbansReady && window.__sundarbansReady.frames > 3,
+  });
+
   await br.close();
 
   console.log(`\n${PASSES.length} passed, ${FAILS.length} failed`);

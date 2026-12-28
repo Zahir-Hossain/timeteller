@@ -170,7 +170,19 @@ async function start(DATA) {
   // April is the emptiest month in the basin and the least informative first
   // frame: a reader who never presses play would see a dry plate and conclude
   // the chapter is about dry ground.
-  let monthF = DATA.open_month | 0, playing = false, layer = 1, mode = 0;
+    // ALIVE ON ARRIVAL. This was `playing = false` until 29 December, so every
+  // page in this portfolio loaded a single frozen frame and waited to be
+  // clicked -- which is how the founder found it: "you see a chunk of map and
+  // there's no animation". The reference these pages are built against moves
+  // the moment you land on it, and house-style rule 4 says time is the thing
+  // that animates. It now does, by default.
+  //
+  // Tied to prefers-reduced-motion rather than switched on unconditionally,
+  // because autoplaying motion is exactly what that preference exists to turn
+  // off. The page suite already creates its comparison page with
+  // reducedMotion: 'reduce', so the still path stays the one the screenshot
+  // checks run against.
+  let monthF = DATA.open_month | 0, playing = !reduced, layer = 1, mode = 0;
 
   function resize() {
     const r = cv.getBoundingClientRect();
@@ -195,6 +207,11 @@ async function start(DATA) {
   const noteEl = document.getElementById('epochnote');
   const scrub = document.getElementById('scrub');
   const playBtn = document.getElementById('play');
+  // The control must not lie about the state it is in. With autoplay on, a
+  // button reading "Play" is wrong the instant the page loads, and a reader
+  // who presses it STOPS the thing they were trying to start.
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  playBtn.setAttribute('aria-pressed', String(playing));
   const compass = document.getElementById('compass');
   const cutOut = document.getElementById('cutout');
   const ledger = document.getElementById('ledger');

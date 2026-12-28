@@ -17,6 +17,7 @@
  */
 const { chromium } = require('playwright');
 const { emitChecks } = require('../chartfit.cjs');
+const alive = require('../alive.cjs');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'chapters', 'haors', 'index.html');
@@ -339,6 +340,16 @@ async function stats(page) {
     }
     await pg.close();
   }
+
+  // ---- alive on arrival -------------------------------------------------
+  // Added 29 December with the fix it tests. This page shipped frozen: it
+  // drew one frame and waited for a click, and every check in this file
+  // passed, because they all set the state themselves. The instrument reads
+  // the scrubber rather than the canvas, because the idle camera sway makes
+  // the PICTURE change on a frozen page too.
+  await alive.emitChecks(br, 'file://' + PAGE, check, {
+    ready: () => window.__haorsReady && window.__haorsReady.frames > 3,
+  });
 
   await br.close();
 
