@@ -850,7 +850,224 @@ def _c_timing_shard_drops_a_control():
     return lambda: globals().__setitem__("shard_of", orig)
 
 
+# ---- the section that answers the chapter's own question (29 December) -----
+
+
+def _c_changed_verdict_boundary_at_a_half():
+    """The undetermined boundary moves to a half, so nothing is ever
+    "collapsed".
+
+    At 0.50 every stage whose draws are not unanimous is called undetermined,
+    which would have the page say the late stage never had a direction rather
+    than that the clock took it away. Two different claims about the data.
+    """
+    import changed
+    orig = changed.UNDETERMINED_DOWN_SHARE
+    changed.UNDETERMINED_DOWN_SHARE = 0.50
+    return lambda: setattr(changed, "UNDETERMINED_DOWN_SHARE", orig)
+
+
+def _c_changed_verdict_ignores_the_adjustment():
+    """The verdict is computed from the observed slope instead of the adjusted
+    one.
+
+    The sharpest control here, because it is the way this section could be
+    wrong while every number on the page stayed correct: the budget is
+    computed, printed in the table, and then not used for the verdict. The
+    late stage would be reported as keeping its direction.
+    """
+    import changed
+    orig = changed.verdict
+
+    def observed_only(tm, stage, season_set):
+        out = orig(tm, stage, season_set)
+        s = changed._stage(tm, stage, season_set)
+        down = s["pct_observed_down"] / 100.0
+        undet = min(down, 1.0 - down) > changed.UNDETERMINED_DOWN_SHARE
+        out["kind"] = "undetermined" if undet else "survives"
+        return out
+
+    changed.verdict = observed_only
+    return lambda: setattr(changed, "verdict", orig)
+
+
+def _c_changed_counts_typed_rather_than_counted():
+    """A count in the prose stops being len() of the list it describes."""
+    import changed
+    orig = changed.summary
+
+    def miscounted():
+        out = orig()
+        out["n_flipped"] = 2
+        out["n_sig_water_breaks"] = 2
+        return out
+
+    changed.summary = miscounted
+    return lambda: setattr(changed, "summary", orig)
+
+
+def _c_changed_minus_becomes_a_hyphen():
+    """Signed numbers go back to the ASCII hyphen the page never uses."""
+    import changed
+    orig_s, orig_p = changed.signed, changed.plain
+    changed.signed = lambda v, dp=1, unit="": (
+        f"{v:+,.{dp}f}" + (changed.NBSP + unit if unit else ""))
+    changed.plain = lambda v, dp=1, unit="": (
+        f"{v:,.{dp}f}" + (changed.NBSP + unit if unit else ""))
+
+    def undo():
+        changed.signed, changed.plain = orig_s, orig_p
+    return undo
+
+
+def _c_changed_small_counts_stay_numerals():
+    """`word()` stops spelling small counts, so the prose reads "1 reaches"."""
+    import changed
+    orig = changed.word
+    changed.word = lambda n: str(n)
+    return lambda: setattr(changed, "word", orig)
+
+
+def _c_changed_month_list_loses_its_conjunction():
+    """A list of months renders as a bare join with no "and"."""
+    import changed
+    orig = changed._months
+    changed._months = lambda keys: ", ".join(k.capitalize() for k in keys)
+    return lambda: setattr(changed, "_months", orig)
+
+
+def _c_changed_loader_falls_back_to_an_empty_record():
+    """A missing record returns {} instead of raising.
+
+    25 December's defect in a new place: a loader that answers rather than
+    refusing makes every claim downstream conditional on a file nobody
+    asserted exists.
+    """
+    import changed
+    orig = changed.load
+
+    def quiet(name):
+        try:
+            return orig(name)
+        except FileNotFoundError:
+            return {}
+
+    changed.load = quiet
+    return lambda: setattr(changed, "load", orig)
+
+
+def _c_timing_interval_collapses_to_the_median():
+    """The draws' interval is reported as the median twice over.
+
+    The figure would then draw three bare dots against a zero rule with their
+    uncertainty removed, and the page's own point -- that one stage's interval
+    is clear of zero and another's is centred on it -- would be unsupported by
+    the picture that is supposed to show it.
+    """
+    orig = trend.percentile
+    trend.percentile = lambda values, f: sorted(values)[len(values) // 2]
+    return lambda: setattr(trend, "percentile", orig)
+
+
+def _c_timing_interval_ends_swapped():
+    """The 2.5 and 97.5 percentiles are returned the wrong way round."""
+    orig = trend.percentile
+    trend.percentile = lambda values, f: orig(values, 1.0 - f)
+    return lambda: setattr(trend, "percentile", orig)
+
+
+def _c_stage_chart_label_ignores_the_window():
+    """A stage is labelled by position rather than by the months it covers.
+
+    The coarse windows are exact unions of the fine ones; a label that does
+    not read the window would survive a window that is not, and the figure
+    would then describe a different question in the right words.
+    """
+    import stage_chart
+    orig = stage_chart.label_for
+    names = {0: "Oct\u2013Nov", 1: "Dec\u2013Jan", 2: "Feb\u2013Mar"}
+    seen = {"n": -1}
+
+    def by_position(window):
+        seen["n"] += 1
+        return names.get(seen["n"] % 3, "Oct")
+
+    stage_chart.label_for = by_position
+    return lambda: setattr(stage_chart, "label_for", orig)
+
+
+def _c_stage_chart_drops_the_observed_series():
+    """The figure draws only the adjusted slope, losing the comparison.
+
+    The chart would still look like a chart: three dots, a zero rule, an axis
+    and a legend. Only a count of the marks can see this.
+    """
+    import stage_chart
+    orig = stage_chart.rows_from
+
+    def adjusted_only(record, season_set="common_seasons"):
+        return [(lab, adj, adj, st, n)
+                for lab, _obs, adj, st, n in orig(record, season_set)]
+
+    stage_chart.rows_from = adjusted_only
+    return lambda: setattr(stage_chart, "rows_from", orig)
+
+
+def _c_stage_chart_control_ink_fails_its_ground():
+    """The neutral ink goes back to the one that fails against the panel.
+
+    #8e8b81 clears 3:1 against the PAGE and not against the PANEL the marks
+    are drawn on. This is the exact defect the suite found on 29 December in a
+    figure that had never been published.
+    """
+    import stage_chart
+    import trend_chart
+    orig_s, orig_t = stage_chart.CONTROL, trend_chart.CONTROL
+    stage_chart.CONTROL = trend_chart.CONTROL = "#8e8b81"
+
+    def undo():
+        stage_chart.CONTROL, trend_chart.CONTROL = orig_s, orig_t
+    return undo
+
+
+def _c_stage_chart_inks_drift_apart():
+    """One figure's ink is changed and the other's is not.
+
+    Nothing visual would say so: each figure would be internally consistent
+    and the page's colour grammar -- coloured is the claim, neutral is the
+    comparison -- would mean two different things in two figures.
+    """
+    import stage_chart
+    orig = stage_chart.MEASURED
+    stage_chart.MEASURED = "#2f6f9e"
+    return lambda: setattr(stage_chart, "MEASURED", orig)
+
+
 CONTROLS = {
+    "the verdict boundary moved to a half (nothing ever collapses)":
+        _c_changed_verdict_boundary_at_a_half,
+    "the verdict ignores the adjustment it just computed":
+        _c_changed_verdict_ignores_the_adjustment,
+    "a count in the prose stops counting its own list":
+        _c_changed_counts_typed_rather_than_counted,
+    "signed numbers go back to the ASCII hyphen":
+        _c_changed_minus_becomes_a_hyphen,
+    "small counts stay numerals in the prose":
+        _c_changed_small_counts_stay_numerals,
+    "a month list loses its conjunction":
+        _c_changed_month_list_loses_its_conjunction,
+    "the record loader falls back to an empty record":
+        _c_changed_loader_falls_back_to_an_empty_record,
+    "the draws' interval collapses to the median":
+        _c_timing_interval_collapses_to_the_median,
+    "the interval's two ends are swapped": _c_timing_interval_ends_swapped,
+    "a stage is labelled by position, not by its window":
+        _c_stage_chart_label_ignores_the_window,
+    "the stage figure drops the observed series":
+        _c_stage_chart_drops_the_observed_series,
+    "the neutral ink goes back to one that fails against the panel":
+        _c_stage_chart_control_ink_fails_its_ground,
+    "the two figures' inks drift apart": _c_stage_chart_inks_drift_apart,
     "the season boundary moved to 1 January": _c_season_boundary_lost,
     "two stages overlap (a scene counted twice)": _c_stages_overlap,
     "the stages leave a week of the season unclaimed": _c_stages_leave_a_gap,

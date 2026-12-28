@@ -42,13 +42,30 @@ python3 tools/haors/summarise.py            # derive data/ from the cache
 python3 tools/haors/trend.py                # the trend question: data/trend.json
 python3 tools/haors/trend_chart.py          # and its figure, two widths
 python3 tools/haors/changepoint.py          # the step question: data/changepoint.json
+python3 tools/haors/timing.py               # the sampling clock: data/timing.json
+python3 tools/haors/stage_chart.py          # and its figure, two widths
 python3 tools/haors/build_page.py           # assemble the page
 ```
 
-`trend.py`, `trend_chart.py` and `changepoint.py` are the odd group here: they
-read `cache/series.json` and nothing else, import only the standard library, and
-so run on a machine with neither GDAL nor numpy. CI recomputes all three and
-diffs them.
+`trend.py`, `trend_chart.py`, `changepoint.py`, `timing.py`, `stage_chart.py`
+and `changed.py` are the odd group here: they read `cache/series.json` or the
+committed records in `data/` and nothing else, import only the standard library,
+and so run on a machine with neither GDAL nor numpy. CI recomputes them all and
+diffs the result.
+
+`changed.py` is the page section those records feed, and it computes rather than
+recomputes: every number comes out of `data/trend.json`,
+`data/changepoint.json` or `data/timing.json`, and every *shape* of claim --
+which stages survive their own sampling clock, whether a sign flips or merely
+collapses towards zero, how many of six signs flip -- is derived from the
+records rather than written into the sentence. A claim a negative control can
+break is a finding; one it cannot reach is a sentence.
+
+`trend.percentile` is the one place this chapter turns a list of draws into a
+percentile. It was a closure inside `trend.draw` until 29 December, when
+`stage_chart.py` needed the same convention for the adjusted draws; the move is
+checked rather than claimed, in that `data/trend.json` recomputes
+byte-identically.
 
 `trend.py` asks whether this record supports a forty-season **trend**, and
 answers that three separate sampling choices -- which scene within a season,
@@ -89,15 +106,16 @@ short-lived token fetched at run time.
 ## Checking it
 
 ```bash
-python3 tools/haors/test_haors.py                    # 217 offline unit checks
-python3 tools/haors/test_haors.py --controls         # break it 57 ways, see what catches
+python3 tools/haors/test_haors.py                    # 274 offline unit checks
+python3 tools/haors/test_haors.py --controls         # break it 70 ways, see what catches
 python3 tools/haors/test_haors.py --controls --shard=1/2   # half of them, for CI
-node tools/haors/verify_page.cjs                    # the rendered page, three widths
-node tools/haors/verify_page.cjs --control          # break the page, see what catches
+node tools/haors/verify_page.cjs                    # 58 checks on the rendered page, four cases
+node tools/haors/verify_page.cjs --control          # break the page 11 ways, see what catches
+node tools/haors/verify_page.cjs --control --only=1g  # just the ones you are verifying
 ```
 
 The controls are **sharded in CI across two parallel jobs**, because the unit
-suite is re-run once per control and 57 of them at about 28 s a run does not fit
+suite is re-run once per control and 70 of them at about 28 s a run does not fit
 one job's budget. The partition is computed from the control registry itself
 rather than written out by name, so adding a control cannot leave it unrun, and
 the union of the shards is asserted (`T188`–`T190`). A shard selecting nothing

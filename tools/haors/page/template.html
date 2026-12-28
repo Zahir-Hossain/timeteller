@@ -144,6 +144,27 @@ tbody tr:hover{background:#ece7dc}
 ul{padding-left:20px;margin:0 0 15px}
 li{margin-bottom:8px;color:var(--ink-soft)}
 li strong{color:var(--ink);font-weight:500}
+/* ---- charts ----
+   Every chart on these pages is rendered TWICE -- once at 820 units for a wide
+   column and once at 390 for a phone -- and swapped by media query, because an
+   SVG at width:100% scales its type along with its geometry. This template
+   carried none of these rules until 29 December, so both variants were painted
+   at every width (measured: 2 of 2 shown at 1440, 834 and 390 px, each at the
+   same rendered width, so the chart drawn at 820 units was squeezed to 278 px
+   on a phone) and `class="mono"` inside the figures fell back to the sans face.
+   The breakpoint is 640 px to match chapter ten rather than to suit this page:
+   a convention two chapters share is worth more than a per-page optimum. */
+.chartwrap{margin:clamp(22px,3.4vw,34px) 0 6px;max-width:880px}
+.chart{display:block;height:auto}
+.chart .mono{font-family:var(--mono);letter-spacing:.05em}
+.chart.narrow{display:none}
+@media (max-width:640px){
+  .chart.wide{display:none}
+  .chart.narrow{display:block}
+}
+.figcap{font-size:12.5px;color:var(--ink-soft);line-height:1.56;
+  max-width:68ch;margin:0 0 clamp(30px,5vw,50px)}
+
 .scenes{font-family:var(--mono);font-size:11px;color:var(--ink-faint);line-height:1.95;
   word-break:break-all;columns:2;column-gap:28px}
 @media (max-width:620px){.scenes{columns:1}}

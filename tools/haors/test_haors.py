@@ -10,12 +10,16 @@ checks catch each break -- and, just as importantly, which checks do not, becaus
 a check that passes against a broken pipeline is not evidence that it works.
 """
 import datetime as dt
+import json
+import os
 import math
 import statistics
 import sys
 import urllib.request
 
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 import analyse
 import changepoint
@@ -515,17 +519,29 @@ def t_trend_which_part_of_the_shape_survives_the_cut_off():
 def t_trend_load_refuses_to_improvise():
     """A step that claims to recompute offline must fail loudly, not fetch."""
     missing = "/nonexistent/haors/series.json"
+    # Both checks run whatever happens. T77 used to live inside the
+    # FileNotFoundError branch, so the control that stops the raise altogether
+    # was caught by T76 and could not REACH T77 -- which 26 December recorded
+    # and answered with a second control rather than by restructuring. The
+    # control harness's own arithmetic is what shows it: that control came
+    # back "1 caught + 272 passed" of 274, one short, because T77 never ran.
+    # The second control is still worth having and still catches T77 alone;
+    # this only removes the structural blind spot beside it.
+    raised, msg = None, ""
     try:
         trend.load(missing)
-        check("T76 load() raises when the committed record is absent", False,
-              "it returned instead")
+        raised = False
     except FileNotFoundError as e:
-        check("T76 load() raises when the committed record is absent", True)
-        check("T77 and names a way to restore it",
-              "git checkout" in str(e) and "fetch.py" in str(e))
+        raised, msg = True, str(e)
     except Exception as e:                                       # noqa: BLE001
-        check("T76 load() raises when the committed record is absent", False,
-              f"raised {type(e).__name__} instead of FileNotFoundError")
+        raised, msg = type(e).__name__, str(e)
+    check("T76 load() raises when the committed record is absent",
+          raised is True,
+          "it returned instead" if raised is False
+          else f"raised {raised} instead of FileNotFoundError")
+    check("T77 and names a way to restore it",
+          raised is True and "git checkout" in msg and "fetch.py" in msg,
+          msg[:90])
 
 
 def t_trend_eligible_drops_unobserved_seasons():
@@ -1412,6 +1428,336 @@ def t_timing_the_control_shards_cover_every_control():
             check(f"T190 shard {bad[0]}/{bad[1]} is refused", True)
 
 
+# ---- the palette auditor, borrowed rather than reimplemented ---------------
+# tools/radar/palette.py is this repository's first committed palette auditor.
+# Loading it by path, under its own module name, is the idiom
+# tools/radar/grid.py already uses to import THIS chapter's grid: a plain
+# import would be ambiguous between two chapters' module names.
+import importlib.util as _ilu
+import pathlib as _pl
+import re as _re
+
+_PAL = _pl.Path(__file__).resolve().parent.parent / "radar" / "palette.py"
+_spec = _ilu.spec_from_file_location("radar_palette", _PAL)
+_pal = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_pal)
+
+
+def _contrast(a, b):
+    return _pal.contrast(a, b)
+
+
+def _ciede(a, b):
+    """Worst separation between two inks under normal vision and all three
+    colour-vision simulations. The worst case is the only one worth asserting:
+    eight hues were rejected for this chapter in December because two of them
+    came out 0.99 units apart under protanopia while looking fine otherwise."""
+    return min(_pal.separation(a, b, s) for s in _pal.SIMS)
+
+
+def _svg_texts(svg):
+    """Every <text> body in a built figure, for the checks on its wording."""
+    return _re.findall(r"<text[^>]*>([^<]*)</text>", svg)
+
+def t_changed_percentile_is_the_chapters_only_definition():
+    """trend.percentile is what every interval in this chapter is built from.
+
+    It was a closure inside ``trend.draw`` until 29 December, when the stage
+    figure needed the same convention for the adjusted draws. Two definitions
+    of a percentile in one chapter is one too many -- so the check is not that
+    the function exists but that the COMMITTED record is still reproduced by
+    it, which is what makes the refactor safe rather than merely plausible.
+    """
+    xs = [5.0, 1.0, 3.0, 2.0, 4.0]
+    # 4.0 and not 5.0: nearest-rank at 0.975 of five values is int(0.975*4)
+    # = index 3. The first version of this check said 5.0, because the literal
+    # was typed from what I expected rather than copied from the output -- and
+    # it failed against correct code, which is 18 and 28 December's lesson
+    # arriving for the third time.
+    check("T191 percentile is nearest-rank on the sorted list",
+          (trend.percentile(xs, 0.0), trend.percentile(xs, 0.5),
+           trend.percentile(xs, 0.975)) == (1.0, 3.0, 4.0),
+          str([trend.percentile(xs, f) for f in (0.0, 0.5, 0.975)]))
+    check("T191.1 it sorts its input rather than trusting the caller",
+          trend.percentile([3.0, 1.0, 2.0], 0.0) == 1.0)
+    # The committed interval, reproduced from the draws the record names. A
+    # changed convention would move this and nothing else would say so.
+    rec = json.load(open(os.path.join(HERE, "data", "trend.json")))
+    tm = json.load(open(os.path.join(HERE, "data", "timing.json")))
+    lo = tm["by_stage"][0]["common_seasons"]["lo95_observed_ha_yr"]
+    hi = tm["by_stage"][0]["common_seasons"]["hi95_observed_ha_yr"]
+    check("T191.2 the timing record carries an interval, both ends, and it "
+          "brackets its own median",
+          lo < tm["by_stage"][0]["common_seasons"]["median_observed_ha_yr"] < hi,
+          f"[{lo}, {hi}]")
+    check("T191.3 and the adjusted interval does too",
+          (tm["by_stage"][0]["common_seasons"]["lo95_adjusted_ha_yr"]
+           < tm["by_stage"][0]["common_seasons"]["median_adjusted_ha_yr"]
+           < tm["by_stage"][0]["common_seasons"]["hi95_adjusted_ha_yr"]))
+    check("T191.4 the trend record's own interval is unchanged by the move",
+          rec["whole_season"]["lo95_ha_yr"] == -753.7
+          and rec["whole_season"]["hi95_ha_yr"] == 132.0,
+          f"{rec['whole_season']['lo95_ha_yr']}, {rec['whole_season']['hi95_ha_yr']}")
+
+
+def t_changed_verdicts_name_the_right_failure():
+    """"flips", "collapses" and "undetermined" are three different claims.
+
+    The page says one of them about each stage, and getting them confused
+    would be a sentence the data does not carry: calling the middle stage
+    "collapsed" credits the sampling clock with destroying a direction that
+    record never had. Each literal here is copied from the module's output,
+    not typed from the expectation -- 28 December's lesson.
+    """
+    import changed
+    v = changed.summary()["verdicts"]
+    check("T192 the early stage keeps its direction on both season sets",
+          v[("early", "all_seasons")]["kind"] == "survives"
+          and v[("early", "common_seasons")]["kind"] == "survives",
+          f"{v[('early', 'all_seasons')]['kind']}, "
+          f"{v[('early', 'common_seasons')]['kind']}")
+    check("T192.1 the late stage changes sign on all seasons",
+          v[("late", "all_seasons")]["kind"] == "flips",
+          v[("late", "all_seasons")]["kind"])
+    check("T192.2 and loses its direction on the common set",
+          v[("late", "common_seasons")]["kind"] == "collapses",
+          v[("late", "common_seasons")]["kind"])
+    check("T192.3 the middle stage had no direction to lose, before OR after",
+          v[("mid", "all_seasons")]["kind"] == "undetermined"
+          and v[("mid", "common_seasons")]["kind"] == "undetermined"
+          and not v[("mid", "common_seasons")]["determined_before"],
+          f"{v[('mid', 'all_seasons')]['kind']}, "
+          f"{v[('mid', 'common_seasons')]['kind']}")
+    # The boundary itself, as a literal rather than read out of the constant
+    # it tests -- 14 December's lesson, which negative controls caught twice.
+    check("T192.4 the undetermined boundary is three draws in ten",
+          changed.UNDETERMINED_DOWN_SHARE == 0.30,
+          str(changed.UNDETERMINED_DOWN_SHARE))
+    early = v[("early", "common_seasons")]
+    late = v[("late", "common_seasons")]
+    check("T192.5 and it separates these two stages by a wide margin, not by "
+          "a hair",
+          early["pct_adjusted_down"] >= 99.0 and 35.0 <= late["pct_adjusted_down"] <= 50.0,
+          f"early {early['pct_adjusted_down']}%, late {late['pct_adjusted_down']}%")
+
+
+def t_changed_counts_in_the_prose_come_from_the_lists():
+    """Every count the section states is len() of the list it describes.
+
+    A count in prose is a claim that has to keep being true, and this project
+    has published three stale ones. These are the counts the section quotes.
+    """
+    import changed
+    s = changed.summary()
+    check("T193 the flipped-sign count matches its own list",
+          s["n_flipped"] == len(s["flipped_by_seasons"]) == 3,
+          f"{s['n_flipped']} vs {s['flipped_by_seasons']}")
+    check("T193.1 the significant-break count matches its own list",
+          s["n_sig_water_breaks"] == len(s["sig_water_breaks"]) == 1
+          and s["sig_water_breaks"] == ["october"],
+          str(s["sig_water_breaks"]))
+    check("T193.2 no month has a significant break in WHEN it was looked at",
+          s["n_sig_timing_breaks"] == 0, str(s["n_sig_timing_breaks"]))
+    check("T193.3 the stage count is three and the month count six",
+          len(s["coarse"]) == 3 and s["n_stages"] == 6,
+          f"{len(s['coarse'])}, {s['n_stages']}")
+    check("T193.4 the coarse common record is 28 seasons over 38 years",
+          (s["coarse_seasons"], s["coarse_span"], s["coarse_first"],
+           s["coarse_last"]) == (28, 38, 1988, 2025),
+          f"{s['coarse_seasons']} / {s['coarse_span']} / "
+          f"{s['coarse_first']}-{s['coarse_last']}")
+    check("T193.5 against the fine record's 11 seasons over 20 years",
+          (s["fine_common_seasons"], s["fine_common_span"]) == (11, 20),
+          f"{s['fine_common_seasons']} / {s['fine_common_span']}")
+
+
+def t_changed_words_and_numbers_render_as_the_page_needs():
+    """The formatters: a real minus sign, and no numeral where a word belongs."""
+    import changed
+    check("T194 a negative number carries U+2212 and not an ASCII hyphen",
+          changed.signed(-410.8) == "\u2212410.8"
+          and changed.plain(-3095.0) == "\u22123\u202f095.0",
+          f"{changed.signed(-410.8)!r} {changed.plain(-3095.0)!r}")
+    check("T194.1 a positive number carries its sign only where it is wanted",
+          changed.signed(12.6) == "+12.6" and changed.plain(601.2) == "601.2",
+          f"{changed.signed(12.6)!r} {changed.plain(601.2)!r}")
+    check("T194.2 the thousands separator is U+202F, as everywhere else here",
+          "\u202f" in changed.plain(3095.0) and "," not in changed.plain(3095.0))
+    check("T194.3 a unit is attached with U+00A0, which does not break",
+          changed.signed(-400.1, 1, "ha/yr") == "\u2212400.1\u00a0ha/yr",
+          repr(changed.signed(-400.1, 1, "ha/yr")))
+    check("T194.4 small counts are spelled and large ones are not",
+          (changed.word(0), changed.word(1), changed.word(6), changed.word(28))
+          == ("no", "one", "six", "28"),
+          str([changed.word(n) for n in (0, 1, 6, 28)]))
+    check("T194.5 a list of stage keys becomes a sentence subject",
+          changed._months(["november", "december", "february"])
+          == "November, December and February"
+          and changed._months(["october"]) == "October"
+          and changed._months([]) == "No month",
+          changed._months(["november", "december", "february"]))
+
+
+def t_changed_record_loader_refuses_rather_than_falling_back():
+    """A missing record raises and names the rebuild, rather than defaulting.
+
+    25 December found a loader in this repository that silently went to the
+    network when its cache was absent, which made an "offline" claim
+    conditional on a file nobody asserted existed. This one has nowhere to
+    fall back TO, and the check exists so that it stays that way.
+    """
+    import changed
+    try:
+        changed.load("not_a_record")
+        check("T195 an unknown record is refused", False, "it was accepted")
+    except ValueError as e:
+        check("T195 an unknown record is refused", "expected one of" in str(e))
+    orig = changed.DATA
+    changed.DATA = os.path.join(HERE, "data", "no_such_directory")
+    try:
+        raised, msg = None, ""
+        try:
+            changed.load("timing")
+        except FileNotFoundError as e:
+            raised, msg = True, str(e)
+        except Exception as e:                                  # noqa: BLE001
+            raised, msg = False, f"{type(e).__name__}: {e}"
+        else:
+            raised = False
+        # Both checks run whatever happened, because the first version put the
+        # second one inside this block's `except` branch -- where the control
+        # that stops the raise could never reach it. 26 December's lesson, and
+        # the harness's own count is what showed it: one control came back
+        # "1 caught + 268 passed" of 270, and the missing check was this one.
+        check("T195.1 a missing record raises", raised is True, msg[:90])
+        check("T195.2 and the message names the command that rebuilds it",
+              raised is True and "tools/haors/timing.py" in msg, msg[:90])
+    finally:
+        changed.DATA = orig
+
+
+def t_stage_chart_labels_come_from_the_windows():
+    """A stage's label is built from its window, and a bad window is refused.
+
+    The coarse windows are exact unions of the fine ones, which changepoint.py
+    asserts. This figure RELIES on that: a window that is not such a union
+    cannot honestly be labelled with month names, so it raises instead of
+    labelling a different question.
+    """
+    import stage_chart
+    check("T196 the three stages are labelled by the months they cover",
+          [stage_chart.label_for(w) for w in ((0, 60), (61, 122), (123, 181))]
+          == ["Oct\u2013Nov", "Dec\u2013Jan", "Feb\u2013Mar"],
+          str([stage_chart.label_for(w) for w in ((0, 60), (61, 122), (123, 181))]))
+    check("T196.1 a single fine window labels as one month",
+          stage_chart.label_for((0, 30)) == "Oct", stage_chart.label_for((0, 30)))
+    for bad in ((0, 59), (5, 60), (0, 200)):
+        try:
+            stage_chart.label_for(bad)
+            check(f"T196.2 window {bad} is refused", False, "it was labelled")
+        except ValueError as e:
+            check(f"T196.2 window {bad} is refused",
+                  "union of the fine stages" in str(e))
+    # The dash in the label is an en dash, not a hyphen and not a minus: the
+    # page has published a minus sign used as a range dash before.
+    check("T196.3 the range dash is U+2013, not a hyphen and not U+2212",
+          "\u2013" in stage_chart.label_for((0, 60))
+          and "-" not in stage_chart.label_for((0, 60))
+          and "\u2212" not in stage_chart.label_for((0, 60)))
+
+
+def t_stage_chart_draws_both_marks_for_every_stage():
+    """The figure draws what the record holds, at both widths.
+
+    Counted rather than eyeballed: three stages, two marks each, so six filled
+    or open circles and six intervals. A figure that silently dropped the
+    observed series would still look like a chart.
+    """
+    import stage_chart
+    rec = json.load(open(os.path.join(HERE, "data", "timing.json")))
+    for wide, name in ((True, "wide"), (False, "narrow")):
+        svg = stage_chart.build(rec, wide=wide)
+        n_stages = len(rec["by_stage"])
+        filled = svg.count(f'fill="{stage_chart.MEASURED}"')
+        open_ = svg.count(f'stroke="{stage_chart.CONTROL}" stroke-width="1.6"')
+        check(f"T197/{name} one coloured mark per stage, plus the legend's",
+              filled == n_stages + 1, f"{filled} for {n_stages} stages")
+        check(f"T197.1/{name} one neutral open mark per stage, plus the legend's",
+              open_ == n_stages + 1, f"{open_} for {n_stages} stages")
+        check(f"T197.2/{name} the zero rule is drawn",
+              f'stroke="{stage_chart.ZERO}" stroke-width="1.4"' in svg)
+        check(f"T197.3/{name} every stage is labelled",
+              all(stage_chart.label_for(tuple(r["window"])) in svg
+                  for r in rec["by_stage"]))
+        check(f"T197.4/{name} the axis carries at least three gridlines",
+              svg.count(f'stroke="{stage_chart.RULE}" stroke-width="1"')
+              >= 3 + (n_stages - 1),
+              str(svg.count(f'stroke="{stage_chart.RULE}" stroke-width="1"')))
+        check(f"T197.5/{name} no ASCII hyphen anywhere in the figure's text",
+              not any("-" in t for t in _svg_texts(svg)),
+              str([t for t in _svg_texts(svg) if "-" in t]))
+        # A count of marks cannot see a figure whose two series are drawn on
+        # top of each other -- six marks are still six marks. The whole point
+        # of this figure is the distance between them on the stage where the
+        # clock is largest, so that distance is what gets asserted.
+        rows = stage_chart.rows_from(rec)
+        worst = max(rows, key=lambda r: abs(r[1]["v"] - r[2]["v"]))
+        check(f"T197.6/{name} the two series are drawn apart, not on top of "
+              f"each other",
+              abs(worst[1]["v"] - worst[2]["v"]) > 50.0,
+              f"{worst[0]}: observed {worst[1]['v']}, adjusted {worst[2]['v']}")
+        cx = _re.findall(r'<circle cx="([0-9.]+)"', svg)
+        check(f"T197.7/{name} and that difference reaches the figure as two "
+              f"different x positions",
+              len(set(cx)) > len(rows), f"{len(set(cx))} distinct x of {len(cx)}")
+
+
+def t_stage_chart_shares_the_trend_figures_grammar():
+    """Two figures on one page must not use colour for opposite purposes.
+
+    In both, the coloured dot is the claim and the neutral open dot is the
+    comparison. That is a decision this page makes once, so the two modules
+    must hold the SAME two values -- change one and the shared grammar breaks
+    with nothing visual to say so.
+    """
+    import stage_chart
+    import trend_chart
+    check("T198 both figures take their inks from one place",
+          (stage_chart.MEASURED, stage_chart.CONTROL)
+          == (trend_chart.MEASURED, trend_chart.CONTROL)
+          == ("#1d4f6e", "#877f75"),
+          f"{stage_chart.MEASURED} / {stage_chart.CONTROL}")
+    check("T198.1 and the same panel ground, so the contrast carries over",
+          stage_chart.PANEL == trend_chart.PANEL == "#ece7dc",
+          stage_chart.PANEL)
+    # Contrast and separation, asserted rather than taken on trust. Both inks
+    # sit on the panel, not on the page, so the panel is the ground.
+    for name, ink in (("measured", stage_chart.MEASURED),
+                      ("control", stage_chart.CONTROL)):
+        r = _contrast(ink, stage_chart.PANEL)
+        check(f"T198.2 the {name} ink clears 3:1 against the figure's ground",
+              r >= 3.0, f"{r:.2f}:1")
+    sep = _ciede(stage_chart.MEASURED, stage_chart.CONTROL)
+    check("T198.3 the two inks are far apart in CIELAB, not merely different",
+          sep >= 18.0, f"{sep:.1f} units")
+
+
+def t_stage_chart_figure_is_committed_and_matches_the_record():
+    """The committed SVGs are what this module builds from the record now.
+
+    CI rebuilds and diffs them; this is the same assertion locally, so a
+    figure edited by hand cannot survive a run of the suite.
+    """
+    import stage_chart
+    rec = json.load(open(os.path.join(HERE, "data", "timing.json")))
+    for wide, name in ((True, "stage_wide.svg"), (False, "stage_narrow.svg")):
+        path = os.path.join(HERE, "data", name)
+        check(f"T199 {name} is committed", os.path.exists(path))
+        if os.path.exists(path):
+            check(f"T199.1 {name} is what the record builds today",
+                  open(path).read() == stage_chart.build(rec, wide=wide))
+
+
 TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_stages_partition_the_season, t_selection_rules, t_reflectance_scaling,
          t_read_scene_masks, t_areas, t_refusal_threshold, t_reference_agreement,
@@ -1462,7 +1808,16 @@ TESTS = [t_grid, t_window_covers_the_subject, t_season_arithmetic,
          t_timing_reads_the_same_windows_as_the_chapter,
          t_timing_is_reproducible_from_its_seed,
          t_timing_refuses_a_stage_it_cannot_test,
-         t_timing_the_control_shards_cover_every_control]
+         t_timing_the_control_shards_cover_every_control,
+         t_changed_percentile_is_the_chapters_only_definition,
+         t_changed_verdicts_name_the_right_failure,
+         t_changed_counts_in_the_prose_come_from_the_lists,
+         t_changed_words_and_numbers_render_as_the_page_needs,
+         t_changed_record_loader_refuses_rather_than_falling_back,
+         t_stage_chart_labels_come_from_the_windows,
+         t_stage_chart_draws_both_marks_for_every_stage,
+         t_stage_chart_shares_the_trend_figures_grammar,
+         t_stage_chart_figure_is_committed_and_matches_the_record]
 
 
 def run_all():

@@ -195,10 +195,22 @@ def budget(series, stage, threshold=trend.DEFAULT_THRESHOLD, seasons=None,
         "rate_ha_per_day": round(rate, RATE_DP),
         "median_drift_day_per_yr": round(med_drift, DRIFT_DP),
         "median_observed_ha_yr": round(med_obs, SLOPE_DP),
+        # The 2.5 and 97.5 percentiles of the draws, on the same nearest-rank
+        # convention as every other interval in this chapter -- literally the
+        # same function, trend.percentile, because two definitions of a
+        # percentile in one chapter is one too many. Added 29 December so the
+        # page figure can draw the spread rather than only the median: a chart
+        # of three point estimates against a zero rule would be an argument
+        # about signs with its uncertainty left off, and the whole finding here
+        # is that one of these stages has no determined direction left.
+        "lo95_observed_ha_yr": round(trend.percentile(observed, 0.025), SLOPE_DP),
+        "hi95_observed_ha_yr": round(trend.percentile(observed, 0.975), SLOPE_DP),
         "pct_observed_down": round(100.0 * sum(1 for v in observed if v < 0)
                                    / draws, PCT_DP),
         "manufactured_ha_yr": round(manufactured, SLOPE_DP),
         "median_adjusted_ha_yr": round(statistics.median(adjusted), SLOPE_DP),
+        "lo95_adjusted_ha_yr": round(trend.percentile(adjusted, 0.025), SLOPE_DP),
+        "hi95_adjusted_ha_yr": round(trend.percentile(adjusted, 0.975), SLOPE_DP),
         "pct_adjusted_down": round(100.0 * sum(1 for v in adjusted if v < 0)
                                    / draws, PCT_DP),
         "clock_share_of_observed": (None if share is None

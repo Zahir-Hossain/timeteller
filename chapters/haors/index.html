@@ -144,6 +144,27 @@ tbody tr:hover{background:#ece7dc}
 ul{padding-left:20px;margin:0 0 15px}
 li{margin-bottom:8px;color:var(--ink-soft)}
 li strong{color:var(--ink);font-weight:500}
+/* ---- charts ----
+   Every chart on these pages is rendered TWICE -- once at 820 units for a wide
+   column and once at 390 for a phone -- and swapped by media query, because an
+   SVG at width:100% scales its type along with its geometry. This template
+   carried none of these rules until 29 December, so both variants were painted
+   at every width (measured: 2 of 2 shown at 1440, 834 and 390 px, each at the
+   same rendered width, so the chart drawn at 820 units was squeezed to 278 px
+   on a phone) and `class="mono"` inside the figures fell back to the sans face.
+   The breakpoint is 640 px to match chapter ten rather than to suit this page:
+   a convention two chapters share is worth more than a per-page optimum. */
+.chartwrap{margin:clamp(22px,3.4vw,34px) 0 6px;max-width:880px}
+.chart{display:block;height:auto}
+.chart .mono{font-family:var(--mono);letter-spacing:.05em}
+.chart.narrow{display:none}
+@media (max-width:640px){
+  .chart.wide{display:none}
+  .chart.narrow{display:block}
+}
+.figcap{font-size:12.5px;color:var(--ink-soft);line-height:1.56;
+  max-width:68ch;margin:0 0 clamp(30px,5vw,50px)}
+
 .scenes{font-family:var(--mono);font-size:11px;color:var(--ink-faint);line-height:1.95;
   word-break:break-all;columns:2;column-gap:28px}
 @media (max-width:620px){.scenes{columns:1}}
@@ -322,31 +343,481 @@ one way. The 14.0 km² that runs the other is drawn in blue on
 the figure, and it is mostly the main channels, which are narrow, which are
 drawn at 240 metres, and whose banks a reader should not expect this instrument
 to place to within a cell.</p>
+</section>
+
 <figure class="chartwrap">
 <svg viewBox="0 0 820 380" width="100%" role="img" aria-labelledby="ctw cdw" class="chart wide"><title id="ctw">The haor basin draining, every season of the record</title><desc id="cdw">Water area of the window as a percentage of its observed area, plotted against the day of the drawdown season, for every accepted Landsat scene. The earliest and most recent five-year epochs are drawn as median lines; a grey band holds every epoch in between.</desc><line x1="56" y1="330.0" x2="716" y2="330.0" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="333.6" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">0%</text><line x1="56" y1="267.2" x2="716" y2="267.2" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="270.8" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">5%</text><line x1="56" y1="204.4" x2="716" y2="204.4" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="208.0" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">10%</text><line x1="56" y1="141.6" x2="716" y2="141.6" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="145.2" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">15%</text><line x1="56" y1="78.8" x2="716" y2="78.8" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="82.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">20%</text><line x1="56" y1="16.0" x2="716" y2="16.0" stroke="#ddd8cc" stroke-width="1"/><text x="49" y="19.6" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">25%</text><line x1="56.0" y1="330" x2="56.0" y2="335" stroke="#646c69" stroke-width="1"/><text x="59.0" y="347.0" font-size="10.5" fill="#646c69" class="mono">Oct</text><line x1="169.0" y1="330" x2="169.0" y2="335" stroke="#646c69" stroke-width="1"/><text x="172.0" y="347.0" font-size="10.5" fill="#646c69" class="mono">Nov</text><line x1="278.4" y1="330" x2="278.4" y2="335" stroke="#646c69" stroke-width="1"/><text x="281.4" y="347.0" font-size="10.5" fill="#646c69" class="mono">Dec</text><line x1="391.5" y1="330" x2="391.5" y2="335" stroke="#646c69" stroke-width="1"/><text x="394.5" y="347.0" font-size="10.5" fill="#646c69" class="mono">Jan</text><line x1="504.5" y1="330" x2="504.5" y2="335" stroke="#646c69" stroke-width="1"/><text x="507.5" y="347.0" font-size="10.5" fill="#646c69" class="mono">Feb</text><line x1="606.6" y1="330" x2="606.6" y2="335" stroke="#646c69" stroke-width="1"/><text x="609.6" y="347.0" font-size="10.5" fill="#646c69" class="mono">Mar</text><circle cx="56.0" cy="154.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="70.6" cy="91.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="81.5" cy="158.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="81.5" cy="104.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="85.2" cy="185.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="88.8" cy="195.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="107.0" cy="157.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="107.0" cy="82.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="107.0" cy="140.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="110.7" cy="164.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="114.3" cy="200.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="114.3" cy="112.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="118.0" cy="131.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="118.0" cy="238.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="118.0" cy="239.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="125.3" cy="141.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="125.3" cy="176.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="128.9" cy="103.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="128.9" cy="85.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="132.6" cy="87.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="132.6" cy="186.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="139.9" cy="160.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.5" cy="59.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.5" cy="167.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.5" cy="217.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.5" cy="45.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="147.2" cy="157.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="147.2" cy="230.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="150.8" cy="208.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="150.8" cy="199.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="154.5" cy="107.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="154.5" cy="187.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="154.5" cy="131.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="158.1" cy="123.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="161.7" cy="121.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="161.7" cy="134.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.4" cy="142.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.4" cy="158.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.4" cy="170.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="169.0" cy="147.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.7" cy="202.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.7" cy="212.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.7" cy="99.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="176.3" cy="185.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="176.3" cy="212.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="180.0" cy="224.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="183.6" cy="222.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="187.3" cy="147.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="190.9" cy="139.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="190.9" cy="185.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="194.6" cy="132.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="194.6" cy="172.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="194.6" cy="179.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="198.2" cy="183.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="201.9" cy="148.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="201.9" cy="202.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="201.9" cy="119.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="201.9" cy="177.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="205.5" cy="98.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="205.5" cy="218.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="209.1" cy="188.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="212.8" cy="165.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="212.8" cy="194.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="212.8" cy="185.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="212.8" cy="170.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="216.4" cy="159.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="220.1" cy="149.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="220.1" cy="188.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="220.1" cy="176.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="223.7" cy="206.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="223.7" cy="179.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="223.7" cy="199.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="227.4" cy="186.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="227.4" cy="181.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="227.4" cy="169.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="231.0" cy="206.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="234.7" cy="123.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="234.7" cy="148.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="234.7" cy="165.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="238.3" cy="172.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="238.3" cy="162.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="242.0" cy="199.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="242.0" cy="190.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="242.0" cy="202.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="245.6" cy="171.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="249.3" cy="120.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="249.3" cy="139.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="249.3" cy="194.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="249.3" cy="171.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="252.9" cy="162.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="252.9" cy="207.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="252.9" cy="205.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="252.9" cy="187.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="252.9" cy="202.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="256.6" cy="192.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="256.6" cy="170.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="256.6" cy="195.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="260.2" cy="209.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="260.2" cy="233.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="263.8" cy="218.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="263.8" cy="239.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="263.8" cy="217.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="267.5" cy="212.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="267.5" cy="207.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="267.5" cy="213.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="271.1" cy="177.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="271.1" cy="203.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="271.1" cy="205.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="274.8" cy="181.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.4" cy="104.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.4" cy="182.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.4" cy="182.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.4" cy="180.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="282.1" cy="195.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="289.4" cy="206.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="289.4" cy="157.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="289.4" cy="175.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="293.0" cy="148.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="296.7" cy="213.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="296.7" cy="231.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="296.7" cy="154.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="300.3" cy="189.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="304.0" cy="178.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="307.6" cy="128.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="307.6" cy="187.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.2" cy="169.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.2" cy="196.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.2" cy="210.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="314.9" cy="184.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="314.9" cy="197.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="322.2" cy="215.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="322.2" cy="150.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="325.8" cy="222.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="325.8" cy="201.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="329.5" cy="188.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="329.5" cy="191.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="329.5" cy="177.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="336.8" cy="136.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="336.8" cy="177.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="336.8" cy="185.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="340.4" cy="180.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="340.4" cy="200.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="344.1" cy="197.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="344.1" cy="149.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="347.7" cy="192.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="347.7" cy="122.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="347.7" cy="185.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="351.4" cy="162.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="351.4" cy="202.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="355.0" cy="224.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="358.7" cy="161.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="358.7" cy="168.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="362.3" cy="185.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.9" cy="138.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.9" cy="107.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.9" cy="163.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="369.6" cy="194.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="373.2" cy="172.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="376.9" cy="95.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="376.9" cy="173.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="380.5" cy="174.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="380.5" cy="171.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="384.2" cy="190.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="387.8" cy="174.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="387.8" cy="169.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="387.8" cy="232.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="391.5" cy="183.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="395.1" cy="149.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="395.1" cy="170.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="398.8" cy="166.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="406.1" cy="151.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="406.1" cy="167.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="417.0" cy="151.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="417.0" cy="169.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="417.0" cy="189.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="420.6" cy="193.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="420.6" cy="165.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="424.3" cy="139.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="424.3" cy="160.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="427.9" cy="218.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="427.9" cy="172.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="431.6" cy="193.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="431.6" cy="166.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="435.2" cy="174.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="438.9" cy="132.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="442.5" cy="209.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="446.2" cy="161.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="446.2" cy="176.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="446.2" cy="190.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="449.8" cy="198.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="453.5" cy="174.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="453.5" cy="178.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="457.1" cy="246.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="457.1" cy="178.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="457.1" cy="178.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="457.1" cy="196.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="464.4" cy="177.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="471.7" cy="247.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="471.7" cy="184.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="471.7" cy="170.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="475.3" cy="117.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="475.3" cy="195.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="479.0" cy="244.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="482.6" cy="195.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="482.6" cy="219.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="486.3" cy="233.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="489.9" cy="166.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="489.9" cy="247.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="493.6" cy="219.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="493.6" cy="155.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="497.2" cy="260.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="497.2" cy="203.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="497.2" cy="164.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="500.9" cy="221.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="504.5" cy="247.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="508.2" cy="259.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="511.8" cy="158.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="511.8" cy="249.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="515.4" cy="224.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="515.4" cy="252.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="519.1" cy="198.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="519.1" cy="221.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="522.7" cy="192.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="522.7" cy="233.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="526.4" cy="282.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="530.0" cy="261.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="530.0" cy="223.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="533.7" cy="258.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="533.7" cy="233.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="533.7" cy="269.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="537.3" cy="272.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="541.0" cy="224.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="541.0" cy="261.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="541.0" cy="267.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="544.6" cy="243.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="544.6" cy="272.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="548.3" cy="281.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="548.3" cy="243.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="548.3" cy="264.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="551.9" cy="270.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="551.9" cy="219.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="559.2" cy="248.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="559.2" cy="261.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="562.9" cy="271.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="562.9" cy="263.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="562.9" cy="231.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="562.9" cy="286.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="566.5" cy="295.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="570.1" cy="256.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="570.1" cy="277.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="570.1" cy="215.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="573.8" cy="289.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="577.4" cy="283.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="581.1" cy="290.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="581.1" cy="287.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="588.4" cy="293.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="588.4" cy="291.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="588.4" cy="289.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="592.0" cy="193.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="592.0" cy="298.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="595.7" cy="304.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="595.7" cy="301.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="595.7" cy="286.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="599.3" cy="291.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="599.3" cy="281.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="599.3" cy="293.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="599.3" cy="297.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="603.0" cy="301.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="606.6" cy="298.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="610.3" cy="287.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="613.9" cy="294.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="613.9" cy="284.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="617.5" cy="309.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="617.5" cy="299.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="621.2" cy="297.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="621.2" cy="306.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="621.2" cy="315.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="624.8" cy="297.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="628.5" cy="277.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="628.5" cy="306.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="628.5" cy="303.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="628.5" cy="298.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="632.1" cy="302.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="635.8" cy="298.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="635.8" cy="311.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="635.8" cy="307.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="639.4" cy="311.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="639.4" cy="297.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="643.1" cy="298.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="646.7" cy="307.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="650.4" cy="286.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="657.7" cy="309.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="657.7" cy="299.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="668.6" cy="304.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="668.6" cy="313.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="672.2" cy="314.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="672.2" cy="308.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="675.9" cy="309.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="675.9" cy="308.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="679.5" cy="315.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="679.5" cy="315.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="686.8" cy="307.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="686.8" cy="302.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="690.5" cy="294.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="694.1" cy="291.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="694.1" cy="312.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="694.1" cy="312.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="697.8" cy="318.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="705.1" cy="310.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="708.7" cy="259.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="708.7" cy="307.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="712.4" cy="308.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><polygon points="110.7,103.8 221.9,162.5 333.1,137.7 446.2,172.0 553.7,233.4 661.3,292.1 661.3,309.7 553.7,291.8 446.2,246.5 333.1,213.5 221.9,202.1 110.7,185.4" fill="#8e8b81" fill-opacity="0.26"/><polyline points="110.7,107.8 221.9,157.1 333.1,174.1 446.2,174.2" fill="none" stroke="#1d4f6e" stroke-width="1.9" stroke-linejoin="round"/><circle cx="110.7" cy="107.8" r="2.9" fill="#1d4f6e"/><circle cx="221.9" cy="157.1" r="2.9" fill="#1d4f6e"/><circle cx="333.1" cy="174.1" r="2.9" fill="#1d4f6e"/><circle cx="446.2" cy="174.2" r="2.9" fill="#1d4f6e"/><circle cx="661.3" cy="302.5" r="2.9" fill="#1d4f6e"/><polyline points="110.7,170.0 221.9,199.4 333.1,195.6 446.2,178.5 553.7,286.6 661.3,298.8" fill="none" stroke="#a85a27" stroke-width="1.9" stroke-linejoin="round"/><circle cx="110.7" cy="170.0" r="2.9" fill="#a85a27"/><circle cx="221.9" cy="199.4" r="2.9" fill="#a85a27"/><circle cx="333.1" cy="195.6" r="2.9" fill="#a85a27"/><circle cx="446.2" cy="178.5" r="2.9" fill="#a85a27"/><circle cx="553.7" cy="286.6" r="2.9" fill="#a85a27"/><circle cx="661.3" cy="298.8" r="2.9" fill="#a85a27"/><line x1="665.3" y1="298.8" x2="722" y2="298.8" stroke="#a85a27" stroke-width="1" stroke-opacity="0.45"/><text x="726" y="302.4" font-size="11.5" fill="#a85a27" class="mono">2022–26</text><line x1="665.3" y1="313.3" x2="722" y2="313.3" stroke="#1d4f6e" stroke-width="1" stroke-opacity="0.45"/><text x="726" y="316.9" font-size="11.5" fill="#1d4f6e" class="mono">1987–91</text><line x1="56" y1="16" x2="56" y2="330" stroke="#646c69" stroke-width="1"/></svg><svg viewBox="0 0 390 400" width="100%" role="img" aria-labelledby="ctn cdn" class="chart narrow"><title id="ctn">The haor basin draining, every season of the record</title><desc id="cdn">Water area of the window as a percentage of its observed area, plotted against the day of the drawdown season, for every accepted Landsat scene. The earliest and most recent five-year epochs are drawn as median lines; a grey band holds every epoch in between.</desc><line x1="44" y1="336.0" x2="376" y2="336.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="339.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">0%</text><line x1="44" y1="272.0" x2="376" y2="272.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="275.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">5%</text><line x1="44" y1="208.0" x2="376" y2="208.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="211.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">10%</text><line x1="44" y1="144.0" x2="376" y2="144.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="147.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">15%</text><line x1="44" y1="80.0" x2="376" y2="80.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="83.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">20%</text><line x1="44" y1="16.0" x2="376" y2="16.0" stroke="#ddd8cc" stroke-width="1"/><text x="37" y="19.6" text-anchor="end" font-size="9.5" fill="#646c69" class="mono">25%</text><line x1="44.0" y1="336" x2="44.0" y2="341" stroke="#646c69" stroke-width="1"/><text x="47.0" y="353.0" font-size="9.5" fill="#646c69" class="mono">Oct</text><line x1="100.9" y1="336" x2="100.9" y2="341" stroke="#646c69" stroke-width="1"/><text x="103.9" y="353.0" font-size="9.5" fill="#646c69" class="mono">Nov</text><line x1="155.9" y1="336" x2="155.9" y2="341" stroke="#646c69" stroke-width="1"/><text x="158.9" y="353.0" font-size="9.5" fill="#646c69" class="mono">Dec</text><line x1="212.8" y1="336" x2="212.8" y2="341" stroke="#646c69" stroke-width="1"/><text x="215.8" y="353.0" font-size="9.5" fill="#646c69" class="mono">Jan</text><line x1="269.6" y1="336" x2="269.6" y2="341" stroke="#646c69" stroke-width="1"/><text x="272.6" y="353.0" font-size="9.5" fill="#646c69" class="mono">Feb</text><line x1="321.0" y1="336" x2="321.0" y2="341" stroke="#646c69" stroke-width="1"/><text x="324.0" y="353.0" font-size="9.5" fill="#646c69" class="mono">Mar</text><circle cx="44.0" cy="157.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="51.3" cy="93.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="56.8" cy="161.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="56.8" cy="106.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="58.7" cy="188.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="60.5" cy="199.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="69.7" cy="160.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="69.7" cy="83.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="69.7" cy="142.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="71.5" cy="167.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="73.3" cy="203.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="73.3" cy="114.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="75.2" cy="133.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="75.2" cy="242.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="75.2" cy="243.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="78.9" cy="143.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="78.9" cy="179.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="80.7" cy="105.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="80.7" cy="86.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="82.5" cy="88.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="82.5" cy="190.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="86.2" cy="162.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="88.0" cy="59.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="88.0" cy="170.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="88.0" cy="221.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="88.0" cy="46.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="89.9" cy="159.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="89.9" cy="234.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="91.7" cy="211.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="91.7" cy="202.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="93.5" cy="109.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="93.5" cy="190.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="93.5" cy="133.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="95.4" cy="125.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="97.2" cy="123.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="97.2" cy="136.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="99.0" cy="144.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="99.0" cy="160.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="99.0" cy="172.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="100.9" cy="150.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="102.7" cy="206.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="102.7" cy="216.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="102.7" cy="101.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="104.5" cy="188.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="104.5" cy="216.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="106.4" cy="228.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="108.2" cy="225.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="110.0" cy="150.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="111.9" cy="141.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="111.9" cy="189.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="113.7" cy="134.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="113.7" cy="175.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="113.7" cy="182.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="115.5" cy="186.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="117.4" cy="150.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="117.4" cy="205.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="117.4" cy="121.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="117.4" cy="180.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="119.2" cy="100.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="119.2" cy="222.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="121.0" cy="191.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="122.9" cy="168.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="122.9" cy="197.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="122.9" cy="188.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="122.9" cy="173.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="124.7" cy="161.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="126.5" cy="152.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="126.5" cy="191.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="126.5" cy="179.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="128.4" cy="210.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="128.4" cy="182.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="128.4" cy="202.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="130.2" cy="189.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="130.2" cy="184.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="130.2" cy="172.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="132.0" cy="210.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="133.9" cy="125.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="133.9" cy="151.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="133.9" cy="168.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="135.7" cy="175.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="135.7" cy="165.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="137.5" cy="203.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="137.5" cy="194.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="137.5" cy="205.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="139.4" cy="174.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="141.2" cy="122.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="141.2" cy="141.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="141.2" cy="198.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="141.2" cy="174.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.0" cy="165.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.0" cy="211.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.0" cy="208.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.0" cy="190.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="143.0" cy="206.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="144.9" cy="196.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="144.9" cy="173.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="144.9" cy="198.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="146.7" cy="212.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="146.7" cy="237.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="148.6" cy="222.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="148.6" cy="243.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="148.6" cy="221.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="150.4" cy="215.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="150.4" cy="211.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="150.4" cy="216.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="152.2" cy="180.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="152.2" cy="206.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="152.2" cy="209.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="154.1" cy="184.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="155.9" cy="106.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="155.9" cy="185.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="155.9" cy="185.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="155.9" cy="184.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="157.7" cy="199.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="161.4" cy="209.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="161.4" cy="160.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="161.4" cy="178.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="163.2" cy="151.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.1" cy="217.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.1" cy="235.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="165.1" cy="157.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="166.9" cy="192.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="168.7" cy="181.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="170.6" cy="131.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="170.6" cy="190.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.4" cy="172.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.4" cy="199.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="172.4" cy="213.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="174.2" cy="187.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="174.2" cy="201.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="177.9" cy="219.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="177.9" cy="152.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="179.7" cy="226.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="179.7" cy="205.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="181.6" cy="191.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="181.6" cy="194.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="181.6" cy="181.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="185.2" cy="138.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="185.2" cy="180.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="185.2" cy="189.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="187.1" cy="183.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="187.1" cy="204.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="188.9" cy="200.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="188.9" cy="151.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="190.7" cy="195.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="190.7" cy="124.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="190.7" cy="188.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="192.6" cy="165.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="192.6" cy="206.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="194.4" cy="228.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="196.2" cy="164.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="196.2" cy="171.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="198.1" cy="188.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="199.9" cy="141.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="199.9" cy="108.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="199.9" cy="166.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="201.7" cy="198.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="203.6" cy="175.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="205.4" cy="97.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="205.4" cy="176.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="207.2" cy="177.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="207.2" cy="174.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="209.1" cy="194.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="210.9" cy="177.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="210.9" cy="172.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="210.9" cy="236.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="212.8" cy="186.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="214.6" cy="151.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="214.6" cy="173.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="216.4" cy="169.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="220.1" cy="154.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="220.1" cy="170.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="225.6" cy="154.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="225.6" cy="172.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="225.6" cy="192.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="227.4" cy="196.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="227.4" cy="168.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="229.3" cy="141.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="229.3" cy="162.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="231.1" cy="222.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="231.1" cy="175.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="232.9" cy="196.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="232.9" cy="169.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="234.8" cy="177.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="236.6" cy="134.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="238.4" cy="213.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="240.3" cy="163.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="240.3" cy="179.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="240.3" cy="194.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="242.1" cy="202.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="243.9" cy="177.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="243.9" cy="181.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="245.8" cy="250.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="245.8" cy="181.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="245.8" cy="181.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="245.8" cy="199.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="249.4" cy="180.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="253.1" cy="251.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="253.1" cy="187.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="253.1" cy="173.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="254.9" cy="119.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="254.9" cy="198.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="256.8" cy="248.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="258.6" cy="198.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="258.6" cy="223.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="260.4" cy="237.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="262.3" cy="168.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="262.3" cy="251.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="264.1" cy="223.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="264.1" cy="158.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="265.9" cy="265.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="265.9" cy="207.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="265.9" cy="167.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="267.8" cy="225.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="269.6" cy="251.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="271.4" cy="263.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="273.3" cy="160.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="273.3" cy="253.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="275.1" cy="228.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="275.1" cy="256.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="277.0" cy="202.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="277.0" cy="225.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.8" cy="196.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="278.8" cy="237.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="280.6" cy="287.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="282.5" cy="266.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="282.5" cy="227.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="284.3" cy="262.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="284.3" cy="237.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="284.3" cy="274.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="286.1" cy="277.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="288.0" cy="228.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="288.0" cy="265.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="288.0" cy="272.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="289.8" cy="248.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="289.8" cy="277.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="291.6" cy="286.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="291.6" cy="247.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="291.6" cy="268.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="293.5" cy="275.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="293.5" cy="223.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="297.1" cy="253.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="297.1" cy="265.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="299.0" cy="276.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="299.0" cy="268.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="299.0" cy="236.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="299.0" cy="291.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="300.8" cy="300.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="302.6" cy="261.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="302.6" cy="282.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="302.6" cy="219.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="304.5" cy="294.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="306.3" cy="288.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="308.1" cy="295.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="308.1" cy="293.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.8" cy="299.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.8" cy="297.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="311.8" cy="295.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="313.6" cy="197.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="313.6" cy="304.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="315.5" cy="310.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="315.5" cy="306.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="315.5" cy="291.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="317.3" cy="296.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="317.3" cy="286.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="317.3" cy="298.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="317.3" cy="302.8" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="319.1" cy="307.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="321.0" cy="304.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="322.8" cy="292.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="324.6" cy="299.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="324.6" cy="289.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="326.5" cy="315.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="326.5" cy="304.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="328.3" cy="302.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="328.3" cy="311.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="328.3" cy="321.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="330.1" cy="303.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="332.0" cy="282.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="332.0" cy="311.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="332.0" cy="309.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="332.0" cy="303.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="333.8" cy="308.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="335.6" cy="304.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="335.6" cy="316.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="335.6" cy="312.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="337.5" cy="317.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="337.5" cy="302.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="339.3" cy="304.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="341.1" cy="312.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="343.0" cy="291.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="346.7" cy="315.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="346.7" cy="304.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="352.2" cy="309.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="352.2" cy="319.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="354.0" cy="320.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="354.0" cy="314.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="355.8" cy="314.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="355.8" cy="314.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="357.7" cy="321.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="357.7" cy="320.7" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="361.3" cy="313.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="361.3" cy="308.0" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="363.2" cy="299.9" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.0" cy="296.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.0" cy="318.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="365.0" cy="318.1" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="366.8" cy="324.5" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="370.5" cy="315.6" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="372.3" cy="264.2" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="372.3" cy="313.4" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><circle cx="374.2" cy="314.3" r="2.0" fill="#8e8b81" fill-opacity="0.5"/><polygon points="71.5,105.5 127.5,165.3 183.4,140.0 240.3,175.0 294.4,237.5 348.5,297.3 348.5,315.3 294.4,297.0 240.3,250.9 183.4,217.3 127.5,205.6 71.5,188.6" fill="#8e8b81" fill-opacity="0.26"/><polyline points="71.5,109.5 127.5,159.8 183.4,177.1 240.3,177.2" fill="none" stroke="#1d4f6e" stroke-width="1.9" stroke-linejoin="round"/><circle cx="71.5" cy="109.5" r="2.9" fill="#1d4f6e"/><circle cx="127.5" cy="159.8" r="2.9" fill="#1d4f6e"/><circle cx="183.4" cy="177.1" r="2.9" fill="#1d4f6e"/><circle cx="240.3" cy="177.2" r="2.9" fill="#1d4f6e"/><circle cx="348.5" cy="308.0" r="2.9" fill="#1d4f6e"/><polyline points="71.5,172.9 127.5,202.9 183.4,199.0 240.3,181.6 294.4,291.8 348.5,304.2" fill="none" stroke="#a85a27" stroke-width="1.9" stroke-linejoin="round"/><circle cx="71.5" cy="172.9" r="2.9" fill="#a85a27"/><circle cx="127.5" cy="202.9" r="2.9" fill="#a85a27"/><circle cx="183.4" cy="199.0" r="2.9" fill="#a85a27"/><circle cx="240.3" cy="181.6" r="2.9" fill="#a85a27"/><circle cx="294.4" cy="291.8" r="2.9" fill="#a85a27"/><circle cx="348.5" cy="304.2" r="2.9" fill="#a85a27"/><text x="44" y="374" font-size="10.0" fill="#1d4f6e" class="mono">&#9679; 1987–91</text><text x="44" y="388" font-size="10.0" fill="#a85a27" class="mono">&#9679; 2022–26</text><line x1="44" y1="16" x2="44" y2="336" stroke="#646c69" stroke-width="1"/></svg>
-<figcaption>Every accepted scene is a grey dot. The two lines are the median
+</figure>
+<p class="figcap">Every accepted scene is a grey dot. The two lines are the median
 water share of each month in the first five seasons of the record and in the
 last five; the grey band holds every epoch in between. One vertical axis, one
 unit, and both lines labelled directly — colour is never the only thing saying
-which is which.</figcaption>
-</figure>
-</section>
+which is which.</p>
 
 <section>
 <h2>Has the drawdown changed in forty years?</h2>
 <div class="tablewrap"><table><caption>The first five seasons of the record against the last, as the median water share of each month. A dash is a month that epoch has fewer than three scenes in, which is not a zero.</caption><thead><tr><th>Month</th><th>1987–88 to 1991–92</th><th>2022–23 to 2026–27</th><th>Difference (points)</th></tr></thead><tbody><tr><td class="n">October</td><td class="n">17.7%</td><td class="n">12.7%</td><td class="n">−5.0</td></tr><tr><td class="n">November</td><td class="n">13.8%</td><td class="n">10.4%</td><td class="n">−3.4</td></tr><tr><td class="n">December</td><td class="n">12.4%</td><td class="n">10.7%</td><td class="n">−1.7</td></tr><tr><td class="n">January</td><td class="n">12.4%</td><td class="n">12.1%</td><td class="n">−0.3</td></tr><tr><td class="n">February</td><td class="n">—</td><td class="n">3.5%</td><td class="n">—</td></tr><tr><td class="n">March</td><td class="n">2.2%</td><td class="n">2.5%</td><td class="n">+0.3</td></tr></tbody></table></div>
-<p>This is the question the chapter cannot answer cleanly, and it is worth being
-exact about why. The scenes are not spread evenly <em>within</em> each month:
-the basin is still draining while the satellite watches, so a scene from
+<p>This is the question the chapter could not answer cleanly, and it is worth
+being exact about why before saying what three later measurements make of it.
+The scenes are not spread evenly <em>within</em> each month: the basin is still
+draining while the satellite watches, so a scene from
 19 November and one from
 27 November are not two looks at the same state. The
-widest such disagreement in the record is <strong>352 km²
-</strong>, between 19 November 2023 and
+widest such disagreement in the record is <strong>352 km²</strong>, between 19 November 2023 and
 27 November 2023 — 8 days apart, in one
 season. Any difference between two epochs smaller than that could be an artefact
 of which day of the month the satellite happened to pass, and the medians in the
 table above are not corrected for it. <strong>Read the table as a description of
 the record, not as a trend.</strong></p>
+<p>Three statistics were then asked of the same 312 scenes: the
+<strong>slope</strong> of the annual series, the <strong>step</strong> in it,
+and what both of them owe to <strong>when the satellite happened to look</strong>.
+The first two say less than they appear to. The third is why.</p>
+</section>
+
+<figure class="chartwrap">
+<svg viewBox="0 0 820 303" width="100%" class="chart wide" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sen slope of water area by month of the drawdown, with the 95 percent interval of the resampling draws, against zero">
+<rect x="0" y="0" width="820" height="303" fill="#ece7dc"/>
+<line x1="222.3" y1="30" x2="222.3" y2="240" stroke="#ddd8cc" stroke-width="1"/>
+<text x="222.3" y="252" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">−500</text>
+<line x1="556.3" y1="30" x2="556.3" y2="240" stroke="#ddd8cc" stroke-width="1"/>
+<text x="556.3" y="252" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">+500</text>
+<line x1="723.3" y1="30" x2="723.3" y2="240" stroke="#ddd8cc" stroke-width="1"/>
+<text x="723.3" y="252" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">+1000</text>
+<line x1="389.3" y1="24" x2="389.3" y2="242" stroke="#1b1d1c" stroke-width="1.4"/>
+<text x="389.3" y="20" text-anchor="middle" font-size="10.0" fill="#1b1d1c" class="mono">0</text>
+<text x="70" y="48.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">any scene</text>
+<line x1="74" y1="60.0" x2="804" y2="60.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="1.0"/>
+<line x1="137.6" y1="49.0" x2="433.4" y2="49.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="137.6" y1="45.5" x2="137.6" y2="52.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="433.4" y1="45.5" x2="433.4" y2="52.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="287.1" cy="49.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="78.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">October</text>
+<line x1="74" y1="90.0" x2="804" y2="90.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="180.8" y1="69.0" x2="384.5" y2="69.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="180.8" y1="65.5" x2="180.8" y2="72.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="384.5" y1="65.5" x2="384.5" y2="72.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="339.7" cy="69.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="116.9" y1="79.0" x2="208.0" y2="79.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="116.9" y1="75.5" x2="116.9" y2="82.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="208.0" y1="75.5" x2="208.0" y2="82.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="177.9" cy="79.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="108.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">November</text>
+<line x1="74" y1="120.0" x2="804" y2="120.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="317.6" y1="99.0" x2="703.2" y2="99.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="317.6" y1="95.5" x2="317.6" y2="102.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="703.2" y1="95.5" x2="703.2" y2="102.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="514.5" cy="99.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="200.0" y1="109.0" x2="303.5" y2="109.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="200.0" y1="105.5" x2="200.0" y2="112.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="303.5" y1="105.5" x2="303.5" y2="112.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="252.1" cy="109.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="138.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">December</text>
+<line x1="74" y1="150.0" x2="804" y2="150.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="302.6" y1="129.0" x2="679.0" y2="129.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="302.6" y1="125.5" x2="302.6" y2="132.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="679.0" y1="125.5" x2="679.0" y2="132.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="484.8" cy="129.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="299.4" y1="139.0" x2="384.4" y2="139.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="299.4" y1="135.5" x2="299.4" y2="142.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="384.4" y1="135.5" x2="384.4" y2="142.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="334.2" cy="139.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="168.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">January</text>
+<line x1="74" y1="180.0" x2="804" y2="180.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="433.9" y1="159.0" x2="765.1" y2="159.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="433.9" y1="155.5" x2="433.9" y2="162.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="765.1" y1="155.5" x2="765.1" y2="162.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="549.0" cy="159.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="397.7" y1="169.0" x2="478.6" y2="169.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="397.7" y1="165.5" x2="397.7" y2="172.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="478.6" y1="165.5" x2="478.6" y2="172.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="439.5" cy="169.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="198.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">February</text>
+<line x1="74" y1="210.0" x2="804" y2="210.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="128.9" y1="189.0" x2="554.8" y2="189.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="128.9" y1="185.5" x2="128.9" y2="192.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="554.8" y1="185.5" x2="554.8" y2="192.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="383.7" cy="189.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="366.7" y1="199.0" x2="498.4" y2="199.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="366.7" y1="195.5" x2="366.7" y2="202.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="498.4" y1="195.5" x2="498.4" y2="202.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="432.3" cy="199.0" r="3.4" fill="#1d4f6e"/>
+<text x="70" y="228.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">March</text>
+<line x1="331.3" y1="219.0" x2="410.5" y2="219.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="331.3" y1="215.5" x2="331.3" y2="222.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="410.5" y1="215.5" x2="410.5" y2="222.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="381.9" cy="219.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="358.8" y1="229.0" x2="375.6" y2="229.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="358.8" y1="225.5" x2="358.8" y2="232.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="375.6" y1="225.5" x2="375.6" y2="232.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="367.0" cy="229.0" r="3.4" fill="#1d4f6e"/>
+<text x="441.0" y="267" text-anchor="middle" font-size="10.5" fill="#646c69" class="mono">SEN SLOPE OF WATER AREA, HECTARES PER YEAR</text>
+<circle cx="82" cy="278.6" r="3.4" fill="#1d4f6e"/>
+<text x="92" y="282" font-size="10.0" fill="#1b1d1c" class="mono">all 40 seasons, median and 95% of draws</text>
+<circle cx="82" cy="291.6" r="3.2" fill="none" stroke="#877f75" stroke-width="1.6"/>
+<text x="92" y="295" font-size="10.0" fill="#1b1d1c" class="mono">the 11 seasons seen in every month (20-year span)</text>
+</svg>
+<svg viewBox="0 0 390 271" width="100%" class="chart narrow" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sen slope of water area by month of the drawdown, with the 95 percent interval of the resampling draws, against zero">
+<rect x="0" y="0" width="390" height="271" fill="#ece7dc"/>
+<line x1="127.2" y1="26" x2="127.2" y2="208" stroke="#ddd8cc" stroke-width="1"/>
+<text x="127.2" y="220" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">−500</text>
+<line x1="268.9" y1="26" x2="268.9" y2="208" stroke="#ddd8cc" stroke-width="1"/>
+<text x="268.9" y="220" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">+500</text>
+<line x1="339.8" y1="26" x2="339.8" y2="208" stroke="#ddd8cc" stroke-width="1"/>
+<text x="339.8" y="220" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">+1000</text>
+<line x1="198.1" y1="20" x2="198.1" y2="210" stroke="#1b1d1c" stroke-width="1.4"/>
+<text x="198.1" y="16" text-anchor="middle" font-size="8.5" fill="#1b1d1c" class="mono">0</text>
+<text x="58" y="42.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">any scene</text>
+<line x1="62" y1="52.0" x2="374" y2="52.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="1.0"/>
+<line x1="91.3" y1="43.0" x2="216.8" y2="43.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="91.3" y1="39.5" x2="91.3" y2="46.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="216.8" y1="39.5" x2="216.8" y2="46.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="154.7" cy="43.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="68.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">October</text>
+<line x1="62" y1="78.0" x2="374" y2="78.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="109.6" y1="59.0" x2="196.0" y2="59.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="109.6" y1="55.5" x2="109.6" y2="62.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="196.0" y1="55.5" x2="196.0" y2="62.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="177.0" cy="59.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="82.5" y1="69.0" x2="121.2" y2="69.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="82.5" y1="65.5" x2="82.5" y2="72.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="121.2" y1="65.5" x2="121.2" y2="72.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="108.4" cy="69.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="94.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">November</text>
+<line x1="62" y1="104.0" x2="374" y2="104.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="167.6" y1="85.0" x2="331.2" y2="85.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="167.6" y1="81.5" x2="167.6" y2="88.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="331.2" y1="81.5" x2="331.2" y2="88.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="251.2" cy="85.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="117.8" y1="95.0" x2="161.7" y2="95.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="117.8" y1="91.5" x2="117.8" y2="98.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="161.7" y1="91.5" x2="161.7" y2="98.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="139.9" cy="95.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="120.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">December</text>
+<line x1="62" y1="130.0" x2="374" y2="130.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="161.3" y1="111.0" x2="321.0" y2="111.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="161.3" y1="107.5" x2="161.3" y2="114.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="321.0" y1="107.5" x2="321.0" y2="114.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="238.6" cy="111.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="159.9" y1="121.0" x2="196.0" y2="121.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="159.9" y1="117.5" x2="159.9" y2="124.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="196.0" y1="117.5" x2="196.0" y2="124.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="174.7" cy="121.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="146.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">January</text>
+<line x1="62" y1="156.0" x2="374" y2="156.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="217.0" y1="137.0" x2="357.5" y2="137.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="217.0" y1="133.5" x2="217.0" y2="140.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="357.5" y1="133.5" x2="357.5" y2="140.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="265.8" cy="137.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="201.6" y1="147.0" x2="235.9" y2="147.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="201.6" y1="143.5" x2="201.6" y2="150.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="235.9" y1="143.5" x2="235.9" y2="150.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="219.4" cy="147.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="172.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">February</text>
+<line x1="62" y1="182.0" x2="374" y2="182.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="87.6" y1="163.0" x2="268.3" y2="163.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="87.6" y1="159.5" x2="87.6" y2="166.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="268.3" y1="159.5" x2="268.3" y2="166.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="195.7" cy="163.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="188.5" y1="173.0" x2="244.4" y2="173.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="188.5" y1="169.5" x2="188.5" y2="176.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="244.4" y1="169.5" x2="244.4" y2="176.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="216.3" cy="173.0" r="3.4" fill="#1d4f6e"/>
+<text x="58" y="198.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">March</text>
+<line x1="173.5" y1="189.0" x2="207.0" y2="189.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="173.5" y1="185.5" x2="173.5" y2="192.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="207.0" y1="185.5" x2="207.0" y2="192.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="194.9" cy="189.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="185.1" y1="199.0" x2="192.3" y2="199.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="185.1" y1="195.5" x2="185.1" y2="202.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="192.3" y1="195.5" x2="192.3" y2="202.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="188.6" cy="199.0" r="3.4" fill="#1d4f6e"/>
+<text x="220.0" y="235" text-anchor="middle" font-size="9.0" fill="#646c69" class="mono">SEN SLOPE OF WATER AREA, HECTARES PER YEAR</text>
+<circle cx="70" cy="246.6" r="3.4" fill="#1d4f6e"/>
+<text x="80" y="250" font-size="8.5" fill="#1b1d1c" class="mono">all 40 seasons, median and 95% of draws</text>
+<circle cx="70" cy="259.6" r="3.2" fill="none" stroke="#877f75" stroke-width="1.6"/>
+<text x="80" y="263" font-size="8.5" fill="#1b1d1c" class="mono">the 11 seasons seen in every month (20-year span)</text>
+</svg>
+</figure>
+<p class="figcap">Sen&rsquo;s slope of water area against season, in hectares a
+year, for each way of building an annual series from the archive. The coloured
+dot is the measurement over all 40 seasons and the bar is the 2.5 to
+97.5 percentile of 4 000 draws of one scene per season; the
+open neutral dot is the same thing restricted to the
+11 seasons observed in every month, which is a control
+on it and answers a 20-year question. Zero is drawn as a
+rule because every claim here is about which side of it a number falls on.</p>
+
+<section>
+<h2>Three sampling choices, each larger than the slope</h2>
+<p>Taking the median scene of each season and fitting a slope through the forty
+of them gives <strong>−229.7 ha/yr</strong> at
+p = 0.1959 — not significant. That single number hides
+three choices, and each one moves the answer further than the number itself.</p>
+<p><strong>Which scene within a season.</strong> Drawing one scene per season at
+random, 4 000 times, the median slope is
+−305.9 ha/yr with 95% of the draws between
+−753.7 and +132.0 — an interval that
+straddles zero — and only
+<strong>13.2%</strong> of those draws reach
+significance. The tell is in the draws themselves: the slope tracks
+<em>when</em> the drawn scenes fell, at a rank correlation of
+<strong>−0.708</strong>.</p>
+<p><strong>Which month.</strong> Hold the month fixed and the record gives
+−632.8 ha/yr in October and
++150.2 ha/yr in January: a spread of
+<strong>783.0 ha/yr and opposite signs</strong>, from
+the same window, the same index, the same satellites and the same seasons.</p>
+<p><strong>Which seasons — and this one is not a choice you get to make.</strong>
+Fixing the month silently fixes the season set, because only
+<strong>11 of 40</strong> seasons hold a
+scene in all six months. Restricted to those,
+<strong>three of the six signs
+flip</strong> (November, December and February) and October&rsquo;s apparent
+significance — p &lt; 0.05 in 100% of draws
+— collapses to 0%. And those
+11 seasons run 2006 to
+2025, so that fix answers a
+20-year question with intervals wide enough to answer
+almost nothing.</p>
+<p>What survives all three is modest and worth stating as such.
+October, November, December and January keep the same sign at every one of the three index
+cut-offs; February and March take their sign from the cut-off, and
+every one of their slopes is within
+56.1 ha/yr of zero — which is the honest way to
+report a flipping sign, as <em>indistinguishable from zero</em> rather than as
+unstable.</p>
+</section>
+
+<section>
+<h2>Where the record breaks, and how firmly</h2>
+<p>A step is a different claim from a ramp, so the same series was put through
+Pettitt&rsquo;s change-point test. On the point estimate the record breaks after
+season <strong>2002</strong>, from a mean of
+514.7 km² before to 427.9 km² after
+— a step of −86.8 km² — at
+p = 0.1033, which is again not significant.</p>
+<p>Across the same 4 000 draws the three parts of that
+claim come apart, and the pattern is more useful than the verdict:
+the <strong>location concentrates</strong> — 22% of
+draws break at 2002 and 95% of them between 1991
+and 2018; the <strong>direction is robust</strong> — the step is
+downward in <strong>91%</strong> of draws; and the
+<strong>significance is absent</strong> — p &lt; 0.05 in
+7.1% of them. The record agrees on where a step would
+be and does not establish that there is one.</p>
+<p>The month decides again, on a different statistic: October breaks at
+2008, January at
+2014 and March at
+2000. Of the six
+months, <strong>one</strong> reaches significance
+in most of its draws, and it is October — so October was attacked twice. Running every
+draw&rsquo;s <em>day of season</em> through the same test finds
+no month with a significant break in
+<em>when</em> the satellite looked, and October&rsquo;s timing break sits at
+1994, fourteen years from its
+water break: that break is not a break in the sampling. Dropping each Landsat
+mission in turn leaves its location and its direction intact and takes its
+significance away in two of four drops — <em>non-monotonically</em> in how many
+seasons each drop costs, so this archive cannot separate a platform effect from
+simply having a shorter record, and the page does not choose between them.</p>
+<p>The second break the literature reports is not in this record. Splitting at
+the first one, the earlier half breaks after
+1999 at
+p = 0.4456 and the later half
+after 2014 at
+p = 0.7057 — neither
+significant, so the usual caveat about a second test chosen by the first
+test&rsquo;s answer does not arise.</p>
+</section>
+
+<section>
+<h2>Sixty days instead of thirty, and the clock that has to be paid</h2>
+<p>The third sampling choice above — that fixing the month throws away
+twenty-nine of forty seasons — mostly stops biting at a coarser resolution.
+Merging the six thirty-day windows into
+<strong>three sixty-day stages</strong>, as exact unions so that not one
+scene is reclassified, takes the seasons observed in <em>every</em> stage from
+11 spanning 20 years to
+<strong>28 spanning 38 years</strong>,
+1988 to 2025. The same question, at lower
+resolution, answered on nearly the whole record.</p>
+<p>But a sixty-day window is twice as much room for the confound the rank
+correlation above pointed at. Within one stage of one season the basin is
+draining the whole time, so the area a scene reports depends on
+<strong>which day of the window the satellite looked</strong> — and if that day
+drifts across the decades, a record of area against season carries a record of
+that drift. The rate of exchange is measurable in this archive: the
+within-season drawdown rate, in hectares a day, times the drift in day of
+window, in days a year.</p>
+</section>
+
+<figure class="chartwrap"><svg viewBox="0 0 820 195" width="100%" class="chart wide" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sen slope of water area for each of the three 60 day stages of the drawdown season over 28 seasons, as the record reports it and after the sampling clock is paid for, each with the 95 percent interval of the resampling draws, against zero">
+<rect x="0" y="0" width="820" height="195" fill="#ece7dc"/>
+<line x1="80.7" y1="30" x2="80.7" y2="132" stroke="#ddd8cc" stroke-width="1"/>
+<text x="80.7" y="144" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">−750</text>
+<line x1="229.6" y1="30" x2="229.6" y2="132" stroke="#ddd8cc" stroke-width="1"/>
+<text x="229.6" y="144" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">−500</text>
+<line x1="378.5" y1="30" x2="378.5" y2="132" stroke="#ddd8cc" stroke-width="1"/>
+<text x="378.5" y="144" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">−250</text>
+<line x1="676.3" y1="30" x2="676.3" y2="132" stroke="#ddd8cc" stroke-width="1"/>
+<text x="676.3" y="144" text-anchor="middle" font-size="10.0" fill="#646c69" class="mono">+250</text>
+<line x1="527.4" y1="24" x2="527.4" y2="134" stroke="#1b1d1c" stroke-width="1.4"/>
+<text x="527.4" y="20" text-anchor="middle" font-size="10.0" fill="#1b1d1c" class="mono">0</text>
+<text x="64" y="50.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">Oct–Nov</text>
+<line x1="68" y1="64.0" x2="804" y2="64.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="282.8" y1="41.0" x2="289.1" y2="51.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="111.2" y1="41.0" x2="426.3" y2="41.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="111.2" y1="37.5" x2="111.2" y2="44.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="426.3" y1="37.5" x2="426.3" y2="44.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="282.8" cy="41.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="117.3" y1="51.0" x2="428.0" y2="51.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="117.3" y1="47.5" x2="117.3" y2="54.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="428.0" y1="47.5" x2="428.0" y2="54.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="289.1" cy="51.0" r="3.4" fill="#1d4f6e"/>
+<text x="64" y="84.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">Dec–Jan</text>
+<line x1="68" y1="98.0" x2="804" y2="98.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="549.1" y1="75.0" x2="547.6" y2="85.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="414.2" y1="75.0" x2="683.2" y2="75.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="414.2" y1="71.5" x2="414.2" y2="78.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="683.2" y1="71.5" x2="683.2" y2="78.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="549.1" cy="75.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="412.9" y1="85.0" x2="681.1" y2="85.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="412.9" y1="81.5" x2="412.9" y2="88.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="681.1" y1="81.5" x2="681.1" y2="88.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="547.6" cy="85.0" r="3.4" fill="#1d4f6e"/>
+<text x="64" y="118.4" text-anchor="end" font-size="10.5" fill="#646c69" class="mono">Feb–Mar</text>
+<line x1="642.8" y1="109.0" x2="534.9" y2="119.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="526.1" y1="109.0" x2="764.8" y2="109.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="526.1" y1="105.5" x2="526.1" y2="112.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="764.8" y1="105.5" x2="764.8" y2="112.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="642.8" cy="109.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="454.5" y1="119.0" x2="610.2" y2="119.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="454.5" y1="115.5" x2="454.5" y2="122.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="610.2" y1="115.5" x2="610.2" y2="122.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="534.9" cy="119.0" r="3.4" fill="#1d4f6e"/>
+<text x="438.0" y="159" text-anchor="middle" font-size="10.5" fill="#646c69" class="mono">SEN SLOPE OF WATER AREA, HECTARES PER YEAR</text>
+<circle cx="76" cy="170.6" r="3.2" fill="none" stroke="#877f75" stroke-width="1.6"/>
+<text x="86" y="174" font-size="10.0" fill="#1b1d1c" class="mono">as the record reports it, 28 seasons</text>
+<circle cx="76" cy="183.6" r="3.4" fill="#1d4f6e"/>
+<text x="86" y="187" font-size="10.0" fill="#1b1d1c" class="mono">after paying for when the satellite looked</text>
+</svg>
+<svg viewBox="0 0 390 179" width="100%" class="chart narrow" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sen slope of water area for each of the three 60 day stages of the drawdown season over 28 seasons, as the record reports it and after the sampling clock is paid for, each with the 95 percent interval of the resampling draws, against zero">
+<rect x="0" y="0" width="390" height="179" fill="#ece7dc"/>
+<line x1="65.7" y1="26" x2="65.7" y2="116" stroke="#ddd8cc" stroke-width="1"/>
+<text x="65.7" y="128" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">−750</text>
+<line x1="129.2" y1="26" x2="129.2" y2="116" stroke="#ddd8cc" stroke-width="1"/>
+<text x="129.2" y="128" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">−500</text>
+<line x1="192.7" y1="26" x2="192.7" y2="116" stroke="#ddd8cc" stroke-width="1"/>
+<text x="192.7" y="128" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">−250</text>
+<line x1="319.6" y1="26" x2="319.6" y2="116" stroke="#ddd8cc" stroke-width="1"/>
+<text x="319.6" y="128" text-anchor="middle" font-size="8.5" fill="#646c69" class="mono">+250</text>
+<line x1="256.1" y1="20" x2="256.1" y2="118" stroke="#1b1d1c" stroke-width="1.4"/>
+<text x="256.1" y="16" text-anchor="middle" font-size="8.5" fill="#1b1d1c" class="mono">0</text>
+<text x="54" y="44.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">Oct–Nov</text>
+<line x1="58" y1="56.0" x2="374" y2="56.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="151.8" y1="35.0" x2="154.5" y2="45.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="78.7" y1="35.0" x2="213.0" y2="35.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="78.7" y1="31.5" x2="78.7" y2="38.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="213.0" y1="31.5" x2="213.0" y2="38.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="151.8" cy="35.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="81.3" y1="45.0" x2="213.7" y2="45.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="81.3" y1="41.5" x2="81.3" y2="48.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="213.7" y1="41.5" x2="213.7" y2="48.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="154.5" cy="45.0" r="3.4" fill="#1d4f6e"/>
+<text x="54" y="74.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">Dec–Jan</text>
+<line x1="58" y1="86.0" x2="374" y2="86.0" stroke="#ddd8cc" stroke-width="1" stroke-opacity="0.5"/>
+<line x1="265.3" y1="65.0" x2="264.7" y2="75.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="207.9" y1="65.0" x2="322.5" y2="65.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="207.9" y1="61.5" x2="207.9" y2="68.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="322.5" y1="61.5" x2="322.5" y2="68.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="265.3" cy="65.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="207.3" y1="75.0" x2="321.6" y2="75.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="207.3" y1="71.5" x2="207.3" y2="78.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="321.6" y1="71.5" x2="321.6" y2="78.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="264.7" cy="75.0" r="3.4" fill="#1d4f6e"/>
+<text x="54" y="104.4" text-anchor="end" font-size="9.0" fill="#646c69" class="mono">Feb–Mar</text>
+<line x1="305.3" y1="95.0" x2="259.3" y2="105.0" stroke="#646c69" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+<line x1="255.6" y1="95.0" x2="357.3" y2="95.0" stroke="#877f75" stroke-width="1.3" stroke-opacity="0.75"/>
+<line x1="255.6" y1="91.5" x2="255.6" y2="98.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<line x1="357.3" y1="91.5" x2="357.3" y2="98.5" stroke="#877f75" stroke-width="1.1" stroke-opacity="0.75"/>
+<circle cx="305.3" cy="95.0" r="3.2" fill="#ece7dc" stroke="#877f75" stroke-width="1.6"/>
+<line x1="225.0" y1="105.0" x2="291.4" y2="105.0" stroke="#1d4f6e" stroke-width="1.5" stroke-opacity="0.55"/>
+<line x1="225.0" y1="101.5" x2="225.0" y2="108.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<line x1="291.4" y1="101.5" x2="291.4" y2="108.5" stroke="#1d4f6e" stroke-width="1.3" stroke-opacity="0.55"/>
+<circle cx="259.3" cy="105.0" r="3.4" fill="#1d4f6e"/>
+<text x="218.0" y="143" text-anchor="middle" font-size="9.0" fill="#646c69" class="mono">SEN SLOPE OF WATER AREA, HECTARES PER YEAR</text>
+<circle cx="66" cy="154.6" r="3.2" fill="none" stroke="#877f75" stroke-width="1.6"/>
+<text x="76" y="158" font-size="8.5" fill="#1b1d1c" class="mono">as the record reports it, 28 seasons</text>
+<circle cx="66" cy="167.6" r="3.4" fill="#1d4f6e"/>
+<text x="76" y="171" font-size="8.5" fill="#1b1d1c" class="mono">after paying for when the satellite looked</text>
+</svg></figure>
+<p class="figcap">Each sixty-day stage of the drawdown season, over the 28 seasons observed in every stage. The open neutral dot is the slope as the record reports it; the coloured dot is the same slope after the sampling clock is paid for, and the dotted segment between them is what the clock bought. Bars are the 2.5 to 97.5 percentile of the draws. Colour carries the same meaning as in the slope figure higher up the page: the claim is coloured, the comparison is not.</p>
+
+<section>
+<div class="tablewrap"><table><caption>Each 60-day stage of the drawdown, as the record reports it and after the sampling clock is paid for. The last column is the share of draws in which the slope points downward, before and after.</caption><thead><tr><th>Stage &middot; seasons</th><th>Observed (ha/yr)</th><th>The clock (ha/yr)</th><th>Share of it</th><th>Adjusted (ha/yr)</th><th>Draws pointing down</th></tr></thead><tbody><tr><td>early &middot; all 36</td><td class="n">−622.1</td><td class="n">−14.7</td><td class="n">2.4%</td><td class="n">−601.4</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>early &middot; common 28</td><td class="n">−410.8</td><td class="n">−12.6</td><td class="n">3.1%</td><td class="n">−400.1</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>mid &middot; all 35</td><td class="n">−19.0</td><td class="n">+1.0</td><td class="n">5.2%</td><td class="n">−20.1</td><td class="n">63.2% &rarr; 63.4%</td></tr><tr><td>mid &middot; common 28</td><td class="n">+36.3</td><td class="n">+3.2</td><td class="n">8.7%</td><td class="n">+33.9</td><td class="n">38.4% &rarr; 39.3%</td></tr><tr><td>late &middot; all 33</td><td class="n">+123.6</td><td class="n">+181.5</td><td class="n">146.8%</td><td class="n">−40.4</td><td class="n">6.4% &rarr; 76.0%</td></tr><tr><td>late &middot; common 28</td><td class="n">+193.7</td><td class="n">+185.2</td><td class="n">95.6%</td><td class="n">+12.6</td><td class="n">2.5% &rarr; 42.4%</td></tr></tbody></table></div>
+<p>The two halves of the season point opposite ways, and that is the finding.
+The early stage keeps its direction: the clock accounts for
+−12.6 of its
+−410.8, <strong>3.1% of
+it</strong>, leaving −400.1 ha/yr and a fall in
+100.0% of draws. The late stage
+keeps its sign and loses its direction: the clock manufactures
++185.2 against an observed
++193.7 — <strong>95.6% of the
+whole of it</strong> — leaving +12.6 ha/yr,
+with the share of downward draws rising from 2.5% to
+<strong>42.4%</strong>, which is what a slope with no
+determined direction looks like. On all 33 seasons rather
+than the 28 common ones it changes sign outright, to
+−40.4 ha/yr. The middle stage
+had no direction to lose either way.</p>
+<p>The asymmetry has a measured cause and the two factors compound, because the
+budget is their product rather than their sum. February and March are where the
+drawdown is steepest — <strong>−462.9 against
+−150.7 hectares a day</strong>, so a day of the window
+costs 3.07× as much area — <em>and</em> where the drift is
+largest and the other way:
+−0.4000 against +0.0833 days a
+year. The early stage
+is doubly protected: a shallow drawdown, and a drift whose sign is wrong for
+manufacturing a fall at all.</p>
+<p>One thing the figure says that the hectares do not. The late
+stage&rsquo;s interval
+already included zero before the adjustment
+(−2.2 to
++398.5), so the clock is not the only reason
+to disbelieve that rise — it was never firmly established, and paying for the
+clock moves its median onto zero as well. Of the three stages,
+<strong>one</strong> has an adjusted interval clear of zero
+— the early one
+(−688.5 to
+−167.0).</p>
+<div class="callout">
+<p><strong>What this is not.</strong> One exchange rate per stage is applied to
+every season, and that rate varies widely between them — the early stage&rsquo;s
+runs from −3 095.0 to 601.2 hectares a day
+over the
+30 seasons that hold scenes on two or more distinct days
+— so this is a first-order correction and not a removal. The rate is estimated
+from the same scenes whose slope it adjusts. A linear exchange over a sixty-day
+window of a drawdown that is not linear is an approximation, and the middle
+stage — the one near zero throughout — is also the one whose rate is
+<em>not stably signed</em> across the three cut-offs, which is the honest sign
+that a single rate does not describe it. And none of this says the late season
+of this basin has not changed. It says this archive cannot report that it
+has.</p>
+</div>
+<p>What is left is the early-season fall, and nothing in this chapter explains
+it. It is not the sampling clock, which buys 3.1% of it.
+It is not the season set: it is measured on the
+28-season, 38-year common record. For
+October — the larger of its two months — it is not the timing of the
+scenes and not any single satellite. <strong>Across October and November this basin carries about
+400 hectares less water than it did the
+season before, season after season for
+38 years — and this chapter can tell you that it is
+happening without being able to tell you why.</strong></p>
 </section>
 
 <section>

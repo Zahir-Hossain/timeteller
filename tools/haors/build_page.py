@@ -17,8 +17,10 @@ import json
 import os
 import zlib
 
+import changed
 import chart
 import fetch
+import stage_chart
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -192,7 +194,34 @@ def main():
               + chart.build(base["curve"], [(e["from"], e["to"]) for e in base["epochs"]],
                             3, wide=False))
 
-    body = _body(d, base, figs, spread, fall, charts, table, refused_table)
+    # The three committed records that answer this chapter's own open
+    # question. Each is rebuilt from the per-scene series and diffed in CI, so
+    # the section below cannot drift from the measurement it describes.
+    trend_rec = changed.load("trend")
+    timing_rec = changed.load("timing")
+    trend_charts = (open(os.path.join(DATA, "trend_wide.svg")).read()
+                    .replace('width="100%"', 'width="100%" class="chart wide"', 1)
+                    + "\n"
+                    + open(os.path.join(DATA, "trend_narrow.svg")).read()
+                    .replace('width="100%"', 'width="100%" class="chart narrow"', 1))
+    stage_charts = (
+        '<figure class="chartwrap">'
+        + stage_chart.build(timing_rec, wide=True)
+        .replace('width="100%"', 'width="100%" class="chart wide"', 1)
+        + "\n"
+        + stage_chart.build(timing_rec, wide=False)
+        .replace('width="100%"', 'width="100%" class="chart narrow"', 1)
+        + '</figure>\n<p class="figcap">Each sixty-day stage of the drawdown '
+          'season, over the ' + str(changed.summary()["coarse_seasons"])
+        + ' seasons observed in every stage. The open neutral dot is the slope '
+          'as the record reports it; the coloured dot is the same slope after '
+          'the sampling clock is paid for, and the dotted segment between them '
+          'is what the clock bought. Bars are the 2.5 to 97.5 percentile of '
+          'the draws. Colour carries the same meaning as in the slope figure '
+          'higher up the page: the claim is coloured, the comparison is '
+          'not.</p>')
+    body = _body(d, base, figs, spread, fall, charts, table, refused_table,
+                 trend_charts, stage_charts)
 
     tpl = open(os.path.join(PAGE, "template.html")).read()
     html = (tpl
@@ -290,7 +319,8 @@ def _footer(d):
             "its tests and its negative controls are in the repository.")
 
 
-def _body(d, base, figs, spread, fall, charts, table, refused_table):
+def _body(d, base, figs, spread, fall, charts, table, refused_table,
+          trend_charts, stage_charts):
     cat, q, win, disp = d["catalogue"], d["quality"], d["window"], d["display"]
     mon = d["monsoon"]
     st = d["stages"]
@@ -342,6 +372,13 @@ def _body(d, base, figs, spread, fall, charts, table, refused_table):
                  f'{season_label(last_ep["to"])}</th>'
                  '<th>Difference (points)</th></tr></thead><tbody>'
                  + "".join(cmp_rows) + '</tbody></table></div>')
+
+    # The section that answers this chapter's own open question, built from the
+    # three committed records rather than written here.
+    changed_html = changed.html(changed.summary(),
+                                {"km2": km2, "thou": thou, "pct": _pct},
+                                trend_charts, stage_charts, cmp_table, spread,
+                                nice_date)
 
     # Which refused scenes the guard can be sure about, and which it cannot,
     # worked out from the register rather than narrated. An earlier draft took
@@ -461,32 +498,18 @@ one way. The {km2(gr['wets_km2'], 1)} that runs the other is drawn in blue on
 the figure, and it is mostly the main channels, which are narrow, which are
 drawn at 240 metres, and whose banks a reader should not expect this instrument
 to place to within a cell.</p>
+</section>
+
 <figure class="chartwrap">
 {charts}
-<figcaption>Every accepted scene is a grey dot. The two lines are the median
+</figure>
+<p class="figcap">Every accepted scene is a grey dot. The two lines are the median
 water share of each month in the first five seasons of the record and in the
 last five; the grey band holds every epoch in between. One vertical axis, one
 unit, and both lines labelled directly — colour is never the only thing saying
-which is which.</figcaption>
-</figure>
-</section>
+which is which.</p>
 
-<section>
-<h2>Has the drawdown changed in forty years?</h2>
-{cmp_table}
-<p>This is the question the chapter cannot answer cleanly, and it is worth being
-exact about why. The scenes are not spread evenly <em>within</em> each month:
-the basin is still draining while the satellite watches, so a scene from
-{spread['high']['doy'] - 30} November and one from
-{spread['low']['doy'] - 30} November are not two looks at the same state. The
-widest such disagreement in the record is <strong>{km2(spread['spread_km2'], 0)}
-</strong>, between {nice_date(spread['high']['date'])} and
-{nice_date(spread['low']['date'])} — {spread['days']} days apart, in one
-season. Any difference between two epochs smaller than that could be an artefact
-of which day of the month the satellite happened to pass, and the medians in the
-table above are not corrected for it. <strong>Read the table as a description of
-the record, not as a trend.</strong></p>
-</section>
+{changed_html}
 
 <section>
 <h2>The guard, and the one scene it cannot judge</h2>

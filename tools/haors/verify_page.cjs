@@ -150,11 +150,16 @@ async function stats(page) {
     // case the runner actually renders in and the one where fallback metrics
     // make text wider than it was designed to be.
     //
-    // svgs: 2, and that 2 is itself founder item 1g -- this page renders BOTH
-    // chart variants at every width because tools/haors/page/template.html
-    // carries no media query to swap them. When 1g is answered and the fix
-    // lands, this literal becomes 1 and P32 is what forces someone to notice.
-    await emitChecks(page, tag, check, { svgs: 2, allowOutside: [] });
+    // svgs: 3 -- one VISIBLE chart per figure, and this page now has three
+    // figures (the monthly curve, the slope by month, and the stages before
+    // and after the sampling clock). The literal was 2 until 29 December and
+    // that 2 was founder item 1g written into the suite: this template carried
+    // no media query, so BOTH variants of the ONE figure were painted at every
+    // width and the chart drawn at 820 units was squeezed to 278 px on a
+    // phone. chartfit's PROBE skips display:none, so this literal counts what
+    // a reader sees rather than what the DOM holds -- which is the only
+    // version of this check worth having.
+    await emitChecks(page, tag, check, { svgs: 3, allowOutside: [] });
 
     if (noFonts) { await page.close(); continue; }
     await page.addStyleTag({ content: '.card,.legend,.readout{visibility:hidden!important}' });
@@ -288,6 +293,53 @@ async function stats(page) {
     swing.amber > 200, JSON.stringify(swing));
   check('P17 the swing ramp is absent from the "how wet now" colouring',
     wet.amber === 0, JSON.stringify(wet));
+  // ---- the chart-variant swap, founder item 1g ---------------------------
+  // Every chart on these pages is rendered twice -- 820 units for a wide
+  // column, 390 for a phone -- and swapped by media query, because an SVG at
+  // width:100% scales its type along with its geometry. This template carried
+  // no such rule until 29 December, so both variants were painted at every
+  // width: measured before the fix, 2 of 2 shown at 1440, 834 and 390 px,
+  // both at the same rendered width, so the chart designed at 820 units was
+  // drawn at 278 px on a phone. Nothing in this suite noticed, because no
+  // check had ever asked how many charts were VISIBLE.
+  //
+  // These two are copied from tools/radar/verify_page.cjs, where they were
+  // written against this page's defect. P18 is the count; P19 is the one that
+  // matters when a breakpoint is wrong rather than missing, because showing
+  // exactly one of two variants is no use if it is the wrong one.
+  for (const [w, h, tag] of [[1440, 1000, '1440'], [834, 1100, '834'],
+                             [390, 844, '390']]) {
+    const pg = await br.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await pg.goto('file://' + PAGE, { waitUntil: 'load', timeout: 90000 });
+    await pg.waitForTimeout(400);
+    const vis = await pg.$$eval('figure.chartwrap', (fs_) => fs_.map((f) => {
+      const svgs = [...f.querySelectorAll('svg.chart')];
+      const shown = svgs.filter((n) => getComputedStyle(n).display !== 'none');
+      return { total: svgs.length, shown: shown.length,
+               cls: shown.map((n) => n.getAttribute('class')),
+               width: shown.length ? Math.round(shown[0].getBoundingClientRect().width) : 0 };
+    }));
+    // The floor is a literal rather than vis.length, so a page that stopped
+    // rendering a figure altogether could not pass this by selecting fewer.
+    check(`P18/${tag} every figure shows exactly one chart variant`,
+      vis.length === 3 && vis.every((v) => v.total === 2 && v.shown === 1),
+      JSON.stringify(vis.map((v) => `${v.shown}/${v.total}`)));
+    check(`P19/${tag} the variant shown is the one drawn for this width`,
+      vis.length === 3 && vis.every((v) => v.cls[0] === (w < 640 ? 'chart narrow' : 'chart wide')),
+      JSON.stringify(vis.map((v) => v.cls[0])));
+    // And the fix had a second half: the figures sat INSIDE <section>, whose
+    // measure is 70ch, so the wide variant rendered at 571 px of its 820 on a
+    // 1440 px page -- correct, swapped, and still three quarters of its
+    // design width. Measured after the fix: 880 px, which is .chartwrap's
+    // max-width. The floor is 700 so this cannot pass back inside the prose
+    // measure, and it is only asserted where the wide variant is shown.
+    if (w >= 1440) {
+      check(`P20/${tag} the wide charts are not squeezed into the prose measure`,
+        vis.every((v) => v.width >= 700), JSON.stringify(vis.map((v) => v.width)));
+    }
+    await pg.close();
+  }
+
   await br.close();
 
   console.log(`\n${PASSES.length} passed, ${FAILS.length} failed`);
@@ -304,6 +356,36 @@ function getControls() { return [
   // which is the per-variant point P22 made on the radar page.
   { name: 'a chart box shrunk under its own labels',
     file: PAGE, find: 'viewBox="0 0 820 380"', repl: 'viewBox="0 0 700 380"' },
+  // --- founder item 1g, reproduced on purpose (29 December) --------------
+  // The media query that swaps the two chart variants is deleted, which is
+  // exactly the state this page shipped in from 14 to 29 December: both
+  // variants painted at every width, the 820-unit chart squeezed to 278 px on
+  // a phone. Caught by P18 at every width. It must NOT be caught at 1440 by
+  // P19 alone -- at a wide width the wide variant is still first and still
+  // correct -- which is why P18 counts and P19 identifies.
+  // The whole swap is deleted, not just one rule: deleting only
+  // `.chart.narrow{display:none}` leaves the media query doing the job at
+  // 390 px, so the control was caught at 1440 and 834 and NOT at 390 -- a
+  // control narrower than the defect it claims to reproduce.
+  { name: 'the chart-variant media query deleted (founder item 1g)',
+    file: PAGE,
+    find: '.chart.narrow{display:none}\n@media (max-width:640px){\n'
+        + '  .chart.wide{display:none}\n  .chart.narrow{display:block}\n}',
+    repl: '' },
+  // The breakpoint is inverted, so each width gets the variant drawn for the
+  // other one. P18 still passes -- exactly one variant is shown -- and only
+  // P19 can see it. This is the control that justifies having two checks
+  // rather than one.
+  { name: 'the chart breakpoint inverted (the wrong variant at every width)',
+    file: PAGE, find: '@media (max-width:640px){\n  .chart.wide{display:none}',
+    repl: '@media (min-width:640px){\n  .chart.wide{display:none}' },
+  // The figures go back inside the prose measure, which is the other half of
+  // the 29 December fix: before it, the wide chart rendered at 571 px of its
+  // 820 on a 1440 px page -- correct, swapped and still three quarters of its
+  // design width, which no count or clipping check could see.
+  { name: 'the charts squeezed back into the prose measure',
+    file: PAGE, find: '.chartwrap{margin:clamp(22px,3.4vw,34px) 0 6px;max-width:880px}',
+    repl: '.chartwrap{margin:clamp(22px,3.4vw,34px) 0 6px;max-width:70ch}' },
   { name: 'payload truncated (the figure must say so, not draw a lie)',
     file: PAGE, find: '"payload":"', repl: '"payload":"eJzT0' },
   { name: 'the month uniform pinned (the scrubber stops changing the picture)',
@@ -338,8 +420,25 @@ function controls() {
   const basePass = [...base.out.matchAll(/^  PASS  (\S+)/gm)].map((m) => m[1]);
   console.log(`baseline: exit ${base.code}, ${basePass.length} checks passed`);
   if (base.code !== 0) { console.log(base.out); process.exit(2); }
+  // A comma-separated name filter, as tools/radar/verify_page.cjs has carried
+  // since 22 December. These controls cost about two and a half minutes each,
+  // so re-running eleven to verify three is twenty wasted minutes of runner.
+  // A filter that selects NOTHING exits 2 rather than reporting success on an
+  // empty run, which is the vacuous-check trap wearing a shell script.
+  const arg = process.argv.find((a) => a.startsWith('--only='));
+  const want = arg ? arg.slice(7).split(',').map((x) => x.trim()).filter(Boolean) : null;
+  const all = getControls();
+  const chosen = want ? all.filter((c) => want.some((w) => c.name.includes(w))) : all;
+  if (want && chosen.length === 0) {
+    console.log(`--only=${want.join(',')} selected none of the ${all.length} controls`);
+    process.exit(2);
+  }
+  if (want) {
+    console.log(`--only selected ${chosen.length} of ${all.length} controls; `
+      + `the blind-spot lists below are about those ${chosen.length} only`);
+  }
   let missed = 0;
-  for (const c of getControls()) {
+  for (const c of chosen) {
     const before = sha(c.file), orig = fs.readFileSync(c.file, 'utf8');
     if (!orig.includes(c.find)) {
       console.log(`${c.name}: MUTATION DID NOT APPLY -- dead control`); missed++; continue;

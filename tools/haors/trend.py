@@ -221,6 +221,20 @@ class _Rand:
         return seq[self.below(len(seq))]
 
 
+def percentile(values, f):
+    """The one place this chapter turns a list of draws into a percentile.
+
+    Nearest-rank on the sorted list, which is what every interval this chapter
+    has ever published means. It lived as a closure inside ``draw`` until
+    29 December, when ``timing.py`` needed the same convention for its adjusted
+    draws -- and two definitions of a percentile in one chapter is one too many.
+    The body is unchanged, and that is checked rather than claimed:
+    ``data/trend.json`` recomputes byte-identically.
+    """
+    ordered = sorted(values)
+    return ordered[int(f * (len(ordered) - 1))]
+
+
 def draw(series, threshold=DEFAULT_THRESHOLD, stage=None, seasons=None,
          draws=DRAWS, seed=SEED):
     """Resample one scene per season ``draws`` times and describe the slopes.
@@ -246,7 +260,7 @@ def draw(series, threshold=DEFAULT_THRESHOLD, stage=None, seasons=None,
     ordered = sorted(slopes)
 
     def pct(f):
-        return ordered[int(f * (len(ordered) - 1))]
+        return percentile(ordered, f)
 
     return {
         "seasons": len(ss),

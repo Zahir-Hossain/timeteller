@@ -355,6 +355,7 @@ jobs:
       - name: Recompute the sampling-clock budget from the same series
         run: |
           python3 tools/haors/timing.py
+          python3 tools/haors/stage_chart.py
           git diff --exit-code -- tools/haors/data
       - name: Rebuild the page, which asserts the claims its prose makes
         run: python3 tools/haors/build_page.py

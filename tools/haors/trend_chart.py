@@ -36,7 +36,17 @@ DATA = os.path.join(HERE, "data")
 PAGE = "#f4f1ea"
 PANEL = "#ece7dc"
 MEASURED = "#1d4f6e"      # the forty-season result
-CONTROL = "#8e8b81"       # the eleven-season control, as a reference
+CONTROL = "#877f75"       # the eleven-season control, as a reference
+# Was #8e8b81 until 29 December, which clears 3:1 against the PAGE
+# (3.02:1) and not against the PANEL these marks are actually drawn on
+# (2.76:1). 16 December's lesson, measured again on this figure before
+# it was ever published: contrast is against the ground the marks sit
+# on, not against the page behind it. #877f75 measures 3.20:1 on the
+# panel and 3.50:1 on the page, stays 34.1 CIELAB units from the blue
+# under all three colour-vision simulations, and sits 4.2 units from
+# the ink it replaces -- the same design decision, corrected. The
+# suite asserts all of this now; until 29 December this module's
+# docstring CLAIMED it was asserted and nothing was.
 AXIS = "#646c69"
 RULE = "#ddd8cc"
 ZERO = "#1b1d1c"
