@@ -328,18 +328,18 @@ def html(s, fmt, trend_charts, stage_charts, cmp_table, spread, nice_date):
             rows.append(
                 f'<tr><td>{st} &middot; {lab} {v["seasons"]}</td>'
                 f'<td class="n">{signed(v["observed_ha_yr"])}</td>'
-                f'<td class="n">{signed(v["manufactured_ha_yr"])}</td>'
-                f'<td class="n">{share}</td>'
+                f'<td class="n">{signed(v["manufactured_ha_yr"])} '
+                f'({share})</td>'
                 f'<td class="n">{signed(v["adjusted_ha_yr"])}</td>'
                 f'<td class="n">{v["pct_observed_down"]:.1f}% &rarr; '
                 f'{v["pct_adjusted_down"]:.1f}%</td></tr>')
     stage_table = (
-        '<div class="tablewrap"><table><caption>Each 60-day stage of the '
+        '<div class="tablewrap wide"><table><caption>Each 60-day stage of the '
         'drawdown, as the record reports it and after the sampling clock is '
         'paid for. The last column is the share of draws in which the slope '
         'points downward, before and after.</caption><thead><tr>'
         '<th>Stage &middot; seasons</th><th>Observed (ha/yr)</th>'
-        '<th>The clock (ha/yr)</th><th>Share of it</th>'
+        '<th>The clock (ha/yr, and its share)</th>'
         '<th>Adjusted (ha/yr)</th><th>Draws pointing down</th>'
         '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
 
@@ -481,9 +481,9 @@ window, in days a year.</p>
 </section>
 
 {stage_charts}
+{stage_table}
 
 <section>
-{stage_table}
 <p>The two halves of the season point opposite ways, and that is the finding.
 The early stage {_kind_clause(early)}: the clock accounts for
 {signed(early['manufactured_ha_yr'])} of its

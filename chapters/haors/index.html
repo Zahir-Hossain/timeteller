@@ -162,6 +162,12 @@ li strong{color:var(--ink);font-weight:500}
   .chart.wide{display:none}
   .chart.narrow{display:block}
 }
+/* A table that belongs to a figure rather than to the prose gets the
+   figure's measure. The stage table needs 847 px for its five columns and the
+   prose column is 649: inside <section> it scrolled horizontally on a desktop
+   and clipped its last column, which is a worse way to read five numbers than
+   a scrollbar suggests. */
+.tablewrap.wide{max-width:880px}
 .figcap{font-size:12.5px;color:var(--ink-soft);line-height:1.56;
   max-width:68ch;margin:0 0 clamp(30px,5vw,50px)}
 
@@ -753,9 +759,9 @@ window, in days a year.</p>
 <text x="76" y="171" font-size="8.5" fill="#1b1d1c" class="mono">after paying for when the satellite looked</text>
 </svg></figure>
 <p class="figcap">Each sixty-day stage of the drawdown season, over the 28 seasons observed in every stage. The open neutral dot is the slope as the record reports it; the coloured dot is the same slope after the sampling clock is paid for, and the dotted segment between them is what the clock bought. Bars are the 2.5 to 97.5 percentile of the draws. Colour carries the same meaning as in the slope figure higher up the page: the claim is coloured, the comparison is not.</p>
+<div class="tablewrap wide"><table><caption>Each 60-day stage of the drawdown, as the record reports it and after the sampling clock is paid for. The last column is the share of draws in which the slope points downward, before and after.</caption><thead><tr><th>Stage &middot; seasons</th><th>Observed (ha/yr)</th><th>The clock (ha/yr, and its share)</th><th>Adjusted (ha/yr)</th><th>Draws pointing down</th></tr></thead><tbody><tr><td>early &middot; all 36</td><td class="n">−622.1</td><td class="n">−14.7 (2.4%)</td><td class="n">−601.4</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>early &middot; common 28</td><td class="n">−410.8</td><td class="n">−12.6 (3.1%)</td><td class="n">−400.1</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>mid &middot; all 35</td><td class="n">−19.0</td><td class="n">+1.0 (5.2%)</td><td class="n">−20.1</td><td class="n">63.2% &rarr; 63.4%</td></tr><tr><td>mid &middot; common 28</td><td class="n">+36.3</td><td class="n">+3.2 (8.7%)</td><td class="n">+33.9</td><td class="n">38.4% &rarr; 39.3%</td></tr><tr><td>late &middot; all 33</td><td class="n">+123.6</td><td class="n">+181.5 (146.8%)</td><td class="n">−40.4</td><td class="n">6.4% &rarr; 76.0%</td></tr><tr><td>late &middot; common 28</td><td class="n">+193.7</td><td class="n">+185.2 (95.6%)</td><td class="n">+12.6</td><td class="n">2.5% &rarr; 42.4%</td></tr></tbody></table></div>
 
 <section>
-<div class="tablewrap"><table><caption>Each 60-day stage of the drawdown, as the record reports it and after the sampling clock is paid for. The last column is the share of draws in which the slope points downward, before and after.</caption><thead><tr><th>Stage &middot; seasons</th><th>Observed (ha/yr)</th><th>The clock (ha/yr)</th><th>Share of it</th><th>Adjusted (ha/yr)</th><th>Draws pointing down</th></tr></thead><tbody><tr><td>early &middot; all 36</td><td class="n">−622.1</td><td class="n">−14.7</td><td class="n">2.4%</td><td class="n">−601.4</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>early &middot; common 28</td><td class="n">−410.8</td><td class="n">−12.6</td><td class="n">3.1%</td><td class="n">−400.1</td><td class="n">100.0% &rarr; 100.0%</td></tr><tr><td>mid &middot; all 35</td><td class="n">−19.0</td><td class="n">+1.0</td><td class="n">5.2%</td><td class="n">−20.1</td><td class="n">63.2% &rarr; 63.4%</td></tr><tr><td>mid &middot; common 28</td><td class="n">+36.3</td><td class="n">+3.2</td><td class="n">8.7%</td><td class="n">+33.9</td><td class="n">38.4% &rarr; 39.3%</td></tr><tr><td>late &middot; all 33</td><td class="n">+123.6</td><td class="n">+181.5</td><td class="n">146.8%</td><td class="n">−40.4</td><td class="n">6.4% &rarr; 76.0%</td></tr><tr><td>late &middot; common 28</td><td class="n">+193.7</td><td class="n">+185.2</td><td class="n">95.6%</td><td class="n">+12.6</td><td class="n">2.5% &rarr; 42.4%</td></tr></tbody></table></div>
 <p>The two halves of the season point opposite ways, and that is the finding.
 The early stage keeps its direction: the clock accounts for
 −12.6 of its

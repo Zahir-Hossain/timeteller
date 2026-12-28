@@ -162,6 +162,12 @@ li strong{color:var(--ink);font-weight:500}
   .chart.wide{display:none}
   .chart.narrow{display:block}
 }
+/* A table that belongs to a figure rather than to the prose gets the
+   figure's measure. The stage table needs 847 px for its five columns and the
+   prose column is 649: inside <section> it scrolled horizontally on a desktop
+   and clipped its last column, which is a worse way to read five numbers than
+   a scrollbar suggests. */
+.tablewrap.wide{max-width:880px}
 .figcap{font-size:12.5px;color:var(--ink-soft);line-height:1.56;
   max-width:68ch;margin:0 0 clamp(30px,5vw,50px)}
 

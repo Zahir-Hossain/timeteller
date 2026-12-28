@@ -537,8 +537,9 @@ def t_trend_load_refuses_to_improvise():
         raised, msg = type(e).__name__, str(e)
     check("T76 load() raises when the committed record is absent",
           raised is True,
-          "it returned instead" if raised is False
-          else f"raised {raised} instead of FileNotFoundError")
+          msg[:70] if raised is True
+          else ("it returned instead" if raised is False
+                else f"raised {raised} instead of FileNotFoundError"))
     check("T77 and names a way to restore it",
           raised is True and "git checkout" in msg and "fetch.py" in msg,
           msg[:90])
