@@ -10,9 +10,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  /* #646c69, not #8d9390. The lighter value measures 2.78:1 against this
+     page and fails AA at every size this template uses it at. It was fixed
+     in the BUILT PAGE on 10 December and not here, so this template stayed a
+     time bomb: rebuilding the page for any other reason put 114 contrast
+     failures straight back, which is exactly what happened on 29 December
+     when the chapter was rebuilt for its colour ramp. Fix the source. */
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
-  --c1:#e9d7af; --c2:#baba94; --c3:#639289; --c4:#13414d;
+  /* The legend ramp, kept in step with ramp() in shader.js by hand -- these
+     four are the same four stops. Inverted 29 December so the object reads
+     dark on a pale page (house-style rule 1) with the durable land lit:
+     slate at one season, pale gold at thirty. */
+  --c1:#121e23; --c2:#284044; --c3:#9b6525; --c4:#ecc76f;
   --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
   --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;

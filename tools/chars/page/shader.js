@@ -89,11 +89,26 @@ out vec4 o;
 // Colour carries the same quantity as height -- the number of dry seasons this
 // ground was an island -- so the figure is readable in greyscale and to a
 // colourblind reader, and no second variable is hidden in the hue.
+// INVERTED 29 DECEMBER, AND THE REASON IS HOUSE-STYLE RULE 1.
+//
+// The ramp used to run pale cream (one season) to dark teal (thirty), which
+// put the MASS of the object at the pale end -- most ground in a braided
+// reach is an island for only a season or two -- so a pale object sat on a
+// pale page and read as washed out rather than as the one dark luminous thing
+// in the frame. "Pale page, dark object" was being violated from the other
+// direction, and no check could see it, because every colour in it cleared
+// contrast perfectly well.
+//
+// It now runs dark slate (one season) to pale gold (thirty), which is also
+// chapters two and seven's convention arriving here: slate for the ground
+// that is barely ever land, amber through gold for the ground that persists.
+// The semantics improve with it -- land that lasts now GLOWS -- and the
+// quantity each colour carries is unchanged, so no number on the page moves.
 vec3 ramp(float t) {
-  vec3 c0 = vec3(0.914, 0.843, 0.686);   // one season
-  vec3 c1 = vec3(0.729, 0.729, 0.580);
-  vec3 c2 = vec3(0.388, 0.573, 0.537);
-  vec3 c3 = vec3(0.075, 0.255, 0.302);   // thirty seasons
+  vec3 c0 = vec3(0.071, 0.118, 0.137);   // one season: the ephemeral mass
+  vec3 c1 = vec3(0.157, 0.251, 0.267);
+  vec3 c2 = vec3(0.608, 0.396, 0.145);
+  vec3 c3 = vec3(0.925, 0.780, 0.435);   // thirty seasons: durable, and lit
   return t < 0.33 ? mix(c0, c1, t / 0.33)
        : t < 0.66 ? mix(c1, c2, (t - 0.33) / 0.33)
                   : mix(c2, c3, (t - 0.66) / 0.34);

@@ -73,8 +73,14 @@ def build() -> str:
         f'<button data-thr="{t:g}" aria-pressed="'
         f'{"true" if t == d["reference_threshold"] else "false"}">{t:g}</button>'
         for t in d["thresholds"]) + \
-        '<span style="font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);' \
+        '<span style="font-family:var(--mono);font-size:9.5px;color:#555b58;' \
         'padding:0 8px;align-self:center">nW/cm&sup2;&middot;sr</span>'
+    # The colour above is NOT --ink-faint, deliberately. This label sits inside
+    # the threshold button strip, whose ground is --rule (#ddd8cc) and not the
+    # page, and --ink-faint measures 3.80:1 there against 4.78:1 on the page.
+    # 16 December's lesson: contrast is against the ground the mark is drawn
+    # on. #555b58 is 4.88:1 on the rule and 6.16:1 on the page, so it clears
+    # AA wherever this strip ends up.
 
     # ---- the per-year table (the chart's table view) ----------------------
     rows = ""

@@ -10,7 +10,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --page:#f2f0e8; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  /* #646c69, not #8d9390. The lighter value measures 2.78:1 against this
+     page and fails AA at every size this template uses it at. It was fixed
+     in the BUILT PAGE on 10 December and not here, so this template stayed a
+     time bomb: rebuilding the page for any other reason put 114 contrast
+     failures straight back, which is exactly what happened on 29 December
+     when the chapter was rebuilt for its colour ramp. Fix the source. */
+  --page:#f2f0e8; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(242,240,232,.92); --deep:#0e1a1f;
   --s1:#c95538; --s2:#da9730; --s3:#2a7f6f; --s4:#415cae; --s5:#8b488c;
   --kept:#0e3443; --open:#e4e0d4; --none:#1a2023;

@@ -126,9 +126,94 @@ function start(DATA) {
   // distance is solved from these every frame, so the object fills the frame
   // at any viewport and at any point in the orbit rather than being framed
   // for one screen by a number somebody typed.
+  // THE CONVEX HULL OF THE MARKS, NOT THE CORNERS OF THEIR BOX.
+  //
+  // This fitted to the eight corners of the bounding box until 29 December,
+  // which is the failure rule 7 of the house style was written about and which
+  // nobody had applied to this chapter. The subject here is a braided river
+  // reach: a thin ribbon running diagonally across a 42 by 62 km box, so the
+  // box's corners are empty floodplain, and an empty corner set the camera
+  // distance. Measured before: the object spanned about 31% of a 1440 px
+  // frame, floating in dead page.
+  //
+  // The hull is a few dozen points over ~92,000 cells, computed once at load
+  // by a monotone chain, and the per-frame fit loop is unchanged -- it just
+  // runs over points that are actually occupied.
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross2 = (o, a, b) =>
+      (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (src) => {
+      const out = [];
+      for (const q of src) {
+        while (out.length >= 2 && cross2(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+        out.push(q);
+      }
+      out.pop();
+      return out;
+    };
+    return half(pts).concat(half(pts.slice().reverse()));
+  }
+  const SAMPLE = (() => {
+    const pts = [];
+    const add = (xs, ys, n) => {
+      if (!xs) return;
+      // Every 7th cell is plenty for a hull over tens of thousands of marks,
+      // and the extremes are kept explicitly so the sample cannot shrink it.
+      let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const X = (xs[i] - CX) * CELL, Z = (ys[i] - CY) * CELL;
+        if (i % 7 === 0) pts.push([X, Z]);
+        if (X < minx) minx = X; if (X > maxx) maxx = X;
+        if (Z < miny) miny = Z; if (Z > maxy) maxy = Z;
+      }
+      pts.push([minx, miny], [minx, maxy], [maxx, miny], [maxx, maxy]);
+    };
+    add(S.cx, S.cy, DATA.nChar);
+    add(S.rx, S.ry, DATA.nRiver);
+    return pts;
+  })();
+  const HULL_XZ = (() => {
+    const h = SAMPLE.length > 2 ? hull(SAMPLE) : SAMPLE;
+    return h.length > 2 ? h : [[-HX, -HZ], [HX, -HZ], [HX, HZ], [-HX, HZ]];
+  })();
+
+  // WHICH WAY ROUND THE OBJECT IS, SOLVED RATHER THAN TYPED -- house-style
+  // rule 12, which this chapter never had. The azimuth was the constant
+  // -1.02 rad, so the reach ran DIAGONALLY across the frame and its own
+  // length was what limited the fit: measured, 31% of a 1440 px frame with
+  // dead page either side, and fitting the camera to the convex hull instead
+  // of the bounding box changed that by nothing, because the hull of a
+  // diagonal ribbon is still diagonal.
+  //
+  // This subject is a river reach: a long thin thing with one obvious axis.
+  // The axis is the dominant eigenvector of the marks' own 2x2 covariance,
+  // and the screen's horizontal direction is proportional to
+  // (cos az, -sin az), so putting the long axis across a landscape frame is
+  // just az = atan2(-uz, ux). A portrait frame wants it the other way, which
+  // is a quarter turn, interpolated on the frame's aspect exactly as rule 12
+  // describes.
+  const PRINCIPAL = (() => {
+    let mx = 0, mz = 0;
+    for (const [X, Z] of SAMPLE) { mx += X; mz += Z; }
+    mx /= SAMPLE.length; mz /= SAMPLE.length;
+    let sxx = 0, szz = 0, sxz = 0;
+    for (const [X, Z] of SAMPLE) {
+      const dx = X - mx, dz = Z - mz;
+      sxx += dx * dx; szz += dz * dz; sxz += dx * dz;
+    }
+    // Dominant eigenvector of [[sxx, sxz], [sxz, szz]].
+    const tr = sxx + szz, det = sxx * szz - sxz * sxz;
+    const lam = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    let ux = sxz, uz = lam - sxx;
+    if (Math.abs(ux) + Math.abs(uz) < 1e-9) { ux = 1; uz = 0; }
+    const L = Math.hypot(ux, uz);
+    return [ux / L, uz / L];
+  })();
+  const AZ_LAND = Math.atan2(-PRINCIPAL[1], PRINCIPAL[0]);
+  const AZ_PORT = AZ_LAND + Math.PI / 2;
   const CORNERS = [];
-  for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1])
-    CORNERS.push([sx * HX, sy * TOP, sz * HZ]);
+  for (const [X, Z] of HULL_XZ) for (const sy of [0, 1]) CORNERS.push([X, sy * TOP, Z]);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const AZ0 = -1.02;
   let az = AZ0, el = 0.84, dist = 120, azBase = AZ0, clock = 0;
@@ -221,7 +306,13 @@ function start(DATA) {
     // A gentle rock rather than a full orbit: a long thin subject in a wide
     // frame has one good orientation, and spinning past it costs more than it
     // gives. Dragging takes over completely.
-    if (!drag && !userTurned && !reduced) az = azBase + 0.20 * Math.sin(clock * 0.16);
+    // Rule 12: long axis across a landscape frame, up a portrait one.
+    {
+      const aspNow = cv.width / Math.max(cv.height, 1);
+      const turn = Math.max(0, Math.min(1, (aspNow - 0.82) / 0.46));
+      azBase = AZ_PORT + (AZ_LAND - AZ_PORT) * turn;
+    }
+    if (!drag && !userTurned) az = azBase + (reduced ? 0 : 0.20 * Math.sin(clock * 0.16));
     mode += (modeTarget - mode) * Math.min(1, dt * 6);
     // Snap once it is close. An exponential ease never actually arrives, and
     // the residual moves every edge by a fraction of a pixel for ever, which

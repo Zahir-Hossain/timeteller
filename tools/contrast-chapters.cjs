@@ -122,7 +122,13 @@ async function runControls() {
   for (const ch of chapters) {
     for (const [w,h,tag] of WIDTHS) {
       const ctx = await br.newContext({ viewport:{width:w,height:h}, deviceScaleFactor:1 });
-      const pg = await ctx.newPage();
+      // reducedMotion, because from 29 December these pages ANIMATE on load.
+      // A contrast audit of a moving page measures whichever frame it caught:
+      // the first run of this tool after autoplay landed reported a failure on
+      // the lights page that the same page did not have a moment earlier, and
+      // the CSS was byte-identical. Contrast is a static property; measure it
+      // in the one state that is determinate.
+      const pg = await ctx.newPage({ reducedMotion: 'reduce' });
       // Everything the pages need is embedded; block the rest so the audit does
       // not depend on a third party being up.
       await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());

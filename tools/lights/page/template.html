@@ -10,7 +10,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#8d9390;
+  /* #646c69, not #8d9390. The lighter value measures 2.78:1 against this
+     page and fails AA at every size this template uses it at. It was fixed
+     in the BUILT PAGE on 10 December and not here, so this template stayed a
+     time bomb: rebuilding the page for any other reason put 114 contrast
+     failures straight back, which is exactly what happened on 29 December
+     when the chapter was rebuilt for its colour ramp. Fix the source. */
+  --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
   /* the object's own ramp: slate for light already there, amber to pale gold
      for light that arrived later. Mirrors the Dhaka chapter deliberately. */
