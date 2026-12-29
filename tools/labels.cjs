@@ -30,7 +30,7 @@ const browser=await chromium.launch();
     const ctx=await browser.newContext({viewport:{width:w,height:h}});
     const page=await ctx.newPage();
     await page.route(/gibs\.earthdata\.nasa\.gov/, r=>r.abort());
-    await page.goto('http://127.0.0.1:'+port+'/index.html');
+    await page.goto('http://127.0.0.1:'+port+'/explorer/index.html');
     await page.waitForTimeout(2500);
     const L=await page.locator('#stampL').boundingBox();
     const R=await page.locator('#stampR').boundingBox();

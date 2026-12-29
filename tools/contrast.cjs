@@ -6,6 +6,12 @@ const ROOT=process.env.ROOT||require('path').resolve(__dirname,'..');
 // that a timed-out wait is reported rather than swallowed.
 const WAIT_TIMEOUT_MS=Number(process.env.WAIT_TIMEOUT_MS||60000);
 const WAIT_STABLE_TICKS=Number(process.env.WAIT_STABLE_TICKS||3);
+// Both pages this repository serves at its root are audited here. `/index.html`
+// is the chapter index, `/explorer/index.html` is the product page the
+// behaviour and label suites drive. The explorer used to sit at the root; it
+// moved when the index was added, and this list is the one place that has to
+// know. Overridable so a control can audit a single page.
+const PAGES=(process.env.PAGES||'/index.html,/explorer/index.html').split(',').filter(Boolean);
 function serve(d){return new Promise(r=>{const s=http.createServer((q,p)=>{
  const f=path.join(d,q.url==='/'?'index.html':q.url.split('?')[0]);
  fs.readFile(f,(e,b)=>{if(e){p.statusCode=404;p.end('x');return;}p.setHeader('Content-Type','text/html');p.end(b);});});
@@ -14,11 +20,11 @@ function serve(d){return new Promise(r=>{const s=http.createServer((q,p)=>{
 const {server,port}=await serve(ROOT);
 const br=await chromium.launch();
 let bad=0;
-for(const [w,h,tag] of [[1440,1000,'1440px'],[390,844,'390px']]){
+for(const [pagePath,w,h,tag] of PAGES.flatMap((p)=>[[p,1440,1000,'1440px'],[p,390,844,'390px']])){
   const ctx=await br.newContext({viewport:{width:w,height:h},deviceScaleFactor:2});
   const pg=await ctx.newPage();
   await pg.route(/gibs\.earthdata\.nasa\.gov/, r=>r.abort());
-  await pg.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await pg.goto('http://127.0.0.1:'+port+pagePath,{waitUntil:'domcontentloaded'});
   // Wait for the condition, not the clock: text nodes stop appearing. A fixed
   // 2,500 ms was both too long on a fast machine and, under a software
   // rasteriser where requestAnimationFrame stalls for seconds, capable of
@@ -41,7 +47,7 @@ for(const [w,h,tag] of [[1440,1000,'1440px'],[390,844,'390px']]){
     },WAIT_STABLE_TICKS,{timeout:WAIT_TIMEOUT_MS,polling:300});
   }catch{settled=false;}
   const a=await pg.evaluate(AUDIT, { skipSelectors: ['.grid','textarea','.divider'] });
-  console.log(`${tag}: measured ${a.measured} text nodes, ${a.fails.length} below AA, ${a.skipped.length} excluded (${a.skipped.join('; ')})`);
+  console.log(`${pagePath} @ ${tag}: measured ${a.measured} text nodes, ${a.fails.length} below AA, ${a.skipped.length} excluded (${a.skipped.join('; ')})`);
   a.fails.forEach(f=>console.log('   '+JSON.stringify(f)));
   // A wait that TIMED OUT must not look like a wait that succeeded. The
   // `catch` used to swallow it and audit whatever was on screen, and the

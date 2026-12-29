@@ -19,7 +19,7 @@ const browser=await chromium.launch();
 if (LIVE) {
   const ctx=await browser.newContext(); const page=await ctx.newPage();
   const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
-  await page.goto('http://127.0.0.1:'+port+'/index.html');
+  await page.goto('http://127.0.0.1:'+port+'/explorer/index.html');
   await page.waitForFunction(()=>{
     const t=document.getElementById('readout').innerText;
     return /left/.test(t)&&/right/.test(t)&&!/reading/.test(t)&&/tiles carry data|not measured/.test(t);
@@ -62,7 +62,7 @@ if (LIVE) {
     const col=Number(r.request().url().match(/\/(\d+)\.(?:png|jpg)$/)[1]);
     r.fulfill({status:200,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body: col%2===0?BIG:SMALL});
   });
-  await page.goto('http://127.0.0.1:'+port+'/index.html');
+  await page.goto('http://127.0.0.1:'+port+'/explorer/index.html');
   await page.waitForFunction(()=>/6 of 12 tiles carry data/.test(document.getElementById('readout').innerText),null,{timeout:30000});
   check('B1 pane reports 6 of 12 and the right median', /median 97\.7 kB/.test(await page.locator('#readout').innerText()));
   check('B2 six displayed, six void',
@@ -83,7 +83,7 @@ if (LIVE) {
 {
   const ctx=await browser.newContext(); const page=await ctx.newPage();
   await page.route(/gibs\.earthdata\.nasa\.gov/, r=>r.abort());
-  await page.goto('http://127.0.0.1:'+port+'/index.html');
+  await page.goto('http://127.0.0.1:'+port+'/explorer/index.html');
   await page.waitForTimeout(2500);
   const ticks=await page.locator('.tick').count();
   check('C1 all 70 verified catalogue entries render', ticks===70, ticks+' ticks');

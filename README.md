@@ -20,8 +20,16 @@ First subject: **Bangladesh**, starting with Dhaka.
 No build step, no server.
 
 ```
-open index.html          # or double-click it
+open index.html            # the chapter index
+open explorer/index.html   # the explorer itself
 ```
+
+The site is published from this repository by `.github/workflows/pages.yml`:
+`index.html` is the chapter index, `explorer/` is the explorer, and
+`chapters/<name>/` are the ten chapter pages. The explorer lived at the
+repository root until the index was added on 29 December 2026; the behaviour,
+label and contrast suites were repointed at `explorer/index.html` in the same
+change, and the contrast audit now covers both root pages.
 
 One self-contained HTML file, ~52 kB, no external scripts or stylesheets. Its only runtime
 dependency is NASA GIBS, which your browser contacts directly.

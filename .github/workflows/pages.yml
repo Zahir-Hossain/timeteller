@@ -1,0 +1,87 @@
+name: Deploy site to GitHub Pages
+
+# WHAT IS PUBLISHED, and why it is staged rather than uploaded whole.
+# This repository is about half a gigabyte, almost all of it the committed
+# per-pixel caches under tools/ that CI recomputes the chapters from. None of
+# that belongs on the site, so the job copies only what the site actually
+# serves: the chapter index, the explorer, and the ten chapter pages. Every one
+# of them is a single self-contained HTML file, so there is no build step and
+# nothing to resolve.
+#
+# Pages must be switched on for this repository by hand, once:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+# Until that is done this workflow runs, builds the artifact, and the deploy
+# step fails -- it cannot enable Pages for itself.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'explorer/**'
+      - 'chapters/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deployment half way: a cancelled deploy can leave the site
+# serving a partially replaced tree.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Stage the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Copy the pages the site serves
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp -r explorer _site/explorer
+          cp -r chapters _site/chapters
+          # No Jekyll pass: these are finished documents, and a Jekyll build
+          # would skip any file or directory whose name begins with an
+          # underscore without saying so.
+          touch _site/.nojekyll
+
+      - name: Report what is being published
+        run: |
+          set -euo pipefail
+          echo "Total size:"; du -sh _site
+          echo "Pages:"; find _site -name 'index.html' | sort
+          test -f _site/index.html
+          test -f _site/explorer/index.html
+          # Ten chapters, and the count is asserted rather than eyeballed: a
+          # chapter directory that failed to copy must fail the build here
+          # instead of quietly vanishing from the published site.
+          n=$(find _site/chapters -mindepth 2 -name 'index.html' | wc -l)
+          echo "Chapter pages found: $n"
+          test "$n" -eq 10
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
