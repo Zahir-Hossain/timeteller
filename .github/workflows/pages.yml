@@ -8,10 +8,10 @@ name: Deploy site to GitHub Pages
 # of them is a single self-contained HTML file, so there is no build step and
 # nothing to resolve.
 #
-# Pages must be switched on for this repository by hand, once:
+# The configure step asks the API to enable Pages itself (`enablement: true`).
+# Where the token is not permitted to do that, it fails with Not Found, and
+# Pages has to be switched on by hand, once:
 #   Settings > Pages > Build and deployment > Source: GitHub Actions
-# Until that is done this workflow runs, builds the artifact, and the deploy
-# step fails -- it cannot enable Pages for itself.
 
 on:
   push:
@@ -68,7 +68,14 @@ jobs:
           echo "Chapter pages found: $n"
           test "$n" -eq 10
 
+      # `enablement: true` asks the API to switch Pages on for this repository
+      # and set its source to GitHub Actions, rather than requiring somebody to
+      # do it by hand in Settings. It needs the `pages: write` permission above.
+      # If the token is not allowed to do it the step fails with Not Found, and
+      # the manual route in this file's header is the fallback.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
