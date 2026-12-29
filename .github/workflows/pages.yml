@@ -49,6 +49,11 @@ jobs:
           cp index.html _site/index.html
           cp -r explorer _site/explorer
           cp -r chapters _site/chapters
+          # assets/ holds the index's poster frames and the hero's repacked
+          # night-lights record. Leaving it out deployed an index whose hero
+          # data 404'd while every page still returned 200, which is exactly
+          # the kind of green that means nothing.
+          cp -r assets _site/assets
           # No Jekyll pass: these are finished documents, and a Jekyll build
           # would skip any file or directory whose name begins with an
           # underscore without saying so.
@@ -67,6 +72,21 @@ jobs:
           n=$(find _site/chapters -mindepth 2 -name 'index.html' | wc -l)
           echo "Chapter pages found: $n"
           test "$n" -eq 10
+          # Every local file the index references must exist in the staged
+          # tree. This is asserted rather than eyeballed because a missing
+          # asset does not make any page fail to load.
+          echo "Assets referenced by index.html:"
+          miss=0
+          for a in $(grep -oE "(src|href)=\"[^\"]+\"" index.html \
+                     | sed -E 's/^(src|href)="//; s/"$//' \
+                     | grep -E '^assets/'); do
+            if [ -f "_site/$a" ]; then echo "  ok   $a"; else echo "  MISS $a"; miss=1; fi
+          done
+          # the hero fetches these three by name from script, so check them too
+          for a in assets/hero/lights.png assets/hero/mask.png assets/hero/lights.json; do
+            if [ -f "_site/$a" ]; then echo "  ok   $a"; else echo "  MISS $a"; miss=1; fi
+          done
+          test "$miss" -eq 0
 
       # `enablement: true` asks the API to switch Pages on for this repository
       # and set its source to GitHub Actions, rather than requiring somebody to
