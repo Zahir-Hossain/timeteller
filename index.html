@@ -1,431 +1,591 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>TimeTeller — ten measured chapters on how Bangladesh changed</title>
-<meta name="claude:search" content="The index of TimeTeller, an Earth-change explorer for Bangladesh. Ten self-contained chapters measure a river that moved, islands that come and go, a city's built surface and its water, mangrove coast, haor basin on optical and radar, night lights, migratory birds and a fishing rule, from Landsat, Sentinel-1, Sentinel-2, VIIRS and GBIF records. Each card carries the chapter's measured headline figure and the period and instrument behind it.">
+<meta name="claude:search" content="The index of TimeTeller, an Earth-change explorer for Bangladesh. Ten self-contained chapters measure a river that moved, islands that come and go, a city's built surface and its water, mangrove coast, the Sylhet haor basin on optical and radar, night lights, migratory birds and a fishing rule, from Landsat, Sentinel-1, Sentinel-2, VIIRS and GBIF records. Each card carries that chapter's measured headline figure and a real frame captured from the page itself.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#eef0ec">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070c">
 <meta name="description" content="Ten measured chapters on how Bangladesh changed, from satellite records. Every figure is recomputed from committed data.">
 <style>
 :root{
-  --serif:'Newsreader Variable','Newsreader',Georgia,'Times New Roman',serif;
+  --space:#05070c;
+  --display:'Syne Variable','IBM Plex Sans',system-ui,-apple-system,sans-serif;
   --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:ui-monospace,'SF Mono','IBM Plex Mono',Menlo,monospace;
-  --r-s:4px; --r-m:7px;
-}
-:root,[data-theme='paper']{
-  --ground:#eef0ec; --ground-2:#e5e8e3; --ground-3:#dadfd9; --raised:#f6f7f4;
-  --ink:#15191c; --ink-2:#3c454b; --ink-3:#5c666c;
-  --rule:#cdd3cd; --rule-2:#b9c1ba;
-  --sodium:#8c5a07; --sodium-fill:#d79b2e; --cobalt:#3459b5;
-  --verdigris:#2b6a61; --verdigris-bg:#d8e6e1;
-  --shadow:0 1px 2px rgba(20,28,30,.06),0 8px 24px rgba(20,28,30,.08);
-  color-scheme:light;
-}
-[data-theme='night']{
-  --ground:#0f161b; --ground-2:#141e25; --ground-3:#1b272f; --raised:#17222a;
-  --ink:#e6e8e3; --ink-2:#bcc2bd; --ink-3:#959e99;
-  --rule:#26333c; --rule-2:#34434d;
-  --sodium:#e2a640; --sodium-fill:#d79b2e; --cobalt:#8aa7ec;
-  --verdigris:#63b5a7; --verdigris-bg:#17322e;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
-  color-scheme:dark;
+  --mono:ui-monospace,'IBM Plex Mono','SF Mono',Menlo,monospace;
+  --paper:#f3f5f9;
+  --dim:#9aa6b5;      /* 7.0:1 on the space ground */
+  --dim-2:#c2cad6;
+  --acc:#d79b2e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
 body{
-  background:var(--ground); color:var(--ink);
+  background:var(--space); color:#e8ecf2;
   font:400 15px/1.5 var(--ui);
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   font-variant-numeric:tabular-nums;
+  overflow-x:hidden;
 }
-a{color:var(--verdigris);text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-:focus-visible{outline:2px solid var(--verdigris);outline-offset:2px;border-radius:3px}
-h1,h2,h3{font-weight:500;margin:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:2px solid #9ec3ff;outline-offset:4px;border-radius:4px}
 
-/* ---------- header ---------- */
+/* ---------- header, laid over the hero ---------- */
 .site-head{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;
-  padding:0 28px;height:60px;border-bottom:1px solid var(--rule);
-  background:var(--ground);
+  position:absolute;left:0;right:0;top:0;z-index:30;
+  display:flex;align-items:center;gap:24px;padding:0 clamp(20px,5vw,88px);height:72px;
+  background:linear-gradient(180deg,rgba(5,7,12,.72),rgba(5,7,12,0));
 }
-@supports (backdrop-filter:blur(6px)){
-  .site-head{background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(6px)}
-}
-.wordmark{display:inline-flex;align-items:baseline;gap:9px;color:var(--ink);text-decoration:none!important}
-.wordmark b{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.wordmark i{font-style:normal;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.wordmark{display:inline-flex;align-items:baseline;gap:10px;color:#e8ecf2}
+.wordmark b{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.wordmark i{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .site-head nav{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14px}
-.site-head nav a{color:var(--ink-2)}
-.site-head nav a:hover{color:var(--verdigris)}
-.tbtn{
-  display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--r-m);
-  border:1px solid var(--rule-2);background:var(--raised);color:var(--ink-2);cursor:pointer;
-  font:inherit;font-size:13px;line-height:0;
-}
-.tbtn:hover{border-color:var(--ink-3);color:var(--ink)}
-
-/* ---------- the chapters menu: same entries as the cards ---------- */
+.site-head nav a{color:#c9d1dc;transition:color .2s}
+.site-head nav a:hover{color:#fff}
 .menu{position:relative}
 .menu>summary{
-  list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
-  height:32px;padding:0 12px;border:1px solid var(--rule-2);border-radius:var(--r-m);
-  background:var(--raised);font-size:13.5px;font-weight:500;color:var(--ink);
+  list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;
+  border:1px solid rgba(255,255,255,.18);border-radius:17px;font-size:13.5px;color:#e8ecf2;
+  transition:border-color .2s,background .2s;
 }
 .menu>summary::-webkit-details-marker{display:none}
-.menu>summary:hover{border-color:var(--ink-3)}
-.menu[open]>summary{border-color:var(--verdigris);color:var(--verdigris)}
+.menu>summary:hover{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.05)}
 .menu-panel{
-  position:absolute;right:0;top:40px;width:min(460px,86vw);padding:6px;margin:0;
-  list-style:none;background:var(--raised);border:1px solid var(--rule);
-  border-radius:10px;box-shadow:var(--shadow);z-index:40;
-  max-height:70vh;overflow:auto;
+  position:absolute;right:0;top:44px;width:min(460px,88vw);max-height:72vh;overflow:auto;
+  margin:0;padding:7px;list-style:none;background:#0b1016;border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;box-shadow:0 28px 70px -24px #000;z-index:40;
 }
-.menu-panel li{margin:0}
-.menu-panel a{
-  display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:baseline;
-  padding:8px 10px;border-radius:6px;color:var(--ink);
-}
-.menu-panel a:hover{background:var(--verdigris-bg);text-decoration:none}
-.menu-panel .n{font-family:var(--mono);font-size:11.5px;color:var(--sodium)}
-.menu-panel .t{font-weight:500}
-.menu-panel .s{grid-column:2;font-size:12.5px;color:var(--ink-2)}
+.menu-panel a{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:baseline;padding:9px 11px;border-radius:7px;transition:background .18s}
+.menu-panel a:hover{background:rgba(255,255,255,.07)}
+.menu-panel .n{font-family:var(--mono);font-size:11.5px;color:var(--acc)}
+.menu-panel .t{font-weight:500;color:#eef1f6}
+.menu-panel .s{grid-column:2;font-size:12.5px;color:var(--dim)}
 
-/* ---------- hero ---------- */
-.hero{padding:58px 0 10px}
-.hero h1{
-  font-family:var(--serif);font-size:clamp(34px,5.2vw,54px);line-height:1.06;
-  letter-spacing:-.015em;max-width:17ch;
+/* ---------- the hero: travel through the work ---------- */
+.cosmos-hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:#05070c}
+/* If WebGL2 is unavailable the canvas hides itself and this real frame,
+   captured from chapter seven, stands in rather than a blank panel. */
+.cosmos-hero::before{content:'';position:absolute;inset:0;background:url('assets/posters/lights.webp') center/cover no-repeat;opacity:.5;transition:opacity .6s}
+.cosmos-hero.live::before{opacity:0}
+.plate{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scrim{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(5,7,12,.55) 0%,rgba(5,7,12,.10) 34%,rgba(5,7,12,.80) 84%,#05070c 100%),
+    radial-gradient(ellipse 70% 60% at 62% 40%,rgba(12,20,36,.25) 0%,rgba(5,7,12,.55) 72%);
 }
-.hero .stand{margin:18px 0 0;color:var(--ink-2);font-size:17px;max-width:62ch}
-.hero .stand b{color:var(--ink);font-weight:500}
-.facts{
-  display:flex;flex-wrap:wrap;gap:0 34px;margin:26px 0 0;padding:14px 0 0;
-  border-top:1px solid var(--rule);
+.cosmos-copy{position:absolute;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);bottom:clamp(96px,16vh,170px);max-width:min(980px,88vw)}
+.cosmos-copy h1{
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(46px,9vw,142px);line-height:.9;letter-spacing:-.03em;color:#f3f5f9;
+  margin:0 0 22px;text-wrap:balance;
 }
-.fact{padding:4px 0}
-.fact dt{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);margin:0}
-.fact dd{margin:3px 0 0;font-family:var(--serif);font-size:25px;line-height:1.1;color:var(--ink)}
-.fact dd span{font-size:14px;color:var(--ink-2);font-family:var(--ui)}
+.cosmos-copy p{margin:0 0 28px;max-width:48ch;font-size:clamp(15px,1.3vw,18px);line-height:1.55;color:var(--dim-2);text-wrap:pretty}
+.cosmos-copy p b{color:#f3f5f9;font-weight:600}
+.cosmos-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.cta{
+  display:inline-flex;align-items:center;height:50px;padding:0 26px;border-radius:25px;
+  background:#f3f5f9;color:var(--space);font-weight:600;font-size:15.5px;transition:transform .2s;
+}
+.cta:hover{transform:translateY(-1px)}
+.cta-quiet{color:#d5dbe4;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.cosmos-live{
+  position:absolute;right:clamp(16px,3vw,40px);bottom:24px;max-width:380px;margin:0;text-align:right;
+  font-family:var(--mono);font-size:11.5px;line-height:1.6;color:#8d97a6;letter-spacing:.02em;
+}
+.cosmos-live span{color:#c9d1dc}
+.cosmos-live .yr{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em;color:#f3f5f9;line-height:1}
+.cosmos-live a{color:#c9d1dc;text-decoration:underline;text-underline-offset:3px}
 
-/* ---------- section heads ---------- */
-.sec{padding:56px 0 0}
-.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:end}
-.sec-head h2{font-family:var(--serif);font-size:32px;line-height:1.1;letter-spacing:-.01em}
-.sec-head p{margin:0;color:var(--ink-2);max-width:60ch}
+/* ---------- the journey ---------- */
+.journey{background:var(--space)}
+.band{
+  display:grid;grid-template-columns:minmax(230px,28%) minmax(0,1fr);gap:clamp(26px,4vw,72px);
+  padding:clamp(76px,13vh,150px) clamp(20px,5vw,88px) clamp(64px,10vh,110px);
+  border-top:1px solid rgba(255,255,255,.06);
+  background:radial-gradient(ellipse 55% 45% at 12% 8%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 72%);
+}
+.band-sticky{position:sticky;top:92px}
+.band-n{
+  margin:0;font-family:var(--display);font-weight:700;
+  font-size:clamp(58px,9vw,150px);line-height:.82;letter-spacing:-.035em;color:var(--acc);white-space:nowrap;
+}
+.band-n span{font-size:.24em;font-weight:500;color:#8d97a6;margin-left:.3em;letter-spacing:.01em}
+.band-fact{margin:20px 0 0;max-width:26ch;font-size:14.5px;line-height:1.5;color:var(--dim)}
+.band-body h2{
+  margin:0 0 16px;font-family:var(--display);font-weight:600;
+  font-size:clamp(30px,4.4vw,62px);line-height:.99;letter-spacing:-.02em;color:#f3f5f9;text-wrap:balance;
+}
+.band-line{margin:0 0 34px;max-width:56ch;font-size:clamp(15px,1.3vw,18.5px);line-height:1.55;color:var(--dim-2);text-wrap:pretty}
 
-/* ---------- chapter cards ---------- */
-.cards{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
-  background:var(--rule);border:1px solid var(--rule);margin:26px 0 0;
+/* the portal cards, carrying QPhy's own transitions */
+.portals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
+.portals li.lead{grid-column:span 2;grid-row:span 2}
+.portals a{display:flex;flex-direction:column;gap:4px;height:100%}
+.p-img{
+  display:block;aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#0b1016;
+  box-shadow:0 0 0 1px rgba(255,255,255,.07);margin-bottom:10px;transition:box-shadow .35s;
 }
-.card{
-  display:flex;flex-direction:column;gap:9px;padding:20px 20px 18px;
-  background:var(--ground);color:var(--ink);text-decoration:none!important;min-height:252px;
-}
-.card:hover{background:var(--raised)}
-.card:hover .card-t{color:var(--sodium)}
-.kick{
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink-2);display:flex;gap:8px;align-items:baseline;
-}
-.kick b{color:var(--sodium);font-weight:500}
-.card-t{font-family:var(--serif);font-size:21px;line-height:1.18;letter-spacing:-.005em}
-.card-b{margin:0;color:var(--ink-2);font-size:13.5px}
-.result{
-  margin-top:auto;padding:11px 0 0;border-top:1px solid var(--rule);
-  font-size:14px;color:var(--ink);
-}
-.result .num{color:var(--sodium);font-weight:500}
-.src{font-size:11.5px;color:var(--ink-2);letter-spacing:.02em}
+.portals li.lead:not(:only-child) .p-img{aspect-ratio:auto;flex:1;min-height:260px}
+.p-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .35s}
+.portals a:hover .p-img{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent),0 24px 70px -28px var(--acc)}
+.portals a:hover .p-img img{transform:scale(1.035);filter:brightness(1.1) saturate(1.05)}
+.p-hook{font-size:12.5px;font-weight:500;color:color-mix(in oklab,var(--acc),#fff 26%)}
+.p-q{font-family:var(--display);font-weight:600;font-size:19px;line-height:1.18;color:#eef1f6;text-wrap:balance}
+.portals li.lead .p-q{font-size:27px}
+.p-r{margin:5px 0 0;font-size:13.5px;line-height:1.45;color:var(--dim-2)}
+.p-r b{color:#f3f5f9;font-weight:600}
+.p-src{margin:4px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:#8d97a6}
 
-/* ---------- explorer strip ---------- */
-.explorer{
-  margin:26px 0 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
-  gap:0;border:1px solid var(--rule);background:var(--rule);
-}
-.explorer>div{background:var(--ground);padding:24px}
-.explorer h3{font-family:var(--serif);font-size:24px;line-height:1.15}
-.explorer p{margin:9px 0 0;color:var(--ink-2);font-size:14px}
-.btn{
-  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;margin-top:16px;
-  border-radius:var(--r-m);border:1px solid var(--ink);background:var(--ink);color:var(--ground);
-  font-size:13.5px;font-weight:500;text-decoration:none!important;
-}
-.btn:hover{background:var(--ink-2);border-color:var(--ink-2);text-decoration:none!important}
-.note{font-size:13px;color:var(--ink-2);margin:10px 0 0}
-
-/* ---------- method ---------- */
-.method{margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
-.method h3{font-size:14px;font-weight:500;color:var(--ink)}
-.method p{margin:7px 0 0;color:var(--ink-2);font-size:13.5px}
+/* ---------- the explorer band ---------- */
+.ex{padding:clamp(76px,13vh,150px) clamp(20px,5vw,88px) clamp(64px,10vh,110px);border-top:1px solid rgba(255,255,255,.06)}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(26px,4vw,64px);align-items:center}
+.ex h2{font-family:var(--display);font-size:clamp(30px,4.4vw,56px);line-height:1;letter-spacing:-.02em;color:#f3f5f9;margin:0 0 18px}
+.ex p{margin:0 0 16px;max-width:54ch;font-size:16.5px;line-height:1.55;color:var(--dim-2)}
+.ex .small{font-size:13.5px;color:var(--dim);max-width:52ch}
+.ex-shot{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 90px -40px #000}
+.ex-shot img{display:block;width:100%;height:auto}
 
 /* ---------- footer ---------- */
-.site-foot{
-  margin:70px 0 0;padding:26px 0 46px;border-top:1px solid var(--rule);
-  color:var(--ink-2);font-size:13.5px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+.foot{
+  padding:52px clamp(20px,5vw,88px) 64px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;font-size:13.5px;color:var(--dim);
 }
-.site-foot p{margin:0;max-width:68ch}
+.foot p{margin:0;max-width:66ch}
+.foot a{color:#c9d1dc;text-decoration:underline;text-underline-offset:3px}
 
-@media (max-width:1000px){
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sec-head{grid-template-columns:1fr;gap:12px}
-  .method{grid-template-columns:1fr 1fr;gap:22px}
-  .explorer{grid-template-columns:1fr}
+@media (max-width:1100px){
+  .band{grid-template-columns:1fr;gap:20px}
+  .band-sticky{position:static;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+  .band-fact{margin:0;max-width:36ch}
+  .ex-grid{grid-template-columns:1fr}
 }
-@media (max-width:620px){
-  .wrap{padding:0 18px}
-  .site-head{padding:0 18px;gap:12px}
-  .site-head nav{gap:12px}
+@media (max-width:760px){
+  .portals{grid-template-columns:1fr;gap:28px}
+  .portals li.lead{grid-column:auto;grid-row:auto}
+  .portals li.lead:not(:only-child) .p-img{aspect-ratio:16/10;min-height:0;flex:none}
+  .portals li.lead .p-q{font-size:21px}
+  .site-head{height:64px;gap:12px}
   .site-head nav .hide-s{display:none}
-  /* The wordmark's locality tag is decorative, and at 390px it was what pushed
-     the header 4px past the viewport -- caught by tools/site.cjs, not by eye. */
   .wordmark i{display:none}
-  .wordmark b{font-size:22px}
-  .cards{grid-template-columns:1fr}
-  .card{min-height:0}
-  .method{grid-template-columns:1fr}
-  .hero{padding:38px 0 6px}
-  .facts{gap:0 22px}
+  .cosmos-copy{bottom:120px}
+  .cosmos-live{left:20px;right:20px;text-align:left;max-width:none;bottom:16px;font-size:10.5px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .frames figure,.frames img,.p-img,.p-img img,.cta,.menu>summary,.site-head nav a{transition:none!important}
+  .frames figure.on img{transform:scale(1.06)}
+}
 </style>
 </head>
-<body>
-<a class="sr" href="#main">Skip to content</a>
+<body class="home">
+<a class="sr" href="#journey">Skip to the chapters</a>
 
 <header class="site-head">
   <a class="wordmark" href="./"><b>TimeTeller</b><i>Bangladesh</i></a>
   <nav>
-    <a class="hide-s" href="#chapters">Chapters</a>
-    <a class="hide-s" href="#method">Method</a>
+    <a class="hide-s" href="#journey">Chapters</a>
     <a href="explorer/">Explorer</a>
     <details class="menu">
-      <summary aria-label="All chapters">All ten ▾</summary>
+      <summary aria-label="All ten chapters">All ten</summary>
       <ul class="menu-panel">
         <li><a href="chapters/jamuna/"><span class="n">01</span><span class="t">Where the Jamuna Went</span><span class="s">The river did not get bigger. It moved.</span></a></li>
-        <li><a href="chapters/dhaka/"><span class="n">02</span><span class="t">Dhaka, Year by Year</span><span class="s">Built surface, 2017–2023</span></a></li>
-        <li><a href="chapters/guests/"><span class="n">03</span><span class="t">The Guests</span><span class="s">Six migratory species, month by month</span></a></li>
-        <li><a href="chapters/chars/"><span class="n">04</span><span class="t">The Land That Is Temporary</span><span class="s">Islands of the Jamuna, 35 dry seasons</span></a></li>
-        <li><a href="chapters/dhaka-water/"><span class="n">05</span><span class="t">The Water Dhaka Lost</span><span class="s">33 dry seasons, and the choices that decide the answer</span></a></li>
-        <li><a href="chapters/hilsa/"><span class="n">06</span><span class="t">A Map of a Rule</span><span class="s">Hilsa sanctuaries and the calendar that closes them</span></a></li>
+        <li><a href="chapters/chars/"><span class="n">02</span><span class="t">The Land That Is Temporary</span><span class="s">Islands of the Jamuna, 35 dry seasons</span></a></li>
+        <li><a href="chapters/dhaka-water/"><span class="n">03</span><span class="t">The Water Dhaka Lost</span><span class="s">33 dry seasons, and the choices that decide the answer</span></a></li>
+        <li><a href="chapters/haors/"><span class="n">04</span><span class="t">A Lake for Half the Year</span><span class="s">The Sylhet haors draining, 40 seasons</span></a></li>
+        <li><a href="chapters/radar/"><span class="n">05</span><span class="t">The Half of the Year Nobody Could Photograph</span><span class="s">The same basin on radar, twelve months</span></a></li>
+        <li><a href="chapters/dhaka/"><span class="n">06</span><span class="t">Dhaka, Year by Year</span><span class="s">Built surface, 2017–2023</span></a></li>
         <li><a href="chapters/lights/"><span class="n">07</span><span class="t">The Lights Came On Late</span><span class="s">Bangladesh at night, 15 Januaries</span></a></li>
         <li><a href="chapters/sundarbans/"><span class="n">08</span><span class="t">The Coast Is a Ledger</span><span class="s">Eastern Sundarbans, eight epochs</span></a></li>
-        <li><a href="chapters/haors/"><span class="n">09</span><span class="t">A Lake for Half the Year</span><span class="s">The Sylhet haors draining, 40 seasons</span></a></li>
-        <li><a href="chapters/radar/"><span class="n">10</span><span class="t">The Half of the Year Nobody Could Photograph</span><span class="s">The same basin on radar, twelve months</span></a></li>
+        <li><a href="chapters/guests/"><span class="n">09</span><span class="t">The Guests</span><span class="s">Six migratory species, month by month</span></a></li>
+        <li><a href="chapters/hilsa/"><span class="n">10</span><span class="t">A Map of a Rule</span><span class="s">Hilsa sanctuaries and the calendar that closes them</span></a></li>
         <li><a href="explorer/"><span class="n">—</span><span class="t">The explorer</span><span class="s">Compare two dates and measure a month yourself</span></a></li>
       </ul>
     </details>
-    <button class="tbtn" id="theme" type="button" aria-label="Switch between the paper and night themes"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/></svg></button>
   </nav>
 </header>
 
-<main id="main">
-<div class="wrap">
-
-  <section class="hero">
-    <h1>A satellite record is not an even row of dates.</h1>
-    <p class="stand">Over Dhaka between 1 January and 20 April 2024, <b>19 days out of 111</b> carried usable
-      Sentinel-2 pixels. The rest returned a transparent tile of 334 bytes. TimeTeller measures which dates
-      carry data before it draws anything, then uses the ones that do to ask what actually changed.</p>
-    <dl class="facts">
-      <div class="fact"><dt>Chapters</dt><dd>10</dd></div>
-      <div class="fact"><dt>Earliest scene</dt><dd>1988</dd></div>
-      <div class="fact"><dt>Instruments</dt><dd>5 <span>Landsat, Sentinel-1, Sentinel-2, VIIRS, GBIF</span></dd></div>
-      <div class="fact"><dt>Figures typed by hand</dt><dd>0 <span>every number is interpolated from measured data</span></dd></div>
-    </dl>
-  </section>
-
-  <section class="sec" id="chapters">
-    <div class="sec-head">
-      <h2>The chapters</h2>
-      <p>Each one is a single self-contained page: no build step, no dependencies, and no network at run
-        time, because every measurement and every image is already inside the file. The figure on each card
-        is the chapter's own headline, read from the measurement file that CI recomputes.</p>
+<section class="cosmos-hero">
+  <canvas id="plate" class="plate"></canvas>
+  <div class="scrim"></div>
+  <div class="cosmos-copy">
+    <h1>Time,<br>written in light.</h1>
+    <p>Bangladesh after dark, every January from 2012 to 2026, measured from the
+      VIIRS Day/Night Band. <b>Slate</b> is light that was already there in 2012.
+      <b>Amber through gold</b> is light that arrived later. Height is radiance.</p>
+    <div class="cosmos-cta">
+      <a class="cta" href="#journey">Ten chapters</a>
+      <a class="cta-quiet" href="explorer/">Open the explorer</a>
     </div>
+  </div>
+  <p class="cosmos-live">
+    <span class="yr" id="yr">2012</span><br>
+    71,491 marks · VIIRS Day/Night Band via NASA GIBS<br>
+    <a href="chapters/lights/">The measurement is chapter seven &rarr;</a>
+  </p>
+  <noscript><p class="cosmos-live">The hero is drawn with WebGL. The ten chapters below need no script.</p></noscript>
+</section>
 
-    <div class="cards">
+<main class="journey" id="journey">
 
-      <a class="card" href="chapters/jamuna/">
-        <span class="kick"><b>01</b><span>River morphology</span></span>
-        <span class="card-t">Where the Jamuna Went</span>
-        <p class="card-b">The river did not get bigger. It moved. Thirty-five dry seasons of one reach at
-          Sirajganj, transect by transect.</p>
-        <span class="result">Shifted <span class="num">2,400 m</span> east and 975 m west; the channel
-          widened 2,010 m<br><span class="src">35 dry seasons · 1988–2026 · Landsat 5/7/8/9 + Sentinel-2</span></span>
-      </a>
-
-      <a class="card" href="chapters/dhaka/">
-        <span class="kick"><b>02</b><span>Urban growth</span></span>
-        <span class="card-t">Dhaka, Year by Year</span>
-        <p class="card-b">Every 120 metres of the city, standing up in the year it became built. Colour is
-          that year; height is how completely the ground is covered.</p>
-        <span class="result">Built surface <span class="num">710 → 937 km²</span>, about 103,600 m² of new
-          ground every day for six years<br><span class="src">2017–2023 · Impact Observatory 10 m annual land cover, CC BY 4.0</span></span>
-      </a>
-
-      <a class="card" href="chapters/guests/">
-        <span class="kick"><b>03</b><span>Migration</span></span>
-        <span class="card-t">The Guests</span>
-        <p class="card-b">Bangladesh sits at the bottom of the Central Asian Flyway and at the western edge
-          of the East Asian–Australasian. Where each bird's records sit, month by month.</p>
-        <span class="result"><span class="num">Six species</span>, two flyways; two of the three shorebirds
-          are critically endangered<br><span class="src">GBIF occurrence records</span></span>
-      </a>
-
-      <a class="card" href="chapters/chars/">
-        <span class="kick"><b>04</b><span>Islands</span></span>
-        <span class="card-t">The Land That Is Temporary</span>
-        <p class="card-b">Chars rise and vanish in the Jamuna, and people farm and live on them. How much
-          ground was ever island, and how little of it stayed.</p>
-        <span class="result"><span class="num">637.8 km²</span> was island at some point. Of 46 chars present
-          in 1988, ten were still there in 2026<br><span class="src">35 dry seasons · 1988–2026 · Landsat Collection 2 L2</span></span>
-      </a>
-
-      <a class="card" href="chapters/dhaka-water/">
-        <span class="kick"><b>05</b><span>Water</span></span>
-        <span class="card-t">The Water Dhaka Lost</span>
-        <p class="card-b">Published studies disagree by tens of percentage points on how much of Dhaka's
-          water went. This page lets you move the boundary and the threshold and watch the headline swing.</p>
-        <span class="result"><span class="num">33 dry seasons</span>, and three choices that decide the
-          answer<br><span class="src">1990–2026 · Landsat Collection 2 L2</span></span>
-      </a>
-
-      <a class="card" href="chapters/hilsa/">
-        <span class="kick"><b>06</b><span>Policy</span></span>
-        <span class="card-t">A Map of a Rule</span>
-        <p class="card-b">No open hilsa telemetry exists, so no fish track is invented here. What is mapped
-          is the sanctuary reaches and the dated windows that close them to fishing.</p>
-        <span class="result"><span class="num">Five reaches</span> on the river's real state, 129,625 marks.
-          A map of a rule, not of fish<br><span class="src">Landsat 9 · 1 March 2024</span></span>
-      </a>
-
-      <a class="card" href="chapters/lights/">
-        <span class="kick"><b>07</b><span>Electrification</span></span>
-        <span class="card-t">The Lights Came On Late</span>
-        <p class="card-b">Fifteen Januaries of Bangladesh at night, on two satellites, with the moon
-          modelled out and the background drift measured rather than assumed.</p>
-        <span class="result">Lit area <span class="num">1,831 → 3,978 km²</span> at the 5 nW
-          threshold<br><span class="src">2012–2026 · VIIRS Day/Night Band via NASA GIBS · Suomi NPP and NOAA-20</span></span>
-      </a>
-
-      <a class="card" href="chapters/sundarbans/">
-        <span class="kick"><b>08</b><span>Coast</span></span>
-        <span class="card-t">The Coast Is a Ledger</span>
-        <p class="card-b">Not a line that retreats. Land is lost in one place and made in another, and the
-          net is the small difference between two large numbers.</p>
-        <span class="result">Net <span class="num">−45.7 km²</span>, or −1.5%, across eight
-          epochs<br><span class="src">56 scenes · 1988–2026 · Landsat Collection 2 L2</span></span>
-      </a>
-
-      <a class="card" href="chapters/haors/">
-        <span class="kick"><b>09</b><span>Seasonal wetland</span></span>
-        <span class="card-t">A Lake for Half the Year</span>
-        <p class="card-b">The Sylhet haor basin fills and empties every year. Six months of the drawdown
-          season, forty seasons, with the water index cut-off in the reader's hands.</p>
-        <span class="result"><span class="num">661 km²</span> of water in October, 106 km² by
-          March<br><span class="src">312 of 599 scenes accepted · 40 seasons 1988–2026 · Landsat</span></span>
-      </a>
-
-      <a class="card" href="chapters/radar/">
-        <span class="kick"><b>10</b><span>Radar</span></span>
-        <span class="card-t">The Half of the Year Nobody Could Photograph</span>
-        <p class="card-b">The same basin, the same pixels, on radar, which sees through cloud. It covers the
-          monsoon months the optical record cannot, and it disagrees with chapter nine in places worth reading.</p>
-        <span class="result"><span class="num">315 passes</span> of one relative orbit, all twelve months of
-          the water year<br><span class="src">2014–2026 · Sentinel-1 RTC, terrain-corrected gamma-nought, VV</span></span>
-      </a>
-
+  <section class="band" style="--acc:#4c9bd6">
+    <div class="band-sticky">
+      <p class="band-n">01<span>Water</span></p>
+      <p class="band-fact">Five chapters on where the water is, how far it moves, and how much of the
+        answer is the threshold you chose.</p>
+    </div>
+    <div class="band-body">
+      <h2>Rivers do not get bigger. They move.</h2>
+      <p class="band-line">A braided river rearranges its channels every flood. A basin fills and empties
+        on a yearly clock. The land between them appears and disappears, and people farm it anyway.</p>
+      <ul class="portals">
+        <li class="lead"><a href="chapters/jamuna/">
+          <span class="p-img"><img src="assets/posters/jamuna.webp" alt="The Jamuna at Sirajganj, 35 dry seasons of channel position" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter one · River morphology</span>
+          <span class="p-q">Where the Jamuna Went</span>
+          <span class="p-r">Shifted <b>2,400 m</b> east and 975 m west; the channel widened 2,010 m.</span>
+          <span class="p-src">35 dry seasons · 1988–2026 · Landsat 5/7/8/9 + Sentinel-2</span>
+        </a></li>
+        <li><a href="chapters/chars/">
+          <span class="p-img"><img src="assets/posters/chars.webp" alt="Islands of the Jamuna rendered as a tilted relief plate" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter two · Islands</span>
+          <span class="p-q">The Land That Is Temporary</span>
+          <span class="p-r"><b>637.8 km²</b> was island at some point. Of 46 chars in 1988, ten survived to 2026.</span>
+          <span class="p-src">35 dry seasons · Landsat Collection 2 L2</span>
+        </a></li>
+        <li><a href="chapters/dhaka-water/">
+          <span class="p-img"><img src="assets/posters/dhaka-water.webp" alt="Dhaka's water over 33 dry seasons" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter three · Water</span>
+          <span class="p-q">The Water Dhaka Lost</span>
+          <span class="p-r">Published studies disagree by tens of points. Move the boundary and watch the headline swing.</span>
+          <span class="p-src">33 dry seasons · 1990–2026 · Landsat Collection 2 L2</span>
+        </a></li>
+        <li><a href="chapters/haors/">
+          <span class="p-img"><img src="assets/posters/haors.webp" alt="The Sylhet haor basin draining through the dry season" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter four · Seasonal wetland</span>
+          <span class="p-q">A Lake for Half the Year</span>
+          <span class="p-r"><b>661 km²</b> of water in October, 106 km² by March.</span>
+          <span class="p-src">312 of 599 scenes accepted · 40 seasons 1988–2026</span>
+        </a></li>
+        <li><a href="chapters/radar/">
+          <span class="p-img"><img src="assets/posters/radar.webp" alt="The same haor basin measured on Sentinel-1 radar" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter five · Radar</span>
+          <span class="p-q">The Half of the Year Nobody Could Photograph</span>
+          <span class="p-r"><b>315 passes</b> of one orbit, all twelve months, including the monsoon no camera sees.</span>
+          <span class="p-src">2014–2026 · Sentinel-1 RTC, gamma-nought, VV</span>
+        </a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="sec" id="explorer-sec">
-    <div class="sec-head">
-      <h2>The explorer</h2>
-      <p>The chapters are finished arguments. The explorer is the instrument they were built on, and it is
-        the part you can point somewhere new.</p>
+  <section class="band" style="--acc:#d79b2e">
+    <div class="band-sticky">
+      <p class="band-n">02<span>Ground and light</span></p>
+      <p class="band-fact">Three chapters on what people built, what they lit, and what the coast gave
+        back while they did it.</p>
     </div>
-    <div class="explorer">
-      <div>
-        <h3>Compare two dates, and measure a month yourself</h3>
-        <p>Drag a split between two satellite dates over five subjects in Bangladesh, pan a tile at a time,
-          and scan any month between 2013 and 2026 one day at a time. The page weighs each tile in your own
-          browser to decide whether it carries data, and keeps <b>carries data</b>, <b>empty</b> and
-          <b>fetch failed</b> as three separate outcomes, because a failure recorded as an empty tile is a
-          measurement that did not happen.</p>
-        <a class="btn" href="explorer/">Open the explorer →</a>
-      </div>
-      <div>
-        <h3>What it will and will not tell you</h3>
-        <p class="note">Byte size does not distinguish cloud from clear ground: a thoroughly clouded scene is
-          a large file. Panes may hold different sensors, and a WELD pane is a three-year composite while an
-          HLS pane is a single day.</p>
-        <p class="note">The catalogued green dates are confirmed for Dhaka only. Switch subject and the
-          timeline correctly forgets them.</p>
-        <p class="note">It needs NASA GIBS at run time, so unlike the chapters it is not self-contained.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="method">
-    <div class="sec-head">
-      <h2>How to read these pages</h2>
-      <p>Every page states on its own face what its colours and heights mean. These are the habits the whole
-        set shares.</p>
-    </div>
-    <div class="method">
-      <div>
-        <h3>A number on a page is recomputed, not typed</h3>
-        <p>Seven chapters are generated from their measurement file by a <code>build_page.py</code>, and
-          their prose interpolates the figures rather than restating them, so a page cannot drift from the
-          measurement that produced it. Continuous integration recomputes the committed data from the
-          committed imagery and fails on a byte of difference.</p>
-      </div>
-      <div>
-        <h3>The settings are yours, and they move the answer</h3>
-        <p>Where a result depends on a threshold, the threshold is a control rather than a decision made for
-          you. Moving it changes the headline on the page, which is the honest way to show that the number
-          was never the only one available.</p>
-      </div>
-      <div>
-        <h3>What is not measured says so</h3>
-        <p>A fetch that failed is never recorded as an empty tile. A date nobody has checked is marked
-          unchecked rather than left blank. Where a chapter reports something it could not settle, it names
-          it instead of leaving it out.</p>
-      </div>
+    <div class="band-body">
+      <h2>A city is a thing that arrives, cell by cell.</h2>
+      <p class="band-line">Built surface, electric light and mangrove coast are three records of the same
+        forty years, and each one is measured against a product somebody else published, not against
+        an impression.</p>
+      <ul class="portals">
+        <li class="lead"><a href="chapters/dhaka/">
+          <span class="p-img"><img src="assets/posters/dhaka.webp" alt="Greater Dhaka's built surface standing up by the year each cell became built" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter six · Urban growth</span>
+          <span class="p-q">Dhaka, Year by Year</span>
+          <span class="p-r">Built surface <b>710 → 937 km²</b>: about 103,600 m² of new ground every day for six years.</span>
+          <span class="p-src">2017–2023 · Impact Observatory 10 m annual land cover, CC BY 4.0</span>
+        </a></li>
+        <li><a href="chapters/lights/">
+          <span class="p-img"><img src="assets/posters/lights.webp" alt="Bangladesh at night across fifteen Januaries" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter seven · Electrification</span>
+          <span class="p-q">The Lights Came On Late</span>
+          <span class="p-r">Lit area <b>1,831 → 3,978 km²</b> at the 5 nW threshold.</span>
+          <span class="p-src">2012–2026 · VIIRS Day/Night Band via NASA GIBS · two satellites</span>
+        </a></li>
+        <li><a href="chapters/sundarbans/">
+          <span class="p-img"><img src="assets/posters/sundarbans.webp" alt="The eastern Sundarbans coast across eight epochs" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter eight · Coast</span>
+          <span class="p-q">The Coast Is a Ledger</span>
+          <span class="p-r">Net <b>−45.7 km²</b>, or −1.5%: a small difference between two large numbers.</span>
+          <span class="p-src">56 scenes · 1988–2026 · Landsat Collection 2 L2</span>
+        </a></li>
+      </ul>
     </div>
   </section>
 
-  <footer class="site-foot">
-    <p>Imagery from NASA's Global Imagery Browse Services, the USGS Landsat archive, Copernicus Sentinel data,
-      Microsoft Planetary Computer and GBIF. Built with AI assistance, stated openly: engineering direction,
-      scientific judgement and all final decisions are the author's.</p>
+  <section class="band" style="--acc:#b2708f">
+    <div class="band-sticky">
+      <p class="band-n">03<span>Life and law</span></p>
+      <p class="band-fact">Two chapters where the subject is not a surface: it is what moves across it,
+        and what people are allowed to do there.</p>
+    </div>
+    <div class="band-body">
+      <h2>Some things on a map are rules, not ground.</h2>
+      <p class="band-line">Where no open record exists, nothing is invented. One of these maps birds from
+        occurrence reports; the other maps a fishing ban, and says plainly that it is a map of a rule.</p>
+      <ul class="portals">
+        <li class="lead"><a href="chapters/guests/">
+          <span class="p-img"><img src="assets/posters/guests.webp" alt="Six migratory species placed by month along two flyways" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter nine · Migration</span>
+          <span class="p-q">The Guests</span>
+          <span class="p-r"><b>Six species</b>, two flyways. Two of the three shorebirds are critically endangered.</span>
+          <span class="p-src">GBIF occurrence records</span>
+        </a></li>
+        <li><a href="chapters/hilsa/">
+          <span class="p-img"><img src="assets/posters/hilsa.webp" alt="Hilsa sanctuary reaches on the river's real satellite state" width="800" height="500" loading="lazy"></span>
+          <span class="p-hook">Chapter ten · Policy</span>
+          <span class="p-q">A Map of a Rule</span>
+          <span class="p-r"><b>Five reaches</b> and the dated windows that close them. No fish track is invented.</span>
+          <span class="p-src">Landsat 9 · 1 March 2024 · 129,625 marks</span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ex" style="--acc:#4c9bd6">
+    <div class="ex-grid">
+      <div>
+        <h2>The instrument the chapters were built on</h2>
+        <p>The chapters are finished arguments. The explorer is the thing you can point somewhere new:
+          drag a split between two satellite dates, pan a tile at a time, and scan any month from 2013
+          to 2026 one day at a time.</p>
+        <p class="small">It weighs each tile in your own browser and keeps <b>carries data</b>,
+          <b>empty</b> and <b>fetch failed</b> as three separate outcomes, because a failure recorded as
+          an empty tile is a measurement that never happened. The catalogued dates are confirmed for
+          Dhaka only, and switching subject correctly forgets them.</p>
+        <div class="cosmos-cta" style="margin-top:22px">
+          <a class="cta" href="explorer/">Open the explorer</a>
+        </div>
+      </div>
+      <a class="ex-shot" href="explorer/" aria-label="Open the explorer">
+        <img src="assets/posters/explorer.webp" alt="The explorer comparing two satellite dates over Dhaka with a draggable split" width="800" height="500" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Imagery from NASA's Global Imagery Browse Services, the USGS Landsat archive, Copernicus Sentinel
+      data, Microsoft Planetary Computer and GBIF. Built with AI assistance, stated openly: engineering
+      direction, scientific judgement and all final decisions are the author's.</p>
     <p>© 2026 A. S. M. Jahir Hossain · MIT licensed ·
       <a href="https://github.com/Zahir-Hossain/timeteller">Source on GitHub</a></p>
   </footer>
-
-</div>
 </main>
 
 <script>
 (function(){
-  var root=document.documentElement, btn=document.getElementById('theme');
-  var KEY='timeteller.theme.v1';
-  function read(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
-  function write(v){try{localStorage.setItem(KEY,v);}catch(e){}}
-  var saved=read();
-  if(saved==='night'||saved==='paper'){root.setAttribute('data-theme',saved);}
-  else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){root.setAttribute('data-theme','night');}
-  btn.addEventListener('click',function(){
-    var next=root.getAttribute('data-theme')==='night'?'paper':'night';
-    root.setAttribute('data-theme',next); write(next);
-  });
-  // The chapters menu closes on Escape and on a click outside it.
+  /* ---- the hero plate -------------------------------------------------
+     Bangladesh after dark, 2012-2026, drawn from the same measurement that
+     chapter seven publishes: tools/lights/data/marks.bin, repacked into two
+     PNGs by tools/hero/build_hero.py. 71,491 marks, one per 1.342 km cell.
+
+     Height is the published VIIRS colour-map index, not a radiance in
+     nW/(cm^2 sr) -- the page says so rather than implying a unit nobody
+     measured here. Colour is the year a cell first crosses a fixed cut:
+     slate for light already present in 2012, amber through gold for light
+     that arrived later, which is the convention chapters two and seven set.
+
+     Everything that moves is a uniform. There is no per-frame CPU loop over
+     the marks: visual-language.md rule 6, learned the hard way on chapter two.
+  --------------------------------------------------------------------- */
+  (function(){
+    var cv=document.getElementById('plate'); if(!cv) return;
+    var gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+    if(!gl){ cv.style.display='none'; return; }
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var CUT=40;                       // colour-map index counted as "lit"
+
+    function load(src){return new Promise(function(res,rej){
+      var im=new Image(); im.onload=function(){res(im);}; im.onerror=rej; im.src=src; });}
+
+    Promise.all([load('assets/hero/mask.png'),load('assets/hero/lights.png'),
+      fetch('assets/hero/lights.json').then(function(r){return r.json();})])
+    .then(function(a){ start(a[0],a[1],a[2]); })
+    .catch(function(){ cv.style.display='none'; });
+
+    function start(maskIm,stackIm,meta){
+      var COLS=meta.cols, ROWS=meta.rows, NY=meta.years.length;
+
+      // One CPU pass, at load, to find which cells exist and when each first
+      // crossed the cut. Per-frame work stays on the GPU.
+      var c2=document.createElement('canvas'); c2.width=COLS; c2.height=ROWS*NY;
+      var x2=c2.getContext('2d',{willReadFrequently:true});
+      x2.drawImage(stackIm,0,0);
+      var px=x2.getImageData(0,0,COLS,ROWS*NY).data;
+      var cm=document.createElement('canvas'); cm.width=COLS; cm.height=ROWS;
+      var xm=cm.getContext('2d',{willReadFrequently:true});
+      xm.drawImage(maskIm,0,0);
+      var mk=xm.getImageData(0,0,COLS,ROWS).data;
+
+      var pos=[], first=[];
+      for(var r=0;r<ROWS;r++){
+        for(var c=0;c<COLS;c++){
+          if(mk[(r*COLS+c)*4]<128) continue;
+          var f=NY;                                  // never crosses the cut
+          for(var y=0;y<NY;y++){
+            if(px[(((y*ROWS)+r)*COLS+c)*4]>=CUT){ f=y; break; }
+          }
+          pos.push(c,r); first.push(f);
+        }
+      }
+      var N=first.length;
+      if(!N){ cv.style.display='none'; return; }
+
+      var VS='#version 300 es\n'+
+      'precision highp float;\n'+
+      'in vec2 aCorner; in vec2 aCell; in float aFirst;\n'+
+      'uniform sampler2D uStack; uniform mat4 uMVP;\n'+
+      'uniform vec2 uGrid; uniform float uRows, uNY, uT, uH, uW;\n'+
+      'uniform vec3 uRight;\n'+
+      'out vec3 vCol; out float vTop;\n'+
+      'float sample1(float yi){\n'+
+      '  int row=int(yi)*int(uRows)+int(aCell.y);\n'+
+      '  return texelFetch(uStack, ivec2(int(aCell.x), row), 0).r;\n'+
+      '}\n'+
+      'void main(){\n'+
+      '  float t=clamp(uT,0.0,uNY-1.001);\n'+
+      '  float a=floor(t); float v=mix(sample1(a), sample1(a+1.0), t-a);\n'+
+      // the plate: x across the columns, z down the rows, centred on itself
+      '  float px=(aCell.x/(uGrid.x-1.0)-0.5)*2.0;\n'+
+      '  float pz=(aCell.y/(uGrid.y-1.0)-0.5)*2.0*(uGrid.y/uGrid.x);\n'+
+      '  float h=pow(v,0.95)*uH;\n'+
+      '  vec3 base=vec3(px,0.0,pz);\n'+
+      '  vec3 p=base + uRight*aCorner.x*uW + vec3(0.0,1.0,0.0)*aCorner.y*h;\n'+
+      '  gl_Position=uMVP*vec4(p,1.0);\n'+
+      // slate for light already there in the first frame, amber -> gold after
+      '  vec3 slate=vec3(0.42,0.52,0.62);\n'+
+      '  vec3 amber=vec3(0.85,0.47,0.10);\n'+
+      '  vec3 gold =vec3(1.00,0.85,0.52);\n'+
+      '  vec3 col;\n'+
+      '  if(aFirst<=0.5)      col=slate;\n'+
+      '  else if(aFirst>=uNY) col=vec3(0.10,0.12,0.15);\n'+
+      '  else                 col=mix(amber,gold,clamp((aFirst-1.0)/(uNY-2.0),0.0,1.0));\n'+
+      '  vCol=col; vTop=aCorner.y;\n'+
+      '}\n';
+
+      var FS='#version 300 es\n'+
+      'precision highp float;\n'+
+      'in vec3 vCol; in float vTop; out vec4 o;\n'+
+      'void main(){ o=vec4(vCol*(0.62+0.80*vTop), 1.0); }\n';
+
+      function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+        if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s;}
+      var pr=gl.createProgram();
+      gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));
+      gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ cv.style.display='none'; return; }
+      gl.useProgram(pr);
+
+      var vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+      function buf(data,loc,size,div){
+        var b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
+        gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+        var l=gl.getAttribLocation(pr,loc); gl.enableVertexAttribArray(l);
+        gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0);
+        if(div) gl.vertexAttribDivisor(l,div);
+      }
+      buf(new Float32Array([-1,0, 1,0, -1,1, -1,1, 1,0, 1,1]),'aCorner',2,0);
+      buf(new Float32Array(pos),'aCell',2,1);
+      buf(new Float32Array(first),'aFirst',1,1);
+
+      var tex=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,stackIm);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+
+      var U={};['uStack','uMVP','uGrid','uRows','uNY','uT','uH','uW','uRight']
+        .forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});
+      gl.uniform1i(U.uStack,0);
+      gl.uniform2f(U.uGrid,COLS,ROWS);
+      gl.uniform1f(U.uRows,ROWS);
+      gl.uniform1f(U.uNY,NY);
+
+      // --- matrices, written out rather than pulled in ---
+      function mul(a,b){var o=new Float32Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){
+        var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
+      function persp(f,ar,n,fa){var t=1/Math.tan(f/2),o=new Float32Array(16);
+        o[0]=t/ar;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o;}
+      function look(e,c,u){
+        var z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];var zl=Math.hypot(z[0],z[1],z[2]);z=[z[0]/zl,z[1]/zl,z[2]/zl];
+        var x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];
+        var xl=Math.hypot(x[0],x[1],x[2])||1;x=[x[0]/xl,x[1]/xl,x[2]/xl];
+        var y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+        return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+          -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]), -(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),
+          -(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]), 1]);
+      }
+
+      var yrEl=document.getElementById('yr');
+      var az=-0.6, t0=performance.now(), shown=-1;
+
+      function frame(now){
+        var w=cv.clientWidth, h=cv.clientHeight;
+        var dpr=Math.min(window.devicePixelRatio||1, 2);
+        if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+          cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+        }
+        gl.viewport(0,0,cv.width,cv.height);
+        gl.clearColor(0.02,0.027,0.047,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+
+        var ar=Math.max(w,1)/Math.max(h,1);
+        // rule 8 and rule 17: the elevation answers the frame's shape, and is
+        // floored so the plate never goes edge-on and stops being a map.
+        var el=Math.max(0.78, Math.min(1.15, Math.asin(Math.min(1,1/Math.max(ar,1.0001)))+0.30));
+        // rule 12, applied the right way round. This window's long axis is
+        // north-south, so a PORTRAIT frame already suits it and must not be
+        // turned; turning it there ran the country across a tall frame and
+        // cropped both ends, which is what the 390px render showed.
+        var azBase = -0.6;
+        var el2 = ar<1 ? Math.min(1.22, el+0.14) : el;
+
+        var secs=(now-t0)/1000;
+        var spin = reduce ? 0 : secs*0.022;
+        var A = azBase + spin;
+        var dist = (ar>=1 ? 3.95 - 0.35*Math.min(1,(ar-1)/1.4)
+                          : 3.95 + 1.45*Math.min(1,(1-ar)/0.6));
+        // On a wide frame the copy owns the left, so the plate is offset
+        // right of centre rather than sitting behind the headline.
+        var offX = ar>=1.35 ? -0.42 : 0.0;
+        var eye=[Math.sin(A)*Math.cos(el2)*dist, Math.sin(el2)*dist, Math.cos(A)*Math.cos(el2)*dist];
+        var eyeT=[eye[0]+offX,eye[1],eye[2]];
+        var mvp=mul(persp(0.72,ar,0.05,40), look(eyeT,[offX,0.02,0],[0,1,0]));
+        gl.uniformMatrix4fv(U.uMVP,false,mvp);
+        // billboard the columns toward the camera, horizontally
+        var rl=Math.hypot(eye[0],eye[2])||1;
+        gl.uniform3f(U.uRight, eye[2]/rl, 0, -eye[0]/rl);
+
+        var T = reduce ? NY-1 : (secs*0.62)%(NY+2.2);
+        var tt = Math.min(NY-1, Math.max(0, T-1.1));
+        gl.uniform1f(U.uT,tt);
+        gl.uniform1f(U.uH,0.115);
+        gl.uniform1f(U.uW,1.15/COLS);
+
+        gl.bindVertexArray(vao);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex);
+        gl.drawArraysInstanced(gl.TRIANGLES,0,6,N);
+
+        if(!cv.parentNode.classList.contains('live')) cv.parentNode.classList.add('live');
+        var yi=Math.round(tt);
+        if(yi!==shown && yrEl){ shown=yi; yrEl.textContent=meta.years[yi]; }
+        if(!reduce) requestAnimationFrame(frame);
+      }
+      gl.enable(gl.DEPTH_TEST);
+      requestAnimationFrame(frame);
+      window.addEventListener('resize',function(){ if(reduce) requestAnimationFrame(frame); });
+    }
+  })();
+
   var menu=document.querySelector('.menu');
   document.addEventListener('click',function(e){ if(menu.open&&!menu.contains(e.target)) menu.open=false; });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&menu.open) menu.open=false; });

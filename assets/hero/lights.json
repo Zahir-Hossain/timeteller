@@ -1,0 +1,37 @@
+{
+ "source": "tools/lights/data/marks.bin, repacked by tools/hero/build_hero.py",
+ "product": "VIIRS_SNPP_GapFilled_BRDF_Corrected_DayNightBand_Radiance",
+ "service": "NASA GIBS WMTS, EPSG:4326, tile matrix set 500m, level 7",
+ "units": "nW/(cm\u00b2 sr)",
+ "marks": 71491,
+ "rows": 455,
+ "cols": 354,
+ "years": [
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "block_km": 1.342,
+ "lon_range": [
+  88.02466,
+  92.67847
+ ],
+ "lat_range": [
+  20.63013,
+  26.60229
+ ],
+ "window": "nights of 1 January to 15 February, moon-screened; see chapters/lights/",
+ "means": "grey is the published VIIRS colour-map index, not a radiance in nW/(cm^2 sr)"
+}
