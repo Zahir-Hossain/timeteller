@@ -6,7 +6,7 @@
 <style>
 /* One screen of Earth with the year running under it, then the reading. */
 :root{--space:#07070b;--ink:#ece6d8;--ink-soft:#8c8678;--ink-faint:#837e71;
- --warm:#f0b857;--cool:#7ba0aa;--rule:#232227;
+ --warm:#a8e0cc;--cool:#7ba0aa;--rule:#232227;
  --serif:"Instrument Serif",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;
  --mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box}
@@ -213,7 +213,7 @@ function buildPoints(sp){
    'vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=(1.5+5.8*vI)*uScale*(5.0/-mv.z);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'varying float vI;varying float vF;void main(){vec2 c=gl_PointCoord-0.5;float r=length(c);'+
    'if(r>0.5||vF<0.5)discard;float s=smoothstep(0.5,0.08,r);'+
-   'vec3 col=mix(vec3(0.17,0.19,0.22),vec3(0.94,0.72,0.34),vI);gl_FragColor=vec4(col,(0.26+0.74*vI)*s);}'}));
+   'vec3 col=mix(vec3(0.17,0.19,0.22),vec3(0.60,0.88,0.79),vI);gl_FragColor=vec4(col,(0.26+0.74*vI)*s);}'}));
 }
 
 function slerpUp(a,b,t,lift){
@@ -249,10 +249,10 @@ function buildRoute(sp){
    'vF=step(-0.06,dot(normalize(wp),normalize(cameraPosition-wp)));'+
    'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:'varying float vI;varying float vF;void main(){if(vF<0.5)discard;'+
-   'vec3 col=mix(vec3(0.30,0.40,0.47),vec3(1.0,0.87,0.60),vI);'+
+   'vec3 col=mix(vec3(0.30,0.40,0.47),vec3(0.88,1.0,0.95),vI);'+
    'gl_FragColor=vec4(col,0.26+0.74*vI);}'}));
  const head=new THREE.Mesh(new THREE.SphereGeometry(0.019,18,14),
-   new THREE.MeshBasicMaterial({color:0xffd79a,transparent:true,opacity:0.95}));
+   new THREE.MeshBasicMaterial({color:0xd9fff1,transparent:true,opacity:0.95}));
  return [line,head,seq];
 }
 

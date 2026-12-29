@@ -220,23 +220,23 @@ async function stats(page) {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
       const x = c.getContext('2d'); x.drawImage(img, 0, 0);
       const px = x.getImageData(0, 0, c.width, c.height).data;
-      // hue-only test: amber is red-dominant, blue is blue-dominant, and the
+      // hue-only test: the pale green is bright and green-dominant, blue is blue-dominant, and the
       // other three classes are desaturated or near-black, so neither can be
       // produced by shading one of them.
-      let amber = 0, blue = 0;
+      let pale = 0, blue = 0;
       for (let i = 0; i < px.length; i += 4) {
         const r = px[i], g = px[i + 1], b = px[i + 2];
-        if (r > g + 24 && g > b + 16 && r > 70) amber++;
+        if (g > r + 24 && g > b + 9 && g > 120) pale++;
         if (b > r + 36 && b > g + 18 && b > 70) blue++;
       }
-      return { amber, blue };
+      return { pale, blue };
     }, png.toString('base64'));
   };
   const last = await classPix(7), first = await classPix(0);
   check('P15 ground lost and ground gained are both drawn in the last epoch',
-    last.amber > 200 && last.blue > 200, JSON.stringify(last));
+    last.pale > 200 && last.blue > 200, JSON.stringify(last));
   check('P16 neither is drawn in the epoch everything is measured against',
-    first.amber === 0 && first.blue === 0, JSON.stringify(first));
+    first.pale === 0 && first.blue === 0, JSON.stringify(first));
   // ---- alive on arrival -------------------------------------------------
   // Added 29 December with the fix it tests. This page shipped frozen: it
   // drew one frame and waited for a click, and every check in this file

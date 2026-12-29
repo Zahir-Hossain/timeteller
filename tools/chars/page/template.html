@@ -21,14 +21,16 @@
   /* The legend ramp, kept in step with ramp() in shader.js by hand -- these
      four are the same four stops. Inverted 29 December so the object reads
      dark on a pale page (house-style rule 1) with the durable land lit:
-     slate at one season, pale gold at thirty. */
-  --c1:#121e23; --c2:#284044; --c3:#9b6525; --c4:#ecc76f;
+     slate at one season, pale sea-glass at thirty. */
+  --c1:#121e23; --c2:#1d4a52; --c3:#3f8f88; --c4:#cdebdc;
   --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
   --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
+/* 100vw counts the scrollbar; without this the full-bleed stage scrolls sideways. */
+body{overflow-x:clip}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
   font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
@@ -43,26 +45,54 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.5vw,57px);
 .lede strong{color:var(--ink);font-weight:500}
 header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
 
-/* ---- the stage: one dark object on a pale page ---- */
-#stagewrap{position:relative;margin-block:clamp(10px,2vw,20px) clamp(30px,5vw,54px)}
-.frame{position:relative;width:100%;height:clamp(340px,52vh,660px);
-  background:var(--page);border:1px solid var(--rule);overflow:hidden}
-@media (max-width:720px){.frame{height:clamp(400px,58vh,560px)}}
+/* ---- the stage: one dark object on a pale page ----
+   FULL BLEED, 29 December, after finally looking at the reference instead of
+   at a description of it. mapped.earth puts its subject in a canvas the full
+   width and height of the viewport, with the object running off the top and
+   bottom edges and the type floating over it. This chapter had its object in
+   a bordered box with page margins -- a figure in a frame -- so no amount of
+   tuning the camera inside that box was going to read the same way, and
+   widening the object only pushed it under the card.
+   The frame is gone. The canvas breaks out of the text column to the full
+   viewport width, and it is tall. */
+#stagewrap{position:relative;margin-block:clamp(14px,2.4vw,26px) clamp(30px,5vw,54px);
+  width:100vw;margin-left:50%;transform:translateX(-50%)}
+/* The HEIGHT is sized to the subject, not to the viewport. This reach is a
+   long thin ribbon: in an 82vh frame it filled the width and left a band of
+   empty page above it, and the card fell below the fold. A wide short frame
+   is the shape the object actually has. A squarer subject would want a
+   taller one -- the number belongs to the chapter, not to the house. */
+.frame{position:relative;width:100%;height:clamp(360px,54vh,680px);
+  background:var(--page);border:0;overflow:hidden}
+@media (max-width:720px){.frame{height:clamp(360px,52vh,560px)}}
 #stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage:active{cursor:grabbing}
-.card{position:absolute;left:clamp(14px,3%,30px);top:clamp(14px,4%,34px);
-  width:min(330px,calc(100% - 28px));background:var(--card);
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
-  border:1px solid var(--rule);padding:20px 22px 18px}
-.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(21px,2.5vw,27px);
-  line-height:1.12;margin:0 0 10px;letter-spacing:-.008em}
-.card p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.56}
+/* The card is a frosted panel laid OVER the object, not a bordered box beside
+   it: no hard border, a heavier blur, more padding and a bigger serif
+   headline. Over a dark object a hairline border reads as a mistake; the blur
+   is what separates the type from what is behind it. Sits low-left, where the
+   reference puts its own, so the top of the object is clear. */
+.card{position:absolute;left:clamp(16px,6vw,86px);bottom:clamp(18px,7vh,74px);
+  width:min(410px,calc(100% - 32px));
+  background:linear-gradient(180deg,rgba(244,241,234,.86),rgba(244,241,234,.74));
+  backdrop-filter:blur(18px) saturate(1.1);
+  -webkit-backdrop-filter:blur(18px) saturate(1.1);
+  border:0;border-radius:2px;padding:26px 28px 24px;
+  box-shadow:0 18px 50px -28px rgba(18,32,36,.55)}
+.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(25px,3.1vw,36px);
+  line-height:1.06;margin:0 0 12px;letter-spacing:-.012em}
+.card p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
 .readout{position:absolute;right:clamp(14px,3%,30px);top:clamp(14px,4%,34px);text-align:right}
 #year{font-family:var(--serif);font-size:clamp(34px,5vw,54px);line-height:1;
   font-variant-numeric:tabular-nums;display:block}
 #yearnote{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;
   color:var(--ink-soft);display:block;margin-top:6px;white-space:pre}
-.legend{position:absolute;left:clamp(14px,3%,30px);bottom:clamp(14px,3%,26px);
+/* Bottom RIGHT. The card moved to the bottom left when the stage went
+   full bleed, and the two then sat on top of each other -- visible
+   immediately in a screenshot, and the kind of thing only looking
+   finds. The readout keeps the top right, so the three overlays take
+   three different corners. */
+.legend{position:absolute;right:clamp(14px,3%,30px);bottom:clamp(14px,3%,26px);
   font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-soft);
   background:var(--card);border:1px solid var(--rule);padding:10px 12px;max-width:min(330px,calc(100% - 28px))}
 .legend .bar{height:7px;margin:7px 0 6px;
@@ -72,7 +102,8 @@ header{padding-block:clamp(22px,3.6vw,44px) clamp(16px,2vw,22px)}
   text-transform:uppercase;font-size:9.5px}
 
 /* ---- controls ---- */
-.controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;
+.controls{max-width:1120px;margin-inline:auto;padding-inline:16px;
+  display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;
   border-top:1px solid var(--rule);padding-top:16px;margin-top:0}
 button{font-family:var(--sans);font-size:13px;color:var(--ink);background:transparent;
   border:1px solid var(--rule);padding:7px 15px;cursor:pointer;
@@ -133,8 +164,7 @@ footer a{color:var(--ink-soft)}
   .card{width:min(232px,66%);padding:15px 16px 13px}
   .card h2{font-size:19px}
   .card p{font-size:12px}
-  .readout{top:auto;bottom:clamp(12px,3%,22px)}
-  .legend{max-width:56%}
+  .legend{max-width:min(300px,46%)}
   #year{font-size:34px}
   .controls{padding-top:14px}
 }
@@ -148,8 +178,11 @@ footer a{color:var(--ink-soft)}
   .frame{display:flex;flex-direction:column;padding:15px 15px 0}
   #stage{flex:1 1 0%;height:auto;min-height:0}
   .card{flex:0 0 auto}
+  /* One column: the legend goes left and the year right, along the foot. The
+     legend must let go of its right edge or it stretches under the year. */
   .legend{position:absolute;max-width:56%;padding:8px 10px;font-size:9px;
-    left:15px;bottom:12px}
+    left:15px;right:auto;bottom:12px}
+  .readout{top:auto;bottom:clamp(12px,3%,22px)}
   .card{position:static;order:-1;width:auto;background:none;border:0;
     padding:0 0 11px;backdrop-filter:none;-webkit-backdrop-filter:none}
   .card h2{font-size:21px;margin-bottom:7px}
@@ -157,6 +190,55 @@ footer a{color:var(--ink-soft)}
   #year{font-size:30px}
 }
 #nogl{padding:30px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+
+/* ---- NOTHING SITS ON THE MAP, 29 December ----
+   The text panel used to float over the object, and in one chapter it hid 28%
+   of it, in another 60% on a phone. On a wide screen the canvas now runs the
+   full width of the window, the panel stands in the text column, and app.js
+   fits the object to the space beside it. On a narrow one the
+   panel goes above the canvas and the legend and readout go below. Measured by
+   tools/covered.cjs, which every page suite calls. */
+body{overflow-x:clip}
+#stagewrap{width:auto;margin-left:0;transform:none}
+.controls{max-width:none;padding-inline:0}
+@media (min-width:1024px){
+  /* The first screen is the figure: the title, the panel and the legend are one
+     column down the left and the object has everything else, to the right-hand
+     edge of the window. --head is the title block's height, set by app.js. */
+  .wrap{position:relative}
+  header{position:absolute;top:0;left:max(16px,env(safe-area-inset-left,0px));z-index:3;
+    width:min(450px,36vw);padding-block:clamp(22px,3.6vw,44px) 0;pointer-events:none}
+  header h1{font-size:clamp(34px,3.5vw,50px);margin-bottom:14px;max-width:none}
+  header .lede{font-size:15.5px;line-height:1.55}
+  header p:not(.lede):not(.eyebrow){font-size:12.5px;margin-top:10px}
+  header a{pointer-events:auto}
+  #stagewrap{margin-top:0}
+  #stagewrap .frame{width:100vw;margin-left:calc(50% - 50vw);border:0;
+    height:clamp(690px,calc(100vh - 92px),960px)}
+  .card{left:max(20px,calc(50vw - 544px));top:calc(var(--head,380px) + 22px);bottom:auto;right:auto;
+    width:min(340px,30vw);max-width:none;background:none;border:0;box-shadow:none;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .legend{left:max(20px,calc(50vw - 544px));right:auto;top:auto;bottom:clamp(14px,3vh,30px);display:block;
+    width:min(300px,30vw);max-width:none;background:none;border:0;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{top:clamp(22px,3.6vw,44px);bottom:auto;right:max(20px,calc(50vw - 544px));
+    background:none;border:0;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media (max-width:1023px){
+  .frame{display:flex;flex-flow:row wrap;align-items:flex-start;justify-content:space-between;
+    height:auto;overflow:visible;border:0;padding:0;gap:0 20px}
+  #stage{flex:0 0 100%;width:100%;height:clamp(260px,42vh,460px)}
+  .card{position:static;order:-1;flex:0 0 100%;width:auto;max-width:none;
+    background:none;border:0;box-shadow:none;padding:0 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card p{max-width:60ch}
+  .legend{position:static;display:block;flex:1 1 170px;max-width:none;width:auto;
+    background:none;border:0;padding:10px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{position:static;order:2;flex:0 1 auto;max-width:none;text-align:right;
+    background:none;border:0;padding:6px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>

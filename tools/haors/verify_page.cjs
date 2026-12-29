@@ -62,9 +62,9 @@ async function stats(page) {
       h = (h * 31 + r + 7 * g + 13 * b) % 2147483647;
       if (Math.abs(r - 244) < 8 && Math.abs(g - 241) < 8 && Math.abs(b - 234) < 8) continue;
       n++; sy += y; seen.add((r >> 3) * 1024 + (g >> 3) * 32 + (b >> 3));
-      // The warm end of the swing ramp: these are the ghost-lake cells, the
+      // The pale end of the swing ramp: these are the ghost-lake cells, the
       // only ones whose height is supposed to collapse across the season.
-      if (r > g + 24 && g > b + 16 && r > 70) { na++; sya += y; }
+      if (g > r + 24 && g > b + 9 && g > 120) { na++; sya += y; }
       if (X < minx) minx = X; if (X > maxx) maxx = X;
       if (y < miny) miny = y; if (y > maxy) maxy = y;
     }
@@ -76,7 +76,7 @@ async function stats(page) {
     // with the columns.
     return { w: c.width, h: c.height, minx, maxx, miny, maxy,
              cy: n ? sy / n / c.height : 0,
-             cyAmber: na ? sya / na / c.height : 0, nAmber: na,
+             cyPale: na ? sya / na / c.height : 0, nPale: na,
              ink: 100 * n / (c.width * c.height), shades: seen.size, hash: h };
   }, png.toString('base64'));
 }
@@ -254,9 +254,9 @@ async function stats(page) {
   // cells are the ones whose height is supposed to collapse, and they are
   // exactly the warm-coloured ones, so their centroid is the thing to measure.
   check('P15 the ghost-lake cells sit lower in March than in October',
-    b1.cyAmber > a1.cyAmber + 0.02 && a1.nAmber > 1000 && b1.nAmber > 1000,
-    `warm-ink centroid: October ${(100 * a1.cyAmber).toFixed(1)}% down the frame `
-    + `(${a1.nAmber} px), March ${(100 * b1.cyAmber).toFixed(1)}% (${b1.nAmber} px)`);
+    b1.cyPale > a1.cyPale + 0.02 && a1.nPale > 1000 && b1.nPale > 1000,
+    `pale-ink centroid: October ${(100 * a1.cyPale).toFixed(1)}% down the frame `
+    + `(${a1.nPale} px), March ${(100 * b1.cyPale).toFixed(1)}% (${b1.nPale} px)`);
 
   // The classes that carry the argument must actually appear, and must not
   // appear in the epoch everything is measured against -- where, by
@@ -278,22 +278,22 @@ async function stats(page) {
       const px = x.getImageData(0, 0, c.width, c.height).data;
       // Hue-only test. The swing ramp's warm end is red-dominant; the "how wet
       // now" ramp is blue-green and desaturated slate, so no amount of shading
-      // it can produce a red-dominant pixel. That is what makes the second
+      // it can produce a bright green-dominant pixel. That is what makes the second
       // check below a test of the encoding rather than of the brightness.
-      let amber = 0, blue = 0;
+      let pale = 0, blue = 0;
       for (let i = 0; i < px.length; i += 4) {
         const r = px[i], g = px[i + 1], b = px[i + 2];
-        if (r > g + 24 && g > b + 16 && r > 70) amber++;
+        if (g > r + 24 && g > b + 9 && g > 120) pale++;
         if (b > r + 36 && b > g + 18 && b > 70) blue++;
       }
-      return { amber, blue };
+      return { pale, blue };
     }, png.toString('base64'));
   };
   const swing = await classPix(1, 0), wet = await classPix(1, 1);
   check('P16 the ghost lake is actually drawn in the swing colouring',
-    swing.amber > 200, JSON.stringify(swing));
+    swing.pale > 200, JSON.stringify(swing));
   check('P17 the swing ramp is absent from the "how wet now" colouring',
-    wet.amber === 0, JSON.stringify(wet));
+    wet.pale === 0, JSON.stringify(wet));
   // ---- the chart-variant swap, founder item 1g ---------------------------
   // Every chart on these pages is rendered twice -- 820 units for a wide
   // column, 390 for a phone -- and swapped by media query, because an SVG at

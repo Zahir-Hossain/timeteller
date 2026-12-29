@@ -127,9 +127,27 @@ function start(DATA, BIN) {
     return M4.mul(M4.persp(FOV, asp, Math.max(span*0.02, r*0.02), span*12),
                   M4.look(e, [0,0,0], [0,1,0]));
   }
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   let fitKey = '', fitR = span;
-  function fitDistance(asp) {
-    const key = `${asp.toFixed(4)}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
+  function fitDistance(asp, pad) {
+    const key = `${asp.toFixed(4)}|${pad.toFixed(3)}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
     if (key === fitKey) return fitR;
     let r = span;
     for (let k = 0; k < 6; k++) {
@@ -139,7 +157,7 @@ function start(DATA, BIN) {
         const w = vp[3]*c[0] + vp[7]*c[1] + vp[11]*c[2] + vp[15];
         if (w <= 1e-6) { mx = 1e9; break; }
         mx = Math.max(mx,
-          Math.abs((vp[0]*c[0] + vp[4]*c[1] + vp[8]*c[2] + vp[12]) / w),
+          Math.abs((vp[0]*c[0] + vp[4]*c[1] + vp[8]*c[2] + vp[12]) / w) / (1 - pad),
           Math.abs((vp[1]*c[0] + vp[5]*c[1] + vp[9]*c[2] + vp[13]) / w));
       }
       r *= mx / 0.95;                         // 5% of the frame as margin
@@ -149,7 +167,8 @@ function start(DATA, BIN) {
   }
   function view() {
     const asp = Math.max(cv.width / Math.max(cv.height, 1), 0.001);
-    return viewAt(fitDistance(asp) / zoom, asp);
+    const pad = room(performance.now());
+    return slide(viewAt(fitDistance(asp, pad) / zoom, asp), pad);
   }
   function resize() {
     const r = cv.getBoundingClientRect();
@@ -161,13 +180,18 @@ function start(DATA, BIN) {
 
   // ---- state ---------------------------------------------------------
   let day = 60;                       // 1 March, the first day of the closure
+  // Play moves `day` in fractions, and the calendar is indexed by whole days.
+  // Indexing it with the fraction gave undefined, which reads as "open", so for
+  // three weeks the year ran past with no sanctuary ever closing and a date of
+  // "7.600000000000108 August" beside it. Everything that looks a day up uses this.
+  const today = () => Math.max(1, Math.min(DATA.ndays, Math.floor(day)));
   let radIdx = DATA.radii_km.indexOf(DATA.default_radius_km);
   if (radIdx < 0) radIdx = 1;
   const lit = new Float32Array(6);
   const target = new Float32Array(6);
 
   function setTargets() {
-    for (let i = 1; i <= NS; i++) target[i] = closed[i-1][day-1] ? 1 : 0;
+    for (let i = 1; i <= NS; i++) target[i] = closed[i-1][today()-1] ? 1 : 0;
   }
   function draw() {
     resize();
@@ -205,10 +229,10 @@ function start(DATA, BIN) {
     return DATA.sensitivity.find(s => s.radius_km === r && s.threshold === t);
   }
   function readout() {
-    const dt = dateOf(day);
+    const dt = dateOf(today());
     el('rDate').textContent = dt.text;
     const row = areaAt(radIdx);
-    const on = DATA.sanctuaries.filter(s => closed[s.index-1][day-1]);
+    const on = DATA.sanctuaries.filter(s => closed[s.index-1][today()-1]);
     const km2 = on.reduce((a, s) => a + row.by_sanctuary[s.key], 0);
     el('bignum').textContent = on.length;
     el('bigof').textContent = 'of the ' + NS + ' mapped sanctuaries closed';
@@ -222,7 +246,7 @@ function start(DATA, BIN) {
     el('vRadius').textContent = DATA.radii_km[radIdx].toFixed(0) + ' km';
     el('rTotal').textContent = Math.round(row.protected_km2).toLocaleString('en-GB');
     // brood ban is a different instrument over an area this page cannot draw
-    const bb = day >= 281 && day <= 302;          // 8-29 October, the 2026 dates
+    const bb = today() >= 281 && today() <= 302;          // 8-29 October, the 2026 dates
     el('rBrood').hidden = !bb;
     dayMark();
   }
@@ -238,7 +262,7 @@ function start(DATA, BIN) {
     const n = DATA.ndays, bw = W / n;
     for (let d = 0; d < n; d++) {
       const k = DATA.calendar.per_day[d];
-      sctx.fillStyle = k === 0 ? '#e4e0d4' : (k === 1 ? '#8aa3c9' : '#c5784f');
+      sctx.fillStyle = k === 0 ? '#e4e0d4' : (k === 1 ? '#8aa3c9' : '#9c3f5d');
       sctx.fillRect(d*bw, 0, Math.max(bw, 1), H);
     }
     const x = (day - 0.5) * bw;

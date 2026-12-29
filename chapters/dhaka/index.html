@@ -8,7 +8,7 @@
 :root{
  --paper:#f2f0ea; --paper-2:#e7e4db; --ink:#1b1a18; --ink-soft:#6a6660; --ink-faint:#716c64;
  --rule:#d7d3c9; --plate:#15161a;
- --old:#5d6b7a; --new:#e08a2e; --newest:#f6c964; --water:#2b4a63;
+ --old:#5d6b7a; --new:#3fa593; --newest:#cdeedd; --water:#2b4a63;
  --serif:"Instrument Serif",Georgia,serif;
  --sans:"IBM Plex Sans",system-ui,sans-serif;
  --mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -42,7 +42,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.4vw,50px);lin
 button.play{all:unset;cursor:pointer;width:36px;height:36px;flex:none;border:1px solid var(--rule);
  border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(242,240,234,.9)}
 button.play:focus-visible{outline:2px solid var(--new);outline-offset:2px}
-input[type=range]{flex:1;min-width:120px;accent-color:#b8701f;background:transparent}
+input[type=range]{flex:1;min-width:120px;accent-color:#1f6f6b;background:transparent}
 .key{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;
  letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
 .key i{width:10px;height:10px;display:inline-block;margin-right:6px;transform:translateY(1px)}
@@ -216,7 +216,7 @@ const igeo=new THREE.InstancedBufferGeometry();
 igeo.index=geo.index;igeo.attributes.position=geo.attributes.position;
 igeo.attributes.normal=geo.attributes.normal;igeo.instanceCount=N;
 const off=new Float32Array(N*3),fy=new Float32Array(N),hg=new Float32Array(N),col=new Float32Array(N*3);
-const OLD=new THREE.Color(0x56657a), NEW=new THREE.Color(0xdd8426), NEWEST=new THREE.Color(0xf7cb62);
+const OLD=new THREE.Color(0x56657a), NEW=new THREE.Color(0x3fa593), NEWEST=new THREE.Color(0xcdeedd);
 for(let k=0;k<N;k++){
  const i=idx[k],x=i%W,y=(i/W)|0;
  off[k*3]=x-cx;off[k*3+1]=0;off[k*3+2]=y-cy;

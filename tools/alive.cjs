@@ -94,6 +94,41 @@ async function emitChecks(br, url, emit, opts) {
     label === 'Pause' && pressed === 'true', `"${label}", aria-pressed=${pressed}`);
   await p.close();
 
+  // ---- 1b. and it is the PICTURE that moves, not only the counter ---------
+  // P21 reads the scrubber, and chapter four passed it with a frozen figure:
+  // the year advanced in a mode where the year changes nothing. The camera
+  // sways, so two raw screenshots differ on a dead page as well. So the camera
+  // is stopped from OUTSIDE -- every matrix upload is replaced by the first
+  // one -- and nobody touches a control. Whatever still changes is the figure.
+  const m = await br.newPage({ viewport: { width: 760, height: 620 }, deviceScaleFactor: 1 });
+  await m.addInitScript(() => {
+    const P = WebGL2RenderingContext.prototype, u = P.uniformMatrix4fv; let first = null;
+    P.uniformMatrix4fv = function (l, t, v) { if (!first && window.__holdCamera) first = Float32Array.from(v); return u.call(this, l, t, first || v); };
+  });
+  await m.goto(url, { waitUntil: 'load', timeout: 90000 });
+  await m.waitForFunction(ready, null, { timeout: 120000, polling: 250 });
+  const cv = opts.canvas || '#stage';
+  await m.evaluate((sel) => { for (const n of document.querySelector(sel).parentElement.children) if (n.tagName !== 'CANVAS') n.style.visibility = 'hidden'; window.__holdCamera = true; }, cv);
+  await m.waitForTimeout(600);
+  const grab = async () => (await (await m.$(cv)).screenshot({ timeout: 90000 })).toString('base64');
+  const s0 = await axis(m, scrub), p0 = await grab();
+  // Two whole steps, so a page easing between seasons has had time to arrive.
+  await m.waitForFunction(([sel, v]) => Math.abs(Number(document.querySelector(sel).value) - v) >= 2,
+    [scrub, s0], { timeout: budget * 3, polling: 100 }).catch(() => {});
+  const p1 = await grab();
+  const pct = await m.evaluate(async ([a, b]) => {
+    const px = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode();
+      const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+      const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+    const A = await px(a), B = await px(b), bg = [A[0], A[1], A[2]]; let ink = 0, ch = 0;
+    for (let i = 0; i < A.length; i += 4) { const d = (P) => Math.abs(P[i] - bg[0]) + Math.abs(P[i + 1] - bg[1]) + Math.abs(P[i + 2] - bg[2]);
+      if (d(A) > 24 || d(B) > 24) ink++;
+      if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 24) ch++; }
+    return 100 * ch / Math.max(ink, 1); }, [p0, p1]);
+  emit(`P24 and the picture itself changes, with the camera held and nothing touched`,
+    pct >= (opts.moves ?? 1), `${pct.toFixed(1)}% of the figure changed over two steps`);
+  await m.close();
+
   // ---- 2. and it holds still when asked to -------------------------------
   // Autoplaying motion is exactly what prefers-reduced-motion exists to turn
   // off, so the still path is not a fallback, it is the other half of the

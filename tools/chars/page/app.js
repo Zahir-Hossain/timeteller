@@ -121,7 +121,11 @@ function start(DATA) {
   const CX = (B[0] + B[2]) / 2, CY = (B[1] + B[3]) / 2;
   const HX = (B[2] - B[0]) / 2 * CELL, HZ = (B[3] - B[1]) / 2 * CELL;
   const TOP = DATA.maxCount * VERT_KM;
-  const TARGET = [0, TOP * 0.30, 0];
+  // 0.52, not 0.30. The camera looks at this point, so raising it lifts the
+  // object in the frame. At 0.30 the fit reserved room above for the tallest
+  // spikes and the reach sat in the bottom two thirds with a band of empty
+  // page over it.
+  const TARGET = [0, TOP * 0.52, 0];
   // The eight corners of the box the data actually occupies. The camera
   // distance is solved from these every frame, so the object fills the frame
   // at any viewport and at any point in the orbit rather than being framed
@@ -300,6 +304,24 @@ function start(DATA) {
   }
 
   let last = performance.now();
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   function frame(t) {
     const dt = Math.min((t - last) / 1000, 0.05); last = t;
     clock += dt;
@@ -325,6 +347,7 @@ function start(DATA) {
       label();
     }
     const asp = cv.width / cv.height;
+    const pad = room(performance.now()), aspIn = asp * (1 - pad);
     const dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
     const right = norm(cross([0, 1, 0], dir));
     const up = cross(dir, right);
@@ -333,15 +356,22 @@ function start(DATA) {
     for (const c of CORNERS) {
       const r = sub(c, TARGET);
       const q = dot(r, dir);
-      const d = q + Math.max(Math.abs(dot(r, right)) * tt / asp, Math.abs(dot(r, up)) * tt);
+      const d = q + Math.max(Math.abs(dot(r, right)) * tt / aspIn, Math.abs(dot(r, up)) * tt);
       if (d > need) need = d;
     }
-    dist = need / 0.96;
+    // 1.02, not 0.96: the object is drawn slightly LARGER than the frame so
+    // that it reaches the edges and the relief bleeds off the top and bottom,
+    // the way the reference crops its own subject. The horizontal extent is
+    // what carries the measurement here -- it is a river reach, and cropping
+    // its ends would remove measured ground -- so the overfill is kept small
+    // and the frame is tall rather than the object being cut in half.
+    dist = need / 1.02;
     const eye = [TARGET[0] + dir[0] * dist, TARGET[1] + dir[1] * dist, TARGET[2] + dir[2] * dist];
     const VP = M4.mul(M4.persp(FOV, asp, 1, 1600), M4.look(eye, TARGET, [0, 1, 0]));
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
+    slide(VP, pad);
     gl.uniformMatrix4fv(U.uVP, false, VP);
     gl.uniform2f(U.uCentre, CX, CY);
     gl.uniform1f(U.uCell, CELL);
@@ -361,6 +391,11 @@ function start(DATA) {
     requestAnimationFrame(frame);
   }
   window.__charsReady = { nChar: DATA.nChar, nRiver: DATA.nRiver, epochs: NE };
-  label(); setMode(0);
+  // Open in the mode Play opens in. Autoplay was added by flipping `playing`,
+  // which skipped the one other thing the Play button does here: switch to one
+  // season at a time. So the year counted up over a picture that never changed,
+  // and the founder said three times that there was no animation while a check
+  // that read the year said there was.
+  label(); mode = playing ? 1 : 0; setMode(mode);
   requestAnimationFrame(frame);
 }

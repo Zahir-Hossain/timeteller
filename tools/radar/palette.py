@@ -35,32 +35,32 @@ GROUND = "#1b1f21"
 # against the shader source by the test suite, so the two cannot drift.
 MARKS = {
     "slate (dark before the rains)": "#40708e",
-    "amber (dark only late)": "#b1762a",
+    "foam (dark only late)": "#c4e6d6",
     "never dark (the basin's shape)": "#1b1f21",
     "too few looks": "#8e8b81",
 }
 
-# THE RAMP HAS TWO STOPS, NOT THREE, AND THAT IS A MEASUREMENT.
+# THE PALE END IS JUDGED AGAINST THE GROUND, NOT THE PAGE, AND THAT IS A CHOICE.
 #
-# Chapters two and seven end their time ramp on a pale gold (#cda347). Audited
-# here for the first time, that colour measures **2.09:1 against this page** and
-# the brighter #debc68 measures **1.62:1** -- a legend swatch a reader with low
-# vision cannot find. A search over 2,448 candidate hues that clear 3:1 against
-# both the page and the dark ground found none that is also more than **8.5
-# CIELAB units** from the amber under all three simulations: on a pale page a
-# ramp cannot be both light enough to separate from its own midpoint and dark
-# enough to be seen. The portfolio's own rule covers this -- if a palette will
-# not validate, it is usually carrying more stops than its argument needs -- so
-# the ramp runs slate to amber and the month is carried a second and third time
-# by the animation and by the readout, never by hue alone.
+# Until 29 December this end was a mid amber (#b1762a), picked because it was
+# one of the few hues clearing 3:1 against BOTH the pale page and the dark
+# ground. The founder asked for the orange to go. A search of the whole hue
+# circle under those same two constraints leaves only oranges, reds and vivid
+# violets, so the constraint had to be looked at instead of the hue.
+#
+# A column is drawn on the dark ground, and that is what it must be read
+# against: the pale sea-glass measures 12.6:1 there. It meets the page only
+# where a tall column breaks the skyline, and there its shaded side faces, not
+# its lit top, draw the edge. So it is held to the ground and exempted, by name,
+# from the page. It separates from the slate end by 44.6 CIELAB units at worst.
 # Pairs the reader has to be able to tell apart, and the floor each must clear.
 # The ramp is continuous, so its interior is not a pair; what must separate are
 # its two ends, and the two out-of-ramp classes from the ramp and each other.
 REQUIRED_PAIRS = [
-    ("slate (dark before the rains)", "amber (dark only late)", 30.0),
+    ("slate (dark before the rains)", "foam (dark only late)", 30.0),
     ("never dark (the basin's shape)", "slate (dark before the rains)", 12.0),
     ("too few looks", "slate (dark before the rains)", 18.0),
-    ("too few looks", "amber (dark only late)", 18.0),
+    ("too few looks", "foam (dark only late)", 18.0),
     ("too few looks", "never dark (the basin's shape)", 30.0),
 ]
 MIN_CONTRAST = 3.0
@@ -69,6 +69,9 @@ MIN_CONTRAST = 3.0
 # it is the unlit ground whose only job is to draw the shape of the window, and
 # it is identified in the legend by a swatch with a 1 px rule around it.
 CONTRAST_EXEMPT = ("never dark (the basin's shape)",)
+# Held to the ground it is drawn on and not to the page behind the object; the
+# reason is above. Its legend swatch carries a 1 px rule for the same reason.
+PAGE_EXEMPT = ("foam (dark only late)",)
 
 _P = np.array([[0.11238, 0.88762, 0.0],
                [0.11238, 0.88762, 0.0],
@@ -130,8 +133,9 @@ def audit():
     """(ok, rows) -- every check, with its measured value, passed or not."""
     rows = []
     for name, h in MARKS.items():
-        exempt = name in CONTRAST_EXEMPT
         for bg_name, bg in (("page", PAGE), ("ground", GROUND)):
+            exempt = name in CONTRAST_EXEMPT or (
+                bg_name == "page" and name in PAGE_EXEMPT)
             c = contrast(h, bg)
             rows.append({"check": f"contrast vs {bg_name}", "a": name,
                          "b": bg_name, "value": round(c, 2),

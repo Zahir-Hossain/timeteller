@@ -10,9 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
+  /* #646c69, not #8d9390. The lighter value measures 2.78:1 against this
+     page and fails AA at every size this template uses it at. It was fixed
+     in the BUILT PAGE on 10 December and not here, so this template stayed a
+     time bomb: rebuilding the page for any other reason put 114 contrast
+     failures straight back, which is exactly what happened on 29 December
+     when the chapter was rebuilt for its colour ramp. Fix the source. */
   --page:#f2f0e8; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(242,240,232,.92); --deep:#0e1a1f;
-  --s1:#c95538; --s2:#da9730; --s3:#2a7f6f; --s4:#415cae; --s5:#8b488c;
+  --s1:#9c3f5d; --s2:#c98b98; --s3:#c9e3cf; --s4:#415cae; --s5:#6aa7c9;
   --kept:#0e3443; --open:#e4e0d4; --none:#1a2023;
   --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
   --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
@@ -59,7 +65,7 @@ a{color:var(--kept);text-decoration-thickness:1px;text-underline-offset:2px}
 .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #bigpc{font-family:var(--serif);font-size:clamp(40px,6.4vw,62px);line-height:.92;
   letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#bigpc[data-sign=down]{color:#8f6319}
+#bigpc[data-sign=down]{color:#1f6b5c}
 #bigpc[data-sign=up]{color:var(--gained)}
 #bigwhat{font-family:var(--serif);font-size:clamp(15px,1.8vw,19px);color:var(--ink-soft);
   max-width:15ch;line-height:1.12}
@@ -156,7 +162,7 @@ footer{padding-block:34px;border-top:1px solid var(--rule);font-family:var(--mon
   max-width:13ch;line-height:1.12}
 #rDate{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink)}
 #rWhich{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:10px 0 0;max-width:32ch}
-#rBrood{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:#8a5a20;
+#rBrood{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:#8a3652;
   margin:9px 0 0;border-top:1px solid var(--rule);padding-top:8px;max-width:34ch}
 .stripwrap{border:1px solid var(--rule);border-top:0;padding:14px 18px 12px;background:var(--page)}
 #strip{display:block;width:100%;height:30px}
@@ -177,6 +183,42 @@ footer{padding-block:34px;border-top:1px solid var(--rule);font-family:var(--mon
   #stagewrap .frame{height:clamp(360px,52vh,460px)}
   #rWhich{max-width:none}
   #rBrood{max-width:none}
+}
+
+/* ---- NOTHING SITS ON THE MAP, 29 December ----
+   The text panel used to float over the object, and in one chapter it hid 28%
+   of it, in another 60% on a phone. On a wide screen the canvas now runs the
+   full width of the window, the panel stands in the text column, and app.js
+   fits the object to the space beside it. On a narrow one the
+   panel goes above the canvas and the legend and readout go below. Measured by
+   tools/covered.cjs, which every page suite calls. */
+body{overflow-x:clip}
+@media (min-width:1024px){
+  /* The first screen is the figure: the title, the panel and the legend are one
+     column down the left and the object has everything else, to the right-hand
+     edge of the window. --head is the title block's height, set by app.js. */
+  .wrap{position:relative}
+  header{position:absolute;top:0;left:max(16px,env(safe-area-inset-left,0px));z-index:3;
+    width:min(450px,36vw);padding-block:clamp(22px,3.6vw,44px) 0;pointer-events:none}
+  header h1{font-size:clamp(34px,3.5vw,50px);margin-bottom:14px;max-width:none}
+  header .lede{font-size:15.5px;line-height:1.55}
+  header p:not(.lede):not(.eyebrow){font-size:12.5px;margin-top:10px}
+  header a{pointer-events:auto}
+  #stagewrap{margin-top:0}
+  #stagewrap .frame{width:100vw;margin-left:calc(50% - 50vw);border:0;
+    height:clamp(690px,calc(100vh - 92px),960px)}
+  .card{left:calc(50% - 50vw + max(20px,calc(50vw - 544px)));top:calc(var(--head,380px) + 22px);bottom:auto;right:auto;
+    width:min(340px,30vw);max-width:none;background:none;border:0;box-shadow:none;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  #busy{right:max(20px,calc(50vw - 544px));top:clamp(22px,3.6vw,44px)}
+}
+@media (max-width:1023px){
+  #stagewrap{display:flex;flex-direction:column}
+  #stagewrap .frame{height:clamp(300px,46vh,480px);border:0}
+  .card{position:static;order:-1;flex:0 0 100%;width:auto;max-width:none;
+    background:none;border:0;box-shadow:none;padding:0 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card p{max-width:60ch}
 }
 </style>
 </head>
@@ -462,11 +504,11 @@ out float vLit;
 
 const vec3 C[6] = vec3[6](
   vec3(0.102,0.145,0.165),            // water in no sanctuary: deep slate
-  vec3(0.788,0.333,0.231),            // Lower Meghna
-  vec3(0.855,0.592,0.173),            // Shahbazpur Channel
-  vec3(0.165,0.498,0.435),            // Tetulia
+  vec3(0.612,0.247,0.365),            // Lower Meghna
+  vec3(0.788,0.545,0.596),            // Shahbazpur Channel
+  vec3(0.788,0.890,0.812),            // Tetulia
   vec3(0.255,0.361,0.686),            // Andharmanik
-  vec3(0.545,0.282,0.549)             // Lower Padma
+  vec3(0.416,0.655,0.788)             // Lower Padma
 );
 
 void main(){
@@ -633,9 +675,27 @@ void main(){
     return M4.mul(M4.persp(FOV, asp, Math.max(span*0.02, r*0.02), span*12),
                   M4.look(e, [0,0,0], [0,1,0]));
   }
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   let fitKey = '', fitR = span;
-  function fitDistance(asp) {
-    const key = `${asp.toFixed(4)}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
+  function fitDistance(asp, pad) {
+    const key = `${asp.toFixed(4)}|${pad.toFixed(3)}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
     if (key === fitKey) return fitR;
     let r = span;
     for (let k = 0; k < 6; k++) {
@@ -645,7 +705,7 @@ void main(){
         const w = vp[3]*c[0] + vp[7]*c[1] + vp[11]*c[2] + vp[15];
         if (w <= 1e-6) { mx = 1e9; break; }
         mx = Math.max(mx,
-          Math.abs((vp[0]*c[0] + vp[4]*c[1] + vp[8]*c[2] + vp[12]) / w),
+          Math.abs((vp[0]*c[0] + vp[4]*c[1] + vp[8]*c[2] + vp[12]) / w) / (1 - pad),
           Math.abs((vp[1]*c[0] + vp[5]*c[1] + vp[9]*c[2] + vp[13]) / w));
       }
       r *= mx / 0.95;                         // 5% of the frame as margin
@@ -655,7 +715,8 @@ void main(){
   }
   function view() {
     const asp = Math.max(cv.width / Math.max(cv.height, 1), 0.001);
-    return viewAt(fitDistance(asp) / zoom, asp);
+    const pad = room(performance.now());
+    return slide(viewAt(fitDistance(asp, pad) / zoom, asp), pad);
   }
   function resize() {
     const r = cv.getBoundingClientRect();
@@ -667,13 +728,18 @@ void main(){
 
   // ---- state ---------------------------------------------------------
   let day = 60;                       // 1 March, the first day of the closure
+  // Play moves `day` in fractions, and the calendar is indexed by whole days.
+  // Indexing it with the fraction gave undefined, which reads as "open", so for
+  // three weeks the year ran past with no sanctuary ever closing and a date of
+  // "7.600000000000108 August" beside it. Everything that looks a day up uses this.
+  const today = () => Math.max(1, Math.min(DATA.ndays, Math.floor(day)));
   let radIdx = DATA.radii_km.indexOf(DATA.default_radius_km);
   if (radIdx < 0) radIdx = 1;
   const lit = new Float32Array(6);
   const target = new Float32Array(6);
 
   function setTargets() {
-    for (let i = 1; i <= NS; i++) target[i] = closed[i-1][day-1] ? 1 : 0;
+    for (let i = 1; i <= NS; i++) target[i] = closed[i-1][today()-1] ? 1 : 0;
   }
   function draw() {
     resize();
@@ -711,10 +777,10 @@ void main(){
     return DATA.sensitivity.find(s => s.radius_km === r && s.threshold === t);
   }
   function readout() {
-    const dt = dateOf(day);
+    const dt = dateOf(today());
     el('rDate').textContent = dt.text;
     const row = areaAt(radIdx);
-    const on = DATA.sanctuaries.filter(s => closed[s.index-1][day-1]);
+    const on = DATA.sanctuaries.filter(s => closed[s.index-1][today()-1]);
     const km2 = on.reduce((a, s) => a + row.by_sanctuary[s.key], 0);
     el('bignum').textContent = on.length;
     el('bigof').textContent = 'of the ' + NS + ' mapped sanctuaries closed';
@@ -728,7 +794,7 @@ void main(){
     el('vRadius').textContent = DATA.radii_km[radIdx].toFixed(0) + ' km';
     el('rTotal').textContent = Math.round(row.protected_km2).toLocaleString('en-GB');
     // brood ban is a different instrument over an area this page cannot draw
-    const bb = day >= 281 && day <= 302;          // 8-29 October, the 2026 dates
+    const bb = today() >= 281 && today() <= 302;          // 8-29 October, the 2026 dates
     el('rBrood').hidden = !bb;
     dayMark();
   }
@@ -744,7 +810,7 @@ void main(){
     const n = DATA.ndays, bw = W / n;
     for (let d = 0; d < n; d++) {
       const k = DATA.calendar.per_day[d];
-      sctx.fillStyle = k === 0 ? '#e4e0d4' : (k === 1 ? '#8aa3c9' : '#c5784f');
+      sctx.fillStyle = k === 0 ? '#e4e0d4' : (k === 1 ? '#8aa3c9' : '#9c3f5d');
       sctx.fillRect(d*bw, 0, Math.max(bw, 1), H);
     }
     const x = (day - 0.5) * bw;

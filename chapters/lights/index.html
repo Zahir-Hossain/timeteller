@@ -18,9 +18,9 @@
      when the chapter was rebuilt for its colour ramp. Fix the source. */
   --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
-  /* the object's own ramp: slate for light already there, amber to pale gold
+  /* the object's own ramp: slate for light already there, sea-green to near white
      for light that arrived later. Mirrors the Dhaka chapter deliberately. */
-  --c1:#536f88; --c2:#c6813c; --c3:#ecba5c; --c4:#f9e6b0;
+  --c1:#536f88; --c2:#3f9a98; --c3:#93d3c2; --c4:#ecf8e6;
   /* the chart's three series, validated for colour-vision separation
      against this page's surface before being written down */
   --snpp:#1d6fa8; --n20:#7a7a1a; --access:#a63f6e;
@@ -144,6 +144,53 @@ footer{padding-block:34px 60px;border-top:1px solid var(--rule)}
 #nogl{padding:28px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- NOTHING SITS ON THE MAP, 29 December ----
+   The text panel used to float over the object, and in one chapter it hid 28%
+   of it, in another 60% on a phone. On a wide screen the canvas now runs the
+   full width of the window, the panel stands in the text column, and app.js
+   fits the object to the space beside it. On a narrow one the
+   panel goes above the canvas and the legend and readout go below. Measured by
+   tools/covered.cjs, which every page suite calls. */
+body{overflow-x:clip}
+@media (min-width:1024px){
+  /* The first screen is the figure: the title, the panel and the legend are one
+     column down the left and the object has everything else, to the right-hand
+     edge of the window. --head is the title block's height, set by app.js. */
+  .wrap{position:relative}
+  header{position:absolute;top:0;left:max(16px,env(safe-area-inset-left,0px));z-index:3;
+    width:min(450px,36vw);padding-block:clamp(22px,3.6vw,44px) 0;pointer-events:none}
+  header h1{font-size:clamp(34px,3.5vw,50px);margin-bottom:14px;max-width:none}
+  header .lede{font-size:15.5px;line-height:1.55}
+  header p:not(.lede):not(.eyebrow){font-size:12.5px;margin-top:10px}
+  header a{pointer-events:auto}
+  #stagewrap{margin-top:0}
+  #stagewrap .frame{width:100vw;margin-left:calc(50% - 50vw);border:0;
+    height:clamp(690px,calc(100vh - 92px),960px)}
+  .card{left:max(20px,calc(50vw - 544px));top:calc(var(--head,380px) + 22px);bottom:auto;right:auto;
+    width:min(340px,30vw);max-width:none;background:none;border:0;box-shadow:none;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .legend{left:max(20px,calc(50vw - 544px));right:auto;top:auto;bottom:clamp(14px,3vh,30px);display:block;
+    width:min(300px,30vw);max-width:none;background:none;border:0;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{top:clamp(22px,3.6vw,44px);bottom:auto;right:max(20px,calc(50vw - 544px));
+    background:none;border:0;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media (max-width:1023px){
+  .frame{display:flex;flex-flow:row wrap;align-items:flex-start;justify-content:space-between;
+    height:auto;overflow:visible;border:0;padding:0;gap:0 20px}
+  #stage{flex:0 0 100%;width:100%;height:clamp(260px,42vh,460px)}
+  .card{position:static;order:-1;flex:0 0 100%;width:auto;max-width:none;
+    background:none;border:0;box-shadow:none;padding:0 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card p{max-width:60ch}
+  .legend{position:static;display:block;flex:1 1 170px;max-width:none;width:auto;
+    background:none;border:0;padding:10px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{position:static;order:2;flex:0 1 auto;max-width:none;text-align:right;
+    background:none;border:0;padding:6px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -546,7 +593,7 @@ void main() {
 // Two variables, so the figure is not readable in greyscale from colour alone
 // -- which is why the year is also carried by the animation itself, by the
 // scrubber, and by the chart below the object. Slate is light that was already
-// there in the first year of the record; amber through pale gold is light that
+// there in the first year of the record; sea-green through near white is light that
 // arrived later. Blocks that never reach the threshold stay the plate's own
 // near-black and draw the country's outline.
 const FRAG = `#version 300 es
@@ -556,9 +603,9 @@ out vec4 o;
 
 vec3 ramp(float t) {
   vec3 c0 = vec3(0.325, 0.439, 0.533);   // already lit in the first year
-  vec3 c1 = vec3(0.776, 0.506, 0.235);   // amber
-  vec3 c2 = vec3(0.925, 0.729, 0.361);   // gold
-  vec3 c3 = vec3(0.976, 0.902, 0.690);   // pale gold, the newest light
+  vec3 c1 = vec3(0.247, 0.604, 0.596);   // sea
+  vec3 c2 = vec3(0.576, 0.827, 0.761);   // sea-glass
+  vec3 c3 = vec3(0.925, 0.973, 0.902);   // near white, the newest light
   return t < 0.08 ? c0
        : t < 0.45 ? mix(c1, c2, (t - 0.08) / 0.37)
                   : mix(c2, c3, (t - 0.45) / 0.55);
@@ -572,7 +619,7 @@ void main() {
   float sh = 0.32 + 0.68 * d + 0.09 * vTop;
   // Taller light glows a little on its top face. The glow is a function of the
   // same amplitude as the height, so it adds no information of its own.
-  vec3 c = base * sh + vTop * vAmp * vAmp * vec3(0.26, 0.20, 0.10);
+  vec3 c = base * sh + vTop * vAmp * vAmp * vec3(0.14, 0.24, 0.20);
   o = vec4(c, 1.0);
 }`;
 </script>
@@ -1010,6 +1057,24 @@ function start(DATA) {
 
   // ---- frame ------------------------------------------------------------
   let last = performance.now();
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   function frame(t) {
     const dt = Math.min((t - last) / 1000, 0.05); last = t;
     clock += dt;
@@ -1031,6 +1096,7 @@ function start(DATA) {
       sentA = i0;
     }
     const asp = cv.width / cv.height;
+    const pad = room(performance.now()), aspIn = asp * (1 - pad);
     const dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
     const right = norm(cross([0, 1, 0], dir));
     const up = cross(dir, right);
@@ -1039,7 +1105,7 @@ function start(DATA) {
     for (const c of CORNERS) {
       const r = sub(c, TARGET);
       const q = dot(r, dir);
-      const d = q + Math.max(Math.abs(dot(r, right)) * tt / asp, Math.abs(dot(r, up)) * tt);
+      const d = q + Math.max(Math.abs(dot(r, right)) * tt / aspIn, Math.abs(dot(r, up)) * tt);
       if (d > need) need = d;
     }
     const dist = need / 0.97;
@@ -1048,6 +1114,7 @@ function start(DATA) {
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
+    slide(VP, pad);
     gl.uniformMatrix4fv(U.uVP, false, VP);
     gl.uniform2f(U.uCentre, CX, CY);
     gl.uniform1f(U.uCell, CELL);

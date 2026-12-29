@@ -87,7 +87,7 @@ void main() {
 // Two variables, so the figure is not readable in greyscale from colour alone
 // -- which is why the year is also carried by the animation itself, by the
 // scrubber, and by the chart below the object. Slate is light that was already
-// there in the first year of the record; amber through pale gold is light that
+// there in the first year of the record; sea-green through near white is light that
 // arrived later. Blocks that never reach the threshold stay the plate's own
 // near-black and draw the country's outline.
 const FRAG = `#version 300 es
@@ -97,9 +97,9 @@ out vec4 o;
 
 vec3 ramp(float t) {
   vec3 c0 = vec3(0.325, 0.439, 0.533);   // already lit in the first year
-  vec3 c1 = vec3(0.776, 0.506, 0.235);   // amber
-  vec3 c2 = vec3(0.925, 0.729, 0.361);   // gold
-  vec3 c3 = vec3(0.976, 0.902, 0.690);   // pale gold, the newest light
+  vec3 c1 = vec3(0.247, 0.604, 0.596);   // sea
+  vec3 c2 = vec3(0.576, 0.827, 0.761);   // sea-glass
+  vec3 c3 = vec3(0.925, 0.973, 0.902);   // near white, the newest light
   return t < 0.08 ? c0
        : t < 0.45 ? mix(c1, c2, (t - 0.08) / 0.37)
                   : mix(c2, c3, (t - 0.45) / 0.55);
@@ -113,6 +113,6 @@ void main() {
   float sh = 0.32 + 0.68 * d + 0.09 * vTop;
   // Taller light glows a little on its top face. The glow is a function of the
   // same amplitude as the height, so it adds no information of its own.
-  vec3 c = base * sh + vTop * vAmp * vAmp * vec3(0.26, 0.20, 0.10);
+  vec3 c = base * sh + vTop * vAmp * vAmp * vec3(0.14, 0.24, 0.20);
   o = vec4(c, 1.0);
 }`;

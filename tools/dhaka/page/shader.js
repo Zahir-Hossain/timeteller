@@ -110,8 +110,8 @@ out vec4 o;
 // teal for water that arrived, dark navy for water that stayed, and near-black
 // for ground that neither rule calls water.
 vec3 category(float c) {
-  if (c > 2.5) return vec3(0.153, 0.455, 0.431);   // gained
-  if (c > 1.5) return vec3(0.800, 0.620, 0.318);   // lost
+  if (c > 2.5) return vec3(0.184, 0.435, 0.620);   // gained
+  if (c > 1.5) return vec3(0.769, 0.902, 0.839);   // lost
   if (c > 0.5) return vec3(0.055, 0.204, 0.263);   // kept
   return vec3(0.098, 0.125, 0.137);                // neither
 }

@@ -103,7 +103,7 @@ void main() {
 // Colour carries the SWING -- a cell's water occurrence in November minus its
 // occurrence in March -- as a continuous diverging ramp, so there is no class
 // boundary to argue about. Slate means the cell answers the same way all
-// season; amber through gold means its water goes away; blue means the
+// season; sea-green through pale green means its water goes away; blue means the
 // perverse direction, wetter in March than in November.
 //
 // Permanent water and permanent land are both slate, and what separates them is
@@ -121,14 +121,14 @@ out vec4 o;
 
 const vec3 UNMEAS = vec3(0.557, 0.545, 0.506);     // not enough observations
 const vec3 FLAT   = vec3(0.290, 0.373, 0.361);     // the same answer all season
-const vec3 GOLD   = vec3(0.804, 0.639, 0.278);     // the water goes away
-const vec3 AMBER  = vec3(0.694, 0.463, 0.165);
+const vec3 FOAM   = vec3(0.769, 0.902, 0.839);     // the water goes away
+const vec3 SEA    = vec3(0.310, 0.635, 0.580);
 const vec3 BLUE   = vec3(0.184, 0.435, 0.620);     // wetter in March: perverse
 
 vec3 swingColour(float s) {
   if (s >= 0.0) {
     float t = clamp(s, 0.0, 1.0);
-    return t < 0.5 ? mix(FLAT, AMBER, t / 0.5) : mix(AMBER, GOLD, (t - 0.5) / 0.5);
+    return t < 0.5 ? mix(FLAT, SEA, t / 0.5) : mix(SEA, FOAM, (t - 0.5) / 0.5);
   }
   return mix(FLAT, BLUE, clamp(-s, 0.0, 1.0));
 }

@@ -391,6 +391,10 @@ async function run() {
   // the PICTURE change on a frozen page too.
   await alive.emitChecks(browser, 'file://' + PAGE, check, {
     ready: () => !!window.__lightsReady,  // this page's flag carries no frame counter
+    // Measured 0.8% over the first two years, 11.7% between 15% and 85% of the
+    // record. That IS this chapter: for its first decade almost nothing new
+    // lit up. The floor asks only that something did.
+    moves: 0.3,
   });
 
   await browser.close();

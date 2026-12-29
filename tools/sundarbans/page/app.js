@@ -257,6 +257,24 @@ async function start(DATA) {
   }));
 
   let last = performance.now(), drawn = 0, lastDeg = 999;
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   function frame(t) {
     const dt = Math.min((t - last) / 1000, 0.05); last = t;
     clock += dt;
@@ -270,6 +288,7 @@ async function start(DATA) {
       label();
     }
     const asp = cv.width / cv.height;
+    const pad = room(performance.now()), aspIn = asp * (1 - pad);
     // A portrait frame gets a steeper view. A shallow look at a tall subject in
     // a tall frame is a band with empty page above and below it; lifting the
     // camera towards overhead as the frame gets taller than it is wide puts the
@@ -284,7 +303,7 @@ async function start(DATA) {
     for (const c of CORNERS) {
       const r = sub(c, TARGET);
       const q = dot(r, dir);
-      const d = q + Math.max(Math.abs(dot(r, right)) * tt / asp, Math.abs(dot(r, up)) * tt);
+      const d = q + Math.max(Math.abs(dot(r, right)) * tt / aspIn, Math.abs(dot(r, up)) * tt);
       if (d > need) need = d;
     }
     const dist = need / 0.985;
@@ -293,6 +312,7 @@ async function start(DATA) {
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
+    slide(VP, pad);
     gl.uniformMatrix4fv(U.uVP, false, VP);
     gl.uniform3f(U.uGrid, G.nc, G.nr, NE);
     gl.uniform2f(U.uCentre, CX, CY);

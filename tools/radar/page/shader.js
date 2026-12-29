@@ -119,7 +119,7 @@ void main() {
 }`;
 
 // Colour carries HOW MUCH OF THE YEAR the cell is dark: slate-blue for ground
-// that answers dark in every month of the water year, through to amber for
+// that answers dark in every month of the water year, through to pale green for
 // ground that is dark in only one, and near-black for ground that is never
 // dark, which therefore draws only the shape of the basin.
 //
@@ -144,21 +144,17 @@ in float vUn; in float vNever;
 out vec4 o;
 
 // Audited in tools/radar/palette.py, which test_radar.py asserts against these
-// very literals. #8e8b81, #1b1f21, #40708e, #b1762a.
+// very literals. #8e8b81, #1b1f21, #40708e, #c4e6d6.
 const vec3 UNMEAS = vec3(0.557, 0.545, 0.506);     // fewer than eight looks
 const vec3 NEVER  = vec3(0.106, 0.122, 0.129);     // never dark: the basin's shape
 const vec3 SLATE  = vec3(0.251, 0.439, 0.557);     // dark before the rains
-const vec3 AMBER  = vec3(0.694, 0.463, 0.165);     // dark only late in the year
+const vec3 FOAM   = vec3(0.769, 0.902, 0.839);     // dark only late in the year
 
-// TWO stops, not three, and that is a measurement rather than a preference. The
-// pale gold this portfolio's other time ramps end on measures 2.09:1 against
-// this page; a search of 2,448 candidates found no third stop that clears 3:1
-// against both the page and the unlit ground while staying more than 8.5 CIELAB
-// units from the amber under protanopia, deuteranopia and tritanopia. A ramp on
-// a pale page cannot be both light enough to separate from its own midpoint and
-// dark enough to be seen.
+// TWO stops, not three: a ramp from slate straight to pale sea-glass, because
+// a middle stop adds a hue the argument does not use. The pale end is judged
+// against the dark ground it is drawn on; tools/radar/palette.py says why.
 vec3 onsetColour(float t) {
-  return mix(SLATE, AMBER, clamp(t, 0.0, 1.0));
+  return mix(SLATE, FOAM, clamp(t, 0.0, 1.0));
 }
 
 // How dark, as a ramp that deepens monotonically from bright ground to the

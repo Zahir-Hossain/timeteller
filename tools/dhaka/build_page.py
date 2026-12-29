@@ -58,7 +58,7 @@ def matrix(d, ti):
                 cells += '<td>&mdash;</td>'
                 continue
             v = 100 * (now - was) / was
-            col = "#9a6a1c" if v < -1 else "#277369" if v > 1 else "#5c6360"
+            col = "#1f6b5c" if v < -1 else "#2f6f9e" if v > 1 else "#5c6360"
             cells += f'<td class="v" style="color:{col}">{sgn(round(v))}%</td>'
         rows += f"<tr><td>wet in {lab} seasons</td>{cells}</tr>"
     return ('<table class="matrix"><thead><tr><th>persistence rule</th>'

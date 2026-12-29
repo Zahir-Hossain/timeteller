@@ -26,7 +26,7 @@ nothing. So the comparison is moved to where it can be made cleanly:
 House rules obeyed: one vertical axis per chart; each rendered twice, wide and
 narrow, and swapped by media query, because an SVG at ``width="100%"`` scales its
 type with the box; the palette is validated in ``palette.py`` rather than chosen,
-both inks 52.2 CIELAB units apart at worst under protanopia, deuteranopia and
+both inks 23.3 CIELAB units apart at worst under protanopia, deuteranopia and
 tritanopia and each clearing 3:1 against the page; and every series is labelled
 directly rather than by colour alone.
 """
@@ -34,17 +34,19 @@ import math
 import palette
 
 RADAR_INK = palette.MARKS["slate (dark before the rains)"]     # #40708e
-OPTICAL_INK = palette.MARKS["amber (dark only late)"]          # #b1762a
+# A chart is drawn on the page and the object is drawn on the dark ground, so
+# the charts take a dark ink of the same family as the object's pale end.
+OPTICAL_INK = "#143c40"
 AXIS = "#646c69"
 RULE = "#ddd8cc"
 BAND = "#e7e2d6"
 NEUTRAL = "#8e8b81"
-# The conversion control's ink, validated rather than chosen: 6.05:1 against the
-# page, at least 23.2 CIELAB units from the amber and the neutral it shares this
-# figure with under protanopia, deuteranopia and tritanopia, and 41.8 from the
+# The conversion control's ink, validated rather than chosen: 4.9:1 against the
+# page, at least 18 CIELAB units from the sea ink and the neutral it shares this
+# figure with under protanopia, deuteranopia and tritanopia, and as far from the
 # slate that means "radar" in the figures above, so it cannot be read as that.
 # palette.audit() asserts all of it; t_palette would fail if it were changed.
-CONVERT_INK = "#9c3b2e"
+CONVERT_INK = "#b94650"
 MINUS = "\u2212"                                 # U+2212, not ASCII hyphen
 EN = "\u2013"                                    # a range dash, not a minus
 
@@ -296,7 +298,7 @@ def agreement(pairs, ratio, wide=True, xlab="optical km²", ylab="radar km²",
 # dashed, because they are the same measurement with the boundary moved. Here the
 # two series are two *instruments*, so both get a real colour and a direct label.
 ASC_INK = RADAR_INK                                            # #40708e
-DESC_INK = OPTICAL_INK                                         # #b1762a
+DESC_INK = OPTICAL_INK
 
 
 def geometries(curves, wide=True, ratio=None, tag=None, title=None,
@@ -749,7 +751,7 @@ def spectral(seasons, verdict, wide=True, tag="sp"):
       and that sit deep inside the mapped water body at both looks. Records,
       not a summary, because the finding is a slope and nine seasons either
       agree about it or do not -- the 21 December rule.
-    * **The amber ray** is the median slope through those points.
+    * **The sea-ink ray** is the median slope through those points.
     * **The brick ray** is the same quantity measured on ground in the very
       same scenes that really did turn from water into crop between the two
       looks. That is what a full transition to vegetation does here, so it is
@@ -805,7 +807,7 @@ def spectral(seasons, verdict, wide=True, tag="sp"):
          f'change in red reflectance, one point per drawdown season</title>',
          f'<desc id="d{tag}">Both axes are a change in surface reflectance '
          f'between the earlier and later look of one drawdown season, so a ray '
-         f'from the origin is a ratio. Each amber point is the fixed cohort of '
+         f'from the origin is a ratio. Each dark green point is the fixed cohort of '
          f'pixels both instruments call water deep inside the mapped water '
          f'body. Their median ray rises {cr:.2f} units of near-infrared per '
          f'unit of red. Ground in the same scenes that really did turn from '
@@ -964,7 +966,7 @@ def profile(seasons, summary, strata, wide=True, tag="dp"):
       visible without reading a label.
 
     Both inks are the ones the cohort figure above already uses for the same
-    two populations -- amber for the agreed water that carries the argument,
+    two populations -- sea ink for the agreed water that carries the argument,
     neutral and dashed for the control -- so the reader does not have to learn
     a second encoding for the same thing. ``t_chart_profile`` asserts they are
     those two and not a fresh pair.

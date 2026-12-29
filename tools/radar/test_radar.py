@@ -254,12 +254,12 @@ def t_palette():
         check(f"T7.3 shader carries {hexv} for {name.split(' (')[0]}",
               f"vec3({want})" in src, want)
     check("T7.4 the ramp has exactly two stops in the shader",
-          src.count("mix(SLATE, AMBER") == 1 and "GOLD" not in src)
+          src.count("mix(SLATE, FOAM") == 1 and "GOLD" not in src)
     # A deliberately broken palette must fail the audit -- otherwise the audit
     # is a function that returns True.
     saved = dict(palette.MARKS)
     try:
-        palette.MARKS["amber (dark only late)"] = palette.MARKS[
+        palette.MARKS["foam (dark only late)"] = palette.MARKS[
             "slate (dark before the rains)"]
         bad, _ = palette.audit()
         check("T7.5 the audit fails when two marks are made identical", not bad)
@@ -280,6 +280,11 @@ def t_palette():
           "ground",
           palette.CONTRAST_EXEMPT == ("never dark (the basin's shape)",),
           str(palette.CONTRAST_EXEMPT))
+    check("T7.8b exactly one mark is excused from the page, and it is still "
+          "held to the ground it is drawn on",
+          palette.PAGE_EXEMPT == ("foam (dark only late)",)
+          and palette.contrast("#c4e6d6", "#1b1f21") >= 3.0,
+          str(palette.PAGE_EXEMPT))
     check("T7.9 every separation floor is a real floor, not zero",
           all(f >= 12.0 for _a, _b, f in palette.REQUIRED_PAIRS),
           str(sorted(f for _a, _b, f in palette.REQUIRED_PAIRS)))
@@ -480,8 +485,10 @@ def t_geometry():
     check("T11.12 the geometry chart draws the two series in two audited inks",
           chart.ASC_INK in svg and chart.DESC_INK in svg
           and chart.ASC_INK != chart.DESC_INK
-          and chart.ASC_INK in palette.MARKS.values()
-          and chart.DESC_INK in palette.MARKS.values(),
+          and min(palette.contrast(i, palette.PAGE) for i in
+                  (chart.ASC_INK, chart.DESC_INK)) >= 3.0
+          and min(palette.separation(chart.ASC_INK, chart.DESC_INK, s)
+                  for s in palette.SIMS) >= 20.0,
           f"{chart.ASC_INK} / {chart.DESC_INK}")
     check("T11.13 the geometry chart carries no unlabelled shaded band",
           "<rect" not in svg)
@@ -1357,7 +1364,7 @@ def t_turbidity():
 
     # And the third ink is VALIDATED rather than chosen, which is the rule
     # this chapter wrote palette.py to enforce. The figure shares a frame with
-    # the amber and the neutral, so those are the pairs that must separate.
+    # the sea ink and the neutral, so those are the pairs that must separate.
     import palette as P
     cp = P.contrast(C.CONVERT_INK, P.PAGE)
     worst = min(P.separation(C.CONVERT_INK, other, sim)

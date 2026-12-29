@@ -200,6 +200,24 @@ function start(DATA) {
   // Fit the frame rather than guess a distance: the stage is much wider than it
   // is tall at desktop widths and much squarer on a phone, so a fixed multiple
   // of the span overflowed at one width and left the object small at another.
+  // ROOM FOR THE TEXT PANEL. On a wide screen the panel stands beside the
+  // object, never on it: the share of the canvas it takes from the left is
+  // measured from the page itself, the camera is fitted to what is left, and
+  // the picture is slid into the middle of that. On a narrow screen the panel
+  // is above the canvas and takes nothing. tools/covered.cjs measures it.
+  let padL = 0, padAt = -1e9;
+  function room(now) {
+    if (now - padAt < 400) return padL;
+    padAt = now;
+    const c = document.querySelector('.card'), h = document.querySelector('header');
+    const s = cv.getBoundingClientRect();
+    if (!c || !h || !s.width || getComputedStyle(c).position !== 'absolute') return (padL = 0);
+    document.documentElement.style.setProperty('--head', h.offsetHeight + 'px');
+    const right = Math.max(c.getBoundingClientRect().right, h.getBoundingClientRect().right);
+    return (padL = Math.min(0.5, Math.max(0, (right - s.left + 8) / s.width)));
+  }
+  function slide(m, k) { for (let i = 0; i < 4; i++) m[4 * i] += k * m[4 * i + 3]; return m; }
+
   function fitDistance(asp) {
     const t = Math.tan(FOV / 2);
     const half = span * 0.5;
@@ -208,11 +226,12 @@ function start(DATA) {
 
   function view() {
     const asp0 = Math.max(cv.width / Math.max(cv.height, 1), 0.001);
-    const r = fitDistance(asp0) / zoom;
+    const pad = room(performance.now());
+    const r = fitDistance(asp0 * (1 - pad)) / zoom;
     const e = [Math.sin(yaw) * Math.cos(pitch) * r,
                Math.sin(pitch) * r,
                Math.cos(yaw) * Math.cos(pitch) * r];
-    return M4.mul(M4.persp(FOV, asp0, span * 0.04, span * 12), M4.look(e, [0,0,0], [0,1,0]));
+    return slide(M4.mul(M4.persp(FOV, asp0, span * 0.04, span * 12), M4.look(e, [0,0,0], [0,1,0])), pad);
   }
 
   function resize() {

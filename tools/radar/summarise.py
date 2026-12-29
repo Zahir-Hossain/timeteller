@@ -20,7 +20,7 @@ Two quantities carry the picture, and the page states both:
   is how often the radar saw a dark surface there. Nobody measured a depth.
 * **Colour** is *how many months of the water year the cell is dark in at all* --
   the count of months whose occurrence passes ``ONSET``. Slate-blue for ground
-  dark in all twelve, through amber for ground dark in only one, and near-black
+  dark in all twelve, through pale green for ground dark in only one, and near-black
   for ground never dark, which therefore draws only the shape of the basin.
 
   This was **onset month** first -- the house time ramp, as used for the year a

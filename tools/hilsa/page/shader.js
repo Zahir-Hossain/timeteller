@@ -24,11 +24,11 @@ out float vLit;
 
 const vec3 C[6] = vec3[6](
   vec3(0.102,0.145,0.165),            // water in no sanctuary: deep slate
-  vec3(0.788,0.333,0.231),            // Lower Meghna
-  vec3(0.855,0.592,0.173),            // Shahbazpur Channel
-  vec3(0.165,0.498,0.435),            // Tetulia
+  vec3(0.612,0.247,0.365),            // Lower Meghna
+  vec3(0.788,0.545,0.596),            // Shahbazpur Channel
+  vec3(0.788,0.890,0.812),            // Tetulia
   vec3(0.255,0.361,0.686),            // Andharmanik
-  vec3(0.545,0.282,0.549)             // Lower Padma
+  vec3(0.416,0.655,0.788)             // Lower Padma
 );
 
 void main(){

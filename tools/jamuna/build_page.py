@@ -35,8 +35,8 @@ PAGE = os.path.normpath(os.path.join(M._HERE, os.pardir, os.pardir,
 DATA = os.path.join(M.DATA, "when.json")
 
 # Chapter one's own data colours, reused so the new blocks belong to the page.
-C_LINE = "var(--came)"      # #7ba0aa, the blue already used for "river now"
-C_REF = "var(--left)"       # #d9a441, the amber already used for "river in 1988"
+C_LINE = "var(--came)"      # #6cc7ab, the green already used for "river now"
+C_REF = "var(--left)"       # #3f78bd, the blue already used for "river in 1988"
 C_INK = "var(--ink)"
 C_SOFT = "var(--ink-soft)"
 C_FAINT = "var(--ink-faint)"
@@ -231,7 +231,7 @@ def block(d):
     <figure class="chart">
       {both(banks_svg, d)}
       <figcaption>The median east bank in February 2026, from two satellites and
-      three rules for putting a 10&nbsp;m image onto a 30&nbsp;m grid. The amber
+      three rules for putting a 10&nbsp;m image onto a 30&nbsp;m grid. The blue
       line is where the bank was in 1988, so a marker to its left is a westward
       move over 38 years and a marker to its right an eastward one.</figcaption>
     </figure>

@@ -13,7 +13,7 @@
 :root{
   --page:#f4f1ea; --ink:#1b1d1c; --ink-soft:#5c6360; --ink-faint:#646c69;
   --rule:#ddd8cc; --card:rgba(244,241,234,.90); --deep:#122024;
-  --water:#141d1f; --stable:#4a5f5c; --lost:#b1762a; --gained:#2f6f9e; --unmeas:#8e8b81;
+  --water:#141d1f; --stable:#4a5f5c; --lost:#c4e6d6; --gained:#2f6f9e; --unmeas:#8e8b81;
   --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
   --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
@@ -165,6 +165,53 @@ footer a{color:var(--ink-soft)}
   #epochnote,#ledger{font-size:9px}
 }
 #nogl{padding:28px;border:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+
+/* ---- NOTHING SITS ON THE MAP, 29 December ----
+   The text panel used to float over the object, and in one chapter it hid 28%
+   of it, in another 60% on a phone. On a wide screen the canvas now runs the
+   full width of the window, the panel stands in the text column, and app.js
+   fits the object to the space beside it. On a narrow one the
+   panel goes above the canvas and the legend and readout go below. Measured by
+   tools/covered.cjs, which every page suite calls. */
+body{overflow-x:clip}
+@media (min-width:1024px){
+  /* The first screen is the figure: the title, the panel and the legend are one
+     column down the left and the object has everything else, to the right-hand
+     edge of the window. --head is the title block's height, set by app.js. */
+  .wrap{position:relative}
+  header{position:absolute;top:0;left:max(16px,env(safe-area-inset-left,0px));z-index:3;
+    width:min(450px,36vw);padding-block:clamp(22px,3.6vw,44px) 0;pointer-events:none}
+  header h1{font-size:clamp(34px,3.5vw,50px);margin-bottom:14px;max-width:none}
+  header .lede{font-size:15.5px;line-height:1.55}
+  header p:not(.lede):not(.eyebrow){font-size:12.5px;margin-top:10px}
+  header a{pointer-events:auto}
+  #stagewrap{margin-top:0}
+  #stagewrap .frame{width:100vw;margin-left:calc(50% - 50vw);border:0;
+    height:clamp(690px,calc(100vh - 92px),960px)}
+  .card{left:max(20px,calc(50vw - 544px));top:calc(var(--head,380px) + 22px);bottom:auto;right:auto;
+    width:min(340px,30vw);max-width:none;background:none;border:0;box-shadow:none;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .legend{left:max(20px,calc(50vw - 544px));right:auto;top:auto;bottom:clamp(14px,3vh,30px);display:block;
+    width:min(300px,30vw);max-width:none;background:none;border:0;padding:0;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{top:clamp(22px,3.6vw,44px);bottom:auto;right:max(20px,calc(50vw - 544px));
+    background:none;border:0;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media (max-width:1023px){
+  .frame{display:flex;flex-flow:row wrap;align-items:flex-start;justify-content:space-between;
+    height:auto;overflow:visible;border:0;padding:0;gap:0 20px}
+  #stage{flex:0 0 100%;width:100%;height:clamp(260px,42vh,460px)}
+  .card{position:static;order:-1;flex:0 0 100%;width:auto;max-width:none;
+    background:none;border:0;box-shadow:none;padding:0 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card p{max-width:60ch}
+  .legend{position:static;display:block;flex:1 1 170px;max-width:none;width:auto;
+    background:none;border:0;padding:10px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .readout{position:static;order:2;flex:0 1 auto;max-width:none;text-align:right;
+    background:none;border:0;padding:6px 0 12px;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>

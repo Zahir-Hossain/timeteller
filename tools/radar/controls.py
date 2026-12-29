@@ -214,7 +214,7 @@ def _c_palette_exempts_everything():
 
 
 def _c_shader_colour_drift():
-    """The shader's amber drifts away from the audited literal, ON DISK.
+    """The shader's pale green drifts away from the audited literal, ON DISK.
 
     This is the control that must touch a file, because the defect it models is
     a page and an audit that no longer describe the same colour. The file is
@@ -222,8 +222,8 @@ def _c_shader_colour_drift():
     """
     p = HERE / "page" / "shader.js"
     before = p.read_text()
-    p.write_text(before.replace("vec3(0.694, 0.463, 0.165)",
-                                "vec3(0.700, 0.470, 0.170)"))
+    p.write_text(before.replace("vec3(0.769, 0.902, 0.839)",
+                                "vec3(0.775, 0.908, 0.845)"))
     return lambda: p.write_text(before)
 
 
@@ -232,11 +232,11 @@ def _c_shader_ramp_regains_a_third_stop():
     p = HERE / "page" / "shader.js"
     before = p.read_text()
     p.write_text(before.replace(
-        "  return mix(SLATE, AMBER, clamp(t, 0.0, 1.0));",
+        "  return mix(SLATE, FOAM, clamp(t, 0.0, 1.0));",
         "  const vec3 GOLD = vec3(0.871, 0.737, 0.408);\n"
         "  float u = clamp(t, 0.0, 1.0);\n"
-        "  return u < 0.5 ? mix(SLATE, AMBER, u / 0.5)\n"
-        "                 : mix(AMBER, GOLD, (u - 0.5) / 0.5);"))
+        "  return u < 0.5 ? mix(SLATE, FOAM, u / 0.5)\n"
+        "                 : mix(FOAM, GOLD, (u - 0.5) / 0.5);"))
     return lambda: p.write_text(before)
 
 
@@ -1366,7 +1366,7 @@ CONTROLS = {
     "the palette separation floors removed": _c_palette_floor_removed,
     "the palette contrast floor removed": _c_palette_contrast_floor_removed,
     "every mark exempted from contrast": _c_palette_exempts_everything,
-    "the shader's amber drifts from the audited literal (on disk)":
+    "the shader's pale green drifts from the audited literal (on disk)":
         _c_shader_colour_drift,
     "the ramp regains the third stop that fails 3:1 (on disk)":
         _c_shader_ramp_regains_a_third_stop,

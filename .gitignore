@@ -19,3 +19,6 @@ tools/radar/cache/progress*.json
 # published area is recomputed and diffed on each run. Regenerate the cube with
 #     python3 -u tools/radar/pol.py 6      # about 31 minutes, needs the network
 tools/radar/cache/pooled_pol.npz
+_site/
+# 11 MB intermediate of the home hero; tools/home/build_flow.py rebuilds it.
+tools/home/data/texture.npy

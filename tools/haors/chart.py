@@ -17,7 +17,7 @@ House rules this chart obeys, each learned somewhere else in this repository:
 
   So the chart carries **two** coloured series -- the first epoch and the last,
   which is the comparison the chart exists to make -- against a neutral band
-  holding every epoch in between. Those three inks are **35.2 CIELAB units apart
+  holding every epoch in between. Those three inks are **31.7 CIELAB units apart
   at worst under all three simulations**, and each clears 3:1 against the page.
   Both coloured series are labelled directly at their right-hand end, so colour
   is never the only thing carrying which is which.
@@ -27,7 +27,7 @@ import numpy as np
 import fetch
 
 FIRST_INK = "#1d4f6e"    # the earliest epoch
-LAST_INK = "#a85a27"     # the most recent epoch
+LAST_INK = "#671e24"     # the most recent epoch
 NEUTRAL = "#8e8b81"      # every epoch in between, and the scenes themselves
 AXIS = "#646c69"
 RULE = "#ddd8cc"

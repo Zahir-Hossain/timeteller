@@ -221,7 +221,7 @@ change of {signed(base['net_km2'])}{NB}km², about
 <p>The net is the least interesting number on the page.
 {km2(base['lost_km2'],0)} of ground became water over those 38 years and
 {km2(base['gained_km2'],0)} of water became ground — {km2(gross,0)} traded,
-{base['gross_over_net']}{NB}times the net. Watch the figure play and the amber and
+{base['gross_over_net']}{NB}times the net. Watch the figure play and the pale green and
 the blue arrive together: this is a coast rearranging itself, and losing a little
 on every exchange.</p>
 {"".join(led)}
@@ -411,7 +411,7 @@ resampling.</li>
             f"compares that cell's state with the {eps[0]['label']} epoch."),
         "__CARDH__": "Ground, and how often it is dry",
         "__CARDP__": (
-            f"Eight five-year epochs, {n_scenes} cloud-free dry-season scenes. Amber is "
+            f"Eight five-year epochs, {n_scenes} cloud-free dry-season scenes. Pale green is "
             f"ground that has become water since {eps[0]['label']}; blue is water that has "
             f"become ground. Height is how often a cell is dry, not how high it stands."),
         "__EP0__": eps[0]["label"],

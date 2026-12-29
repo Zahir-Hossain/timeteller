@@ -68,7 +68,7 @@ async function stats(page) {
       if (Math.abs(r - 244) < 8 && Math.abs(g - 241) < 8 && Math.abs(b - 234) < 8) continue;
       n++; sy += y; seen.add((r >> 3) * 1024 + (g >> 3) * 32 + (b >> 3));
       // The cells that ever go dark: anything coloured on the onset ramp,
-      // which runs slate-blue to amber. Ground that is never dark is drawn in
+      // which runs slate-blue to pale green. Ground that is never dark is drawn in
       // a near-black with almost no chroma, and it is five sixths of this
       // window, so a whole-frame centroid cannot tell a flooded basin from an
       // empty one. These are the only marks whose height is supposed to move.
@@ -281,22 +281,22 @@ async function stats(page) {
       const px = x.getImageData(0, 0, c.width, c.height).data;
       // Hue-only test. The onset ramp's late end is red-dominant; the "how
       // dark now" ramp is blue-green and desaturated, so no amount of shading
-      // it can produce a red-dominant pixel. That is what makes the second
+      // it can produce a bright green-dominant pixel. That is what makes the second
       // check below a test of the encoding rather than of the brightness.
-      let amber = 0, blue = 0;
+      let pale = 0, blue = 0;
       for (let i = 0; i < px.length; i += 4) {
         const r = px[i], g = px[i + 1], b = px[i + 2];
-        if (r > g + 24 && g > b + 16 && r > 70) amber++;
+        if (g > r + 24 && g > b + 9 && g > 120) pale++;
         if (b > r + 36 && b > g + 18 && b > 70) blue++;
       }
-      return { amber, blue };
+      return { pale, blue };
     }, png.toString('base64'));
   };
   const onset = await classPix(1, 0), dark = await classPix(1, 1);
   check('P16 late-arriving water is actually drawn in the onset colouring',
-    onset.amber > 200, JSON.stringify(onset));
+    onset.pale > 200, JSON.stringify(onset));
   check('P17 the onset ramp is absent from the "how dark now" colouring',
-    dark.amber === 0, JSON.stringify(dark));
+    dark.pale === 0, JSON.stringify(dark));
 
   // ---- the second geometry, and the chart-variant swap -------------------
   // Chapter nine ships BOTH chart variants stacked at every width, because its
@@ -741,7 +741,7 @@ async function stats(page) {
       // after losing a ray ink the variant still offered three. A count whose
       // floor can be met by furniture is not a check on the series. The three
       // ray inks are named instead, and each must be present in each variant.
-      const RAYS = ['#b1762a', '#9c3b2e', '#8e8b81'];
+      const RAYS = ['#143c40', '#b94650', '#8e8b81'];
       const sinks = await pg.$$eval('svg[aria-labelledby^="tsp-"]', (ns) =>
         ns.map((n) => ({ v: n.getAttribute('class'),
           inks: [...new Set([...n.querySelectorAll('line[stroke]')]
@@ -841,7 +841,7 @@ async function stats(page) {
         ns.map((n) => ({ v: n.getAttribute('class'),
           inks: [...new Set([...n.querySelectorAll('path[stroke]')]
             .map((q) => q.getAttribute('stroke')))] })));
-      const need = ['#b1762a', '#8e8b81'];
+      const need = ['#143c40', '#8e8b81'];
       check('P61 each variant of the profile chart draws both series inks',
         pinks.length === 2
         && pinks.every((x) => need.every((k) => x.inks.includes(k))),
@@ -983,7 +983,7 @@ function getControls() { return [
     // the exact shape of mistake that made an earlier version of P22 report
     // NOTICED BY NOTHING.
     file: PAGE,
-    find: /(aria-labelledby="tpc-w[\s\S]*?)stroke="#b1762a"/,
+    find: /(aria-labelledby="tpc-w[\s\S]*?)stroke="#143c40"/,
     repl: '$1stroke="#40708e"' },
   { name: 'the prose inverts which way a double bounce moves the ratio',
     // The section's whole physical argument, stated in the reader's words. If
@@ -1001,7 +1001,7 @@ function getControls() { return [
     // The first stroke inside this SVG is a gridline, not a series, so the
     // pattern names the series ink explicitly.
     file: PAGE,
-    find: /(aria-labelledby="tod-w[\s\S]*?)stroke="#b1762a"/,
+    find: /(aria-labelledby="tod-w[\s\S]*?)stroke="#143c40"/,
     repl: '$1stroke="#40708e"' },
   { name: 'the prose inverts the direction of the optical finding',
     // The sentence that carries the whole section. The data could have come
@@ -1053,7 +1053,7 @@ function getControls() { return [
     file: PAGE, find: '.chart.narrow{display:none}',
     repl: '.chart.narrow{display:block}' },
   { name: 'the second geometry drawn in one ink (two series, one colour)',
-    file: PAGE, find: 'stroke="#b1762a" stroke-width="2.1"',
+    file: PAGE, find: 'stroke="#143c40" stroke-width="2.1"',
     repl: 'stroke="#40708e" stroke-width="2.1"' },
   // ---- why the corroboration fades ----
   { name: 'the fading section inverts the cohort result',
@@ -1086,7 +1086,7 @@ function getControls() { return [
     // match the whole variant and transform it.
     file: PAGE,
     find: /<svg [^>]*aria-labelledby="tco-w[^>]*>[\s\S]*?<\/svg>/,
-    repl: (m) => m.split('#8e8b81').join('#b1762a') },
+    repl: (m) => m.split('#8e8b81').join('#143c40') },
   { name: 'the cohort chart draws only its two medians',
     // A summary dressed as a record. Every thin season line goes; the two
     // heavy medians stay, so the figure still looks like a slope chart.
@@ -1129,7 +1129,7 @@ function getControls() { return [
     // the thing it claims to break -- the 21 December lesson.
     file: PAGE,
     find: /<svg [^>]*aria-labelledby="tsp-w[^>]*>[\s\S]*?<\/svg>/,
-    repl: (m) => m.split('#9c3b2e').join('#b1762a') },
+    repl: (m) => m.split('#b94650').join('#143c40') },
   // ---- where the optical record stops ----
   // Three verdicts, each written into the generator as two mutually exclusive
   // sentences. Each control puts the sentence the data did NOT support on the
@@ -1168,7 +1168,7 @@ function getControls() { return [
     // control's ink and a capture-and-prefix regex would recolour one of them.
     file: PAGE,
     find: /<svg [^>]*aria-labelledby="tdp-w[\s\S]*?<\/svg>/,
-    repl: (m) => m.split('#8e8b81').join('#b1762a') },
+    repl: (m) => m.split('#8e8b81').join('#143c40') },
   { name: 'the range dash in the profile chart becomes a minus sign',
     // The defect as it actually shipped, before being caught by reading the
     // figure. Global, because the label appears in both chart variants and in

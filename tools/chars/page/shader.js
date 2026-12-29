@@ -99,16 +99,16 @@ out vec4 o;
 // direction, and no check could see it, because every colour in it cleared
 // contrast perfectly well.
 //
-// It now runs dark slate (one season) to pale gold (thirty), which is also
+// It now runs dark slate (one season) to pale sea-glass (thirty), which is also
 // chapters two and seven's convention arriving here: slate for the ground
-// that is barely ever land, amber through gold for the ground that persists.
+// that is barely ever land, sea-green through sea-glass for the ground that persists.
 // The semantics improve with it -- land that lasts now GLOWS -- and the
 // quantity each colour carries is unchanged, so no number on the page moves.
 vec3 ramp(float t) {
   vec3 c0 = vec3(0.071, 0.118, 0.137);   // one season: the ephemeral mass
-  vec3 c1 = vec3(0.157, 0.251, 0.267);
-  vec3 c2 = vec3(0.608, 0.396, 0.145);
-  vec3 c3 = vec3(0.925, 0.780, 0.435);   // thirty seasons: durable, and lit
+  vec3 c1 = vec3(0.114, 0.290, 0.322);
+  vec3 c2 = vec3(0.247, 0.561, 0.533);
+  vec3 c3 = vec3(0.804, 0.922, 0.863);   // thirty seasons: durable, and lit
   return t < 0.33 ? mix(c0, c1, t / 0.33)
        : t < 0.66 ? mix(c1, c2, (t - 0.33) / 0.33)
                   : mix(c2, c3, (t - 0.66) / 0.34);

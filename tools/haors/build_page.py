@@ -299,8 +299,8 @@ def _alt(d, base):
             f"water in the month of the season being shown, so the surface falls "
             f"as the animation runs from {st[0]['label']} to {st[-1]['label']}. "
             f"Colour is the swing between {st[1]['label']} and {st[-1]['label']}: "
-            f"slate where the cell answers the same way all season, amber through "
-            f"gold where its water goes away. Every figure the plate shows is "
+            f"slate where the cell answers the same way all season, brightening to "
+            f"pale green where its water goes away. Every figure the plate shows is "
             f"also in the table below it.")
 
 
@@ -542,7 +542,7 @@ shown, so the surface rises and falls with the water as the animation runs. It i
 not a depth. <strong>Colour</strong> is the swing — the cell&rsquo;s occurrence in
 {st[1]['label']} minus its occurrence in {st[-1]['label']} — as a continuous ramp
 with no class boundary in it: slate where a cell answers the same way all season,
-amber through gold where its water goes away, and blue in the perverse direction,
+brightening to pale green where its water goes away, and blue in the perverse direction,
 wetter in March than in November.</p>
 <p>Ground that is always wet and ground that is always dry are therefore the
 <em>same</em> colour, and what separates them is height across the animation:

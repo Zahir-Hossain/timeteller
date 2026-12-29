@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TimeTeller: Bangladesh, measured from orbit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="__DESC__">
+<meta property="og:title" content="TimeTeller: Bangladesh, measured from orbit">
+<meta property="og:description" content="__DESC__">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#eef0ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--page:#f4f1ea;--ink:#14191b;--soft:#4d5653;--faint:#646c69;--rule:#ddd8cc;--deep:#0e2230;
+  --serif:"Instrument Serif",Iowan Old Style,Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font:15.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid #1d6fa8;outline-offset:3px}
+
+/* ---- the hero: no frame, no margins, the object runs off the edges ---- */
+.hero{position:relative;height:100vh;height:100svh;min-height:420px;max-height:1100px;overflow:hidden;
+  background:radial-gradient(120% 90% at 60% 40%,#fbfaf6 0%,#eef0ec 55%,#dfe5e6 100%)}
+#river{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);
+  padding:clamp(12px,2vh,20px) clamp(16px,3vw,40px);font:500 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.bar a{text-decoration:none;padding:7px 0}
+.bar a:hover{text-decoration:underline;text-underline-offset:5px}
+.bar .mark{margin-right:auto;font:400 25px/1 var(--serif);letter-spacing:-.01em;text-transform:none}
+.when{position:absolute;z-index:2;right:clamp(16px,3vw,40px);top:clamp(44px,7.4vh,68px);text-align:right}
+.when b{display:block;font:400 clamp(40px,min(6vw,10vh),86px)/.9 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.when span{display:block;margin-top:9px;font:11px/1.55 var(--mono);color:var(--soft)}
+.panel{position:absolute;z-index:2;left:clamp(12px,3vw,40px);bottom:clamp(12px,4vh,44px);
+  width:min(560px,calc(100% - 24px));padding:clamp(18px,2.6vw,34px) clamp(18px,2.6vw,36px) clamp(16px,2.2vw,28px);
+  border-radius:14px;background:rgba(246,247,244,.80);
+  -webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);
+  box-shadow:0 24px 70px -34px rgba(8,26,38,.6)}
+.panel h1{font:400 clamp(34px,5.2vw,66px)/.98 var(--serif);letter-spacing:-.022em;margin:0 0 .28em;text-wrap:balance}
+.panel p{margin:0;color:#333d3b;font-size:clamp(14px,1.25vw,16.5px);max-width:46ch}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:clamp(14px,2vw,24px)}
+.go a{display:inline-block;background:var(--deep);color:#f3f6f6;text-decoration:none;font-weight:500;font-size:14.5px;
+  padding:11px 19px;border-radius:99px}
+.go a:hover{background:#17384d}
+.go button{font:500 12px/1 var(--mono);letter-spacing:.05em;background:none;border:0;border-bottom:1px solid var(--ink);
+  color:var(--ink);padding:9px 0 6px;cursor:pointer;min-width:52px}
+.key{position:absolute;z-index:2;right:clamp(16px,3vw,40px);bottom:clamp(14px,4vh,44px);width:min(300px,30vw);
+  font:11px/1.6 var(--mono);color:#e6eef0;background:rgba(9,22,30,.72);padding:12px 14px;border-radius:10px;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.key i{display:inline-block;width:20px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.key div+div{margin-top:3px}
+.key small{display:block;font-size:10.5px;margin-top:7px;color:#bccbd0}
+/* A tall frame puts the year over the dark ground, so it goes light. */
+@media (max-aspect-ratio:1/1){.when{color:#f4f6f3;top:clamp(84px,12vh,120px);text-shadow:0 1px 14px rgba(0,0,0,.7)}.when span{color:#dfe6e4}}
+@media (max-width:760px){.key{display:none}.bar a:not(.mark){display:none}.panel{border-radius:12px}}
+@media (max-height:560px){.panel{width:min(430px,52%);padding:16px 20px}.panel p{font-size:13px;line-height:1.5}
+  .panel h1{font-size:clamp(28px,5vw,42px)}.key small,.when span{display:none}.when b{font-size:clamp(38px,6vw,58px)}}
+
+/* ---- the chapters ---- */
+main{max-width:1240px;margin:0 auto;padding:clamp(48px,8vw,104px) clamp(16px,3vw,40px) 40px}
+h2{font:400 clamp(30px,4.2vw,50px)/1.04 var(--serif);letter-spacing:-.015em;margin:0 0 .35em;text-wrap:balance}
+.sub{max-width:62ch;color:var(--soft);margin:0 0 clamp(26px,4vw,48px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(26px,3vw,40px) clamp(18px,2.4vw,30px);
+  list-style:none;margin:0;padding:0}
+.grid a{display:block;text-decoration:none}
+.grid .pic{display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#e6e4db}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.grid a:hover img{transform:scale(1.025)}
+@media (prefers-reduced-motion:reduce){.grid img{transition:none}.grid a:hover img{transform:none}}
+.grid h3{font:400 26px/1.1 var(--serif);margin:16px 0 6px;letter-spacing:-.008em}
+.grid a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.grid p{margin:0;font-size:14.5px;color:var(--soft)}
+.how{margin-top:clamp(56px,8vw,104px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px 48px}
+@media (max-width:760px){.how{grid-template-columns:1fr}}
+.how p{margin:0 0 14px;max-width:66ch;color:#39423f}
+footer{max-width:1240px;margin:0 auto;padding:26px clamp(16px,3vw,40px) 54px;font-size:13px;color:var(--faint)}
+</style>
+</head>
+<body>
+<section class="hero" id="top">
+  <canvas id="river" role="img" aria-label="__ALT__"></canvas>
+  <nav class="bar" aria-label="Site">
+    <a class="mark" href="#top">TimeTeller</a>
+    <a href="#chapters">Chapters</a><a href="#how">How it is measured</a>
+    <a href="https://github.com/Zahir-Hossain/timeteller">Source</a>
+  </nav>
+  <div class="when"><b id="year">2026</b><span id="facts"></span></div>
+  <div class="panel">
+    <h1>Watch a country move.</h1>
+    <p>This is the Jamuna, one dry season after another from 1988 to 2026, as satellites saw it. It is one of ten chapters on how Bangladesh has changed.</p>
+    <div class="go"><a href="#chapters">See the ten chapters</a><button type="button" id="play" aria-pressed="true">Pause</button></div>
+  </div>
+  <div class="key">
+    <div><i style="background:#62c4f5"></i>river that season</div>
+    <div><i style="background:#bff0dc"></i>not river the season before</div>
+    <small>North is to the left. Channels are measured. Which way the strokes run is worked out from the channel&rsquo;s shape, and their speed means nothing: nobody measured it.</small>
+  </div>
+</section>
+<main>
+  <section id="chapters">
+    <h2>Ten chapters, one question each</h2>
+    <p class="sub">Every chapter opens on the thing it measured. Move the controls, and read what the measurement cannot settle.</p>
+    <ul class="grid">__CARDS__</ul>
+  </section>
+  <section class="how" id="how">
+    <h2>How it is measured</h2>
+    <div>
+      <p>The images are public: Landsat back to 1988, Sentinel-1 and Sentinel-2, and the VIIRS night-lights satellites. Each chapter says which scenes it used, what it counted as water or land or light, and how much the answer moves when that choice changes.</p>
+      <p>The code, the committed measurements and the checks that recompute them are <a href="https://github.com/Zahir-Hossain/timeteller">in the repository</a>. TimeTeller is a research and teaching project, built with AI assistance. It is not a tool for navigation, planning or flood warning.</p>
+    </div>
+  </section>
+</main>
+<footer>By <a href="https://zahir-hossain.github.io/">Zahir Hossain</a>. Landsat Collection 2 courtesy of the U.S. Geological Survey.</footer>
+<script>const FLOW=__META__,FLOWZ="__FLOWZ__",LAND="__LAND__";
+__APP__</script>
+</body>
+</html>

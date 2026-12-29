@@ -113,7 +113,7 @@ out vec4 o;
 vec3 classColour(float c) {
   if (c < 0.5) return vec3(0.078, 0.114, 0.122);   // water in both epochs
   if (c < 1.5) return vec3(0.290, 0.373, 0.361);   // land in both
-  if (c < 2.5) return vec3(0.694, 0.463, 0.165);   // was land, now water
+  if (c < 2.5) return vec3(0.769, 0.902, 0.839);   // was land, now water
   if (c < 3.5) return vec3(0.184, 0.435, 0.620);   // was water, now land
   return vec3(0.557, 0.545, 0.506);                // not enough observations
 }

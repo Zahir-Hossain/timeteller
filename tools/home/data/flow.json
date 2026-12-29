@@ -1,0 +1,253 @@
+{
+ "w": 348,
+ "h": 515,
+ "cell_m": 120,
+ "ndir": 253,
+ "epochs": [
+  {
+   "year": 1988,
+   "date": "1988-02-10",
+   "river_km2": 165.3,
+   "n_chars": 46,
+   "flowing": 1.0
+  },
+  {
+   "year": 1989,
+   "date": "1989-02-28",
+   "river_km2": 188.8,
+   "n_chars": 51,
+   "flowing": 1.0
+  },
+  {
+   "year": 1990,
+   "date": "1990-01-30",
+   "river_km2": 172.5,
+   "n_chars": 48,
+   "flowing": 1.0
+  },
+  {
+   "year": 1992,
+   "date": "1992-03-08",
+   "river_km2": 169.0,
+   "n_chars": 48,
+   "flowing": 1.0
+  },
+  {
+   "year": 1993,
+   "date": "1993-01-22",
+   "river_km2": 200.4,
+   "n_chars": 55,
+   "flowing": 1.0
+  },
+  {
+   "year": 1994,
+   "date": "1994-01-25",
+   "river_km2": 180.9,
+   "n_chars": 46,
+   "flowing": 1.0
+  },
+  {
+   "year": 1995,
+   "date": "1995-01-28",
+   "river_km2": 151.1,
+   "n_chars": 42,
+   "flowing": 1.0
+  },
+  {
+   "year": 1996,
+   "date": "1996-01-31",
+   "river_km2": 183.1,
+   "n_chars": 55,
+   "flowing": 1.0
+  },
+  {
+   "year": 1997,
+   "date": "1997-02-18",
+   "river_km2": 165.2,
+   "n_chars": 41,
+   "flowing": 1.0
+  },
+  {
+   "year": 1998,
+   "date": "1998-02-05",
+   "river_km2": 162.2,
+   "n_chars": 37,
+   "flowing": 0.999
+  },
+  {
+   "year": 1999,
+   "date": "1999-02-08",
+   "river_km2": 173.1,
+   "n_chars": 48,
+   "flowing": 1.0
+  },
+  {
+   "year": 2000,
+   "date": "2000-02-19",
+   "river_km2": 160.6,
+   "n_chars": 41,
+   "flowing": 1.0
+  },
+  {
+   "year": 2001,
+   "date": "2001-02-13",
+   "river_km2": 179.2,
+   "n_chars": 43,
+   "flowing": 1.0
+  },
+  {
+   "year": 2002,
+   "date": "2002-02-24",
+   "river_km2": 159.0,
+   "n_chars": 50,
+   "flowing": 1.0
+  },
+  {
+   "year": 2003,
+   "date": "2003-01-26",
+   "river_km2": 165.4,
+   "n_chars": 39,
+   "flowing": 1.0
+  },
+  {
+   "year": 2004,
+   "date": "2004-02-06",
+   "river_km2": 170.1,
+   "n_chars": 55,
+   "flowing": 1.0
+  },
+  {
+   "year": 2005,
+   "date": "2005-02-24",
+   "river_km2": 180.2,
+   "n_chars": 42,
+   "flowing": 1.0
+  },
+  {
+   "year": 2006,
+   "date": "2006-02-11",
+   "river_km2": 175.3,
+   "n_chars": 50,
+   "flowing": 1.0
+  },
+  {
+   "year": 2008,
+   "date": "2008-02-17",
+   "river_km2": 176.0,
+   "n_chars": 39,
+   "flowing": 1.0
+  },
+  {
+   "year": 2009,
+   "date": "2009-02-19",
+   "river_km2": 144.6,
+   "n_chars": 29,
+   "flowing": 1.0
+  },
+  {
+   "year": 2010,
+   "date": "2010-02-06",
+   "river_km2": 144.4,
+   "n_chars": 26,
+   "flowing": 1.0
+  },
+  {
+   "year": 2011,
+   "date": "2011-02-09",
+   "river_km2": 172.9,
+   "n_chars": 45,
+   "flowing": 1.0
+  },
+  {
+   "year": 2014,
+   "date": "2014-03-05",
+   "river_km2": 157.7,
+   "n_chars": 35,
+   "flowing": 1.0
+  },
+  {
+   "year": 2015,
+   "date": "2015-03-08",
+   "river_km2": 152.6,
+   "n_chars": 37,
+   "flowing": 1.0
+  },
+  {
+   "year": 2016,
+   "date": "2016-02-23",
+   "river_km2": 154.1,
+   "n_chars": 37,
+   "flowing": 1.0
+  },
+  {
+   "year": 2017,
+   "date": "2017-02-09",
+   "river_km2": 154.3,
+   "n_chars": 32,
+   "flowing": 1.0
+  },
+  {
+   "year": 2018,
+   "date": "2018-02-12",
+   "river_km2": 157.6,
+   "n_chars": 31,
+   "flowing": 1.0
+  },
+  {
+   "year": 2019,
+   "date": "2019-03-03",
+   "river_km2": 151.2,
+   "n_chars": 30,
+   "flowing": 1.0
+  },
+  {
+   "year": 2020,
+   "date": "2020-02-02",
+   "river_km2": 170.2,
+   "n_chars": 40,
+   "flowing": 1.0
+  },
+  {
+   "year": 2021,
+   "date": "2021-02-04",
+   "river_km2": 168.4,
+   "n_chars": 33,
+   "flowing": 1.0
+  },
+  {
+   "year": 2022,
+   "date": "2022-02-15",
+   "river_km2": 153.9,
+   "n_chars": 32,
+   "flowing": 1.0
+  },
+  {
+   "year": 2023,
+   "date": "2023-02-18",
+   "river_km2": 156.1,
+   "n_chars": 34,
+   "flowing": 1.0
+  },
+  {
+   "year": 2024,
+   "date": "2024-02-29",
+   "river_km2": 136.8,
+   "n_chars": 25,
+   "flowing": 1.0
+  },
+  {
+   "year": 2025,
+   "date": "2025-02-07",
+   "river_km2": 146.0,
+   "n_chars": 26,
+   "flowing": 1.0
+  },
+  {
+   "year": 2026,
+   "date": "2026-02-18",
+   "river_km2": 123.7,
+   "n_chars": 24,
+   "flowing": 1.0
+  }
+ ]
+}
