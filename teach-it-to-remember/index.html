@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teach it to remember</title>
+<meta name="claude:search" content="A small brain of 1,600 cells glowing rose in the dark. Draw a doodle, teach it, rub half of it out, and watch the cells argue until the whole drawing comes back. Cut its wires, let it daydream, and catch it remembering things nobody drew.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#080406;--foam:#f6cdd9;--soft:#c0aeb4;--faint:#9a868d;--rule:rgba(246,205,217,.18)}
+.hero canvas.stage{cursor:crosshair}.hero canvas.stage:active{cursor:crosshair}
+.hero canvas.stage.pen{touch-action:none}
+#shelf{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+#shelf button{padding:0;min-height:0;width:44px;height:44px;border-radius:8px;overflow:hidden;background:rgba(246,205,217,.05)}
+#shelf button.is{border-color:var(--foam);background:rgba(246,205,217,.16)}
+#shelf canvas{display:block;width:42px;height:42px}
+#news{font:400 clamp(22px,1.9vw,27px)/1.16 var(--serif);margin-top:14px;min-height:2.4em}
+.dock button{padding:0 15px}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000){.side{left:clamp(18px,4vw,60px);right:auto;top:auto;bottom:clamp(140px,18vh,166px);text-align:left;width:min(330px,31vw)}.say{width:min(360px,32vw)}.dock{right:auto;width:min(420px,35vw);flex-direction:column;align-items:flex-start}.side .big{font-size:clamp(38px,3.8vw,56px)}}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000) and (max-height:820px){h1{font-size:40px;margin-bottom:10px}.say{top:22px}#shelf button{width:36px;height:36px}#shelf canvas{width:34px;height:34px}.side{bottom:136px}#news{margin-top:8px}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#news{margin-top:10px;font-size:23px}.hero canvas.stage{height:54svh}}
+.side{pointer-events:none}.side button{pointer-events:auto}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="Teach it to remember">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A dark square of 1,600 small round cells joined by fine rose threads. Half of a doodle lights up, threads flash between the cells, and the missing half appears."></canvas>
+  <div class="say">
+    <h1>Half is enough.</h1>
+    <p>These 1,600 cells have seen a few doodles. Show them half of one and they fill in the rest. <b>Draw on the cells</b> to teach them yours.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="num">0%</div>
+    <div class="lab" id="lab">like a drawing it knows</div>
+    <div id="shelf" role="group" aria-label="Drawings it knows. Press one to show it the left half."></div>
+    <div id="news" role="status"></div>
+  </div>
+  <div class="dock">
+    <div class="row"><button id="pen" aria-pressed="false">Draw</button><button id="learn" hidden>Learn it</button><button id="guess" hidden>What is it?</button><button id="prac" aria-pressed="false">Practise</button></div>
+    <div class="row"><button id="cut">Cut wires</button><button id="dream">Daydream</button></div>
+  </div>
+  <div class="wait" id="wait">Joining the cells</div>
+</section>
+<section class="under">
+  <h2>A memory is not a photo. It is a habit.</h2>
+  <div class="cols">
+    <div><h3>Where the drawing is</h3><p>Nowhere in particular. When you teach it a doodle, cells that are lit together get joined more tightly. All the doodles share the same wires. No single cell holds any of them.</p></div>
+    <div><h3>How half becomes whole</h3><p>Each cell listens to all the others and asks: should I be lit? One after another they change their minds, until nobody wants to change. That resting place is the memory.</p></div>
+    <div><h3>False memories</h3><p>After one look it gets muddled. Show it half a mug and it comes back with something part mug, part star. Nobody drew that. It has settled in a place between the real ones.</p></div>
+    <div><h3>Now cut its wires</h3><p>This surprised me. Once it has practised, I can cut nine out of ten of its wires and all eight doodles still come back whole from their left half. If it saw them only once, that ruins nearly all of them.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>Every wire between every pair of cells: 1,279,200 pairs. Each change you see is one real decision by one cell. Only the pace is slowed so that you can watch it.</p></div>
+    <div><h3>Checked</h3><p>There is an exact formula for how often a cell gets it wrong after one look at random pictures. With 168, 221, 296 and 592 pictures the formula says 0.10%, 0.36%, 1.0% and 5.0% wrong. Here it was 0.10%, 0.34%, 0.99% and 5.0%.</p></div>
+    <div><h3>Its limit</h3><p>Theory says it can hold about 14 random pictures for every 100 cells. With 160 pictures they stayed put. With 320 the memory fell apart. And with the same wires dealt out at random, it remembered nothing at all.</p></div>
+    <div><h3>Simplified</h3><p>Real cells send short pulses, and their wires run one way. Here a wire works the same both ways. A rule keeps the number of lit cells about right. &ldquo;Practise&rdquo; jumps straight to where endless practice would end. The threads you see are a small sample.</p></div>
+  </div>
+  <p class="src">The idea: John Hopfield, 1982, which shared the Nobel Prize in Physics in 2024. The formula, its table and the limit: <a href="https://web.eecs.utk.edu/~bmaclenn/Classes/420-527-S12/handouts/Part-3A-6pp.pdf">Bruce MacLennan&rsquo;s lecture notes</a>, slides 78 to 85. False memories made of three real ones: <a href="https://neurophysics.ucsd.edu/courses/physics_171/associative_memories_2_2022.pdf">UC San Diego lecture notes</a>, section 3.2. The rule for sparse pictures follows Tsodyks and Feigelman, 1988, and the practised wires Diederich and Opper, 1987. Mice that cannot change the wires in one small part of the brain struggle to recall a place from only some of its landmarks: <a href="https://pubmed.ncbi.nlm.nih.gov/12040087/">Nakazawa and others, Science, 2002</a>. The doodles were drawn for this page. Built with AI assistance. The whole memory is one short file, memory.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../see-with-electricity/index.html">Next: See with electricity</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="doodles.js"></script>
+<script src="memory.js"></script>
+<script>
+{
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) $('wait').textContent = 'This page needs WebGL 2, which this browser does not offer.'; else (async () => {
+  await new Promise((r) => setTimeout(r, 30));
+  const G = 40, N = G * G, M = new Memory(N), names = Object.keys(DOODLES), art = { boat: 'the boat', cat: 'the cat', fish: 'the fish', heart: 'the heart', house: 'the house', key: 'the key', mug: 'the mug', star: 'the star' }, label = names.map((n) => art[n]); M.learn(...names.map((n) => inkOf(DOODLES[n], G)));
+  // ---- cells on a sheet that curves gently away
+  const pos = new Float32Array(3 * N); for (let i = 0; i < N; i++) { const x = (i % G - 19.5) / 20, y = (19.5 - (i / G | 0)) / 20; pos.set([x, y, -.22 * (x * x + y * y) + .1], 3 * i); }
+  const glow = new Float32Array(N), pop = new Float32Array(N), st = new Float32Array(2 * N);
+  const Cp = GL.prog(gl, `uniform mat4 V;uniform float H;in vec3 p;in vec2 s;out vec2 k;void main(){gl_Position=V*vec4(p,1.);k=s;gl_PointSize=H*(.0205+.0045*s.x+.020*s.y)/gl_Position.w;}`,
+    `in vec2 k;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float z=sqrt(1.-r);vec3 n=vec3(p.x,-p.y,z);float d=max(0.,dot(n,normalize(vec3(-.5,.7,.6))));float rim=pow(1.-z,2.);
+      vec3 off=vec3(.105,.036,.058)*(.35+1.4*d)+vec3(.26,.07,.13)*rim*.5;vec3 on=mix(vec3(.62,.10,.24),vec3(1.15,.62,.74),smoothstep(.45,1.15,z*.7+d*.5))*(.35+.75*d)+vec3(1.,.9,.9)*pow(d,26.)*.7;
+      vec3 c=mix(off,on,k.x)+vec3(.8,.32,.46)*k.y*(.2+.5*rim);o=vec4(c*smoothstep(1.,.82,r),1.);}`);
+  const cva = gl.createVertexArray(), sb = GL.buf(gl, st, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); gl.bindVertexArray(cva); GL.attr(gl, Cp.a('p'), GL.buf(gl, pos), 3); GL.attr(gl, Cp.a('s'), sb, 2);
+  // ---- threads: a faint sample of the real wires, and bright ones from the cells that just changed somebody's mind
+  const NW = 2600, NF = 1400, SEG = 14, wi = new Uint16Array(2 * (NW + NF)), wd = new Float32Array(3 * (NW + NF)), ends = new Float32Array(6 * (NW + NF)); let r0 = 77; const R = () => (r0 = r0 * 48271 % 2147483647) / 2147483647, end = (k, i, j) => { wi[2 * k] = i; wi[2 * k + 1] = j; ends.set(pos.subarray(3 * i, 3 * i + 3), 6 * k); ends.set(pos.subarray(3 * j, 3 * j + 3), 6 * k + 3); wd[3 * k + 1] = R(); };
+  const Lp = GL.prog(gl, `uniform mat4 V;uniform vec2 px;in vec2 q;in vec3 a;in vec3 b;in vec3 w;out float e;out float A;out float hot;
+    vec3 P(float t){vec3 m=mix(a,b,t);float L=length(b-a);return m+vec3(0,0,-1.)*4.*t*(1.-t)*(.10+.42*L*(.6+.8*w.y));}
+    void main(){float t=q.x;vec4 p=V*vec4(P(t),1.),n=V*vec4(P(t+.02),1.);vec2 d=(n.xy/n.w-p.xy/p.w)/px;d=normalize(d+vec2(1e-5));p.xy+=vec2(-d.y,d.x)*q.y*(.8+.9*w.z)*px*p.w;gl_Position=p;e=q.y;A=w.x*(w.z>.5?smoothstep(0.,.25,1.-abs(t-(1.-w.x)*1.4)):1.);hot=w.z;}`,
+    `in float e;in float A;in float hot;out vec4 o;void main(){float a=A*(1.-e*e);o=vec4(mix(vec3(.50,.14,.26),vec3(.62,.25,.35),hot)*a,1.);}`);
+  const strip = []; for (let i = 0; i <= SEG; i++) strip.push(i / SEG, -1, i / SEG, 1); const lva = gl.createVertexArray(), eb = GL.buf(gl, ends, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), wb = GL.buf(gl, wd, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); gl.bindVertexArray(lva); GL.attr(gl, Lp.a('q'), GL.buf(gl, new Float32Array(strip)), 2); GL.attr(gl, Lp.a('a'), eb, 3, gl.FLOAT, 0, 24, 0, 1); GL.attr(gl, Lp.a('b'), eb, 3, gl.FLOAT, 0, 24, 12, 1); GL.attr(gl, Lp.a('w'), wb, 3, gl.FLOAT, 0, 0, 0, 1); gl.bindVertexArray(null);
+  const goal = new Float32Array(NW); function web() { let k = 0, top = 0; for (let t = 0; t < 40000 && k < NW; t++) { const i = R() * N | 0, j = R() * N | 0; if (i === j) continue; const was = M.P.some((p) => p[i] && p[j]); if (!was && t < 36000) continue; end(k, i, j); k++; } for (let i = 0; i < 4000; i++) top = Math.max(top, Math.abs(M.W[R() * N * N | 0])); for (let q = 0; q < NW; q++) { goal[q] = M.W[wi[2 * q] * N + wi[2 * q + 1]] ? .16 : 0; wd[3 * q] = 0; } } web();
+  let nf = 0; const fire = (i) => { const s = M.S[i], o = i * N, b = []; for (let k = 0; k < 90; k++) { const j = R() * N | 0, v = M.S[j] * M.W[o + j] * (s ? 1 : -1); if (v > 0) b.push([v, j]); } b.sort((a, c) => c[0] - a[0]); for (const [, j] of b.slice(0, 2)) { const k = NW + nf; nf = (nf + 1) % NF; end(k, j, i); wd[3 * k] = 1; wd[3 * k + 2] = 1; } pop[i] = 1; };
+  const T = GL.hdr(gl), post = GL.post(gl); let V, T0 = 0;
+  function draw() { const [w, h] = GL.size(cv, 2), sm = narrow.matches, asp = w / h, az = .26 + (still ? 0 : .13 * Math.sin(T0 * .21)), el = -.10 + (still ? 0 : .05 * Math.sin(T0 * .16)), d = sm ? 4.3 / Math.min(1, asp * 1.04) : Math.max(4.25, 6.2 / asp), eye = [d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el)]; const P = GL.persp(.56, asp, .1, 30); if (!sm) GL.shift(P, asp > 1.2 ? .34 : .32, 0); V = GL.mul(P, GL.look(eye, [0, 0, 0], [0, 1, 0]));
+    for (let i = 0; i < N; i++) { st[2 * i] = glow[i]; st[2 * i + 1] = pop[i]; } gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, st); gl.bindBuffer(gl.ARRAY_BUFFER, eb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ends); gl.bindBuffer(gl.ARRAY_BUFFER, wb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, wd);
+    T.begin(w, h); gl.clearColor(.0125, .0055, .0085, 1); gl.disable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    const u = Math.max(1, h / 1000); gl.useProgram(Lp.p); gl.bindVertexArray(lva); gl.uniformMatrix4fv(Lp.u.V, false, V); gl.uniform2f(Lp.u.px, 2 / w * u, 2 / h * u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * SEG + 2, NW + NF);
+    gl.useProgram(Cp.p); gl.bindVertexArray(cva); gl.uniformMatrix4fv(Cp.u.V, false, V); gl.uniform1f(Cp.u.H, h / Math.tan(.28)); gl.drawArrays(gl.POINTS, 0, N); gl.disable(gl.BLEND); T.end(); post(T.tex, w, h, .38, 1.15); }
+  // ---- the shelf
+  const say = (s) => { if ($('news').textContent !== s) $('news').textContent = s; }; function shelf() { const E = $('shelf'); E.replaceChildren(); M.P.forEach((p, k) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = G; const x = c.getContext('2d'), d = x.createImageData(G, G); for (let i = 0; i < N; i++) if (p[i]) d.data.set([246, 205, 217, 255], 4 * i); x.putImageData(d, 0, 0); b.append(c); b.setAttribute('aria-label', 'Show it half of ' + label[k]); b.onclick = () => { mine(); half(k); }; E.append(b); }); }
+  // ---- what happens
+  let auto = !still, phase = 'idle', at = 0, want = -1, rate = 0, due = 0, list = ['fish', 'heart', 'mug', '!', 'mug', 'star', '?', 'cat', '?', 'boat', 'key', '?', 'house'], li = 0, own = 0, penOn = false, dirty = false, dreaming = false, drew = false;
+  const mine = () => { auto = false; }, buttons = () => { $('learn').hidden = $('guess').hidden = !drew; $('prac').setAttribute('aria-pressed', M.practised); $('prac').textContent = M.practised ? 'Practised' : 'Practise'; $('cut').textContent = M.keep === 1 ? 'Cut half the wires' : M.keep === .5 ? 'Cut 90%' : M.keep === .1 ? 'Cut 95%' : 'Mend the wires'; };
+  function begin(s, w, dream) { M.start(s); want = w; dreaming = !!dream; phase = 'hold'; at = 0; drew = false; buttons(); say(dream ? 'Every cell starts at random.' : w >= 0 ? 'Half of ' + label[w] + '.' : 'Thinking.'); }
+  const half = (k) => begin(M.P[k].map((v, i) => i % G < G / 2 ? v : 0), k), dream = () => begin(M.P[0].map(() => R() < M.a * 1.1 ? 1 : 0), -1, true);
+  const best = () => { const o = M.P.map((_, k) => M.like(k)), s = o.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]); return s; };
+  function verdict() { const [a, b] = best(), tip = !auto && !M.practised && want >= 0 ? ' Press Practise.' : ''; if (M.on < 12) return say('Blank. Nothing came back.'); if (a[0] > .9) return say(dreaming ? 'It dreamed ' + label[a[1]] + '.' : want < 0 ? 'It thinks this is ' + label[a[1]] + '.' : a[1] === want ? 'It remembers ' + label[a[1]] + '.' : 'You showed it ' + label[want] + '. It swears it was ' + label[a[1]] + '.');
+    if (want >= 0 && a[1] === want && a[0] > .75) return say('It remembers ' + label[want] + ', nearly.'); if (want >= 0 && a[1] === want) return say('Not quite ' + label[want] + '. ' + (b && b[0] > .2 ? 'Some of ' + label[b[1]] + ' got in. ' : '') + 'Nobody drew this.' + tip); const mix = b && b[0] > .2 ? 'Mostly ' + label[a[1]] + ', partly ' + label[b[1]] + '. ' : ''; say((want >= 0 ? 'That is not ' + label[want] + '. ' : '') + mix + 'Nobody drew this.' + tip); }
+  function live(dt) { T0 += dt; at += dt; if (phase === 'hold' && at > (still ? .1 : .75)) { phase = 'think'; at = 0; due = 0; rate = 80; }
+    if (phase === 'think') { rate = Math.min(900, rate + dt * 150); due += dt * rate; while (due >= 1) { due--; const i = M.next(); if (i < 0) { phase = 'done'; at = 0; verdict(); break; } fire(i); } if (M.sweeps > 60) { phase = 'done'; at = 0; verdict(); } }
+    if (auto && phase === 'done' && at > 2.2) go(); for (let i = 0; i < N; i++) { glow[i] += (M.S[i] - glow[i]) * Math.min(1, dt * 11); pop[i] = Math.max(0, pop[i] - dt * 2.2); } for (let k = 0; k < NW; k++) wd[3 * k] += (goal[k] - wd[3 * k]) * Math.min(1, dt * 2.5); for (let k = NW; k < NW + NF; k++) wd[3 * k] = Math.max(0, wd[3 * k] - dt * 1.2); }
+  function go() { const q = list[li++ % list.length]; if (q === '!') { if (!M.practised) { set(true); at = .4; say('Now it goes over them again and again.'); phase = 'done'; return; } return go(); } if (q === '?') return dream(); half(names.indexOf(q)); }
+  function set(p) { M.practised = p; M.wire(); web(); buttons(); }
+  $('prac').onclick = () => { mine(); set(!M.practised); say(M.practised ? 'It went over them until it made no mistakes.' : 'Back to one look at each.'); if (want >= 0) half(want); };
+  $('cut').onclick = () => { mine(); M.keep = M.keep === 1 ? .5 : M.keep === .5 ? .1 : M.keep === .1 ? .05 : 1; M.wire(); web(); buttons(); half(want >= 0 ? want : 3); if (M.keep < 1) say(Math.round((1 - M.keep) * 100) + '% of its wires are gone. Half of ' + label[want] + '.'); };
+  $('dream').onclick = () => { mine(); dream(); };
+  const pen = (v) => { penOn = v; $('pen').setAttribute('aria-pressed', v); cv.classList.toggle('pen', v); }; $('pen').onclick = () => { mine(); pen(!penOn); M.start(new Uint8Array(N)); phase = 'draw'; drew = false; buttons(); say(penOn ? 'Draw on the cells.' : ''); };
+  $('learn').onclick = () => { if (M.P.length >= 14) { M.P.splice(8, 1); label.splice(8, 1); } own++; label.push(own === 1 ? 'your drawing' : 'your drawing ' + own); M.learn(M.S.slice()); web(); shelf(); buttons(); pen(false); half(M.P.length - 1); say('Learned. Now half of it.'); }; $('guess').onclick = () => { pen(false); begin(M.S.slice(), -1); };
+  const near = (e) => { const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 2 - 1, Y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height; let b = 1e9, bi = -1; for (let i = 0; i < N; i++) { const x = pos[3 * i], y = pos[3 * i + 1], z = pos[3 * i + 2], w = V[3] * x + V[7] * y + V[11] * z + V[15], d = (((V[0] * x + V[4] * y + V[8] * z + V[12]) / w - X) * a) ** 2 + ((V[1] * x + V[5] * y + V[9] * z + V[13]) / w - Y) ** 2; if (d < b) { b = d; bi = i; } } return b < .01 ? [bi % G + .5, (bi / G | 0) + .5] : null; };
+  let lp = null; const ink = (a, b) => { const g = inkOf([[a, b]], G); let c = 0; for (let i = 0; i < N; i++) if (g[i] && !M.S[i]) { M.S[i] = 1; pop[i] = 1; c++; } if (c) { M.on += c; if (!drew) { drew = true; buttons(); } } };
+  cv.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !penOn) return; const q = near(e); if (!q) return; mine(); if (phase !== 'draw') { M.start(new Uint8Array(N)); phase = 'draw'; want = -1; say('Draw. Then teach it, or ask what it is.'); } cv.setPointerCapture(e.pointerId); lp = q; ink(q, q); });
+  cv.addEventListener('pointermove', (e) => { if (!lp) return; const q = near(e); if (q) { ink(lp, q); lp = q; } }); cv.addEventListener('pointerup', () => { lp = null; }); cv.addEventListener('pointercancel', () => { lp = null; });
+  let tick = 0; function stat(dt) { tick -= dt; if (tick > 0) return; tick = .12; const [a] = best(); $('num').textContent = Math.round(a[0] * 100) + '%'; $('lab').textContent = 'like ' + label[a[1]]; [...$('shelf').children].forEach((e, k) => e.classList.toggle('is', k === a[1] && a[0] > .3)); }
+  shelf(); buttons(); $('wait').remove(); if (still) { half(3); M.settle(); phase = 'done'; for (let i = 0; i < N; i++) glow[i] = M.S[i]; for (let k = 0; k < NW; k++) wd[3 * k] = goal[k]; verdict(); } else { go(); for (let i = 0; i < N; i++) glow[i] = M.S[i]; for (let k = 0; k < NW; k++) wd[3 * k] = goal[k]; }
+  let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function frame(t) { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (seen) { live(dt); draw(); stat(dt); window.__s = { phase, on: M.on, li }; } requestAnimationFrame(frame); } requestAnimationFrame(frame); window.__step = (dt) => { live(dt); draw(); stat(dt); }; window.__M = M;
+})().catch((e) => { $('wait') && ($('wait').textContent = 'Something went wrong: ' + e.message); console.error(e); });
+}
+</script>
+</body>
+</html>

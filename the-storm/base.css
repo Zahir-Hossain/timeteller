@@ -32,7 +32,7 @@ input[type=range]{accent-color:var(--foam);height:44px;margin:0;width:100%}
 .src{border-top:1px solid var(--rule);margin-top:48px;padding-top:20px;color:var(--faint);font-size:14px;max-width:86ch}
 .wait{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);color:var(--soft);font-size:15px;text-align:center}
 /* On a phone the words go above the picture and the controls below it: nothing sits on top. */
-@media (max-width:760px){
+@media (max-width:760px),(max-aspect-ratio:1/1){
   .hero{height:auto;min-height:0;display:flex;flex-direction:column}
   .hero canvas.stage{position:relative;inset:auto;order:2;height:54vh;height:54svh;min-height:340px}
   .say{position:static;order:1;width:auto;padding:22px 18px 6px}

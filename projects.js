@@ -2,6 +2,7 @@
 const PROJECTS = [
   ['the-storm', 'The storm'],
   ['fold-a-brain', 'Fold a brain'],
+  ['teach-it-to-remember', 'Teach it to remember'],
   ['see-with-electricity', 'See with electricity'],
   ['falling-cat', 'The falling cat'],
   ['catch-a-fly', 'Catch a fly'],

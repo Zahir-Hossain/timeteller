@@ -8,6 +8,7 @@ Plain files: no build step, no library, no key, no server. Open `index.html` thr
 | --- | --- | --- |
 | The storm | A sheet of brain cells solved live, with a brake to slide | The exact speed of a straight wave; turns fitted to Huang and others, 2004 |
 | Fold a brain | Results of an elastic growth model, played back | Tallinen and others, PNAS, 2014 |
+| Teach it to remember | A memory of 1,600 cells, every wire real | The exact chance of a wrong cell, the 0.138 limit, and shuffled wires as a control |
 | Catch a fly | An orb web solved live, thread by thread | The exact answer for a struck thread |
 | See with electricity | An electric fish's field and what lands on its skin | Nelson and MacIver, 1999; metal is one voltage all over |
 | The falling cat | Turning with zero total spin | The exact answer for two joined cylinders |
@@ -29,6 +30,7 @@ Every page ends with what was solved, what was checked, what was simplified and 
 node source/web_test.cjs drag
 node source/fish_test.cjs
 node source/storm_test.cjs
+node source/memory_test.cjs
 ```
 
 For a page: `node source/page_test.cjs <folder>` checks four widths and reduced motion, `node source/flash_test.cjs <folder> <seconds>` looks for flashing. Both need the server on port 8210.
