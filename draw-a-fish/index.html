@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can a potato swim?</title>
+<meta name="claude:search" content="Draw any shape at all and it tries to swim through real, calculated water in deep blue. A fish, an eel, a potato and a duck race with the same wag, trailing glowing whirls. Pour in syrup and watch them struggle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#020714;--foam:#cfe4ff;--soft:#a5b4cc;--faint:#7d8ca6;--rule:rgba(207,228,255,.17)}
+.hero canvas.stage,.hero canvas.stage:active{cursor:crosshair}
+.hero canvas.stage.pen{touch-action:none}
+#board{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:5px;max-width:270px}
+#board li{display:grid;grid-template-columns:62px 1fr 36px;gap:10px;align-items:center;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#board i{display:block;height:4px;border-radius:2px;background:rgba(207,228,255,.35)}
+#board li.is{color:var(--ink)}#board li.is i{background:var(--foam)}
+#news{font:400 clamp(22px,1.9vw,27px)/1.16 var(--serif);margin-top:14px;min-height:1.3em}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000){.side{left:clamp(18px,4vw,60px);right:auto;top:auto;bottom:clamp(142px,18vh,168px);text-align:left;width:min(320px,29vw)}.say{width:min(350px,30vw)}.dock{right:auto;width:min(400px,33vw);flex-direction:column;align-items:flex-start}.side .big{font-size:clamp(38px,3.8vw,56px)}}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000) and (max-height:820px){h1{font-size:40px;margin-bottom:10px}.say{top:22px}.side{bottom:134px}#board{margin-top:10px;gap:2px}#news{margin-top:8px}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#news{margin-top:10px;font-size:23px}#board{max-width:none}.hero canvas.stage{height:46svh}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="Can a potato swim?">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="Deep blue water full of drifting specks. A pale fish with a glowing spine, seen from above, wags through it and leaves a trail of turning whirls. An eel, a potato and a duck take turns, wagging the same way."></canvas>
+  <div class="say">
+    <h1>Can a potato swim?</h1>
+    <p>Barely. Everything here wags the same way, and the water decides the rest. <b>Draw any shape</b> and see if yours beats the eel. The right end is the nose.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="num">0.00</div>
+    <div class="lab">of its own length, each wag</div>
+    <ol id="board" aria-label="How far each one gets with one wag"></ol>
+    <div id="news" role="status"></div>
+  </div>
+  <div class="dock">
+    <div class="row" id="kinds"></div>
+    <div class="row"><button id="pen" aria-pressed="false">Draw your own</button><button id="syr" aria-pressed="false">Pour in syrup</button></div>
+  </div>
+  <div class="wait" id="wait">Filling the tank</div>
+</section>
+<section class="under">
+  <h2>Swimming is throwing water backwards.</h2>
+  <div class="cols">
+    <div><h3>How a wag becomes a push</h3><p>A wave runs down the body from nose to tail and grows on the way. It pushes water back and sideways, and the water pushes the body forward. The bright whirls behind it are the water it threw.</p></div>
+    <div><h3>Long and thin wins</h3><p>With one wag the eel moves more than a quarter of its length. The potato moves about a sixtieth. A fat body has to shove so much water out of its way that nearly all the wag is wasted.</p></div>
+    <div><h3>Pour in syrup</h3><p>I expected everyone to suffer. The eel does: it drops to a seventh of its speed. The potato gets almost twice as far with each wag as it did in water. In syrup nobody can coast, so being smooth and slim matters much less.</p></div>
+    <div><h3>Lopsided shapes turn</h3><p>The duck slowly tips over. Its head pushes the water differently from its belly, so each wag also twists it. Real fish have to steer all the time to stay straight.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>The full equations of flowing water on 32,768 squares, about a hundred times for each wag. The shape decides only how it bends. How it moves and turns comes from the water, and nothing pushes it from outside.</p></div>
+    <div><h3>Checked</h3><p>A stream full of whirls has an exact answer. After 300 steps this water is off by 0.8%. A thin swimmer from a 2011 paper moves 0.54 of its length with each wag. After eight wags mine moves 0.39 on squares about as coarse as this page uses, 0.50 on squares half that size and 0.46 on squares a quarter of it. So read the speeds as roughly right. On squares half the size the eel, the fish and the potato keep their order.</p></div>
+    <div><h3>A test that must fail</h3><p>In very thick syrup, flapping to and fro should get you nowhere, because every push is undone by the next. Here it moves less than a thousandth of a length. The travelling wave moves on.</p></div>
+    <div><h3>Simplified</h3><p>The water is flat, like a soap film, so nothing can slip over or under the body. It is also sticky for its size, as it would be for a fish about a centimetre long. The body never tires and never changes its wag.</p></div>
+  </div>
+  <p class="src">How a swimmer is joined to the water, the wag, and the speed to compare with: <a href="https://vanreeslab.mit.edu/wp-content/papercite-data/pdf/gazzola-2011a.pdf">Gazzola, Chatelain, van Rees and Koumoutsakos, Journal of Computational Physics, 2011</a>. The wag written out in full: <a href="https://arxiv.org/pdf/1608.04658">Dorschner, Chikatamarla and Karlin</a>, equation 25. The shapes were drawn for this page. Built with AI assistance. The water and the swimmer are one short file, water.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../falling-cat/index.html">Next: The falling cat</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="shapes.js"></script>
+<script src="water.js"></script>
+<script>
+{
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) $('wait').textContent = 'This page needs WebGL 2, which this browser does not offer.'; else (async () => {
+  await new Promise((r) => setTimeout(r, 30));
+  const W = 256, H = 128, T = 96, RE = 1500, names = Object.keys(SHAPES), known = { water: { Eel: .285, Fish: .124, Potato: .016, Duck: .01 }, syrup: { Eel: .043, Fish: .04, Potato: .029, Duck: .021 } }; let F, S, kind = 'Fish', syrup = false, mine = null, wag = 0, x0 = 0, y0 = 0, speed = 0, cam = [0, 0];
+  function release(pts, k) { kind = k; F = new Water(W, H, 0); F.edge = -140; S = new Swimmer(pts, { L: 84, T, x: 128, y: 64 }); F.nu = S.L * S.L / T / (syrup ? RE / 100 : RE); wag = 0; x0 = S.x; y0 = S.y; speed = 0; const d = cam[0] - Math.round(cam[0] / W) * W; void d; cam = [S.x, S.y]; skin(); buttons(); board(); specks(); }
+  // ---- water
+  const fd = new Float32Array(4 * W * H), om = new Float32Array(W * H), fT = GL.tex(gl, W, H, gl.RGBA32F, gl.RGBA, gl.FLOAT, fd), e0 = gl.createVertexArray();
+  const Bp = GL.prog(gl, `out vec2 u;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);u=p;gl_Position=vec4(p*2.-1.,0.,1.);}`,
+    `uniform sampler2D D;uniform vec4 v;uniform float cut;in vec2 u;out vec4 o;vec4 f(ivec2 i){return texelFetch(D,i&ivec2(${W - 1},${H - 1}),0);}
+    vec4 cub(vec2 p){vec2 b=floor(p),t=p-b;ivec2 i=ivec2(b);vec2 t2=t*t,t3=t2*t;vec2 a=(1.-3.*t+3.*t2-t3)/6.,B=(4.-6.*t2+3.*t3)/6.,C=(1.+3.*t+3.*t2-3.*t3)/6.,E=t3/6.;vec4 s=vec4(0);for(int y=0;y<4;y++){float wy=y==0?a.y:y==1?B.y:y==2?C.y:E.y;for(int x=0;x<4;x++){float wx=x==0?a.x:x==1?B.x:x==2?C.x:E.x;s+=f(i+ivec2(x-1,y-1))*wx*wy;}}return s;}
+    void main(){vec2 p=v.xy+(u-.5)*v.zw;vec4 q=cub(p);float w=q.x,s=length(q.yz);float a=1.-exp(-abs(w)*10.);vec3 c=mix(vec3(.004,.012,.036),vec3(.008,.030,.085),smoothstep(0.,1.,u.y*.8+.1));c+=vec3(.012,.05,.13)*(1.-exp(-s*2.2));c+=(w>0.?vec3(.16,.52,.98):vec3(.50,.36,.95))*a*a*(.75+.5*a);
+      float k=smoothstep(cut-.02,cut+.26,u.x);o=vec4(mix(vec3(.0030,.0085,.024),c,k),1.);}`);
+  // ---- specks carried by the water
+  const NP = 3600, pt = new Float32Array(5 * NP); let vw = 200, vh = 120, ox = 0; const lookU = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, a = (Y & 127) * W, b = ((Y + 1) & 127) * W, p = X & 255, q = (X + 1) & 255, { u, v } = F; return [(u[a + p] * (1 - f) + u[a + q] * f) * (1 - g) + (u[b + p] * (1 - f) + u[b + q] * f) * g, (v[a + p] * (1 - f) + v[a + q] * f) * (1 - g) + (v[b + p] * (1 - f) + v[b + q] * f) * g]; };
+  function specks() { for (let i = 0; i < NP; i++) { pt[5 * i] = cam[0] - ox + (Math.random() - .5) * vw; pt[5 * i + 1] = cam[1] + (Math.random() - .5) * vh; pt[5 * i + 4] = Math.random(); } }
+  function drift(n) { const X = cam[0] - ox - vw / 2, Y = cam[1] - vh / 2; for (let i = 0; i < NP; i++) { const o = 5 * i, q = lookU(pt[o], pt[o + 1]); pt[o] += q[0] * n; pt[o + 1] += q[1] * n; pt[o + 2] = q[0]; pt[o + 3] = q[1]; if (pt[o] < X) pt[o] += vw; else if (pt[o] > X + vw) pt[o] -= vw; if (pt[o + 1] < Y) pt[o + 1] += vh; else if (pt[o + 1] > Y + vh) pt[o + 1] -= vh; } }
+  const Pp = GL.prog(gl, `uniform vec4 v;uniform vec2 px;uniform float cut;in vec2 q;in vec4 p;in float r;out float e;out float a;void main(){vec2 A=(p.xy-p.zw*3.2-v.xy)/v.zw*2.,B=(p.xy+p.zw*3.2-v.xy)/v.zw*2.;vec2 d=(B-A)/px;float L=length(d);d=L>.01?d/L:vec2(1,0);float w=.55+.75*r*r;A-=d*px*w;B+=d*px*w;vec2 P=mix(A,B,q.x)+vec2(-d.y,d.x)*q.y*w*px;e=q.y;float s=length(p.zw);a=(.10+.30*r*r+min(1.2,s*1.7))*smoothstep(cut,cut+.24,P.x*.5+.5);gl_Position=vec4(P,0.,1.);}`, `in float e;in float a;out vec4 o;void main(){o=vec4(vec3(.42,.68,1.)*a*(1.-e*e)*.8,1.);}`);
+  const Q = GL.buf(gl, new Float32Array([0, -1, 1, -1, 0, 1, 1, 1])), pb = GL.buf(gl, pt, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), pva = gl.createVertexArray(); gl.bindVertexArray(pva); GL.attr(gl, Pp.a('q'), Q, 2); GL.attr(gl, Pp.a('p'), pb, 4, gl.FLOAT, 0, 20, 0, 1); GL.attr(gl, Pp.a('r'), pb, 1, gl.FLOAT, 0, 20, 16, 1);
+  // ---- the body: a mesh laid along the bent spine, cut out by the distance to the outline
+  const NU = 96, NV = 20, mp = new Float32Array(4 * (NU + 1) * (NV + 1)), mi = new Uint16Array(6 * NU * NV); { let q = 0; for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j; mi[q++] = a; mi[q++] = a + 1; mi[q++] = a + NV + 1; mi[q++] = a + 1; mi[q++] = a + NV + 2; mi[q++] = a + NV + 1; } }
+  const Sp = GL.prog(gl, `uniform vec4 v;in vec4 p;out vec2 b;void main(){b=p.zw;gl_Position=vec4((p.xy-v.xy)/v.zw*2.,0.,1.);}`,
+    `uniform sampler2D D;uniform vec4 m;uniform vec4 eye;uniform float px,L,show,twin;in vec2 b;out vec4 o;float d(vec2 q){vec2 g=clamp((q+vec2(4.,m.z))*m.w,vec2(0),m.xy-1.01);vec2 f=fract(g);ivec2 i=ivec2(g);return mix(mix(texelFetch(D,i,0).x,texelFetch(D,i+ivec2(1,0),0).x,f.x),mix(texelFetch(D,i+ivec2(0,1),0).x,texelFetch(D,i+ivec2(1,1),0).x,f.x),f.y);}
+    void main(){float r=d(b);float A=smoothstep(px*.7,-px*.7,r);if(A<=0.)discard;vec2 e=vec2(.6,0);vec2 g=vec2(d(b+e)-d(b-e),d(b+e.yx)-d(b-e.yx));g/=max(.05,length(g));float in_=-r,R=9.,z=clamp(in_/R,0.,1.);float up=sqrt(1.-(1.-z)*(1.-z));vec3 N=normalize(vec3(-g.x*(1.-z),g.y*(1.-z),.35+up));N.x=-N.x;N.y=g.y*(1.-z)/max(.001,length(vec3(g*(1.-z),.35+up)));
+      float l=max(0.,dot(N,normalize(vec3(-.25,.75,.55))));vec3 c=vec3(.10,.17,.30)*(.35+1.1*l);c+=vec3(.75,.86,1.)*exp(-in_*.75)*.55;
+      // the skeleton shows through, as if held up to a lamp
+      vec3 bone=vec3(.93,.92,.86);float s=b.x/L,n=b.y;float sp=smoothstep(.10,.13,s)*smoothstep(.97,.90,s);float vb=.55+.45*smoothstep(.2,.42,abs(fract(s*34.)-.5));float w=mix(.85,.40,s);float sk=smoothstep(w+px,w-px,abs(n))*sp*vb*step(.6,in_+.6);
+      float rs=(b.x-abs(n)*.55)/2.9;float rb=abs(fract(rs)-.5)*2.9;float ribs=smoothstep(.34+px,.34-px*.5,abs(rb-1.45+1.45)*1.)*smoothstep(.17,.22,s)*smoothstep(.93,.86,s)*smoothstep(1.4,3.2,in_);c+=bone*(sk*.95+ribs*.30*smoothstep(26.,4.,abs(n)));
+      if(eye.z>0.){vec2 q=vec2(b.x-eye.x,(twin>0.?abs(b.y):b.y)-eye.y);float D=length(q);c=mix(c,vec3(.97,.98,1.)*(.8+.2*l),smoothstep(eye.z+px,eye.z-px,D));float lid=eye.w;vec2 pu=q+vec2(eye.z*.18,0.);c=mix(c,vec3(.01,.015,.04),smoothstep(eye.z*.56+px,eye.z*.56-px,length(pu)));c=mix(c,vec3(1.2),smoothstep(eye.z*.18+px,eye.z*.18-px,length(pu+vec2(eye.z*.16,-eye.z*.22))));if(lid>0.)c=mix(c,vec3(.16,.25,.42),smoothstep(eye.z*1.06+px,eye.z*1.06-px,D)*step(eye.z*(1.-2.*lid),q.y));}
+      o=vec4(c,A*show);}`);
+  const mb = GL.buf(gl, mp, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), mva = gl.createVertexArray(); gl.bindVertexArray(mva); GL.attr(gl, Sp.a('p'), mb, 4); GL.buf(gl, mi, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); let sT, eye = [0, 0, 0], twin = false;
+  function skin() { if (sT) gl.deleteTexture(sT); sT = GL.tex(gl, S.mw, S.mh, gl.R32F, gl.RED, gl.FLOAT, S.sd); let best = [0, 0, 0]; const s = Math.min(S.L * .15, 13); let lo = 1e9, hi = -1e9; for (let n = -S.nh; n < S.nh; n += .25) if (S.look(s, n) < -.3) { lo = Math.min(lo, n); hi = Math.max(hi, n); } if (hi > lo) best = [s, lo + (hi - lo) * .66, Math.max(1.05, Math.min(3.1, (hi - lo) * .17))]; twin = kind === 'Fish' || kind === 'Eel'; if (twin) { best[1] = hi * .62; best[2] = hi * .27; } eye = best; }
+  // ---- the pen
+  const kb = new Float32Array(5 * 700), kbuf = GL.buf(gl, kb, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), kva = gl.createVertexArray(), Kp = GL.prog(gl, `uniform vec4 v;uniform vec2 px;in vec2 q;in vec4 p;out float e;void main(){vec2 A=(p.xy-v.xy)/v.zw*2.,B=(p.zw-v.xy)/v.zw*2.;vec2 d=(B-A)/px;d=normalize(d+vec2(1e-5));e=q.y;gl_Position=vec4(mix(A,B,q.x)+(d*(q.x*2.-1.)+vec2(-d.y,d.x)*q.y)*2.6*px,0.,1.);}`, `in float e;out vec4 o;void main(){o=vec4(vec3(1.1,1.15,1.2)*(1.-e*e),1.);}`); gl.bindVertexArray(kva); GL.attr(gl, Kp.a('q'), Q, 2); GL.attr(gl, Kp.a('p'), kbuf, 4, gl.FLOAT, 0, 20, 0, 1); gl.bindVertexArray(null); let line = null, fade = 1, drawing = false;
+  const R = GL.hdr(gl), post = GL.post(gl); let view = [0, 0, 1, 1], T0 = 0, blink = 2;
+  function draw() { const [w, h] = GL.size(cv, 2), sm = narrow.matches, asp = w / h; vh = Math.min(sm ? 112 : 116, 246 / asp); vw = vh * asp; if (sm && vw < 112) { vw = 112; vh = vw / asp; } ox = sm ? vw * .02 : vw * .175; view = [cam[0] - ox, cam[1], vw, vh]; const cut = sm ? -.5 : asp > 1.2 ? .30 : .27, u = Math.max(1, h / 1000), px = [2 / w * u, 2 / h * u];
+    F.spin(om); const { u: U, v: V } = F; for (let i = 0; i < W * H; i++) { fd[4 * i] = om[i]; fd[4 * i + 1] = U[i]; fd[4 * i + 2] = V[i]; } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.FLOAT, fd);
+    R.begin(w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(Bp.p); gl.bindVertexArray(e0); gl.uniform1i(Bp.u.D, 0); gl.uniform4fv(Bp.u.v, view); gl.uniform1f(Bp.u.cut, cut); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pt); gl.useProgram(Pp.p); gl.bindVertexArray(pva); gl.uniform4fv(Pp.u.v, view); gl.uniform2fv(Pp.u.px, px); gl.uniform1f(Pp.u.cut, cut); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, NP);
+    if (fade > 0) { let q = 0; for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const s = -2 + (S.L + 4) * i / NU, n = -(S.nh - 3) + 2 * (S.nh - 3) * j / NV, p = S.place(s, n); mp[q++] = p[0]; mp[q++] = p[1]; mp[q++] = s; mp[q++] = n; } gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mp); gl.useProgram(Sp.p); gl.bindVertexArray(mva); gl.bindTexture(gl.TEXTURE_2D, sT); gl.uniform1i(Sp.u.D, 0); gl.uniform4fv(Sp.u.v, view); gl.uniform4f(Sp.u.m, S.mw, S.mh, S.nh, S.res); const b = blink < .16 ? Math.sin(Math.max(0, blink) / .16 * Math.PI) : 0; gl.uniform4f(Sp.u.eye, eye[0], eye[1], eye[2], b); gl.uniform1f(Sp.u.px, vh / h * .9); gl.uniform1f(Sp.u.L, S.L); gl.uniform1f(Sp.u.twin, twin ? 1 : 0); gl.uniform1f(Sp.u.show, fade); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_SHORT, 0); }
+    if (line && line.length > 1) { const n = Math.min(699, line.length - 1); for (let i = 0; i < n; i++) { kb[5 * i] = line[i][0]; kb[5 * i + 1] = line[i][1]; kb[5 * i + 2] = line[i + 1][0]; kb[5 * i + 3] = line[i + 1][1]; } gl.blendFunc(gl.ONE, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, kbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, kb); gl.useProgram(Kp.p); gl.bindVertexArray(kva); gl.uniform4fv(Kp.u.v, view); gl.uniform2fv(Kp.u.px, px); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+    gl.disable(gl.BLEND); R.end(); post(R.tex, w, h, .4, 1.2); }
+  // ---- words
+  const say = (s) => { if ($('news').textContent !== s) $('news').textContent = s; };
+  function board() { const K = syrup ? known.syrup : known.water, L = Object.entries(K); if (mine && mine[syrup ? 1 : 0] !== undefined) L.push(['Yours', mine[syrup ? 1 : 0]]); L.sort((a, b) => b[1] - a[1]); const top = Math.max(.01, ...L.map((l) => l[1])); $('board').replaceChildren(...L.map(([n, v]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'), i = document.createElement('i'), c = document.createElement('span'); a.textContent = n; c.textContent = v.toFixed(2); i.style.width = Math.max(3, v / top * 100) + '%'; b.append(i); li.append(a, b, c); if (n === kind) li.className = 'is'; return li; })); }
+  function buttons() { [...$('kinds').children].forEach((b) => b.setAttribute('aria-pressed', b.textContent === kind)); $('syr').setAttribute('aria-pressed', syrup); $('syr').textContent = syrup ? 'Back to water' : 'Pour in syrup'; }
+  names.forEach((n) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { auto = false; run = true; say(''); release(SHAPES[n], n); }; $('kinds').append(b); });
+  let own = null, auto = !still, run = !still; $('syr').onclick = () => { auto = false; run = true; syrup = !syrup; say(syrup ? 'A hundred times stickier.' : ''); release(kind === 'Yours' ? own : SHAPES[kind], kind); };
+  const pen = (v) => { drawing = v; $('pen').setAttribute('aria-pressed', v); cv.classList.toggle('pen', v); if (v) say('Draw an outline in one go.'); }; $('pen').onclick = () => { auto = false; pen(!drawing); };
+  const spot = (e) => { const r = cv.getBoundingClientRect(); return [view[0] + ((e.clientX - r.left) / r.width - .5) * view[2], view[1] - ((e.clientY - r.top) / r.height - .5) * view[3]]; };
+  cv.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !drawing) return; auto = false; cv.setPointerCapture(e.pointerId); line = [spot(e)]; });
+  cv.addEventListener('pointermove', (e) => { if (!line) return; const q = spot(e), l = line[line.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > .8 && line.length < 690) line.push(q); });
+  const done = () => { if (!line) return; let P = line; line = null; const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); let A = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A += P[j][0] * P[i][1] - P[i][0] * P[j][1]; if (P.length < 8 || w < 12 || Math.abs(A) / 2 < 25) { if (P.length > 2) say('Too small to swim. Draw it bigger.'); return; }
+    // even steps along the line, a light smoothing, then into the water
+    P = P.concat([P[0]]); const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const n = 160, O = []; for (let k = 0, i = 1; k < n; k++) { const d = D[D.length - 1] * k / n; while (D[i] < d) i++; const f = (d - D[i - 1]) / (D[i] - D[i - 1] || 1); O.push([0, 1].map((m) => P[i - 1][m] + f * (P[i][m] - P[i - 1][m]))); } own = O.map((p, i) => [0, 1].map((m) => (O[(i + n - 1) % n][m] + 2 * p[m] + O[(i + 1) % n][m]) / 4)); mine = []; pen(false); run = true; release(own, 'Yours'); say('Off it goes.'); };
+  cv.addEventListener('pointerup', done); cv.addEventListener('pointercancel', () => { line = null; });
+  // ---- time
+  let acc = 0, cost = 9, best = {}; const order = ['Fish', 'Potato', 'Eel', 'Duck']; let oi = 0;
+  function live(dt) { T0 += dt; blink -= dt; if (blink < 0) blink = 2.5 + 3 * Math.random(); fade += ((line ? .25 : 1) - fade) * Math.min(1, dt * 8); if (line || !run) { return; } acc += dt * 112; let n = Math.floor(acc); acc -= n; if (!window.__film) { const m = Math.max(1, Math.floor(13 / cost)); if (n > m) { n = m; acc = 0; } } if (!n) return; const t0 = performance.now(); for (let i = 0; i < n; i++) { F.step(S); if (S.t % T === 0) tally(); } cost = cost * .8 + .2 * (performance.now() - t0) / n; const g = 1 - Math.exp(-dt * 5); cam[0] += (S.x - cam[0]) * g; cam[1] += (S.y - cam[1]) * g; drift(n); if (still && S.t >= 5 * T) run = false; }
+  function tally() { wag++; speed = ((S.x - x0) * Math.cos(S.phi) + (S.y - y0) * Math.sin(S.phi)) / S.L; x0 = S.x; y0 = S.y; $('num').textContent = Math.abs(speed).toFixed(2); if (kind === 'Yours' && wag >= 3) { mine[syrup ? 1 : 0] = speed; board(); if (wag === 8) { const K = syrup ? known.syrup : known.water, b = Object.entries(K).filter((k) => k[1] < speed).sort((a, c) => c[1] - a[1])[0]; say(speed < -.005 ? 'Yours swims backwards.' : b ? 'Yours beats the ' + b[0].toLowerCase() + '.' : speed < .03 ? 'It mostly wobbles.' : 'Slow, but it swims.'); } } if (auto && wag >= 5) { oi = (oi + 1) % order.length; release(SHAPES[order[oi]], order[oi]); } }
+  release(SHAPES.Fish, 'Fish'); $('wait').remove(); { const n = still ? 3.3 * T : 150; for (let i = 0; i < n; i++) { F.step(S); if (S.t % T === 0) tally(); } cam = [S.x, S.y]; draw(); specks(); drift(1); }
+  let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function frame(t) { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (seen) { live(dt); draw(); window.__s = { t: S.t, kind, speed: +speed.toFixed(3), cost: +cost.toFixed(1) }; } requestAnimationFrame(frame); } requestAnimationFrame(frame); window.__step = (dt) => { live(dt); draw(); };
+})().catch((e) => { $('wait') && ($('wait').textContent = 'Something went wrong: ' + e.message); console.error(e); });
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ const PROJECTS = [
   ['fold-a-brain', 'Fold a brain'],
   ['teach-it-to-remember', 'Teach it to remember'],
   ['see-with-electricity', 'See with electricity'],
+  ['draw-a-fish', 'Can a potato swim?'],
   ['falling-cat', 'The falling cat'],
   ['catch-a-fly', 'Catch a fly'],
   ['whole-brain', 'A whole brain thinking'],
