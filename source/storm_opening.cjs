@@ -1,0 +1,5 @@
+// The state the page opens with, made by the same solver: three sparks, each ring torn once, then half a second. Two bytes a point.
+const { Storm } = require('../the-storm/storm.js'), z = require('zlib'), fs = require('fs'), W = 320, H = 240, S = new Storm(W, H, { vary: .1 });
+const go = (t) => { while (S.t < t) S.step(); }; for (const [t, x, y, a, b, c, d] of [[0, 80, 165, 100, 165, 150, 165], [30, 225, 70, 170, 70, 210, 78], [95, 255, 190, 270, 190, 310, 200]]) { go(t); S.spark(x, y, 6, 1.2, 15); go(t + 50); S.cut(a, b, c, d, 12); } go(620);
+const q = new Uint8Array(2 * S.n), c = (v) => Math.max(0, Math.min(255, Math.round((v + 1) * 100))); for (let i = 0; i < S.n; i++) { q[i] = c(S.u[i]); q[S.n + i] = c(S.a[i]); } fs.writeFileSync(__dirname + '/../the-storm/opening-packed.json', JSON.stringify([z.deflateSync(q, { level: 9 }).toString('base64')])); console.log('whirls', S.whirls(), 'share', S.share().toFixed(2), fs.statSync(__dirname + '/../the-storm/opening-packed.json').size);
+let a = 9, b = -9; for (const v of S.u) { a = Math.min(a, v); b = Math.max(b, v); } console.log('u', a, b);

@@ -6,6 +6,7 @@ Plain files: no build step, no library, no key, no server. Open `index.html` thr
 
 | Project | What runs in the page | Checked against |
 | --- | --- | --- |
+| The storm | A sheet of brain cells solved live, with a brake to slide | The exact speed of a straight wave; turns fitted to Huang and others, 2004 |
 | Fold a brain | Results of an elastic growth model, played back | Tallinen and others, PNAS, 2014 |
 | Catch a fly | An orb web solved live, thread by thread | The exact answer for a struck thread |
 | See with electricity | An electric fish's field and what lands on its skin | Nelson and MacIver, 1999; metal is one voltage all over |
@@ -27,7 +28,10 @@ Every page ends with what was solved, what was checked, what was simplified and 
 ```
 node source/web_test.cjs drag
 node source/fish_test.cjs
+node source/storm_test.cjs
 ```
+
+For a page: `node source/page_test.cjs <folder>` checks four widths and reduced motion, `node source/flash_test.cjs <folder> <seconds>` looks for flashing. Both need the server on port 8210.
 
 `source/fold.c` is the brain solver: `gcc -Ofast -march=native -fopenmp fold.c -o fold -lm`, then `ico.py`, then `fold`, then `export.py`.
 

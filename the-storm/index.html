@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The storm</title>
+<meta name="claude:search" content="A living sheet of brain cells in violet light. Slide down the brakes between the cells and small ripples grow into slow turning storms, the way some seizures do. Tap to start a wave, drag to tear one, and find how little brake it takes to calm it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#05030a;--foam:#d9ccff;--soft:#b3adc6;--faint:#8d86a3;--rule:rgba(217,204,255,.17)}
+.hero canvas.stage{cursor:crosshair}
+.hero canvas.stage:active{cursor:crosshair}
+.hero canvas.stage.cut{touch-action:none}
+#news{font:400 clamp(23px,2vw,29px)/1.14 var(--serif);margin-top:16px;min-height:2.3em}
+.brake{width:min(340px,100%)}
+.brake label{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+.brake output{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000){.side{left:clamp(18px,4vw,60px);right:auto;top:auto;bottom:clamp(166px,22vh,200px);text-align:left;width:min(320px,30vw)}.say{width:min(370px,32vw)}.dock{right:auto;width:min(400px,34vw);flex-direction:column;align-items:flex-start}.side .big{font-size:clamp(40px,4.4vw,64px)}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#news{margin-top:8px;font-size:23px}.brake{width:100%}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="The storm">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A dark sheet of thousands of brain cells seen from above at a slant. Violet waves roll across it and curl into slow turning whirls. When the brakes go on the whirls die and only small ripples are left."></canvas>
+  <div class="say">
+    <h1>Take off the brakes.</h1>
+    <p>Your brain cells keep nudging each other. Other cells hold them back. <b>Slide the brakes down</b> and one small ripple can grow into a storm. Some seizures look like this.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="num">0%</div>
+    <div class="lab">of the cells are firing right now</div>
+    <div id="news" role="status"></div>
+  </div>
+  <div class="dock">
+    <div class="brake"><label for="b"><span>Brakes</span><output id="bo" for="b">0%</output></label><input type="range" id="b" min="0" max="75" step="1" value="0"></div>
+    <div class="row"><button id="cut" aria-pressed="false">Tear a wave</button><button id="again">Start again</button></div>
+  </div>
+  <div class="wait" id="wait">Waking the cells</div>
+</section>
+<section class="under">
+  <h2>The storm feeds itself.</h2>
+  <div class="cols">
+    <div><h3>A nudge that travels</h3><p>When a cell fires it wakes its neighbours, and they wake theirs. So a wave runs outward, like fire through dry grass. Behind it the cells are tired and need a rest before they can fire again.</p></div>
+    <div><h3>Why it turns into a whirl</h3><p>A whole ring runs to the edge and is gone. A torn one is different. Its loose end curls into the cells that have just rested, comes back round, and never runs out of cells to wake.</p></div>
+    <div><h3>Try to make one</h3><p>Tap to start a ring. Then drag across it, or press &ldquo;Tear a wave&rdquo; first if you are on a phone. Two loose ends make two whirls, and they turn opposite ways.</p></div>
+    <div><h3>A little brake is enough</h3><p>I expected to need all of it. A third is plenty. With 15% of the brakes the whirls keep turning. With 35% they are gone in under a third of a second.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>A sheet of 76,800 points. Each one listens to its neighbours, fires if it hears enough, and tires. Every ring and whirl comes out of those three rules. None is drawn by hand.</p></div>
+    <div><h3>Checked</h3><p>If cells never tire, the speed of a straight wave has an exact formula. In very small steps this solver gives 1.477 where the formula says 1.500, and 0.493 where it says 0.500. At the brake where the formula says zero, the wave stands still. The bigger steps used on this page run about 5% slow.</p></div>
+    <div><h3>Fitted, not tested</h3><p>The whirls turn 10 times a second, as they did in slices of rat brain. I chose how fast the cells tire to get that, so it proves nothing. In a cat&rsquo;s seizure the beat was 6 a second.</p></div>
+    <div><h3>Simplified</h3><p>Real brain has layers, folds and long cables, and real brakes arrive a moment late. Here they arrive at once and reach as far as the nudge. The first whirls you see were started by tearing three rings, and the page tears another now and then. You see it about 30 times slower than life, and nothing flashes. This is a picture of an idea, not a medical tool.</p></div>
+  </div>
+  <p class="src">Whirls in slices of rat brain with the brakes blocked: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4413915">Huang and others, Journal of Neuroscience, 2004</a>. Whirls on the brain of a cat during a seizure: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3235709">Viventi and others, Nature Neuroscience, 2011</a>. The equations are of the kind introduced by Pinto and Ermentrout in 2001, as written out by <a href="https://arxiv.org/pdf/1503.04057">Hastings</a>. The exact speed: <a href="https://www.colorado.edu/amath/sites/default/files/attached-files/kilpatrick_physd10a_1.pdf">Kilpatrick and Bressloff, Physica D, 2010</a>, equation 3.13. Built with AI assistance. The physics is one short file, storm.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../fold-a-brain/index.html">Next: Fold a brain</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="storm.js"></script>
+<script>
+{
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) $('wait').textContent = 'This page needs WebGL 2, which this browser does not offer.'; else (async () => {
+  const W = 320, H = 240, SLOW = 30, op = await inflate(await pull('opening-packed.json')); let S;
+  const fresh = () => { S = new Storm(W, H, { vary: .1 }); for (let i = 0; i < S.n; i++) { S.u[i] = op[i] / 100 - 1; S.a[i] = op[S.n + i] / 100 - 1; S.p[i] = Math.max(0, S.u[i] + S.a[i]); } S.hear(60); }; fresh();
+  // ---- the sheet: one corner of the mesh for every point of the solver, lifted by how excited it is
+  const px = new Float32Array(4 * S.n), tx = GL.tex(gl, W, H, gl.RGBA32F, gl.RGBA, gl.FLOAT, px), va = gl.createVertexArray(), ix = new Uint32Array((W - 1) * (H - 1) * 6); { let q = 0; for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) { const i = y * W + x; ix[q++] = i; ix[q++] = i + W; ix[q++] = i + 1; ix[q++] = i + 1; ix[q++] = i + W; ix[q++] = i + W + 1; } }
+  gl.bindVertexArray(va); GL.buf(gl, ix, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
+  const P = GL.prog(gl, `uniform sampler2D F;uniform mat4 M;out vec2 g;out vec3 w;void main(){ivec2 c=ivec2(gl_VertexID%${W},gl_VertexID/${W});g=vec2(c);vec4 f=texelFetch(F,c,0);w=vec3((g.x-${W / 2}.)/100.,f.x*.17-f.y*.035,(g.y-${H / 2}.)/100.);gl_Position=M*vec4(w,1.);}`,
+    `uniform sampler2D F;uniform vec3 eye;uniform float px,t;uniform vec4 ring;in vec2 g;in vec3 w;out vec4 o;
+    vec4 at(vec2 p){p=clamp(p,vec2(0),vec2(${W - 1}.,${H - 1}.));vec2 b=floor(p),f=p-b;f=f*f*(3.-2.*f);ivec2 i=ivec2(b),j=min(i+1,ivec2(${W - 1},${H - 1}));return mix(mix(texelFetch(F,i,0),texelFetch(F,ivec2(j.x,i.y),0),f.x),mix(texelFetch(F,ivec2(i.x,j.y),0),texelFetch(F,j,0),f.x),f.y);}
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){vec4 f=at(g);vec2 e=vec2(1.2,0);float dx=(at(g+e).x-at(g-e).x),dz=(at(g+e.yx).x-at(g-e.yx).x);vec3 N=normalize(vec3(-dx*.17/.024,1.,-dz*.17/.024)),V=normalize(eye-w),A=normalize(vec3(-.55,.62,-.55));
+      float u=clamp(f.x,0.,1.),a=clamp(f.y,0.,1.2),fire=smoothstep(.06,.34,u);
+      // little groups of cells, laid out like a honeycomb, no two equally bright
+      vec2 q=g/2.1;q.y*=1.1547;float r=floor(q.y);vec2 best=vec2(9);vec2 id=vec2(0);for(int k=-1;k<=1;k++){float R=r+float(k);float s=mod(R,2.)*.5;float X=floor(q.x-s);for(int m=0;m<=1;m++){vec2 c=vec2(X+float(m)+s,R);vec2 j=(vec2(h(c),h(c+7.))-.5)*.34;vec2 d=q-c-j-vec2(0,.0);if(dot(d,d)<dot(best,best)){best=d;id=c;}}}
+      float pw=length(fwidth(q))*.6,dot1=smoothstep(.46+pw,.10-pw*.2,length(best)),det=smoothstep(1.1,.35,pw),b=mix(.62,.35+1.35*dot1,det)*(.7+.6*h(id+3.));
+      vec3 rest=vec3(.055,.040,.125),tired=vec3(.055,.10,.36),low=vec3(.36,.13,.82),hi=vec3(1.05,.80,1.35);
+      vec3 c=mix(rest,tired,smoothstep(.08,.75,a)*(1.-fire));c=mix(c,mix(low,hi,smoothstep(.2,.72,u)),fire);
+      float d=max(0.,dot(N,A)),rim=pow(1.-max(0.,dot(N,V)),3.),sp=pow(max(0.,dot(N,normalize(A+V))),38.);
+      c=c*b*(.45+.95*d)+vec3(.40,.28,.85)*rim*.22+vec3(.8,.75,1.)*sp*(.05+.16*fire);
+      vec2 E=min(g/vec2(${W - 1}.,${H - 1}.),1.-g/vec2(${W - 1}.,${H - 1}.));float ed=smoothstep(0.,.10,E.x)*smoothstep(0.,.13,E.y);
+      if(ring.z>0.){float D=abs(length(g-ring.xy)-ring.z);c+=vec3(.7,.6,1.)*smoothstep(1.4,.2,D)*ring.w;}
+      o=vec4(mix(vec3(.0085,.0055,.019),c,ed),1.);}`);
+  const T = GL.hdr(gl), post = GL.post(gl); let MVP, eye, T0 = 0, mark = [0, 0, 0, 0];
+  function draw() { const [w, h] = GL.size(cv, 2), sm = narrow.matches, asp = w / h, az = still ? .12 : .12 + .10 * Math.sin(T0 * .13), el = sm ? 1.0 : .92, d = sm ? Math.max(4.3, 4.7 / Math.min(1.1, asp)) : Math.max(5.0, 8.1 / asp); eye = [d * Math.cos(el) * Math.sin(az), d * Math.sin(el), d * Math.cos(el) * Math.cos(az)]; const Q = GL.persp(.60, asp, .1, 20); if (!sm) GL.shift(Q, asp > 1.2 ? .34 : .32, .0); MVP = GL.mul(Q, GL.look(eye, [0, 0, 0], [0, 1, 0]));
+    for (let i = 0, n = S.n; i < n; i++) { px[4 * i] = S.u[i]; px[4 * i + 1] = S.a[i]; } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.FLOAT, px);
+    T.begin(w, h); gl.clearColor(.0085, .0055, .019, 1); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.p); gl.bindVertexArray(va); gl.uniform1i(P.u.F, 0); gl.uniformMatrix4fv(P.u.M, false, MVP); gl.uniform3fv(P.u.eye, eye); gl.uniform4fv(P.u.ring, mark); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_INT, 0); T.end(); post(T.tex, w, h, .45, 1.2); }
+  // ---- hand and show
+  const say = (s) => { if ($('news').textContent !== s) $('news').textContent = s; }, brake = (v) => { S.B = v / 100; $('b').value = v; $('bo').textContent = Math.round(v) + '%'; };
+  let auto = !still, run = !still, rest = 0, at = 0, plan = 0, acc = 0, W0 = [], wait = 0;
+  const mine = () => { auto = false; run = true; rest = 0; };
+  $('b').oninput = (e) => { mine(); brake(+e.target.value); }; $('again').onclick = () => { fresh(); brake(0); mark[2] = 0; auto = !still; run = true; rest = 0; at = 0; plan = 0; };
+  let cutting = false, lp = null, moved = 0; $('cut').onclick = () => { mine(); cutting = !cutting; $('cut').setAttribute('aria-pressed', cutting); cv.classList.toggle('cut', cutting); };
+  const spot = (e) => { const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 2 - 1, Y = 1 - (e.clientY - r.top) / r.height * 2, M = MVP, a = M[0] - X * M[3], b = M[8] - X * M[11], c = X * M[15] - M[12], d = M[1] - Y * M[3], f = M[9] - Y * M[11], g = Y * M[15] - M[13], D = a * f - b * d; return [(c * f - b * g) / D * 100 + W / 2, (a * g - c * d) / D * 100 + H / 2]; };
+  const inn = (p) => p[0] > 0 && p[1] > 0 && p[0] < W && p[1] < H, spark = (x, y) => { S.spark(x, y, 6, 1.2, 15); mark = [x, y, 9, .9]; };
+  cv.addEventListener('pointerdown', (e) => { lp = spot(e); moved = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => { if (!lp || (e.pointerType !== 'mouse' && !cutting)) return; const q = spot(e), d = Math.hypot(q[0] - lp[0], q[1] - lp[1]); if (d < 4) return; moved += d; mine(); S.cut(lp[0], lp[1], q[0], q[1], 12); lp = q; });
+  cv.addEventListener('pointerup', () => { if (lp && moved < 4 && inn(lp)) { mine(); spark(lp[0], lp[1]); } lp = null; }); cv.addEventListener('pointercancel', () => { lp = null; });
+  cv.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { mine(); spark(40 + Math.random() * 240, 40 + Math.random() * 160); e.preventDefault(); } });
+  // The show, until somebody takes over: storm, brakes, calm, brakes off, one ring, one tear, storm.
+  function show(dt) { at += dt; if (plan === 0) { if (at > 11) { brake(Math.min(75, S.B * 100 + dt * 32)); if (S.B >= .75) { plan = 1; at = 0; } } } else if (plan === 1) { if (at > 5) { brake(Math.max(0, S.B * 100 - dt * 40)); if (S.B <= 0) { plan = 2; at = 0; spark(120, 125); } } } else if (plan === 2) { if (at > 1.5) { S.cut(138, 70, 138, 180, 12); plan = 0; at = 0; } } }
+  function live(dt) { if (!run) return; T0 += dt; if (auto) show(dt); acc += dt * 1000 / SLOW; let n = Math.floor(acc / (S.dt * S.tau)); acc -= n * S.dt * S.tau; if (!window.__film) n = Math.min(n, 6);
+    for (let i = 0; i < n; i++) { if (S.B > .2 && S.rnd() < .07 * S.dt * 10) S.spark(S.rnd() * W, S.rnd() * H, 4 + 3 * S.rnd(), .55, 12); S.step(); } mark[3] = Math.max(0, mark[3] - dt * 1.5); mark[2] += dt * 22; if (mark[3] === 0) mark[2] = 0;
+    if (still) { rest += dt; if (rest > 12) run = false; } }
+  function stat(dt) { wait -= dt; if (wait > 0) return; wait = .3; const s = S.share(); $('num').textContent = Math.round(s * 100) + '%'; W0 = S.whirls(); const n = W0.length;
+    say(n ? (n === 1 ? 'One whirl' : ['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][n] ? ['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][n] + ' whirls' : n + ' whirls') + ', each feeding itself.' : S.B > .32 ? (s > .02 ? 'The storm is dying.' : 'Calm. Every ripple dies where it began.') : s > .02 ? 'A wave is loose.' : 'Ready to catch.'); }
+  let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); $('wait').remove(); draw(); stat(1);
+  function frame(t) { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (seen) { live(dt); draw(); stat(dt); window.__s = { t: S.t, B: S.B, plan, whirls: W0.length }; } requestAnimationFrame(frame); } requestAnimationFrame(frame);
+  window.__step = (dt) => { live(dt); draw(); stat(dt); }; window.__S = () => S;
+})().catch((e) => { $('wait') && ($('wait').textContent = 'Something went wrong: ' + e.message); console.error(e); });
+}
+</script>
+</body>
+</html>
