@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ride the spike</title>
+<meta name="claude:search" content="An interactive ride along a human nerve fibre. You travel with a single electrical pulse from your toe toward your brain, slowed down tens of thousands of times, while the page solves the physics of the nerve live. Strip or thin the insulation and watch the pulse slow down or die.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+#wave{width:300px;max-width:100%;height:92px;display:block;margin:12px 0 0 auto}
+.thick{display:flex;align-items:center;gap:14px;flex:1 1 300px;max-width:460px;font-size:14px;color:var(--soft)}
+.thick label{white-space:nowrap;flex:none}.thick output{white-space:nowrap;flex:none;min-width:8ch;color:var(--ink)}
+#news{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font:400 clamp(24px,2.6vw,36px)/1.1 var(--serif);text-align:center;width:min(620px,86%);opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 0 24px #070b0f,0 0 8px #070b0f}
+#news.on{opacity:1}
+@media (max-width:760px){#wave{margin-left:0;height:70px}#news{position:static;order:3;transform:none;width:auto;padding:0 18px;text-align:left;font-size:21px;min-height:48px}.side{order:3}.thick{max-width:none;flex-basis:100%;flex-wrap:wrap;gap:0 14px}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="Ride the spike">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A long glassy nerve fibre stretching into the dark. A bright pulse races along it from sleeve to sleeve. Tap a sleeve to strip it."></canvas>
+  <div class="say">
+    <h1>You stubbed your toe. Ride the news.</h1>
+    <p>You are one pulse on its way to the brain. It leaps between the gaps in the nerve&rsquo;s insulation. <b>Tap a sleeve ahead to strip it off</b> and see what becomes of you.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="spd">&ndash;</div>
+    <div class="lab" id="eta">&nbsp;</div>
+    <canvas id="wave" role="img" aria-label="Voltage along the fibre around the front of the pulse"></canvas>
+  </div>
+  <div id="news" role="status"></div>
+  <div class="dock">
+    <div class="row">
+      <button id="strip" class="go">Strip the next sleeve</button>
+      <button id="mend">Regrow one thin wrap</button>
+      <button id="well">Start again, healthy</button>
+    </div>
+    <div class="thick"><label for="th">Insulation everywhere</label><input id="th" type="range" min="0" max="100" value="100"><output id="tho">94 wraps</output></div>
+    <div class="row" style="margin-left:auto"><button id="bare" title="No insulation at all, but channels along the whole length, as in a squid or an insect">Try a bare nerve</button><button id="play">Pause</button><button id="slow">40,000&times; slower</button></div>
+  </div>
+  <div class="wait" id="wait"></div>
+</section>
+<section class="under">
+  <h2>Why your nerves wear a coat</h2>
+  <div class="cols">
+    <div><h3>The leap</h3><p>The voltage is only refreshed at the bare gaps, where sodium rushes in. Between them it slips down the core almost at once, because 94 wraps of membrane keep it from leaking out. That is what makes you fast.</p></div>
+    <div><h3>Take off one sleeve</h3><p>The bare wall soaks up the charge like a sponge and the next gap never wakes. This is close to what happens in multiple sclerosis: the wire is whole, but the message does not arrive.</p></div>
+    <div><h3>One wrap is enough</h3><p>Regrow a single wrap out of 94 and the pulse gets across again, a fraction of a millisecond late. Real nerves repair themselves the same way: thin new coats, slower but working.</p></div>
+    <div><h3>The bare nerve</h3><p>A squid has no insulation at all. It spreads channels along the whole fibre and crawls. To match you, a bare nerve would have to be about 3 millimetres thick, some 400 times wider than yours.</p></div>
+  </div>
+  <h2 style="margin-top:64px">What is solved, and how far to trust it</h2>
+  <div class="cols">
+    <div><h3>Solved live</h3><p>The cable equation, with sodium channels that open and close by their measured rates, on a fibre 10 thousandths of a millimetre wide at body temperature. The colours, the ions and the speed are all read from that solution. Nothing is scripted.</p></div>
+    <div><h3>Checked</h3><p>The same method, given Hodgkin and Huxley&rsquo;s 1952 squid nerve, returns 18.7 metres a second. They calculated 18.8 by hand. Your fibre gives 5.6 metres a second for each thousandth of a millimetre of width. The textbook rule is about 6.</p></div>
+    <div><h3>Drawn, not to scale</h3><p>Each sleeve is really 100 times longer than it is wide, so the picture is squashed about sixty times lengthwise. The ion count is a sketch; how fast they go in is not.</p></div>
+    <div><h3>Left out</h3><p>One fibre alone, not the thousands around it. The ache of a stubbed toe also comes along thinner, slower fibres, so the knock arrives before the pain. For learning, not for medical advice.</p></div>
+  </div>
+  <p class="src">Channels: Sweeney, Mortimer and Durand, 1987, from the rabbit nerve measurements of Chiu, Ritchie, Rogart and Stagg, 1979. Insulation: McIntyre, Richardson and Grill, 2002. Speed rule: Hursh, 1939. The trip to the brain is taken as 1.5 metres. Built with AI assistance. The solver is one short file, nerve.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../glass-runner/index.html">Next: The glass runner</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="nerve.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+const CNT = 40, KEEP = 27, W = Nerve.SEG + 1, SX = 3.3, PATH = 1.5;                 // KEEP: where the front rides in the window
+(() => {
+  if (!gl) { $('wait').textContent = 'This needs WebGL 2, which this browser does not offer.'; return; }
+  let nv, run, Q, clock = 0, said = '';
+  const start = (bare) => {
+    const old = nv; nv = new Nerve(10, CNT); if (old && !bare) { nv.all = old.spread ? 1 : old.all; } if (bare) { nv.all = 0; nv.spread = true; } nv.build(); Q = new Map();
+    run = { bare: !!bare, alive: true, dead: 0, front: 0, seen: [], speed: 0, best: 0 };
+    for (let i = 0, k = bare ? 25 : 1; i < 60000 && (nv.front() ?? 0) < (bare ? 2.2 : 5); i++) { advance(5e-4, nv.t < .1 ? .004 * k : 0); if (nv.t > (bare ? 6 : .6) && !nv.front()) break; }
+    if (nv.front() == null) { run.alive = false; run.front = run.best; }
+  };
+  function advance(dt, inj) {
+    nv.step(dt, inj); const f = nv.front();
+    for (let k = 0; k < CNT; k++) { const q = nv.ina[k * W]; if (q > 0) { const id = nv.first + k; Q.set(id, (Q.get(id) || 0) + q * dt); } }
+    if (f != null) { run.front = f; if (f > run.best) { const a = Math.floor(run.best), b = Math.floor(f); if (b > a) run.seen.push([b, nv.t]); run.best = f; } if (run.seen.length > 6) run.seen.shift(); if (run.seen.length > 1) { const [p, q] = [run.seen[0], run.seen[run.seen.length - 1]]; run.speed = (q[0] - p[0]) * nv.L / (q[1] - p[1]) * 10; } }
+    if (run.front - nv.first > KEEP) nv.advance();
+  }
+
+  /* ---- drawing ---- */
+  const COMMON = `
+    uniform mat4 VP; uniform vec3 eye; uniform sampler2D V; uniform sampler2D G; uniform float first; uniform float org;
+    vec3 P(float s){ float t = s + org; return vec3(1.5 * sin(t * .045) + .7 * sin(t * .11 + 1.), s, 1.0 * sin(t * .037 + 2.) + .45 * sin(t * .09)); }
+    mat3 F(float s){ vec3 t = normalize(P(s + .05) - P(s - .05)), x = normalize(cross(t, vec3(0., 0., 1.))); return mat3(x, cross(x, t), t); }
+    float volt(float k, float u){ float j = u <= 0. ? 0. : .5 + u * ${W - 1}.; float a = floor(j), f = j - a; int b = int(k - first) * ${W}; return mix(texelFetch(V, ivec2(clamp(b + int(a), 0, ${CNT * W - 1}), 0), 0).r, texelFetch(V, ivec2(clamp(b + int(a) + 1, 0, ${CNT * W - 1}), 0), 0).r, f); }
+    vec4 info(float k){ return texelFetch(G, ivec2(clamp(int(k - first), 0, ${CNT - 1}), 0), 0); }
+    vec3 ramp(float v){ float t = clamp(v / 92., 0., 1.); vec3 a = vec3(.05, .11, .17), b = vec3(.07, .40, .46), c = vec3(.40, .84, .72), d = vec3(.95, 1., .95); return t < .3 ? mix(a, b, t / .3) : t < .68 ? mix(b, c, (t - .3) / .38) : mix(c, d, (t - .68) / .32); }`;
+  const tube = GL.prog(gl, COMMON + `
+    in vec2 uv; uniform int kind; uniform float shell; uniform float k0; out vec3 vN; out vec3 vW; out float vV; out float vU; out float vA; flat out vec4 vI;
+    void main(){ float k = k0 + float(gl_InstanceID), u = uv.x; vI = info(k); float gap = .035, r, s;
+      if (kind == 0) { s = k + u; float d = min(u, 1. - u); r = mix(.40, .56, smoothstep(.0, .09, d)); }
+      else { float w = vI.x; s = k + mix(gap, 1. - gap, u); float d = min(u, 1. - u), cap = sqrt(max(0., 1. - pow(1. - min(d / .07, 1.), 2.))); float full = mix(.585, 1.0, pow(w, .55)); r = mix(.56, mix(.585, full, shell), cap); if (w < .004) r = 0.; }
+      mat3 B = F(s * ${SX}); vN = B * vec3(cos(uv.y), sin(uv.y), 0.); vW = P(s * ${SX}) + vN * r; vV = volt(k, u); vU = u; vA = uv.y; gl_Position = VP * vec4(vW, 1.); }`, COMMON + `
+    in vec3 vN; in vec3 vW; in float vV; in float vU; in float vA; flat in vec4 vI; uniform int kind; uniform float shell; uniform float time; uniform float hint; out vec4 o;
+    void main(){ vec3 e = normalize(eye - vW), n = normalize(vN); float c = abs(dot(n, e)), dist = length(eye - vW), fog = exp(-max(0., dist - 4.) * .050); vec3 q = ramp(vV); float v = clamp(vV / 92., 0., 1.);
+      if (kind == 0) { float rim = pow(1. - c, 2.); float fl = .5 + .5 * sin(vU * 40. - time * 9. + sin(vA * 3.) * 1.4); o = vec4(q * (.12 + 1.15 * v * v * (.35 + .65 * c) + rim * (.10 + .5 * v)) * (.86 + .28 * fl * v) * fog + vec3(.42, .13, .22) * vI.w * (.10 + rim) * fog, 1.); }
+      else { float rim = pow(1. - c, mix(2.2, 3.6, shell)), w = vI.x; float ring = .5 + .5 * sin(vA * 2. + vU * 26.); vec3 g = vec3(.40, .55, .60) * (rim * mix(.10, .52, shell) + .008) * (.85 + .15 * ring); g += q * v * (.035 + .16 * rim); g *= smoothstep(0., .05, w) * .55 + .45; o = vec4((g + vec3(.55, .20, .32) * vI.w * (rim * 1.1 + .05)) * fog, 1.); } }`);
+  const dots = GL.prog(gl, COMMON + `
+    in vec4 r; uniform float k0; uniform float px; uniform int kind; out vec3 c; out float a;
+    float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
+    void main(){ float k = k0 + float(gl_InstanceID); vec4 I = info(k); float an = r.x * 6.2832, s, R, z = 1.; c = vec3(.45, .62, .66); a = .25;
+      if (kind == 0) { s = k + (r.y - .5) * .055; R = .415; float open = clamp(I.y * 4.2, 0., 1.); c = mix(vec3(.30, .42, .46), vec3(.92, 1., .95), open); a = .30 + 2.3 * open; z = .017 + .012 * open; }
+      else { float th = r.z * .92, p = smoothstep(th, th + .10, I.z), wob = h(r.x + k); s = k + (r.y - .5) * mix(.62, .10, p) + (r.y - .5) * .25 * p; R = mix(.62 + 1.05 * wob, .30 * wob, p); an += .5 * sin(wob * 40. + r.w * 9.); c = mix(vec3(.42, .62, .95), vec3(.80, .97, 1.), smoothstep(.05, .5, p)); a = mix(.42, .75, p) * (1. - .75 * smoothstep(.8, 1., I.z) ) + 1.6 * p * (1. - p); z = .018; }
+      mat3 B = F(s * ${SX}); vec3 w = P(s * ${SX}) + B * vec3(cos(an), sin(an), 0.) * R; vec4 g = VP * vec4(w, 1.); gl_Position = g; float d = length(eye - w); a *= exp(-max(0., d - 4.) * .10); float sz = px * z / g.w; if (sz < 1.4) { a *= sz * sz / 1.96; sz = 1.4; } gl_PointSize = min(sz, 26.); }`, `
+    in vec3 c; in float a; out vec4 o; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; o = vec4(c * a * (1. - r), 1.); }`);
+  const side = GL.prog(gl, COMMON + `
+    in vec2 uv; uniform float s0; out vec3 vN; out vec3 vW; out float vS; float h(float x){ return fract(sin(x * 127.1) * 43758.5); }
+    void main(){ float i = float(gl_InstanceID), s = s0 + uv.x * 60., ph = h(i + 9.) * 7.; float an = i * 1.257 + .5, R = 3.0 + 2.6 * h(i + 2.); vS = s / ${SX} + org / ${SX} + ph; float d = abs(fract(vS) - .5) * 2.; float r = (.62 + .38 * h(i + 5.)) * mix(.55, 1., smoothstep(1., .93, d)); mat3 B = F(s); vN = B * vec3(cos(uv.y), sin(uv.y), 0.); vec3 o = B * vec3(cos(an) * R + .5 * sin(s * .05 + ph), sin(an) * R + .5 * cos(s * .06 + ph), 0.); vW = P(s) + o + vN * r; gl_Position = VP * vec4(vW, 1.); }`, `
+    in vec3 vN; in vec3 vW; in float vS; uniform vec3 eye; out vec4 o; void main(){ float d = length(eye - vW), c = abs(dot(normalize(vN), normalize(eye - vW))); o = vec4(vec3(.16, .24, .28) * (pow(1. - c, 2.6) * .55 + .012) * exp(-max(0., d - 3.) * .085) * smoothstep(.4, 1.6, d), 1.); }`);
+  const post = GL.prog(gl, `in vec2 p; out vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`, `in vec2 q; uniform sampler2D X; out vec4 o; void main(){ vec3 c = texture(X, q).rgb; c = 1. - exp(-c * 1.35); vec3 g = mix(vec3(.026, .044, .056), vec3(.020, .029, .038), smoothstep(0., .7, length(q - vec2(.62, .55)))); o = vec4(g + c * (1. - g), 1.); }`);
+  const mesh = (P, nu, nv2) => { const g = [], ix = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv2; j++) g.push(i / nu, j / nv2 * Math.PI * 2); for (let i = 0; i < nu; i++) for (let j = 0; j < nv2; j++) { const a = i * (nv2 + 1) + j, b = a + nv2 + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } const v = gl.createVertexArray(); gl.bindVertexArray(v); GL.attr(gl, P.a('uv'), GL.buf(gl, new Float32Array(g)), 2); GL.buf(gl, new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER); return [v, ix.length]; };
+  const mT = mesh(tube, 60, 44), mS = mesh(side, 260, 18), rnd = (n) => { const a = new Float32Array(n * 4); let s = 7; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; } return a; };
+  const pv = (n) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); GL.attr(gl, dots.a('r'), GL.buf(gl, rnd(n)), 4); return [v, n]; }, chan = pv(150), ion = pv(260);
+  const vQ = gl.createVertexArray(); gl.bindVertexArray(vQ); GL.attr(gl, post.a('p'), GL.buf(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), 2);
+  const tV = GL.tex(gl, CNT * W, 1, gl.R32F, gl.RED, gl.FLOAT), tG = GL.tex(gl, CNT, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT), aV = new Float32Array(CNT * W), aG = new Float32Array(CNT * 4), H = GL.hdr(gl);
+  // The scene is drawn around the front, so numbers stay small however far the ride goes.
+  const P = (s, org) => { const t = s + org; return [1.5 * Math.sin(t * .045) + .7 * Math.sin(t * .11 + 1), s, 1.0 * Math.sin(t * .037 + 2) + .45 * Math.sin(t * .09)]; };
+  let cs = 0, VP, eye, org = 0, base = 0, hover = -1; const cam = { az: .98, el: .24, min: -.5, max: 1.1, click: tap }; orbit(cv, cam);
+  const add = (a, b, k) => a.map((v, i) => v + b[i] * k), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
+  function view() {
+    base = Math.floor(cs); org = (base * SX) % 100000; const f = (cs - base) * SX, p = P(f, org), t = unit(add(P(f + .3, org), p, -1)), x = unit(cross(t, [0, 0, 1])), y = cross(x, t), asp = cv.width / cv.height, wide = asp > 1, R = wide ? 6.0 : 7.4;
+    const c = Math.cos(cam.el), a = cam.az; eye = add(add(add(p, t, -R * c * Math.cos(a)), x, R * c * Math.sin(a)), y, R * Math.sin(cam.el)); const tgt = add(P(f + 2.4, org), y, 0);
+    VP = GL.shift(GL.mul(GL.persp(.86, asp, .05, 120), GL.look(eye, tgt, [0, 0, 1])), wide ? .10 : .22, wide ? -.06 : 0);
+  }
+  function draw(time) {
+    const [w, h] = GL.size(cv, 1.75); view(); for (let i = 0; i < aV.length; i++) aV[i] = nv.V[i];
+    for (let k = 0; k < CNT; k++) { const id = nv.first + k; aG[k * 4] = nv.share(id); aG[k * 4 + 1] = nv.m[k * W] ** 2 * nv.h[k * W]; aG[k * 4 + 2] = Math.min(1, (Q.get(id) || 0) / QN); aG[k * 4 + 3] = (id === hover ? .55 : 0) + (!run.alive && id === run.at ? .8 : 0); }
+    gl.bindTexture(gl.TEXTURE_2D, tV); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CNT * W, 1, gl.RED, gl.FLOAT, aV); gl.bindTexture(gl.TEXTURE_2D, tG); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CNT, 1, gl.RGBA, gl.FLOAT, aG);
+    H.begin(w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    const lo = Math.max(nv.first, Math.floor(cs) - 5), n = Math.min(nv.first + CNT, lo + 26) - lo, use = (Pp) => { gl.useProgram(Pp.p); gl.uniformMatrix4fv(Pp.u.VP, false, VP); gl.uniform3fv(Pp.u.eye, eye); if (Pp.u.org) gl.uniform1f(Pp.u.org, org); if (Pp.u.V) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tV); gl.uniform1i(Pp.u.V, 0); } if (Pp.u.G) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tG); gl.uniform1i(Pp.u.G, 1); } if (Pp.u.first) gl.uniform1f(Pp.u.first, nv.first - base); if (Pp.u.k0) gl.uniform1f(Pp.u.k0, lo - base); };
+    use(side); gl.uniform1f(side.u.s0, -14 + ((cs - base) * SX)); gl.bindVertexArray(mS[0]); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElementsInstanced(gl.TRIANGLES, mS[1], gl.UNSIGNED_SHORT, 0, 6);
+    use(tube); gl.uniform1f(tube.u.time, time); gl.bindVertexArray(mT[0]); gl.uniform1i(tube.u.kind, 0); gl.uniform1f(tube.u.shell, 0); gl.drawElementsInstanced(gl.TRIANGLES, mT[1], gl.UNSIGNED_SHORT, 0, n);
+    gl.uniform1i(tube.u.kind, 1); for (const s of [1, .74, .48, .22]) { gl.uniform1f(tube.u.shell, s); gl.drawElementsInstanced(gl.TRIANGLES, mT[1], gl.UNSIGNED_SHORT, 0, n); } gl.disable(gl.CULL_FACE);
+    use(dots); gl.uniform1f(dots.u.px, h * 1.1); gl.uniform1i(dots.u.kind, 1); gl.bindVertexArray(ion[0]); gl.drawArraysInstanced(gl.POINTS, 0, ion[1], n); gl.uniform1i(dots.u.kind, 0); gl.bindVertexArray(chan[0]); gl.drawArraysInstanced(gl.POINTS, 0, chan[1], n);
+    H.end(); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.useProgram(post.p); gl.bindVertexArray(vQ); gl.bindTexture(gl.TEXTURE_2D, H.tex); gl.uniform1i(post.u.X, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* ---- reaching out ---- */
+  function under(e) { if (!VP) return -1; const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 2 - 1, Y = 1 - (e.clientY - r.top) / r.height * 2; let b = -1, bd = 70 * 70; for (let k = Math.max(nv.first, Math.floor(cs) - 1); k < nv.first + CNT; k++) for (const u of [.25, .5, .75]) { const [x, y, z] = P((k + u - base) * SX, org), w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (w < .3 || w > 45) continue; const dx = ((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w - X) * r.width / 2, dy = ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w - Y) * r.height / 2, d = dx * dx + dy * dy, lim = Math.max(12, r.height * .95 / w) ** 2; if (d < lim && d < bd) { bd = d; b = k; } } return b; }
+  cv.addEventListener('pointermove', (e) => { hover = under(e); }); cv.addEventListener('pointerleave', () => { hover = -1; });
+  function tap(e) { const k = under(e); if (k >= 0) strip(k); }
+  function strip(k) { if (run.bare) { start(false); cs = run.front; k = Math.floor(run.front) + 3; } nv.wrap.set(k, 0); nv.build(); tell(k > run.front ? 'One sleeve gone, ' + (k - Math.floor(run.front)) + ' ahead of you.' : 'That one is behind you. It cannot hurt you now.', 2600); if (!playing) toggle(); }
+  let until = 0; function tell(s, ms) { if (s !== said) { said = s; $('news').textContent = s; } $('news').classList.toggle('on', !!s); until = performance.now() + (ms || 1e9); }
+  $('strip').onclick = () => { if (!run.alive) begin(false, true); strip(Math.floor(run.front) + 2); };
+  // Mending always sends a fresh pulse at the mended place: a pulse that has already stalled cannot be revived.
+  $('mend').onclick = () => { if (nv.all <= .04) { nv.all = 1; $('th').value = 100; thick(); } begin(false); $('bare').setAttribute('aria-pressed', false); nv.wrap.set(Math.floor(run.front) + 3, 1 / nv.full); nv.build(); tell('One thin wrap, out of 94. Watch it squeeze through.', 4600); if (!playing) toggle(); };
+  const begin = (bare, keep) => { const all = nv ? nv.all : 1; start(bare); if (!keep && !bare) nv.all = all && !run.bare ? all : 1; if (nv.all < .001 && !bare) nv.all = 1; nv.build(); cs = run.front; };
+  $('well').onclick = () => { nv.all = 1; begin(false); $('th').value = 100; thick(); $('bare').setAttribute('aria-pressed', false); tell('', 1); };
+  $('bare').onclick = () => { begin(true); $('bare').setAttribute('aria-pressed', true); tell('No coat at all. Same clock, same width. This is what a squid lives with.', 5200); if (!playing) toggle(); };
+  const thick = () => { const x = +$('th').value / 100, w = Math.round(Math.pow(x, 2.2) * nv.full); $('tho').textContent = w + (w === 1 ? ' wrap' : ' wraps'); return w / nv.full; };
+  $('th').oninput = () => { const s = thick(); if (run.bare || !run.alive) { const v = s; start(false); nv.all = v; $('bare').setAttribute('aria-pressed', false); cs = run.front; } nv.all = s; nv.build(); };
+  let playing = !still, slow = 40000; const toggle = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; }; $('play').onclick = toggle; $('play').textContent = playing ? 'Pause' : 'Play';
+  $('slow').onclick = () => { slow = { 40000: 10000, 10000: 150000, 150000: 40000 }[slow]; $('slow').textContent = slow.toLocaleString('en-GB') + '× slower'; };
+  /* ---- numbers ---- */
+  const wc = $('wave'), g2 = wc.getContext('2d');
+  function numbers() {
+    if (run.alive && run.speed) { const v = run.speed, ms = PATH / v * 1000; $('spd').textContent = v < 10 ? v.toFixed(1) : Math.round(v); $('eta').textContent = `metres a second. Toe to brain in ${ms < 1000 ? Math.round(ms) + ' thousandths of a second' : (ms / 1000).toFixed(1) + ' seconds'}.`; } else if (!run.alive) { $('spd').textContent = '0'; $('eta').textContent = 'The message is gone. Your brain never hears.'; }
+    const r = wc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height; if (!w) return; if (wc.width !== Math.round(w * d) || wc.height !== Math.round(h * d)) { wc.width = Math.round(w * d); wc.height = Math.round(h * d); } g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, w, h);
+    const a = cs - 9, b = cs + 5, X = (s) => (s - a) / (b - a) * w, Y = (v) => h - 14 - v / 100 * (h - 20); g2.strokeStyle = 'rgba(210,228,226,.22)'; g2.lineWidth = 1; for (let k = Math.ceil(a); k < b; k++) { g2.beginPath(); g2.moveTo(X(k), h - 12); g2.lineTo(X(k), h - 5); g2.stroke(); }
+    g2.beginPath(); let on = false; for (let i = 0; i < nv.n; i++) { const s = nv.pos[i] / nv.L; if (s < a - .5 || s > b + .5) continue; const x = X(s), y = Y(nv.V[i]); on ? g2.lineTo(x, y) : g2.moveTo(x, y); on = true; } g2.strokeStyle = 'rgba(196,230,214,.9)'; g2.lineWidth = 1.6; g2.stroke();
+  }
+  // How much sodium one ordinary spike lets in, to set the ion clock.
+  let QN = 1; { start(false); let q = 0; const id = 3; for (let i = 0; i < 4000; i++) { advance(5e-4, 0); q = Math.max(q, Q.get(id) || 0); } QN = q || 1; }
+  start(false); cs = run.front; let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function tick(dt, now) {
+    if (playing) { let left = dt * 1000 / slow; while (left > 1e-9) { const h = Math.min(5e-4, left); advance(h, 0); left -= h; } clock += dt; }
+    const f = nv.front(), peakAhead = nv.peak();
+    if (run.alive && (f == null && peakAhead < 18 || peakAhead < 18 || (nv.t - (run.seen.length ? run.seen[run.seen.length - 1][1] : nv.t) > (run.bare ? 3 : 1.4)))) { run.alive = false; run.dead = now; run.at = [...nv.wrap].filter(([k, v]) => v === 0 && k >= run.best - 1.5).map((q) => q[0]).sort((x, y) => x - y)[0] ?? Math.floor(run.best); tell('The pulse died here. The wire is whole, but the message is lost.', 5200); }
+    if (!run.alive && now - run.dead > 5600 && playing) { const s = nv.all; begin(false); if (s <= .04) { $('th').value = 100; thick(); nv.all = 1; nv.build(); } }
+    if (now > until) tell('', 1e9); cs += (Math.max(run.alive ? run.front : run.best, 0) - cs) * Math.min(1, dt * 7); if (!cam.held && playing) cam.az = .98 + .22 * Math.sin(clock * .13);
+    draw(clock); numbers(); window.__s = { front: run.front, speed: run.speed, alive: run.alive, first: nv.first, bare: run.bare, t: nv.t, peak: peakAhead };
+  }
+  function loop(q) { const dt = Math.min(.06, (q - last) / 1000); last = q; if (seen) tick(dt, q); requestAnimationFrame(loop); } requestAnimationFrame(loop); $('wait').remove();
+  window.__do = (id) => $(id).click(); window.__slow = (n) => { slow = n; }; window.__cam = cam;
+})();
+}
+</script>
+</body>
+</html>

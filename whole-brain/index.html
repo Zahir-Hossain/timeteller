@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A whole brain thinking</title>
+<meta name="claude:search" content="A 3D view of a real recording: 71,721 neurons in the brain of a living baby zebrafish, each drawn at its true position and lit by its own measured activity while the fish watches moving stripes, flashes of light and darkness. Turn it, fly inside, and tap any neuron to see its trace.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.key{display:grid;gap:5px;margin:22px 0 0;font-size:14px;color:var(--soft)}
+.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:var(--c)}
+#now{font:400 clamp(26px,2.6vw,36px)/1.08 var(--serif);color:var(--ink)}
+#cell{margin-top:18px}#cell canvas{width:280px;max-width:100%;height:64px;display:block;margin:6px 0 0 auto}
+.line{flex:1 1 260px;position:relative}
+#segs{flex:0 1 auto}
+.say{transition:opacity .6s}.in .say{opacity:0}.in .say *{pointer-events:none}
+@media (max-width:760px){.key{display:none}#cell canvas{margin-left:0}.line{flex-basis:100%}#segs{flex-basis:100%}}
+@media (max-width:1180px){#segs{flex-basis:100%}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="A whole brain thinking">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="71,721 points of light in the shape of a zebrafish brain, brightening and fading with each neuron's recorded activity. Drag to turn it."></canvas>
+  <div class="say">
+    <h1>71,721 neurons, thinking</h1>
+    <p>This is not a simulation. Every dot is one neuron in a living, six-day-old zebrafish, lit by what it was doing at that second.</p>
+    <div class="key" aria-label="What the colours mean"><span style="--c:#7fb0ee">fires for stripes moving left</span><span style="--c:#e08fae">fires for stripes moving right</span><span style="--c:#8fe3c6">fires for stripes moving forward</span><span style="--c:#e9ece2">everything else</span></div>
+  </div>
+  <div class="side">
+    <div class="lab">The fish sees</div>
+    <div id="now">&nbsp;</div>
+    <div id="cell" hidden><div class="lab" id="cn"></div><canvas id="ct"></canvas></div>
+  </div>
+  <div class="dock">
+    <div class="row" id="segs" role="group" aria-label="What the fish is shown"></div>
+    <button id="play">Pause</button>
+    <div class="line"><input id="scrub" type="range" min="0" max="100" value="0" step="1" aria-label="Time in this part of the recording"></div>
+    <button id="in" aria-pressed="false">Go inside</button>
+    <button id="sp" title="Playback speed">10&times; real speed</button>
+  </div>
+  <div class="wait" id="wait">Loading the recording</div>
+</section>
+<section class="under">
+  <h2>Its brain tells you which way it wants to turn</h2>
+  <div class="cols">
+    <div><h3>Left stripes, left side</h3><p>A baby fish turns to follow the world as it slides past. When the stripes drift left, about three times as many cells wake on the left of its hindbrain as on the right. Drift them right and it flips. That happened in all five tries.</p></div>
+    <div><h3>How it was seen</h3><p>Its neurons were bred to glow when busy. A sheet of light swept through the whole head about once a second for two hours. The fish was held still, so its turns stayed in its head.</p></div>
+    <div><h3>What you are seeing</h3><p>Brightness is the change in each cell&rsquo;s glow from its own resting level. The glow rises within a second or so and fades over several, so this is a slow shadow of the real firing, not single sparks.</p></div>
+    <div><h3>What it cannot show</h3><p>One fish, on one day. Cells at the very bottom of the brain were out of reach, which is why it ends in a flat cut. The striped floor shows the direction the fish saw; its speed here is only a drawing.</p></div>
+  </div>
+  <p class="src">Recording: ZAPBench, Lueckmann, Immer, Chen, Li, Petkova and colleagues, Google Research, HHMI Janelia and Harvard, 2025, <a href="https://arxiv.org/abs/2503.02618">arXiv 2503.02618</a>, data CC BY 4.0. Shown here: 10 minutes of the two-hour session, all cells, in steps of 0.05 of resting brightness, with changes under 0.08 left dark. Colours come from each cell&rsquo;s average response over all 22 minutes of drifting stripes. Built with AI assistance.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../ride-the-spike/index.html">Next: Ride the spike</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+const SAY = ['Stripes, standing still', 'Stripes sliding left', 'Stripes sliding right', 'Stripes sliding forward', 'Stripes sliding backward', 'The lights come on', 'The lights go out', 'Nothing at all'];
+const TITLE = { turning: 'Moving stripes', flash: 'Lights on, lights off', gain: 'Trying to swim', dark: 'Total darkness' };
+(async () => {
+  if (!gl) { $('wait').textContent = 'This needs WebGL 2, which this browser does not offer.'; return; }
+  const M = await (await fetch('data/brain.json')).json(), tot = (M.sizes[0] + M.sizes[1]) / 0.75e6; let a = 0, b = 0;
+  const show = () => { $('wait').textContent = `Loading the recording, ${((a + b) / 1e6).toFixed(1)} of ${tot.toFixed(1)} MB`; };
+  const [z1, z2] = await Promise.all([pull('data/activity-packed.json', (n) => { a = n; show(); }), pull('data/cells-packed.json', (n) => { b = n; show(); })]);
+  $('wait').textContent = 'Waking 71,721 neurons'; await new Promise((r) => setTimeout(r, 30));
+  const N = M.n, act = await inflate(z1), cb = await inflate(z2), NT = act.length / N, pos = new Int16Array(cb.buffer, 0, N * 3), pref = cb.subarray(N * 6);
+  const TW = 512, TH = Math.ceil(N / TW);
+  const P3 = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) P3[i] = pos[i] / 20 / 400;               // 400 um to one unit
+  const frame = (t, out) => { for (let i = 0; i < N; i++) out[i] = act[i * NT + t] * 8; return out; };
+  const pts = GL.prog(gl, `
+    in vec3 p; in float k; uniform sampler2D A; uniform sampler2D B; uniform float u; uniform mat4 VP; uniform vec3 eye; uniform float px; uniform float inside; uniform int sel; out vec3 c; out float s; flat out int hot;
+    void main(){ ivec2 q = ivec2(gl_VertexID % ${TW}, gl_VertexID / ${TW}); float a = mix(texelFetch(A, q, 0).r, texelFetch(B, q, 0).r, u) * 255. / 248.;
+      vec4 g = VP * vec4(p, 1.); gl_Position = g; float d = g.w;
+      vec3 col = k < .5 ? vec3(.91, .93, .88) : k < 1.5 ? vec3(.36, .62, 1.) : k < 2.5 ? vec3(.95, .42, .60) : k < 3.5 ? vec3(.36, .90, .72) : vec3(.78, .84, .80);
+      float e = pow(a, 1.15); hot = gl_VertexID == sel ? 1 : 0;
+      s = px * (.0052 + .0135 * e) / d; float dim = 1.; float lim = 1.35; if (s < lim) { dim = s * s / (lim * lim); s = lim; } if (hot == 1) s = max(s * 2.2, 13.); s = min(s, 64.); gl_PointSize = s;
+      float fog = exp(-max(0., d - mix(2.0, .25, inside)) * mix(.32, 1.15, inside)), near = smoothstep(.02, .10, d);
+      c = (vec3(.10, .155, .175) * mix(.58, .46, inside) + col * mix(1., .55, inside) * (1.9 * e + 5. * e * e)) * dim * fog * near; }`, `
+    in vec3 c; in float s; flat in int hot; out vec4 o; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; float f = s < 2.2 ? 1. : pow(1. - r, 1.4) * 1.5; o = vec4(c * f, 1.); if (hot == 1) o.rgb = c * f + vec3(1.) * smoothstep(.62, .74, r) * (1. - smoothstep(.86, 1., r)); }`);
+  const flo = GL.prog(gl, `in vec2 p; uniform mat4 VP; out vec2 w; void main(){ w = p * 2.4; gl_Position = VP * vec4(w, -.62, 1.); }`, `
+    in vec2 w; uniform vec2 dir; uniform float ph; uniform float on; uniform float lum; out vec4 o; void main(){ float r = length(w * vec2(1., .86)); float s = .5 + .5 * sin((dot(w, dir) - ph) * 9.); float f = 1. - smoothstep(.9, 2.1, r); o = vec4((vec3(.075, .11, .125) * s * on + vec3(.085, .10, .105) * lum) * f, 1.); }`);
+  const post = GL.prog(gl, `in vec2 p; out vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`, `in vec2 q; uniform sampler2D X; out vec4 o; void main(){ vec3 c = texture(X, q).rgb; c = 1. - exp(-c * 1.15); vec3 g = vec3(.020, .028, .037); o = vec4(g + c * (1. - g), 1.); }`);
+  const vP = gl.createVertexArray(); gl.bindVertexArray(vP); GL.attr(gl, pts.a('p'), GL.buf(gl, P3), 3); GL.attr(gl, pts.a('k'), GL.buf(gl, new Uint8Array(pref)), 1, gl.UNSIGNED_BYTE);
+  const vQ = gl.createVertexArray(); gl.bindVertexArray(vQ); const qb = GL.buf(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); GL.attr(gl, flo.a('p'), qb, 2); GL.attr(gl, post.a('p'), qb, 2);
+  const F = new Uint8Array(TW * TH), tex = [0, 1].map(() => GL.tex(gl, TW, TH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, F)), held = [-1, -1], H = GL.hdr(gl);
+  const put = (slot, t) => { if (held[slot] === t) return; held[slot] = t; gl.bindTexture(gl.TEXTURE_2D, tex[slot]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TW, TH, gl.RED, gl.UNSIGNED_BYTE, frame(t, F)); };
+
+  let sg = 0, t = 30, playing = !still, rate = 10, last = 0, sel = -1, inside = 0, wantIn = false, fly = 0, ph = 0, lum = 0, onF = 1, dir = [0, 1];
+  const cam = { az: -.4, el: 1.12, min: -.35, max: 1.5, click: pick }; orbit(cv, cam);
+  let VP, eye;
+  function view(now) {
+    const asp = cv.width / cv.height, wide = asp > 1, d = wide ? 3.4 : 2.95 / Math.min(1, asp * 1.25), c = [0, 0, -.02];
+    const out = [c[0] + d * Math.cos(cam.el) * Math.sin(cam.az), c[1] - d * Math.cos(cam.el) * Math.cos(cam.az), c[2] + d * Math.sin(cam.el)];
+    // inside: drift from the tail end up the middle of the brain, and back
+    const y = -.78 + 1.35 * (.5 - .5 * Math.cos(fly * .11)), hd = Math.sin(fly * .11) >= 0 ? 1 : -1, sw = Math.sin(fly * .23), e2 = [-.045 + .13 * sw, y, .02 + .09 * Math.sin(fly * .17)], az = cam.az + .4;
+    const look2 = [e2[0] + Math.sin(-az) * 1 , e2[1] + Math.cos(az), e2[2] + (cam.el - 1.12) * -1 + .02 * hd], k = inside * inside * (3 - 2 * inside), mx = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
+    eye = mx(out, e2); const tgt = mx(c, look2), up = k > .5 || cam.el < 1.35 ? [0, 0, 1] : [-Math.sin(cam.az), Math.cos(cam.az), 0];
+    VP = GL.shift(GL.mul(GL.persp(.62 + .5 * k, asp, .01, 12), GL.look(eye, tgt, up)), (wide ? .12 : 0) * (1 - k), (wide ? .075 : .0) * (1 - k));
+  }
+  function draw(now) {
+    const S = M.segs[sg], k = Math.min(S.n - 1, Math.floor(t)), k2 = Math.min(S.n - 1, k + 1), st = +S.state[k];
+    const [w, h] = GL.size(cv, 1.75), flip = k & 1; put(flip, S.from_ + k); put(1 - flip, S.from_ + k2); view(now);
+    H.begin(w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(flo.p); gl.bindVertexArray(vQ); gl.uniformMatrix4fv(flo.u.VP, false, VP); gl.uniform2fv(flo.u.dir, dir); gl.uniform1f(flo.u.ph, ph); gl.uniform1f(flo.u.on, onF * (1 - inside)); gl.uniform1f(flo.u.lum, lum * (1 - inside)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(pts.p); gl.bindVertexArray(vP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[flip]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1 - flip]); gl.uniform1i(pts.u.A, 0); gl.uniform1i(pts.u.B, 1); gl.uniform1f(pts.u.u, t - k); gl.uniformMatrix4fv(pts.u.VP, false, VP); gl.uniform1f(pts.u.px, h * 1.55); gl.uniform1f(pts.u.inside, inside); gl.uniform1i(pts.u.sel, sel); gl.drawArrays(gl.POINTS, 0, N);
+    H.end(); gl.activeTexture(gl.TEXTURE0); gl.disable(gl.BLEND); gl.useProgram(post.p); gl.bindVertexArray(vQ); gl.bindTexture(gl.TEXTURE_2D, H.tex); gl.uniform1i(post.u.X, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return st;
+  }
+  const tc = $('ct'), g2 = tc.getContext('2d');
+  function trace() {
+    if (sel < 0) return; const S = M.segs[sg], r = tc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; tc.width = r.width * d; tc.height = r.height * d; g2.scale(d, d); let mx = 6; for (let i = 0; i < S.n; i++) mx = Math.max(mx, act[sel * NT + S.from_ + i]);
+    const X = (i) => i / (S.n - 1) * r.width, Y = (v) => r.height - 3 - v / mx * (r.height - 10); g2.beginPath(); for (let i = 0; i < S.n; i++) g2.lineTo(X(i), Y(act[sel * NT + S.from_ + i])); g2.strokeStyle = 'rgba(233,236,226,.8)'; g2.lineWidth = 1.3; g2.stroke(); g2.beginPath(); g2.arc(X(t), Y(act[sel * NT + S.from_ + Math.floor(t)]), 4, 0, 7); g2.fillStyle = '#eef1ec'; g2.fill();
+  }
+  function pick(e) {
+    const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 2 - 1, Y = 1 - (e.clientY - r.top) / r.height * 2, S = M.segs[sg], f = S.from_ + Math.floor(t); let best = -1, bs = 1e9;
+    for (let i = 0; i < N; i++) { const x = P3[i * 3], y = P3[i * 3 + 1], z = P3[i * 3 + 2], w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (w < .03) continue; const dx = ((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w - X) * r.width / 2, dy = ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w - Y) * r.height / 2, d = dx * dx + dy * dy; if (d > 196) continue; const s = d + w * 40 - act[i * NT + f] * 14; if (s < bs) { bs = s; best = i; } }
+    sel = best; $('cell').hidden = best < 0; if (best >= 0) $('cn').textContent = ['A neuron with no favourite direction', 'A neuron that prefers left', 'A neuron that prefers right', 'A neuron that prefers forward', 'A neuron that prefers backward'][pref[best]]; trace(); if (!playing) draw(0);
+  }
+  $('segs').innerHTML = M.segs.map((s, i) => `<button data-i="${i}">${TITLE[s.key]}</button>`).join('');
+  const setSeg = (i, at) => { sg = i; t = at || 0; $('scrub').max = M.segs[i].n - 1; document.querySelectorAll('#segs button').forEach((q, k) => q.setAttribute('aria-pressed', k === i)); };
+  document.querySelectorAll('#segs button').forEach((q) => { q.onclick = () => { setSeg(+q.dataset.i); if (!playing) step(0); }; });
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; }; $('play').textContent = playing ? 'Pause' : 'Play';
+  $('scrub').oninput = (e) => { t = +e.target.value; if (playing) $('play').click(); step(0); };
+  $('in').onclick = () => { wantIn = !wantIn; cam.held = false; cam.az = -.4; cam.el = 1.12; $('in').setAttribute('aria-pressed', wantIn); $('in').textContent = wantIn ? 'Come back out' : 'Go inside'; document.querySelector('.hero').classList.toggle('in', wantIn); if (still) { inside = +wantIn; fly = 9; step(0); } };
+  $('sp').onclick = () => { rate = rate === 10 ? 30 : rate === 30 ? 1 : 10; $('sp').textContent = rate === 1 ? 'Real speed' : rate + '× real speed'; };
+  setSeg(0, still ? 45 : 30); $('wait').remove();
+  let seen = true, said = -1; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function step(dt) {
+    const S = M.segs[sg]; if (playing) { t += dt * rate / M.dt; if (t >= S.n - 1) setSeg((sg + 1) % M.segs.length); } const st = +S.state[Math.min(S.n - 1, Math.floor(t))] || 0; const now = +M.segs[sg].state[Math.min(M.segs[sg].n - 1, Math.floor(t))];
+    const D = [null, [-1, 0], [1, 0], [0, 1], [0, -1]][now]; if (D) dir = D; if (D && playing) ph += dt * .55; const k = Math.min(1, dt * 5) || 1; onF += ((now <= 4 ? 1 : 0) - onF) * k; lum += ((now === 5 ? 1 : 0) - lum) * k;
+    inside += ((wantIn ? 1 : 0) - inside) * Math.min(1, dt * 1.6); if (Math.abs(inside - wantIn) < .002) inside = +wantIn; if (inside > 0 && playing) fly += dt; if (!cam.held && playing && !wantIn) cam.az = -.12 + .5 * Math.sin(clock * .12);
+    draw(0); if (now !== said) { said = now; $('now').textContent = SAY[now]; } $('scrub').value = t; trace(); window.__s = { seg: S.key, t, now, sel, inside };
+  }
+  let clock = 0; function loop(q) { const dt = Math.min(.08, (q - last) / 1000); last = q; if (playing) clock += dt; if (seen) step(dt); requestAnimationFrame(loop); } requestAnimationFrame(loop);
+  window.__set = (i, at, o) => { playing = false; setSeg(i, at); Object.assign(cam, o || {}); };
+  window.__in = () => { inside = 1; wantIn = true; };
+})().catch((e) => { if ($('wait')) $('wait').textContent = 'The recording could not be drawn here: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

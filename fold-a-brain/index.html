@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fold a brain</title>
+<meta name="claude:search" content="Watch a smooth soft lump grow into a folded brain. Only its outer skin grows, and physics does the rest. Change the thickness of the skin to get a different animal's pattern, and slice it open to see where the folds go.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+@media (min-width:761px) and (min-aspect-ratio:1001/1000){.side{left:clamp(18px,4vw,60px);right:auto;top:auto;bottom:clamp(196px,27vh,250px);text-align:left;width:min(300px,30vw)}.say{width:min(380px,34vw)}.dock{right:auto;width:min(440px,40vw);flex-direction:column;align-items:stretch}}
+.dock label{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;font-size:14px;color:var(--soft);width:100%}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="Fold a brain">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A smooth pale lump, split by a valley down its middle, whose surface buckles into the folds of a brain as it grows."></canvas>
+  <div class="say">
+    <h1>Nobody told it to fold.</h1>
+    <p>An unborn brain starts smooth. Then its outer skin grows faster than the inside it is stuck to, and has to go somewhere. <b>Only the skin grows here.</b> The folds are what physics does with it.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="hid">0%</div>
+    <div class="lab" id="hl">of the surface is tucked away in folds</div>
+  </div>
+  <div class="dock">
+    <label for="g"><span>Growth</span><input type="range" id="g" min="0" max="1" step="0.001" value="0"></label>
+    <div class="row" id="sets" role="group" aria-label="Thickness of the skin"></div>
+    <div class="row"><button id="cut" aria-pressed="false">Slice it open</button><button id="play">Pause</button></div>
+  </div>
+  <div class="wait" id="wait">Fetching the brain</div>
+</section>
+<section class="under">
+  <h2>A crumpled sheet that never crumples the same way twice</h2>
+  <div class="cols">
+    <div><h3>Skin and core</h3><p>The outside of a brain is a thin sheet of grey matter, where the thinking happens. Under it is white matter, the wiring. Before birth the sheet spreads sideways far faster than the wiring below can follow.</p></div>
+    <div><h3>It buckles inward</h3><p>A soft sheet squeezed from all sides cannot stay flat. At a certain point it drops into sharp creases and swells between them. That is why brains have wide round ridges and narrow deep valleys, and never the other way round.</p></div>
+    <div><h3>Thickness picks the pattern</h3><p>The ridges come out about as wide as the skin is thick, a few times over. Make the skin thinner and the same growth gives many small folds. Make it thicker and you get a few large ones, or almost none.</p></div>
+    <div><h3>Why bother</h3><p>Folding is how a large sheet fits in a skull that can still be born. About two thirds of the surface of your own brain is hidden inside its folds.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>The lump is a soft solid of about three million small blocks. The outer layer is told to grow sideways and nothing else. Every block then pushes on its neighbours until the forces balance, and folds that touch push back.</p></div>
+    <div><h3>Checked</h3><p>A perfect ball whose skin grows a little, before any fold, can be worked out along a single line. The solver lands within 0.1% of that. The ridges sit about five and a half skin-thicknesses apart at the three thinner settings, so the pattern does follow the skin.</p></div>
+    <div><h3>Not a perfect match</h3><p>The 2014 study found folds nearer four thicknesses apart in a flat sheet. For a skin one twentieth of the radius grown five times in area, it got a surface 2.8 times its outline, and this solver gets 3.4. My lump has a valley down the middle from the start and theirs did not.</p></div>
+    <div><h3>Simplified</h3><p>The skin here has one thickness and grows evenly everywhere, and it is as stiff as the core. Real brains do neither quite evenly, which is part of why your main folds sit where everyone else&rsquo;s do. The folds here do not match any named one. The very centre is left out of the sum.</p></div>
+    <div><h3>Not a real brain</h3><p>The starting shape is a smooth egg with a valley that I drew. It is not a scan. The growth was worked out in advance and is played back here, so the slider moves through finished results.</p></div>
+  </div>
+  <p class="src">The model: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4156754">Tallinen, Chung, Biggins and Mahadevan, Gyrification from constrained cortical expansion, PNAS, 2014</a>, who also grew one in gel. Written again from their equations for this page. Ferret, monkey and human brains with the same model: <a href="https://elifesciences.org/articles/107141">Choi and others, eLife, 2025</a>. Built with AI assistance. The solver, fold.c, sits next to this page.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../see-with-electricity/index.html">Next: See with electricity</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script>
+{
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) $('wait').textContent = 'This page needs WebGL 2, which this browser does not offer.'; else (async () => {
+  const M = await (await fetch('data/brain.json')).json(), NV = M.nv, NF = M.nf, TW = 512, TH = Math.ceil(NV / TW), names = { '05': 'Very thin', '08': 'Thin', '13': 'Thick', '20': 'Very thick' }; gl.getExtension('EXT_color_buffer_float');
+  const wait = (s) => { if ($('wait')) $('wait').textContent = s; };
+  const fr = await inflate(await pull('data/faces-packed.json')), F = new Int32Array(3 * NF); { const n = 3 * NF; let s = 0; for (let i = 0; i < n; i++) { s += fr[i] | fr[i + n] << 8 | fr[i + 2 * n] << 16 | fr[i + 3 * n] << 24; F[i] = s; } }
+  const norm = (P, o) => { o.fill(0); for (let t = 0; t < 3 * NF; t += 3) { const a = 3 * F[t], b = 3 * F[t + 1], c = 3 * F[t + 2], x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], u = P[c] - P[a], v = P[c + 1] - P[a + 1], w = P[c + 2] - P[a + 2], n0 = y * w - z * v, n1 = z * u - x * w, n2 = x * v - y * u; for (const q of [a, b, c]) { o[q] += n0; o[q + 1] += n1; o[q + 2] += n2; } } };
+  const cache = {};
+  function get(tag) { return cache[tag] = cache[tag] || (async () => { const S = M.sets.find((s) => s.tag === tag), K = S.frames, tot = 1; const [zt, zi] = await Promise.all([pull('data/t' + tag + '-packed.json'), pull('data/i' + tag + '-packed.json')]); const d = await inflate(zt), q = await inflate(zi), n = 3 * NV * K, P = new Float32Array(TW * TH * 4 * K), N = new Int8Array(TW * TH * 4 * K);
+      const un = (off, m, ch) => { const L = K * ch * NV, o = new Int32Array(L), st = ch * NV; for (let i = 0; i < L; i++) { const z = d[off + i] | d[off + L + i] << 8, v = (z >>> 1) ^ -(z & 1), k = (i / st) | 0; o[i] = v + (k > 1 ? 2 * o[i - st] - o[i - 2 * st] : k ? o[i - st] : 0); } return o; };
+      const X = un(0, 0, 3), A = un(2 * n, 0, 1), p = new Float32Array(3 * NV), nn = new Float32Array(3 * NV), s = S.scale / 2047;
+      for (let k = 0; k < K; k++) { const b = TW * TH * 4 * k; for (let i = 0; i < NV; i++) { for (let j = 0; j < 3; j++) P[b + 4 * i + j] = p[3 * i + j] = X[(3 * k + j) * NV + i] * s; P[b + 4 * i + 3] = A[k * NV + i] / 31; } norm(p, nn); for (let i = 0; i < NV; i++) { const l = 127 / (Math.hypot(nn[3 * i], nn[3 * i + 1], nn[3 * i + 2]) + 1e-12); for (let j = 0; j < 3; j++) N[b + 4 * i + j] = nn[3 * i + j] * l; } }
+      const I = new Float32Array(TW * TH * 4), qi = new Int16Array(q.buffer, 0, 3 * NV); for (let i = 0; i < NV; i++) for (let j = 0; j < 3; j++) I[4 * i + j] = qi[j * NV + i] * s; void tot;
+      return { ...S, P: GL.tex(gl, TW, TH * K, gl.RGBA32F, gl.RGBA, gl.FLOAT, P), N: GL.tex(gl, TW, TH * K, gl.RGBA8_SNORM, gl.RGBA, gl.BYTE, N), I: GL.tex(gl, TW, TH, gl.RGBA32F, gl.RGBA, gl.FLOAT, I) }; })(); }
+  // ---- drawing
+  const fetchP = `uniform sampler2D P;uniform float k;uniform int K;const int W=${TW},H=${TH};ivec2 at(int f){return ivec2(gl_VertexID%W,gl_VertexID/W+f*H);}`;
+  const Sp = GL.prog(gl, fetchP + `uniform sampler2D N;uniform mat4 M;uniform mat3 R;out vec3 n;out vec3 w;out float a;void main(){int i=int(k);float f=k-float(i);int j=min(i+1,K-1);vec4 p=mix(texelFetch(P,at(i),0),texelFetch(P,at(j),0),f);n=R*mix(texelFetch(N,at(i),0).xyz,texelFetch(N,at(j),0).xyz,f);w=p.xyz;a=p.w;gl_Position=M*vec4(p.xyz,1.);}`,
+    `uniform vec3 eye;uniform mat3 R;uniform float cut;in vec3 n;in vec3 w;in float a;out vec4 o;
+    void main(){if(w.x>cut)discard;vec3 N=normalize(n),V=normalize(eye-R*w);if(!gl_FrontFacing)N=-N;float s=smoothstep(.10,.92,a);vec3 deep=vec3(.010,.050,.070),mid=vec3(.10,.36,.36),top=vec3(.70,.86,.78);vec3 c=mix(mix(deep,mid,smoothstep(.0,.5,s)),top,smoothstep(.38,1.,s));
+    vec3 A=normalize(vec3(-.45,.75,.62)),B=normalize(vec3(.9,.1,-.25));float d=dot(N,A),wr=max(0.,(d+.35)/1.35);float ao=.10+.90*a*a;vec3 h=normalize(A+V);float f=pow(1.-max(0.,dot(N,V)),3.);
+    vec3 L=c*(vec3(1.,.98,.94)*wr*wr*1.25+vec3(.10,.17,.22)*(.6+.4*N.y))*ao;L+=c*vec3(.12,.30,.36)*max(0.,dot(N,B))*ao*.9;L+=vec3(.10,.30,.30)*f*a*.9;L+=vec3(.9,1.,.97)*pow(max(0.,dot(N,h)),46.)*.34*a*a;L+=vec3(1.)*pow(max(0.,dot(N,h)),9.)*.05*a;o=vec4(L*1.02,1.);}`);
+  // Which part of the slice is inside: add up front and back faces along each line of sight.
+  const Cp = GL.prog(gl, fetchP + `uniform mat4 M;out float x;void main(){vec4 p=texelFetch(P,at(int(k)),0);x=p.x;gl_Position=M*vec4(p.xyz,1.);}`, `uniform float cut;uniform vec4 ch;in float x;out vec4 o;void main(){if(x>cut)discard;o=ch*(gl_FrontFacing?1.:-1.);}`);
+  const Fp = GL.prog(gl, `uniform mat4 M;uniform float cut;out vec3 w;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-2.;w=vec3(cut,q);gl_Position=M*vec4(w,1.);}`, `uniform sampler2D C;uniform vec3 eye;uniform mat3 R;in vec3 w;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/vec2(textureSize(C,0));vec4 c=texture(C,u);if(c.r>-.5)discard;float g=smoothstep(.35,.65,-c.g);vec2 e=vec2(dFdx(-c.g),dFdy(-c.g));
+    float r=fract(sin(dot(floor(w.yz*420.),vec2(12.9,78.2)))*43758.5),q=length(w.yz*vec2(.9,1.1));vec3 grey=vec3(.40,.68,.59)*(.86+.12*r),white=mix(vec3(.050,.125,.145),vec3(.022,.060,.078),smoothstep(.95,.1,q))*(.95+.14*r);vec3 k=mix(grey,white,g);k+=vec3(.5,.8,.75)*clamp(length(e),0.,1.)*.25;o=vec4(k*.78,1.);}`);
+  const ib = GL.buf(gl, new Uint32Array(F), gl.ELEMENT_ARRAY_BUFFER), va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); const e0 = gl.createVertexArray();
+  const H = GL.hdr(gl), post = GL.post(gl); let cT, cF, cw = 0, ch = 0, D, k = 0, u = 0, dir = 1, hold = 0, playing = !still, cutOn = false, cut = 9, cv_ = 0, tag = M.sets.some((s) => s.tag === '08') ? '08' : M.sets[0].tag;
+  const cam = { az: .75, el: .42, min: -1.2, max: 1.3 }; orbit(cv, cam);
+  const bind = (p, slot, t, name) => { gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(p.u[name], slot); };
+  function draw() { const [w, h] = GL.size(cv, 2), small = narrow.matches, d = (small ? 4.55 : 4.9) * Math.max(1, D.scale / 1.36), ca = Math.cos(cam.el), eye = [d * ca * Math.sin(cam.az), d * Math.sin(cam.el), d * ca * Math.cos(cam.az)], P = GL.persp(.56, w / h, .5, 12); if (small && w / h < 1) { P[0] *= w / h / .92; P[5] *= w / h / .92; } if (!small) GL.shift(P, w / h > 1.2 ? .30 : .24, .02);
+    const Rm = [1, 0, 0, 0, 0, -1, 0, 1, 0], V = GL.mul(P, GL.look(eye, [0, -.03, 0], [0, 1, 0])), MV = GL.mul(V, new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1])), clip = cutOn;
+    if (clip) { if (cw !== w || ch !== h) { cw = w; ch = h; if (cT) { gl.deleteTexture(cT); gl.deleteFramebuffer(cF); } cT = GL.tex(gl, w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null, gl.LINEAR); cF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, cF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cT, 0); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cF); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(Cp.p); gl.bindVertexArray(va); gl.uniformMatrix4fv(Cp.u.M, false, MV); gl.uniform1f(Cp.u.cut, cut); gl.uniform1i(Cp.u.K, D.frames);
+      bind(Cp, 0, D.P, 'P'); gl.uniform1f(Cp.u.k, D.frames - 1); gl.uniform4f(Cp.u.ch, 1, 0, 0, 0); gl.drawElements(gl.TRIANGLES, 3 * NF, gl.UNSIGNED_INT, 0); bind(Cp, 0, D.I, 'P'); gl.uniform1f(Cp.u.k, 0); gl.uniform4f(Cp.u.ch, 0, 1, 0, 0); gl.drawElements(gl.TRIANGLES, 3 * NF, gl.UNSIGNED_INT, 0); }
+    H.begin(w, h); gl.clearColor(.0045, .0085, .012, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(Sp.p); gl.bindVertexArray(va); bind(Sp, 0, D.P, 'P'); bind(Sp, 1, D.N, 'N'); gl.uniform1f(Sp.u.k, k); gl.uniform1i(Sp.u.K, D.frames); gl.uniformMatrix4fv(Sp.u.M, false, MV); gl.uniformMatrix3fv(Sp.u.R, false, Rm); gl.uniform3fv(Sp.u.eye, eye); gl.uniform1f(Sp.u.cut, clip ? cut : 9); gl.drawElements(gl.TRIANGLES, 3 * NF, gl.UNSIGNED_INT, 0);
+    if (clip) { gl.useProgram(Fp.p); gl.bindVertexArray(e0); bind(Fp, 0, cT, 'C'); gl.uniformMatrix4fv(Fp.u.M, false, MV); gl.uniform1f(Fp.u.cut, cut); gl.uniformMatrix3fv(Fp.u.R, false, Rm); gl.uniform3fv(Fp.u.eye, eye); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    gl.activeTexture(gl.TEXTURE0); H.end(); post(H.tex, w, h, .28, 1.35); }
+  const at = (j, q) => { const i = Math.min(D.frames - 1, Math.floor(q)), n = Math.min(D.frames - 1, i + 1), f = q - i; return D.stat[i][j] * (1 - f) + D.stat[n][j] * f; };
+  function stat() { const a = at(1, k), h = at(2, k), a0 = D.stat[0][1], h0 = D.stat[0][2]; $('hid').textContent = Math.round(Math.max(0, 1 - h / a) * 100) + '%'; void a0; void h0; }
+  async function use(t) { tag = t; [...$('sets').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); const n = await get(t); if (tag !== t) return; D = n; if (!playing && !cutOn) k = u * (D.frames - 1); else if (!cutOn) { u = 0; dir = 1; hold = 0; } }
+  for (const s of M.sets) { const b = document.createElement('button'); b.textContent = names[s.tag]; b.dataset.t = s.tag; b.setAttribute('aria-label', names[s.tag] + ' skin'); b.onclick = () => use(s.tag); $('sets').append(b); }
+  const setPlay = (p) => { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; }; setPlay(playing);
+  $('play').onclick = () => setPlay(!playing); $('g').oninput = () => { setPlay(false); if (cutOn) $('cut').click(); u = +$('g').value; };
+  $('cut').onclick = () => { cutOn = !cutOn; $('cut').setAttribute('aria-pressed', cutOn); $('cut').textContent = cutOn ? 'Close it' : 'Slice it open'; cv_ = 0; if (cutOn) { u = 1; if (!cam.held) cam.az = .9; } else { hold = 0; dir = 1; } };
+  let last = 0, seen = true, T = 0; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function live(dt) { T += dt; if (cutOn) { cv_ += playing || cv_ < 2.6 ? dt : 0; cut = still ? .1 : .16 + 1.05 * Math.cos(cv_ * .42); if (!cam.held && !still) cam.az = 1.0 + .22 * Math.sin(T * .2); } else { if (playing) { if (hold > 0) hold -= dt; else { u += dir * dt / (dir > 0 ? 8.5 : 2.6); if (u >= 1) { u = 1; dir = -1; hold = 4; } if (u <= 0) { u = 0; dir = 1; hold = .5; } } } if (!cam.held && !still) cam.az = .75 + T * .11; }
+    const e = u * u * (3 - 2 * u) * .35 + u * .65; k = cutOn ? D.frames - 1 : e * (D.frames - 1); if (document.activeElement !== $('g') || playing) $('g').value = u; }
+  await use(tag); $('wait').remove(); if (still) u = 1;
+  function frame(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; if (seen && !window.__hold) { live(dt); draw(); stat(); window.__s = { u, k, tag, cut: cutOn && cut }; } requestAnimationFrame(frame); } requestAnimationFrame(frame);
+  window.__cam = cam; window.__step = (dt) => { live(dt); draw(); stat(); }; window.__at = async (t, q, c) => { window.__hold = 1; await use(t); if (c !== undefined && !cutOn) $('cut').click(); u = q; k = cutOn ? D.frames - 1 : q * (D.frames - 1); if (c !== undefined) cut = c; draw(); stat(); };
+})().catch((e) => { if ($('wait')) $('wait').textContent = 'Something went wrong: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

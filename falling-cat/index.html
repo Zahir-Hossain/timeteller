@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The falling cat</title>
+<meta name="claude:search" content="An interactive 3D cat dropped upside down with no spin. Bend its spine in a circle with a dial and the laws of motion alone turn it over, or watch it do the trick by itself in slow motion, leaving a trail of exposures like an old motion-study photograph.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+#pad{width:210px;height:210px;touch-action:none;cursor:grab;pointer-events:auto;display:block;margin:20px 0 0 auto;border-radius:50%}
+#pad:active{cursor:grabbing}
+#news{position:absolute;left:clamp(18px,4vw,60px);bottom:112px;font:400 clamp(26px,2.7vw,38px)/1.1 var(--serif);width:min(330px,40vw);opacity:0;transition:opacity .4s;pointer-events:none}
+#news.on{opacity:1}
+@media (max-width:760px){#pad{margin:6px 0 0;width:168px;height:168px}.side{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 14px}#news{position:static;order:3;width:auto;padding:0 18px;text-align:left;font-size:23px;min-height:32px}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="The falling cat">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A cat falling in slow motion, bending its spine in a circle and turning over, with pale earlier exposures hanging above it."></canvas>
+  <div class="say">
+    <h1>Nothing to push on. It turns anyway.</h1>
+    <p>Dropped on its back with no spin at all, a cat still lands on its feet. Take the dial and <b>stir its spine in a circle</b>. The turn you see is not animated. It is what the laws of motion leave no way around.</p>
+  </div>
+  <div class="side">
+    <div><div class="big" id="deg">0&deg;</div>
+    <div class="lab" id="lab">turned so far<br>total spin: zero</div></div>
+    <canvas id="pad" tabindex="0" role="slider" aria-label="Bend of the spine. Drag in a circle, or use the arrow keys." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+  </div>
+  <div id="news" role="status"></div>
+  <div class="dock">
+    <div class="row"><button id="cat" class="go">Watch the cat do it</button><button id="me">Let me try</button><button id="stiff">Hold it stiff</button></div>
+    <div class="row" style="margin-left:auto"><button id="moon" aria-pressed="false">On the Moon</button><button id="play">Pause</button></div>
+  </div>
+  <div class="wait" id="wait">Fetching the cat</div>
+</section>
+<section class="under">
+  <h2>How to turn without turning</h2>
+  <div class="cols">
+    <div><h3>The rule</h3><p>Something that is not spinning, and that nothing pushes, can never start to spin. If one part turns left, the rest must turn right by just enough to cancel. The total stays zero from the drop to the floor.</p></div>
+    <div><h3>The loophole</h3><p>The cat bends in the middle and sweeps the bend around like a hula hoop. Its fur rolls one way around the bent spine while the whole bent shape swings the other way. When it straightens, the sum is still zero, but the cat faces the floor.</p></div>
+    <div><h3>Flapping does nothing</h3><p>Bend it one way and straight back, as often as you like, and it ends where it began. Only going around a loop leaves it turned. How fast you go does not matter either. The path does.</p></div>
+    <div><h3>Astronauts do this</h3><p>The same trick lets a person turn around in weightlessness, and the same mathematics helps to point satellites and explains how divers twist.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>The cat is 2,590 equal masses filling its body. At every instant the page adds up the spin of all of them moving, and turns the body by exactly the amount that brings the total back to zero. No turning is drawn in by hand.</p></div>
+    <div><h3>Checked</h3><p>For two plain cylinders joined at a bend, the answer can be worked out with a pencil. The same code gives 138.28 degrees where the formula gives 138.28, and matches at two other bends.</p></div>
+    <div><h3>Simplified</h3><p>The spine bends evenly and never twists. A real cat also twists its waist, tucks its front legs while stretching the back ones, and may bend less than this one. The no-twist cat is a classic model from 1969.</p></div>
+    <div><h3>Left out</h3><p>Air, fright and dignity. This cat is made of numbers, so drop it as often as you want. Please leave real ones on the sofa.</p></div>
+  </div>
+  <p class="src">The idea: T. R. Kane and M. P. Scher, A dynamical explanation of the falling cat phenomenon, International Journal of Solids and Structures, 1969. The look: after &Eacute;tienne-Jules Marey, who photographed a falling cat in 1894. The cat&rsquo;s bend in the demonstration was found by search: it is the one whose single sweep comes out at half a turn. Built with AI assistance. The physics is one short file, body.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../catch-a-fly/index.html">Next: Catch a fly</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="body.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+(async () => {
+  if (!gl) { $('wait').textContent = 'This needs WebGL 2, which this browser does not offer.'; return; }
+  const M = await (await fetch('data/cat.json')).json(), blob = await pull('data/cat-packed.json'), get = async (k) => { const [o, l] = M.parts[k]; return (await inflate(blob.subarray(o, o + l))).buffer; };
+  const V16 = new Int16Array(await get('v')), N8 = new Int8Array(await get('n')), F = new Uint16Array(await get('f')), m16 = new Int16Array(await get('m')), masses = Float64Array.from(m16, (v) => v / 50000), V = Float32Array.from(V16, (v) => v / 50000);
+
+  /* ---- drawing ---- */
+  const POSE = `
+    uniform vec4 q; uniform vec2 tl; const float H = .085;
+    vec2 rot(vec2 p, vec2 o, float a){ float c = cos(a), s = sin(a); p -= o; return o + vec2(c * p.x + s * p.y, -s * p.x + c * p.y); }
+    vec3 pose(vec3 p){ float x = p.x, y = p.y, z = p.z; vec2 w;
+      if (x > .02) { float k = (1. - smoothstep(-.062, -.028, z)) * smoothstep(.045, .075, x), lo = (1. - smoothstep(-.112, -.088, z)) * k; w = rot(vec2(x, z), vec2(.098, -.100), -2.05 * q.z * lo); w = rot(w, vec2(.118, -.02), .95 * q.z * k); x = w.x; z = w.y; }
+      else if (x < -.03 && z < 0. && x > -.215) { float k = (1. - smoothstep(-.066, -.03, z)) * (1. - smoothstep(-.078, -.034, x)), lo = (1. - smoothstep(-.104, -.078, z)) * k, ft = (1. - smoothstep(-.150, -.133, z)) * k; w = rot(vec2(x, z), vec2(-.178, -.140), -1.15 * q.w * ft); w = rot(w, vec2(-.100, -.088), 1.25 * q.w * lo); w = rot(w, vec2(-.142, -.006), -.85 * q.w * k); x = w.x; z = w.y; }
+      if (p.x < -.205) { float L = -.205 - p.x, k = min(1., L / .25), ay = tl.x * k, az = tl.y * k; y += sin(ay) * L * .62; z += sin(az) * L * .62; x += L * (2. - cos(ay * .8) - cos(az * .8)) * .5; }
+      float b = length(q.xy); if (b < 1e-4) return vec3(x, y, z);
+      float cy = q.x / b, cz = -q.y / b, u = clamp(x / H, -1., 1.), al = b * .5 * u, R = 2. * H / b, ov = x - u * H, ca = cos(al), sa = sin(al), r = y * cy + z * cz, t = -y * cz + z * cy;
+      float X = R * sa + ov * ca - r * sa, Y = R * (1. - ca) + ov * sa + r * ca; return vec3(X, Y * cy - t * cz, Y * cz + t * cy); }`;
+  const skin = GL.prog(gl, `in vec3 p; in vec3 n; uniform mat4 VP; uniform mat3 R; uniform vec3 c; uniform vec3 at; out vec3 vN; out vec3 vW; out vec3 vP; ${POSE}
+    void main(){ vec3 a = pose(p), nn = normalize(n), t = normalize(abs(nn.z) < .9 ? cross(nn, vec3(0., 0., 1.)) : cross(nn, vec3(1., 0., 0.))), s = cross(nn, t); float e = .0025; vec3 m = cross(pose(p + t * e) - a, pose(p + s * e) - a); vN = R * normalize(m); vP = p; vW = R * (a - c) + at; gl_Position = VP * vec4(vW, 1.); }`, `
+    in vec3 vN; in vec3 vW; in vec3 vP; uniform vec3 eye; uniform float ghost; uniform float floorz; out vec4 o;
+    float h(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); } float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    void main(){ vec3 n = normalize(vN), e = normalize(eye - vW); if (dot(n, e) < 0.) n = -n; float c = max(dot(n, e), 0.), rim = pow(1. - c, 2.6);
+      if (ghost > 0.) { float up = .5 + .5 * n.z; o = vec4(vec3(.44, .62, .62) * (.10 + .55 * rim + .16 * up) * ghost, 1.); return; }
+      vec3 p = vP; float wob = ns(p * 26.) * .034 + ns(p * 70.) * .010 - .022, back = smoothstep(.002, .012, p.z + wob - mix(.004, .090 - .10 * abs(p.y) + .55 * max(0., p.x - .262), smoothstep(.135, .232, p.x))); if (p.x < -.225) back = 1.; back *= smoothstep(-.424, -.414, p.x + wob * .3);
+      float fur = .86 + .28 * ns(p * vec3(150., 420., 420.)); vec3 al = mix(vec3(.93, .93, .90), vec3(.215, .26, .29), back) * fur;
+      float ear = smoothstep(.121, .127, p.z) * step(.2, p.x) * step(.231, p.x + .06 * (p.z - .12)) * (1. - smoothstep(.010, .0135, abs(abs(p.y) - .0275))); al = mix(al, vec3(.80, .52, .53), ear * .8);
+      float nose = (1. - smoothstep(.0055, .0075, length((p - vec3(.3075, 0., .0835)) * vec3(1., .85, 1.2)))); al = mix(al, vec3(.70, .36, .40), nose);
+      vec3 L = normalize(vec3(-.35, -.75, .85)); float d = dot(n, L), k = smoothstep(-.35, 1., d), sky = .5 + .5 * n.z; vec3 col = al * (vec3(1.02, 1.04, 1.0) * k * 1.12 + vec3(.15, .24, .28) * sky * .55 + vec3(.05, .09, .09)); col += vec3(.50, .72, .70) * rim * (.20 + .35 * sky);
+      float near = clamp((vW.z - floorz) / .10, 0., 1.); col *= mix(.55, 1., near); o = vec4(col, 1.); }`);
+  const ball = GL.prog(gl, `in vec2 uv; uniform mat4 VP; uniform mat3 R; uniform vec3 c; uniform vec3 at; uniform vec3 pos; uniform float r; out vec3 vN; out vec3 vW; out vec3 vL; ${POSE}
+    void main(){ vec3 n = vec3(sin(uv.x) * cos(uv.y), sin(uv.x) * sin(uv.y), cos(uv.x)); vec3 a = pose(pos), X = normalize(pose(pos + vec3(.004, 0., 0.)) - a), Y = normalize(pose(pos + vec3(0., .004, 0.)) - a), Z = cross(X, Y); vec3 m = X * n.x + Y * n.y + Z * n.z; vL = n; vN = R * m; vW = R * (a + m * r - c) + at; gl_Position = VP * vec4(vW, 1.); }`, `
+    in vec3 vN; in vec3 vW; in vec3 vL; uniform vec3 eye; uniform float sgn; out vec4 o; void main(){ vec3 n = normalize(vN), e = normalize(eye - vW), l = normalize(vL); vec3 f = normalize(vec3(.88, .42 * sgn, .18)); float d = dot(l, f); vec3 up = normalize(vec3(0., 0., 1.) - f * f.z), s = cross(up, f); float slit = abs(dot(l, s)) * 2.6 + abs(dot(l, up)) * .55; vec3 iris = mix(vec3(.30, .62, .50), vec3(.72, .92, .70), smoothstep(.75, .98, d)); vec3 c = mix(vec3(.012), iris, smoothstep(.30, .40, slit)); c = mix(vec3(.04, .05, .05), c, smoothstep(.38, .52, d)); c += pow(max(0., dot(reflect(-normalize(vec3(-.35, -.75, .85)), n), e)), 60.) * 1.6; o = vec4(c, 1.); }`);
+  const wall = GL.prog(gl, `in vec2 p; out vec2 q; void main(){ q = p; gl_Position = vec4(p, .9999, 1.); }`, `
+    in vec2 q; uniform mat4 IV; uniform vec3 eye; uniform float floorz; uniform vec4 sh; out vec4 o;
+    void main(){ vec4 a = IV * vec4(q, 1., 1.); vec3 d = normalize(a.xyz / a.w - eye); vec3 c = mix(vec3(.026, .038, .046), vec3(.050, .078, .088), smoothstep(1.15, 0., length(q * vec2(.9, 1.) - vec2(.18, .12))));
+      float tw = (.9 - eye.y) / d.y; vec3 w = eye + d * tw; float s = fwidth(w.z);
+      if (d.y > .02 && w.z > floorz) { float l = abs(fract(w.z * 4. + .5) - .5) / 4., m = abs(fract(w.z + .5) - .5); float f = exp(-w.x * w.x * .55) * .8; c += vec3(.30, .42, .44) * ((1. - smoothstep(s * .3, s * 1.3, l)) * .14 + (1. - smoothstep(s * .6, s * 1.8, m)) * .22) * f; }
+      if (d.z < -.0005) { float t = (floorz - eye.z) / d.z; vec3 g = eye + d * t; if (g.y < .9) { float r = length(g.xy); vec3 fl = vec3(.075, .112, .118) * exp(-r * r * .55) + vec3(.016, .023, .028); vec2 k = (g.xy - sh.xy) * vec2(1., 1.7); fl *= 1. - sh.w * exp(-dot(k, k) / (sh.z * sh.z)); c = mix(c, fl, smoothstep(0., .02, .9 - g.y)); } }
+      o = vec4(c, 1.); }`);
+  const post = GL.prog(gl, `in vec2 p; out vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`, `in vec2 q; uniform sampler2D X; out vec4 o; void main(){ vec3 c = texture(X, q).rgb; c = c / (1. + .22 * dot(c, vec3(.33))); o = vec4(pow(c, vec3(.92)), 1.); }`);
+  const vC = gl.createVertexArray(); gl.bindVertexArray(vC); GL.attr(gl, skin.a('p'), GL.buf(gl, V), 3); GL.attr(gl, skin.a('n'), GL.buf(gl, N8), 3, gl.BYTE, true); GL.buf(gl, F, gl.ELEMENT_ARRAY_BUFFER);
+  const g = [], ix = []; for (let i = 0; i <= 16; i++) for (let j = 0; j <= 24; j++) g.push(i / 16 * Math.PI, j / 24 * Math.PI * 2); for (let i = 0; i < 16; i++) for (let j = 0; j < 24; j++) { const a = i * 25 + j, b = a + 25; ix.push(a, b, a + 1, a + 1, b, b + 1); } const vB = gl.createVertexArray(); gl.bindVertexArray(vB); GL.attr(gl, ball.a('uv'), GL.buf(gl, new Float32Array(g)), 2); GL.buf(gl, new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER);
+  const vQ = gl.createVertexArray(); gl.bindVertexArray(vQ); const qb = GL.buf(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); GL.attr(gl, post.a('p'), qb, 2); GL.attr(gl, wall.a('p'), qb, 2); const H = GL.hdr(gl);
+  const inv = (m) => { const a = m, o = new Float32Array(16), s = [a[0] * a[5] - a[4] * a[1], a[0] * a[6] - a[4] * a[2], a[0] * a[7] - a[4] * a[3], a[1] * a[6] - a[5] * a[2], a[1] * a[7] - a[5] * a[3], a[2] * a[7] - a[6] * a[3]], c = [a[8] * a[13] - a[12] * a[9], a[8] * a[14] - a[12] * a[10], a[8] * a[15] - a[12] * a[11], a[9] * a[14] - a[13] * a[10], a[9] * a[15] - a[13] * a[11], a[10] * a[15] - a[14] * a[11]], d = 1 / (s[0] * c[5] - s[1] * c[4] + s[2] * c[3] + s[3] * c[2] - s[4] * c[1] + s[5] * c[0]);
+    o.set([(a[5] * c[5] - a[6] * c[4] + a[7] * c[3]) * d, (-a[1] * c[5] + a[2] * c[4] - a[3] * c[3]) * d, (a[13] * s[5] - a[14] * s[4] + a[15] * s[3]) * d, (-a[9] * s[5] + a[10] * s[4] - a[11] * s[3]) * d, (-a[4] * c[5] + a[6] * c[2] - a[7] * c[1]) * d, (a[0] * c[5] - a[2] * c[2] + a[3] * c[1]) * d, (-a[12] * s[5] + a[14] * s[2] - a[15] * s[1]) * d, (a[8] * s[5] - a[10] * s[2] + a[11] * s[1]) * d, (a[4] * c[4] - a[5] * c[2] + a[7] * c[0]) * d, (-a[0] * c[4] + a[1] * c[2] - a[3] * c[0]) * d, (a[12] * s[4] - a[13] * s[2] + a[15] * s[0]) * d, (-a[8] * s[4] + a[9] * s[2] - a[11] * s[0]) * d, (-a[4] * c[3] + a[5] * c[1] - a[6] * c[0]) * d, (a[0] * c[3] - a[1] * c[1] + a[2] * c[0]) * d, (-a[12] * s[3] + a[13] * s[1] - a[14] * s[0]) * d, (a[8] * s[3] - a[9] * s[1] + a[10] * s[0]) * d]); return o; };
+
+  /* ---- the drop ---- */
+  const BACK = [1, 0, 0, 0, -1, 0, 0, 0, -1], TOP = 1.72, STAND = .212, BMAX = 1.95, G = 9.81; let cat, S;
+  const legsFor = (b) => .85 * Math.min(1, b / 1.1);
+  // The cat's own routine, as a function of the share of the turn done: bend, sweep once around, straighten.
+  const routine = (u, b) => { const ea = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, r = b * ea(u / .2) * (1 - ea((u - .8) / .2)), a = 2 * Math.PI * ea((u - .10) / .80); return [r * Math.sin(a), r * Math.cos(a), legsFor(r), legsFor(r)]; };
+  const outcome = (b, light) => { const c = new Cat(light); c.set(BACK); for (let i = 1; i <= 90; i++) c.move([...routine(i / 90, b), 0, 0]); return c.off(); };
+  const few = new Float64Array(Math.floor(masses.length / 15) * 3); for (let i = 0; i < few.length / 3; i++) for (let k = 0; k < 3; k++) few[3 * i + k] = masses[15 * i + k];
+  let bend = 1.4, bo = 999; for (let b = .9; b <= 1.8; b += .05) { const o = outcome(b, few); if (o < bo) { bo = o; bend = b; } } { let c = bend; for (const w of [.025, .012, .006, .003]) for (const s of [-w, w]) { const o = outcome(c + s, masses); if (o < bo || s === -.025) { bo = o; bend = c + s; } if (s > 0) c = bend; } }
+  const reset = (mode) => { cat = new Cat(masses); cat.set(BACK); S = { mode, t: 0, v: 0, z: TOP + STAND, down: false, turned: 0, last: Math.PI, ghosts: [], gt: -1, wait: mode === 'me' ? 1e9 : .45, want: [0, 0], now: [0, 0], tail: [0, 0], legs: 0, end: 0 }; tell(mode === 'me' ? 'Grab the dial to let go of the cat.' : ''); };
+  let said = null; const tell = (s) => { if (s !== said) { said = s; $('news').textContent = s; $('news').classList.toggle('on', !!s); } };
+  let g0 = G, slow = 9, playing = true;
+  const DUR = Math.sqrt(2 * TOP / G);                                  // the routine is spread over a fall on Earth
+  function step(dt) {                                                  // dt in the cat's own seconds
+    if (S.wait > 0) { S.wait -= dt * slow; return; }
+    const n = Math.max(1, Math.ceil(dt / .004)), h = dt / n;
+    for (let i = 0; i < n && !S.down; i++) {
+      S.t += h; S.v += g0 * h; S.z -= S.v * h; const left = (S.z - STAND), tl = left > 0 ? (-S.v + Math.sqrt(S.v * S.v + 2 * g0 * left)) / g0 : 0;
+      let q; if (S.mode === 'cat') { q = routine(Math.min(1, (S.t - .05) / (DUR * .74)), bend); S.now = [q[0], q[1]]; }
+      else { if (S.mode === 'me') { const lim = 60 * h; const d = [S.want[0] - S.now[0], S.want[1] - S.now[1]], l = Math.hypot(...d), k = l > lim ? lim / l : 1; if (window.__hand) S.want = window.__hand(S.t); if (tl < .10) S.want = [0, 0]; S.now = [S.now[0] + d[0] * k, S.now[1] + d[1] * k]; } const b = Math.hypot(...S.now), L = legsFor(b); S.legs += (L - S.legs) * Math.min(1, h * 26); q = [S.now[0], S.now[1], S.legs, S.legs]; }
+      const tw = [-S.now[0] * .55, S.now[1] * .4]; S.tail = S.tail.map((v, k) => v + (tw[k] - v) * Math.min(1, h * 14)); cat.move([...q, S.tail[0], S.tail[1]]);
+      const a = Math.atan2(cat.R[7], cat.R[8]); let d = a - S.last; d = ((d + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; S.turned += d; S.last = a;
+      const every = (TOP / 7.2); if (S.gt < 0 || S.gz - S.z > every) { S.gt = S.t; S.gz = S.z; S.ghosts.push(shot()); }
+      if (S.z <= STAND * (cat.off() < 60 ? 1 : .62)) { S.down = true; S.z = STAND * (cat.off() < 60 ? 1 : .62); S.end = 0; const o = cat.off(); tell(S.mode === 'stiff' ? 'Zero spin in, zero spin out. It lands as it was dropped.' : o < 28 ? 'On its feet.' : o < 60 ? 'On its feet, nearly. It will pretend that was the plan.' : 'Not this time. ' + Math.round(o) + '° short of standing.'); }
+    }
+  }
+  // Once its paws touch, the floor can push, and it levels itself out.
+  const settle = (dt) => { const R = cat.R, up = [R[6], R[7], R[8]], ax = [-up[1], up[0], 0], l = Math.hypot(...ax); if (l < 1e-4) return; const t = Math.asin(Math.min(1, l)) * Math.min(1, dt * 9); cat.turn(ax.map((v) => v / l * t)); };
+  const shot = () => ({ q: cat.q.slice(), R: cat.R.slice(), c: cat.c.slice(), z: S.z });
+  let camz = TOP + STAND; const cam = { az: 0, el: .10, min: -.12, max: 1.0 }; orbit(cv, cam);
+  const bindPose = (P, s) => { gl.uniform4f(P.u.q, s.q[0], s.q[1], s.q[2], s.q[3]); gl.uniform2f(P.u.tl, s.q[4], s.q[5]); const R = s.R; gl.uniformMatrix3fv(P.u.R, false, [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]); gl.uniform3fv(P.u.c, s.c); gl.uniform3f(P.u.at, 0, 0, s.z); };
+  function draw() {
+    const [w, h] = GL.size(cv, 1.75), asp = w / h, wide = asp > 1, d = wide ? 1.62 : 1.5 / Math.min(1, asp * 1.05), look = [0, 0, Math.max(camz + .10, wide ? .40 : .36)], ce = Math.cos(cam.el), eye = [d * ce * Math.sin(cam.az), -d * ce * Math.cos(cam.az), Math.max(.03, look[2] + d * Math.sin(cam.el))], VP = GL.shift(GL.mul(GL.persp(.62, asp, .05, 30), GL.look(eye, look, [0, 0, 1])), wide ? .05 : 0, wide ? -.02 : 0), s = shot();
+    H.begin(w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(wall.p); gl.bindVertexArray(vQ); gl.uniformMatrix4fv(wall.u.IV, false, inv(VP)); gl.uniform3fv(wall.u.eye, eye); gl.uniform1f(wall.u.floorz, 0); const hh = Math.max(0, S.z - .1); gl.uniform4f(wall.u.sh, 0, 0, .17 + hh * .5, .80 * Math.exp(-hh * 1.5)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(skin.p); gl.bindVertexArray(vC); gl.uniformMatrix4fv(skin.u.VP, false, VP); gl.uniform3fv(skin.u.eye, eye); gl.uniform1f(skin.u.floorz, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+    for (const q of S.ghosts) { const a = q.z - S.z; if (a < .06) continue; gl.uniform1f(skin.u.ghost, Math.min(1, (a - .06) * 7) * Math.exp(-Math.max(0, a - .3) * .55) * .62); bindPose(skin, q); gl.drawElements(gl.TRIANGLES, F.length, gl.UNSIGNED_SHORT, 0); }
+    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.uniform1f(skin.u.ghost, 0); bindPose(skin, s); gl.drawElements(gl.TRIANGLES, F.length, gl.UNSIGNED_SHORT, 0);
+    gl.useProgram(ball.p); gl.bindVertexArray(vB); gl.uniformMatrix4fv(ball.u.VP, false, VP); gl.uniform3fv(ball.u.eye, eye); bindPose(ball, s); gl.uniform1f(ball.u.r, .0092); for (const k of [1, -1]) { gl.uniform1f(ball.u.sgn, k); gl.uniform3f(ball.u.pos, .2805, .0195 * k, .0985); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); }
+    H.end(); gl.disable(gl.DEPTH_TEST); gl.useProgram(post.p); gl.bindVertexArray(vQ); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tex); gl.uniform1i(post.u.X, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* ---- the dial: the spine seen from behind the cat ---- */
+  const pc = $('pad'), p2 = pc.getContext('2d'), trail = [];
+  function dial() {
+    const r = pc.getBoundingClientRect(), D = Math.min(2, devicePixelRatio || 1), w = r.width; if (!w) return; if (pc.width !== Math.round(w * D)) { pc.width = pc.height = Math.round(w * D); } p2.setTransform(D, 0, 0, D, 0, 0); p2.clearRect(0, 0, w, w); const R = w / 2 - 22, c = w / 2;
+    p2.lineWidth = 1; p2.strokeStyle = 'rgba(210,228,226,.30)'; p2.fillStyle = 'rgba(196,230,214,.05)'; p2.beginPath(); p2.arc(c, c, R, 0, 7); p2.fill(); p2.stroke(); p2.setLineDash([2, 6]); p2.beginPath(); p2.arc(c, c, R * bend / BMAX, 0, 7); p2.stroke(); p2.setLineDash([]);
+    p2.fillStyle = 'rgba(170,182,184,.95)'; p2.font = '13px "IBM Plex Sans",sans-serif'; p2.textAlign = 'center'; p2.textBaseline = 'middle'; p2.fillText('back', c, 10); p2.fillText('belly', c, w - 9); p2.save(); p2.translate(9, c); p2.rotate(-Math.PI / 2); p2.fillText('left', 0, 0); p2.restore(); p2.save(); p2.translate(w - 9, c); p2.rotate(Math.PI / 2); p2.fillText('right', 0, 0); p2.restore();
+    const X = c - S.now[0] / BMAX * R, Y = c + S.now[1] / BMAX * R; trail.push([X, Y]); if (trail.length > 70) trail.shift(); for (let i = 1; i < trail.length; i++) { p2.strokeStyle = `rgba(196,230,214,${.6 * i / trail.length})`; p2.lineWidth = 2; p2.beginPath(); p2.moveTo(...trail[i - 1]); p2.lineTo(...trail[i]); p2.stroke(); }
+    if (S.mode === 'me') { const x = c - S.want[0] / BMAX * R, y = c + S.want[1] / BMAX * R; p2.strokeStyle = 'rgba(238,241,236,.5)'; p2.beginPath(); p2.arc(x, y, 15, 0, 7); p2.stroke(); } p2.fillStyle = '#eef1ec'; p2.beginPath(); p2.arc(X, Y, 9, 0, 7); p2.fill();
+  }
+  let grab = false; const aim = (e) => { const r = pc.getBoundingClientRect(), R = r.width / 2 - 22; let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.width / 2) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } S.want = [-x * BMAX, y * BMAX]; };
+  const mine = () => { if (S.mode !== 'me' || S.down) reset('me'); if (S.wait > 1) { S.wait = 0; tell('Now stir. Once around is about half a turn.'); setTimeout(() => { if (said && said.startsWith('Now stir')) tell(''); }, 2600); } if (!playing) $('play').click(); };
+  pc.addEventListener('pointerdown', (e) => { grab = true; pc.setPointerCapture(e.pointerId); mine(); aim(e); e.preventDefault(); }); pc.addEventListener('pointermove', (e) => { if (grab) aim(e); }); for (const k of ['pointerup', 'pointercancel']) pc.addEventListener(k, () => { grab = false; if (S.mode === 'me') S.want = [0, 0]; });
+  pc.addEventListener('keydown', (e) => { const k = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); mine(); S.want = k.map((v) => v * bend); });
+  $('cat').onclick = () => { reset('cat'); if (!playing) $('play').click(); }; $('me').onclick = () => { reset('me'); pc.focus({ preventScroll: true }); if (!playing) $('play').click(); }; $('stiff').onclick = () => { reset('stiff'); if (!playing) $('play').click(); };
+  $('moon').onclick = () => { const on = g0 === G; g0 = on ? 1.62 : G; $('moon').setAttribute('aria-pressed', on); reset(S.mode); }; $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+  reset('cat'); camz = S.z; $('wait').remove(); let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  if (still) { while (!S.down) step(.004); playing = false; $('play').textContent = 'Play'; }
+  function loop(q) {
+    const dt = Math.min(.05, (q - last) / 1000); last = q;
+    if (seen) { if (playing) { if (!S.down) step(dt / (S.mode === 'me' ? 14 : slow)); else { S.end += dt; const t = S.end; if (cat.off() < 60) { settle(dt); S.z = STAND - .05 * Math.exp(-t * 5) * Math.sin(Math.min(Math.PI, t * 9)); } if (t > 3.4 && S.mode !== 'me') reset('cat'); } if (!cam.held) cam.az = .20 * Math.sin(q * .00023); }
+      camz += (S.z - camz) * Math.min(1, dt * 9); draw(); dial(); $('deg').textContent = Math.round(Math.abs(S.turned) * 180 / Math.PI) + '°'; pc.setAttribute('aria-valuenow', Math.round(100 * Math.hypot(...S.now) / BMAX)); }
+    window.__s = { z: S.z, off: cat.off(), turned: S.turned * 180 / Math.PI, mode: S.mode, down: S.down, bend, t: S.t }; requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  window.__at = (z, mode) => { playing = false; reset(mode || 'cat'); S.wait = 0; while (S.z > z && !S.down) step(.002); camz = S.z; S.end = .02; if (S.down && cat.off() < 60) for (let i = 0; i < 90; i++) settle(.02); }; window.__cam = cam;
+})().catch((e) => { if ($('wait')) $('wait').textContent = 'The cat could not be drawn here: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

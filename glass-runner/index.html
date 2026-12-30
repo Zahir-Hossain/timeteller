@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The glass runner</title>
+<meta name="claude:search" content="An interactive see-through person walking and running in 3D. 416 muscles light up with the force each one makes, worked out from a real runner's motion and force-plate recording. Turn the body, change speed from a walk to a hard run, slow time down, and tap any muscle to read its force.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+#trace{width:300px;max-width:100%;height:84px;display:block;margin:12px 0 0 auto}
+#who{font-size:16px;color:var(--ink)}
+.dock .speed{margin-left:auto}
+@media (max-width:760px){#trace{margin-left:0;height:64px}.dock .speed{margin-left:0}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="The glass runner">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="A see-through human figure running in place. Muscles brighten with the force they make. Drag to turn the figure."></canvas>
+  <div class="say">
+    <h1>Ten times your weight, through one tendon</h1>
+    <p>A real runner, seen through. Every muscle is lit by the force it is making at that instant. Watch the calf as the foot pushes off.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="val">&ndash;</div>
+    <div class="lab"><span id="who">Right Achilles tendon</span><br><span id="unit">times body weight, now</span></div>
+    <canvas id="trace" role="img" aria-label="Force through one stride, with the present moment marked"></canvas>
+  </div>
+  <div class="dock">
+    <div class="row" id="trials" role="group" aria-label="Pace"></div>
+    <div class="row speed" role="group" aria-label="Time">
+      <button id="play" aria-pressed="false">Pause</button>
+      <button data-t="1">Real time</button><button data-t="0.25" aria-pressed="true">4&times; slower</button><button data-t="0.06">16&times; slower</button>
+    </div>
+  </div>
+  <div class="wait" id="wait">Loading the runner</div>
+</section>
+<section class="under">
+  <h2>What is measured, and what is worked out</h2>
+  <div class="cols">
+    <div><h3>Measured: the motion</h3><p>One man, 63 kg, on a treadmill, with 54 reflective markers on his body filmed 250 times a second. A skeleton scaled to his proportions was fitted to them. It misses the markers by <span id="ik"></span> on average.</p></div>
+    <div><h3>Measured: the push of the ground</h3><p>The treadmill weighs him 1,500 times a second. At a hard run the ground pushes back with <span id="grf"></span> times his weight. That is the pale column under the foot.</p></div>
+    <div><h3>Worked out: each muscle</h3><p>Nobody can put a gauge in 416 muscles. From motion and ground force, Newton&rsquo;s laws give the turning force each joint needs. Many muscles share each joint, so the solver picks the split that asks least of them all.</p></div>
+    <div><h3>Trust the legs most</h3><p>Hip, knee and ankle balance almost exactly. The back and arms are rougher: nothing measured the load on them directly. The model&rsquo;s heel lever is a little short, so the Achilles figure may be on the high side.</p></div>
+  </div>
+  <p class="src">Motion and forces: participant P006 of Carter, Chen, Cazzola, Trewartha and Preatoni, University of Bath, 2024, <a href="https://doi.org/10.15125/BATH-01341">10.15125/BATH-01341</a>, CC BY 4.0. Body: MyoFullBody from <a href="https://pypi.org/project/myo-sim/">myo-sim</a>, Apache 2.0, solved with MuJoCo. Muscle bellies are drawn from each muscle&rsquo;s strength; their exact outline is a drawing. Built with AI assistance. For learning, not for diagnosis or training advice.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../fold-a-brain/index.html">Next: Fold a brain</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), cv = $('c');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+const NAMES = { soleus: 'Soleus, deep calf', gasmed: 'Gastrocnemius, inner calf', gaslat: 'Gastrocnemius, outer calf', tibant: 'Tibialis anterior, shin', tibpost: 'Tibialis posterior', vasmed: 'Vastus medialis, inner thigh', vaslat: 'Vastus lateralis, outer thigh', vasint: 'Vastus intermedius, front thigh', recfem: 'Rectus femoris, front thigh', bflh: 'Biceps femoris, hamstring', bfsh: 'Biceps femoris, short head', semimem: 'Semimembranosus, hamstring', semiten: 'Semitendinosus, hamstring', glmax: 'Gluteus maximus', glmed: 'Gluteus medius', glmin: 'Gluteus minimus', iliacus: 'Iliacus, hip flexor', psoas: 'Psoas, hip flexor', addbrev: 'Adductor brevis', addlong: 'Adductor longus', addmag: 'Adductor magnus', grac: 'Gracilis', sart: 'Sartorius', tfl: 'Tensor fasciae latae', piri: 'Piriformis', edl: 'Toe extensors', ehl: 'Big toe extensor', fdl: 'Toe flexors', fhl: 'Big toe flexor', perbrev: 'Peroneus brevis', perlong: 'Peroneus longus',
+  Ps: 'Psoas, at the spine', IL: 'Iliocostalis, back', LTpT: 'Longissimus, upper back', LTpL: 'Longissimus, lower back', QL: 'Quadratus lumborum', MF: 'Multifidus, deep back', IO: 'Inner oblique', EO: 'Outer oblique', rect: 'Rectus abdominis', RA: 'Rectus abdominis', DELT: 'Deltoid, shoulder', SUPSP: 'Supraspinatus', INFSP: 'Infraspinatus', SUBSC: 'Subscapularis', TMIN: 'Teres minor', TMAJ: 'Teres major', PEC: 'Pectoralis, chest', LAT: 'Latissimus dorsi', CORB: 'Coracobrachialis', TRI: 'Triceps', ANC: 'Anconeus', SUP: 'Supinator', BIC: 'Biceps', BRA: 'Brachialis', BRD: 'Brachioradialis', PT: 'Pronator teres', PQ: 'Pronator quadratus' };
+const nice = (n) => { const side = /_l$/.test(n) ? 'Left ' : /_r$/.test(n) || !/_[lr]$/.test(n) ? 'Right ' : '', b = n.replace(/_[lr]$/, ''); const k = Object.keys(NAMES).filter((q) => b.startsWith(q)).sort((a, c) => c.length - a.length)[0]; const t = k ? NAMES[k] : 'Forearm and hand muscle'; return side + t[0].toLowerCase() + t.slice(1); };
+// where the fleshy part sits between the tendons, as a share of the muscle's length
+const BELLY = [['gas', .02, .5], ['soleus', .04, .62], ['tibant', .03, .6], ['tibpost', .04, .6], ['per', .03, .58], ['edl', .04, .55], ['ehl', .1, .58], ['fdl', .04, .55], ['fhl', .04, .6], ['semiten', .04, .62], ['semimem', .2, .86], ['bflh', .1, .8], ['recfem', .08, .8], ['vas', .04, .82], ['grac', .03, .66], ['sart', .03, .9], ['tfl', .02, .42], ['psoas', .02, .8], ['iliacus', .02, .82]];
+
+(async () => {
+  if (!gl) { $('wait').textContent = 'This needs WebGL 2, which this browser does not offer. The method is described below.'; return; }
+  const M = await (await fetch('data/runner.json')).json();
+  let total = 0; for (const k in M.parts) total += M.parts[k].len;
+  const blob = await pull('data/runner-packed.json', (n) => { $('wait').textContent = `Loading the runner, ${(n / 1e6).toFixed(1)} of ${(total / 0.75e6).toFixed(1)} MB`; });
+  const part = async (k) => { const p = M.parts[k], raw = await inflate(blob.subarray(p.off, p.off + p.len)); if (k === 'f') return new Int32Array(raw.buffer); const n = raw.length / 2, o = new Int16Array(n); for (let i = 0; i < n; i++) o[i] = raw[i] | raw[n + i] << 8; return o; };
+  const NF = M.frames, NT = M.trials.length, T = NF * NT, K = M.K, NM = M.muscles.length, NB = M.bodies.length, BW = M.mass * 9.81;
+  const [v, vb, f, bp, bq, mp, fr, gr] = await Promise.all(['v', 'vb', 'f', 'bp', 'bq', 'mp', 'fr', 'gr'].map(part));
+  for (let i = 1; i < f.length; i++) f[i] += f[i - 1];
+  const undelta = (a, w) => { for (let i = w; i < a.length; i++) a[i] += a[i - w]; }; undelta(bp, NB * 3); undelta(bq, NB * 4); undelta(gr, 12);
+  const MP = new Float32Array(T * NM * K * 3);                         // frame, muscle, point, axis
+  for (let i = 0, s = 0; i < NM * K * 3; i++) { let c = 0; for (let t = 0; t < T; t++) { c = (c + mp[s++]) << 16 >> 16; MP[t * NM * K * 3 + i] = c / 2000; } }
+  const FR = (m, t) => fr[m * T + t] * 2;                              // newtons
+  const V = new Float32Array(v.length); for (let i = 0; i < v.length; i++) V[i] = v[i] / 10000;
+  const N = new Float32Array(v.length);
+  for (let i = 0; i < f.length; i += 3) { const [a, b, c] = [f[i] * 3, f[i + 1] * 3, f[i + 2] * 3], ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2], x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; for (const q of [a, b, c]) { N[q] += x; N[q + 1] += y; N[q + 2] += z; } }
+
+  /* ---- drawing ---- */
+  const bone = GL.prog(gl, `
+    in vec3 p; in vec3 n; in int b; uniform sampler2D B; uniform mat4 VP; out vec3 vN; out vec3 vW;
+    vec3 rot(vec4 q, vec3 v){ return v + 2. * cross(q.yzw, cross(q.yzw, v) + q.x * v); }
+    void main(){ vec4 t = texelFetch(B, ivec2(b, 0), 0), q = texelFetch(B, ivec2(b, 1), 0); vW = t.xyz + rot(q, p); vN = rot(q, n); gl_Position = VP * vec4(vW, 1.); }`, `
+    in vec3 vN; in vec3 vW; uniform vec3 eye; out vec4 o;
+    void main(){ vec3 n = normalize(vN), e = normalize(eye - vW); float c = abs(dot(n, e)), rim = pow(1. - c, 2.4); float l = .5 + .5 * dot(n, normalize(vec3(-.3, -.5, .8)));
+      o = vec4(vec3(.62, .70, .70) * (.022 + .035 * l + .34 * rim), 1.); }`);
+  const mus = GL.prog(gl, `
+    in vec2 uv; uniform sampler2D P; uniform sampler2D S; uniform mat4 VP; uniform int pick; out vec3 vN; out vec3 vW; out float vF; out float vU; flat out int vI; out float vB;
+    vec3 at(int k, int m){ return texelFetch(P, ivec2(clamp(k, 0, ${K - 1}), m), 0).xyz; }
+    vec3 cr(vec3 a, vec3 b, vec3 c, vec3 d, float t){ return .5 * ((2. * b) + (c - a) * t + (2. * a - 5. * b + 4. * c - d) * t * t + (3. * b - a - 3. * c + d) * t * t * t); }
+    void main(){ int m = gl_InstanceID; float s = uv.x * float(${K - 1}); int k = min(int(s), ${K - 2}); float t = s - float(k);
+      vec3 a = at(k - 1, m), b = at(k, m), c = at(k + 1, m), d = at(k + 2, m); if (k == 0) a = 2. * b - c; if (k == ${K - 2}) d = 2. * c - b;
+      vec3 q = cr(a, b, c, d, t), g = normalize(cr(a, b, c, d, t + .02) - cr(a, b, c, d, t - .02));
+      vec4 S0 = texelFetch(S, ivec2(m, 0), 0);                                  // radius, belly from, belly to, force share
+      float w = smoothstep(S0.y - .02, mix(S0.y, S0.z, .42), uv.x) * (1. - smoothstep(mix(S0.y, S0.z, .58), S0.z + .02, uv.x));
+      float r = mix(min(.0032, S0.x * .5), S0.x * (1. + .12 * S0.w), pow(w, .72));
+      vec3 h = abs(g.z) > .92 ? vec3(1., 0., 0.) : vec3(0., 0., 1.), x = normalize(cross(h, g)), y = cross(g, x);
+      vN = cos(uv.y) * x + sin(uv.y) * y; vW = q + vN * r; vF = S0.w; vU = uv.x; vI = m; vB = w; gl_Position = VP * vec4(vW, 1.); }`, `
+    in vec3 vN; in vec3 vW; in float vF; in float vU; flat in int vI; in float vB; uniform vec3 eye; uniform int pick; uniform int sel; out vec4 o;
+    vec3 ramp(float t){ vec3 a = vec3(.10, .19, .27), b = vec3(.10, .47, .50), c = vec3(.42, .82, .70), d = vec3(.93, 1., .93); return t < .33 ? mix(a, b, t / .33) : t < .7 ? mix(b, c, (t - .33) / .37) : mix(c, d, (t - .7) / .3); }
+    void main(){ if (pick == 1) { o = vec4(float(vI + 1 & 255) / 255., float(vI + 1 >> 8) / 255., 0., 1.); return; }
+      vec3 n = normalize(vN), e = normalize(eye - vW); float c = abs(dot(n, e)), rim = pow(1. - c, 1.8), body = .25 + .75 * c, f = clamp(vF, 0., 1.);
+      float gain = mix(.05, 1.35, pow(f, .8));
+      o = vec4(ramp(pow(f, .42)) * (gain * body + rim * (.19 + .30 * f)) * (vI == sel ? 1.5 : 1.), 1.); if (vI == sel) o.rgb += vec3(.35, .16, .22) * rim * 1.6; }`);
+  const floor_ = GL.prog(gl, `in vec2 p; uniform mat4 VP; out vec2 w; void main(){ w = p * 7.; gl_Position = VP * vec4(w, 0., 1.); }`, `
+    in vec2 w; uniform float go; uniform vec4 ft[2]; out vec4 o;
+    void main(){ float fade = exp(-dot(w, w) * .16); float x = w.x + go, l = abs(fract(x * 2. + .5) - .5) / 2., big = abs(fract(x * .5 + .5) - .5) * 2.; float fw = fwidth(x);
+      float a = (1. - smoothstep(0., fw * 1.6, l)) * .10 + (1. - smoothstep(0., fw * 2.2, big)) * .16; float lane = 1. - smoothstep(.55, .62, abs(w.y)); vec3 c = vec3(.50, .66, .68) * a * lane;
+      c += vec3(.020, .032, .038) * lane; for (int i = 0; i < 2; i++) { float d = length((w - ft[i].xy) * vec2(1., 1.5)); c += vec3(.36, .72, .62) * ft[i].z * (exp(-d * d * 60.) * .28 + exp(-pow(d - .05 - .11 * ft[i].z, 2.) * 9000.) * .22); }
+      o = vec4(c * fade, 1.); }`);
+  const beam = GL.prog(gl, `in vec2 p; uniform mat4 VP; uniform vec3 a; uniform vec3 d; uniform vec3 eye; out vec2 q; void main(){ vec3 c = a + d * p.y, s = normalize(cross(d, eye - c)); q = p; gl_Position = VP * vec4(c + s * p.x * .012, 1.); }`, `in vec2 q; uniform float k; out vec4 o; void main(){ float s = 1. - abs(q.x); o = vec4(vec3(.70, .95, .86) * s * s * k * smoothstep(1., .55, q.y), 1.); }`);
+  const post = GL.prog(gl, `in vec2 p; out vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`, `in vec2 q; uniform sampler2D X; out vec4 o; void main(){ vec3 c = texture(X, q).rgb; c = 1. - exp(-c * 1.25); vec2 d = q - vec2(.58, .5); vec3 g = mix(vec3(.030, .046, .056), vec3(.022, .030, .038), smoothstep(0., .7, length(d))); o = vec4(g + c * (1. - g), 1.); }`);
+
+  const vaoB = gl.createVertexArray(); gl.bindVertexArray(vaoB); GL.attr(gl, bone.a('p'), GL.buf(gl, V), 3); GL.attr(gl, bone.a('n'), GL.buf(gl, N), 3); GL.attr(gl, bone.a('b'), GL.buf(gl, vb), 1, gl.SHORT, 0, 0, 0, 0, 1); GL.buf(gl, new Uint32Array(f), gl.ELEMENT_ARRAY_BUFFER);
+  const RU = 40, RV = 9, g = [], ix = []; for (let i = 0; i <= RU; i++) for (let j = 0; j <= RV; j++) g.push(i / RU, j / RV * Math.PI * 2); for (let i = 0; i < RU; i++) for (let j = 0; j < RV; j++) { const a = i * (RV + 1) + j, b = a + RV + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  const vaoM = gl.createVertexArray(); gl.bindVertexArray(vaoM); GL.attr(gl, mus.a('uv'), GL.buf(gl, new Float32Array(g)), 2); GL.buf(gl, new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER);
+  const quad = GL.buf(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); gl.bindBuffer(gl.ARRAY_BUFFER, quad); for (const P of [floor_, post]) GL.attr(gl, P.a('p'), quad, 2);
+  const vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL); GL.attr(gl, beam.a('p'), GL.buf(gl, new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1])), 2);
+  const tB = GL.tex(gl, NB, 2, gl.RGBA32F, gl.RGBA, gl.FLOAT), tP = GL.tex(gl, K, NM, gl.RGBA32F, gl.RGBA, gl.FLOAT), tS = GL.tex(gl, NM, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT);
+  const aB = new Float32Array(NB * 8), aP = new Float32Array(K * NM * 4), aS = new Float32Array(NM * 4), H = GL.hdr(gl);
+  M.muscles.forEach(([n, F], m) => { const r = Math.min(.027, .0021 * Math.sqrt(F / 9)), b = BELLY.find((q) => n.startsWith(q[0])) || [0, .06, .94]; aS[m * 4] = Math.max(.0022, r); aS[m * 4 + 1] = b[1]; aS[m * 4 + 2] = b[2]; });
+
+  /* ---- state ---- */
+  let tr = 3, ph = .02, rate = .25, playing = !still, last = 0, go = 0, sel = -1;
+  const idx = (n) => M.muscles.findIndex((q) => q[0] === n), ACH = ['soleus_r', 'gasmed_r', 'gaslat_r'].map(idx);
+  const cam = { az: -.62, el: .07, min: -.05, max: 1.2, click: pick };
+  orbit(cv, cam);
+  const load = (t) => { const i = Math.floor(t) % NF, j = (i + 1) % NF, u = t - Math.floor(t), s = (sel < 0 ? ACH : [sel]).reduce((q, m) => q + (1 - u) * FR(m, tr * NF + i) + u * FR(m, tr * NF + j), 0); return s / BW; };
+  function pose(t) {
+    const i = Math.floor(t) % NF, j = (i + 1) % NF, u = t - Math.floor(t), a = tr * NF + i, b = tr * NF + j;
+    for (let k = 0; k < NB; k++) { for (let c = 0; c < 3; c++) aB[k * 4 + c] = ((1 - u) * bp[(a * NB + k) * 3 + c] + u * bp[(b * NB + k) * 3 + c]) / 8000;
+      let d = 0; for (let c = 0; c < 4; c++) d += bq[(a * NB + k) * 4 + c] * bq[(b * NB + k) * 4 + c]; const s = d < 0 ? -1 : 1, q = [0, 1, 2, 3].map((c) => (1 - u) * bq[(a * NB + k) * 4 + c] + s * u * bq[(b * NB + k) * 4 + c]), l = Math.hypot(...q); for (let c = 0; c < 4; c++) aB[(NB + k) * 4 + c] = q[c] / l; }
+    const W = NM * K * 3; for (let m = 0; m < NM * K; m++) for (let c = 0; c < 3; c++) aP[m * 4 + c] = (1 - u) * MP[a * W + m * 3 + c] + u * MP[b * W + m * 3 + c];
+    for (let m = 0; m < NM; m++) aS[m * 4 + 3] = ((1 - u) * FR(m, a) + u * FR(m, b)) / (BW * 6.5);              // one scale for all: brightness is force, not effort
+    gl.bindTexture(gl.TEXTURE_2D, tB); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NB, 2, gl.RGBA, gl.FLOAT, aB); gl.bindTexture(gl.TEXTURE_2D, tP); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, K, NM, gl.RGBA, gl.FLOAT, aP); gl.bindTexture(gl.TEXTURE_2D, tS); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NM, 1, gl.RGBA, gl.FLOAT, aS);
+    return [0, 1].map((s) => { const p = (a * 2 + s) * 6, q = (b * 2 + s) * 6, L = (k, z) => ((1 - u) * gr[p + k] + u * gr[q + k]) / z, on = gr[p + 2] && gr[q + 2]; return on ? { f: [L(0, 5), L(1, 5), L(2, 5)], p: [L(3, 5000), L(4, 5000), 0] } : null; });
+  }
+  function view() {
+    const asp = cv.width / cv.height, wide = asp > 1, c = [0, 0, wide ? .93 : .98], d = wide ? 3.15 : 2.95 / Math.min(1, asp * 1.2), e = [c[0] + d * Math.cos(cam.el) * Math.sin(cam.az), c[1] - d * Math.cos(cam.el) * Math.cos(cam.az), c[2] + d * Math.sin(cam.el)];
+    const VP = GL.mul(GL.persp(.62, asp, .1, 30), GL.look(e, c, [0, 0, 1])); return [GL.shift(VP, wide ? .10 : .0, wide ? .035 : -.02), e];
+  }
+  const bind = (P, k, t, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u[k], u); };
+  function draw() {
+    const [w, h] = GL.size(cv, innerWidth < 800 ? 1.6 : 1.75), feet = pose(ph * NF), [VP, eye] = view(); H.begin(w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(floor_.p); gl.bindVertexArray(vaoQ); gl.uniformMatrix4fv(floor_.u.VP, false, VP); gl.uniform1f(floor_.u.go, go); gl.uniform4fv(floor_.u.ft, feet.flatMap((q) => q ? [q.p[0], q.p[1], Math.min(1, q.f[2] / BW / 2.4), 0] : [9, 9, 0, 0])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(bone.p); gl.bindVertexArray(vaoB); gl.uniformMatrix4fv(bone.u.VP, false, VP); gl.uniform3fv(bone.u.eye, eye); bind(bone, 'B', tB, 0); gl.drawElements(gl.TRIANGLES, f.length, gl.UNSIGNED_INT, 0);
+    gl.useProgram(mus.p); gl.bindVertexArray(vaoM); gl.uniformMatrix4fv(mus.u.VP, false, VP); gl.uniform3fv(mus.u.eye, eye); gl.uniform1i(mus.u.pick, 0); gl.uniform1i(mus.u.sel, sel); bind(mus, 'P', tP, 1); bind(mus, 'S', tS, 2); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElementsInstanced(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0, NM); gl.disable(gl.CULL_FACE);
+    gl.useProgram(beam.p); gl.bindVertexArray(vaoL); gl.uniformMatrix4fv(beam.u.VP, false, VP); gl.uniform3fv(beam.u.eye, eye); for (const q of feet) if (q) { gl.uniform3fv(beam.u.a, q.p); gl.uniform3fv(beam.u.d, q.f.map((x) => x / BW * .32)); gl.uniform1f(beam.u.k, .9); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    H.end(); gl.disable(gl.BLEND); gl.useProgram(post.p); gl.bindVertexArray(vaoQ); bind(post, 'X', H.tex, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* ---- pick a muscle ---- */
+  let pfb, ptx, prb;
+  function pick(e) {
+    const r = cv.getBoundingClientRect(), W = Math.round(r.width), Hh = Math.round(r.height); pfb = gl.createFramebuffer(); ptx = GL.tex(gl, W, Hh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); prb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, prb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, Hh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pfb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ptx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, prb); gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    const [VP, eye] = view(); gl.useProgram(mus.p); gl.bindVertexArray(vaoM); gl.uniformMatrix4fv(mus.u.VP, false, VP); gl.uniform3fv(mus.u.eye, eye); gl.uniform1i(mus.u.pick, 1); bind(mus, 'P', tP, 1); bind(mus, 'S', tS, 2); gl.drawElementsInstanced(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0, NM);
+    const x = Math.round(e.clientX - r.left), y = Math.round(Hh - (e.clientY - r.top)), R = 7, px = new Uint8Array(4 * (2 * R + 1) ** 2); gl.readPixels(x - R, y - R, 2 * R + 1, 2 * R + 1, gl.RGBA, gl.UNSIGNED_BYTE, px); let best = -1, bd = 1e9; for (let j = 0; j <= 2 * R; j++) for (let i = 0; i <= 2 * R; i++) { const q = 4 * (j * (2 * R + 1) + i), id = px[q] + px[q + 1] * 256; if (id) { const d = (i - R) ** 2 + (j - R) ** 2; if (d < bd) { bd = d; best = id - 1; } } }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(pfb); gl.deleteTexture(ptx); gl.deleteRenderbuffer(prb); sel = best; label(); stat(); if (!playing) draw();
+  }
+  function label() { $('who').textContent = sel < 0 ? 'Right Achilles tendon' : nice(M.muscles[sel][0]); }
+  /* ---- the number and its trace ---- */
+  const tc = $('trace'), tx = tc.getContext('2d'); let peak = 1;
+  function stat() {
+    peak = 0; for (let k = 0; k < NF; k++) peak = Math.max(peak, load(k)); const x = load(ph * NF); $('val').textContent = x < 9.95 ? x.toFixed(1) : x.toFixed(1);
+    const r = tc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height; if (!w) return; if (tc.width !== Math.round(w * d) || tc.height !== Math.round(h * d)) { tc.width = Math.round(w * d); tc.height = Math.round(h * d); } tx.setTransform(d, 0, 0, d, 0, 0); tx.clearRect(0, 0, w, h);
+    const Y = (q) => h - 4 - q / Math.max(peak, .2) * (h - 12); tx.beginPath(); tx.moveTo(0, h - 4); for (let i = 0; i <= w; i += 2) tx.lineTo(i, Y(load(i / w * NF % NF))); tx.lineTo(w, h - 4); tx.closePath(); tx.fillStyle = 'rgba(196,230,214,.14)'; tx.fill();
+    tx.beginPath(); for (let i = 0; i <= w; i += 2) tx.lineTo(i, Y(load(i / w * NF % NF))); tx.strokeStyle = 'rgba(196,230,214,.75)'; tx.lineWidth = 1.4; tx.stroke(); tx.beginPath(); tx.arc(ph * w, Y(x), 4, 0, 7); tx.fillStyle = '#eef1ec'; tx.fill();
+  }
+  /* ---- controls ---- */
+  $('trials').innerHTML = M.trials.map((t, i) => `<button data-i="${i}">${t.name}</button>`).join('');
+  const setTrial = (i) => { tr = i; document.querySelectorAll('#trials button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.title = M.trials[k].speed; }); $('ik').textContent = (M.trials[i].ik / 10).toFixed(1) + ' cm'; if (!playing) draw(); stat(); };
+  document.querySelectorAll('#trials button').forEach((b) => { b.onclick = () => setTrial(+b.dataset.i); });
+  document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { rate = +b.dataset.t; document.querySelectorAll('[data-t]').forEach((q) => q.setAttribute('aria-pressed', q === b)); if (!playing) $('play').click(); }; });
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('grf').textContent = M.trials[4].grf.toFixed(1); setTrial(3); $('wait').remove();
+  if (still) ph = .165;
+  let seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  function frame(t) { const dt = Math.min(.06, (t - last) / 1000); last = t; if (seen) { if (playing) { ph = (ph + dt * rate / M.trials[tr].stride) % 1; go += dt * rate * M.trials[tr].belt; if (!cam.held) cam.az = -.62 + .5 * Math.sin(t * .00016); } draw(); stat(); window.__s = { ph, tr, val: load(ph * NF), peak }; } requestAnimationFrame(frame); }
+  window.__set = (p, i) => { playing = false; ph = p; if (i !== undefined) setTrial(i); }; window.__cam = cam;
+  requestAnimationFrame(frame);
+})().catch((e) => { $('wait') && ($('wait').textContent = 'The runner could not be drawn here: ' + e.message); console.error(e); });
+}
+</script>
+</body>
+</html>

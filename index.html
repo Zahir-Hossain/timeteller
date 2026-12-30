@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miscellaneous</title>
+<meta name="claude:search" content="A dark wall of small screens, each one playing its own scientific animation: a brain folding, a bee hitting a spider web, an electric fish, a falling cat, a glass runner. Tap a screen to open the working model behind it.">
+<meta name="description" content="A growing wall of small working models of brains and bodies. Every screen plays its own project. Tap one to open it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+:root{--bg:#070b0f;--ink:#eef1ec;--soft:#aab6b8;--rule:rgba(210,228,226,.16);--foam:#c4e6d6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;padding:clamp(18px,3vh,30px) clamp(16px,2.6vw,36px) clamp(14px,2.2vh,22px)}
+h1{font:400 clamp(32px,3.6vw,52px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.012em;margin:0}
+header p{margin:0;color:var(--soft)}
+header a{margin-left:auto;color:var(--soft);text-underline-offset:3px;text-decoration-thickness:1px;padding:10px 0}
+main{flex:1;display:flex;flex-direction:column;gap:6px;padding:0 6px 6px;min-height:0}
+.r{display:flex;gap:6px;flex:1 1 0;min-height:0}
+.t{position:relative;display:block;overflow:hidden;background:#04070a;flex:1 1 0;color:var(--ink);text-decoration:none;border-radius:3px}
+.t video,.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.t span{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 12px;font:400 clamp(20px,1.7vw,26px)/1.1 "Instrument Serif",Georgia,serif;background:linear-gradient(transparent,rgba(4,7,10,.82));opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.t:hover video,.t:focus-visible video,.t:hover img{transform:scale(1.035)}
+.t:hover span,.t:focus-visible span{opacity:1;transform:none}
+.t:focus-visible{outline:2px solid var(--foam);outline-offset:-2px}
+@media (hover:none){.t span{opacity:1;transform:none;font-size:18px;padding:30px 12px 9px}}
+@media (max-width:760px){main{flex:none}.r{flex:none;height:auto}.t{aspect-ratio:1/1}.r.one .t{aspect-ratio:16/11}}
+/* Inside a card elsewhere: only the wall. */
+.framed header{display:none}.framed main{padding:0;height:100vh}.framed .t{border-radius:0}
+@media (prefers-reduced-motion:reduce){.t video,.t span{transition:none}.t:hover video{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Miscellaneous</h1>
+  <p>Small working models of brains and bodies. Every screen is playing. Tap one to go in.</p>
+  <a href="https://zahir-hossain.github.io/">Back to the portfolio</a>
+</header>
+<main id="wall"></main>
+<noscript><p style="padding:20px">The wall needs JavaScript to play.</p></noscript>
+<script src="projects.js"></script>
+<script>
+{
+  if (/[?&]card/.test(location.search)) document.documentElement.classList.add('framed');
+  const wall = document.getElementById('wall'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, L = PROJECTS, W = [1.35, 1, 1.18, .92, 1.25, 1.05, .95], H = [1.12, 1, 1.06, .95];
+  // How many rows: whatever keeps each screen close to four by three.
+  function rows() { const w = wall.clientWidth || innerWidth, h = Math.max(300, wall.clientHeight || innerHeight), n = L.length; if (innerWidth <= 760) { const o = []; let i = 0; while (i < n) { const one = o.length % 3 === 0 && n - i !== 2; o.push(one ? 1 : Math.min(2, n - i)); i += o[o.length - 1]; } return o; }
+    let best = 1, e = 1e9; for (let r = 1; r <= n; r++) { const a = (w * r) / (h * (n / r)), d = Math.abs(Math.log(a / 1.36)); if (d < e) { e = d; best = r; } } const o = []; let left = n; for (let r = 0; r < best; r++) { const k = (r % 2 ? Math.ceil : Math.floor)(left / (best - r)); o.push(k); left -= k; } return o; }
+  let sig = ''; const seen = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting && !still) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else if (v.src) v.pause(); }), { rootMargin: '120px' });
+  function build() { const R = rows(), s = R.join(); if (s === sig) return; sig = s; seen.disconnect(); wall.replaceChildren(); let i = 0; const small = L.length > 12 || innerWidth <= 760;
+    R.forEach((k, r) => { const d = document.createElement('div'); d.className = 'r' + (k === 1 ? ' one' : ''); if (innerWidth > 760) d.style.flexGrow = H[r % H.length]; for (let c = 0; c < k; c++, i++) { const [id, name] = L[i], a = document.createElement('a'), v = document.createElement('video'), t = document.createElement('span'); a.className = 't'; a.href = id + '/index.html'; a.style.flexGrow = innerWidth > 760 ? W[(r * 3 + c) % W.length] : 1; v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = 'tiles/' + id + '.webp'; v.dataset.src = 'tiles/' + id + (small ? '-s' : '') + '.mp4'; v.setAttribute('aria-hidden', 'true'); t.textContent = name; a.setAttribute('aria-label', name); a.append(v, t); d.append(a); seen.observe(v); } wall.append(d); }); }
+  build(); addEventListener('resize', build);
+  // When a tab wakes up, browsers sometimes leave videos paused.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !still) document.querySelectorAll('video').forEach((v) => { const b = v.getBoundingClientRect(); if (v.src && b.bottom > 0 && b.top < innerHeight) v.play().catch(() => {}); }); });
+}
+</script>
+</body>
+</html>

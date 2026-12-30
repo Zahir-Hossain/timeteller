@@ -1,0 +1,44 @@
+name: Bring in Miscellaneous
+# The wall is built on the branch "miscellaneous" of the public repository Zahir-Hossain/timeteller.
+# This copies it into miscellaneous/ here, so it is served at zahir-hossain.github.io/miscellaneous/.
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: bring-in-miscellaneous
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: Zahir-Hossain/timeteller
+          ref: miscellaneous
+          path: incoming
+      - name: Copy it in, if it is whole
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Every project the wall names must have its page, its film and its still. Otherwise change nothing.
+          for id in $(grep -oE "^  \['[a-z0-9-]+'" incoming/projects.js | grep -oE "[a-z0-9-]+"); do
+            for f in "$id/index.html" "tiles/$id.mp4" "tiles/$id-s.mp4" "tiles/$id.webp"; do
+              test -s "incoming/$f" || { echo "missing $f"; exit 1; }
+            done
+          done
+          rm -rf incoming/.git miscellaneous
+          mv incoming miscellaneous
+          git add -A miscellaneous
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Miscellaneous: bring in new screens"
+          git push
+          # A push made with this token does not start a Pages build by itself.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
