@@ -7,6 +7,7 @@ const PROJECTS = [
   ['wake-the-worm', 'Wake the worm'],
   ['see-with-electricity', 'See with electricity'],
   ['draw-a-fish', 'Can a potato swim?'],
+  ['walk-on-any-world', 'Walk on any world'],
   ['falling-cat', 'The falling cat'],
   ['catch-a-fly', 'Catch a fly'],
   ['whole-brain', 'A whole brain thinking'],

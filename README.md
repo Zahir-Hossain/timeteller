@@ -12,6 +12,7 @@ Plain files: no build step, no library, no key, no server. Open `index.html` thr
 | Teach it to remember | A memory of 1,600 cells, every wire real | The exact chance of a wrong cell, the 0.138 limit, and shuffled wires as a control |
 | Wake the worm | All 302 nerve cells of a real worm, and the crawl, solved live | Killing AVD or PVC spoils the answer as in living worms, killing AVA wrongly does not; only 3 of 40 shuffled wirings work. Crawl: exact for gentle bends, 0.25 mm/s against 0.26 measured |
 | Can a potato swim? | Flat water and one soft swimmer of any shape, solved live | Carried whirls, exact: 0.8%. A published swimmer: 0.46 to 0.50 against 0.54. Flapping in syrup gets nowhere |
+| Walk on any world | Steps, bounces and jumps worked out for any gravity | A hop on a spring, exact to five figures; running steps within 4% of people's; the fastest walk is the square root of gravity times leg |
 | Catch a fly | An orb web solved live, thread by thread | The exact answer for a struck thread |
 | See with electricity | An electric fish's field and what lands on its skin | Nelson and MacIver, 1999; metal is one voltage all over |
 | The falling cat | Turning with zero total spin | The exact answer for two joined cylinders |
