@@ -1,6 +1,7 @@
 // The wall, in order. To add a project: put its folder here, film its tile with source/capture.cjs, add one line.
 const PROJECTS = [
   ['the-storm', 'The storm'],
+  ['squeeze-through', 'Squeeze through'],
   ['fold-a-brain', 'Fold a brain'],
   ['teach-it-to-remember', 'Teach it to remember'],
   ['see-with-electricity', 'See with electricity'],

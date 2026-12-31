@@ -1,0 +1,45 @@
+:root{--bg:#070b0f;--ink:#eef1ec;--soft:#aab6b8;--faint:#7f8d92;--rule:rgba(210,228,226,.16);--foam:#c4e6d6;--sea:#5fb8a6;--blue:#6f9fd8;--rose:#d58aa0;
+  --serif:"Instrument Serif",Georgia,serif;--sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+.hero canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hero canvas.stage:active{cursor:grabbing}
+.say{position:absolute;left:clamp(18px,4vw,60px);top:clamp(22px,5.4vh,58px);width:min(400px,calc(100% - 36px));pointer-events:none}
+.say a,.say button{pointer-events:auto}
+h1{font:400 clamp(38px,4.5vw,64px)/1 var(--serif);letter-spacing:-.012em;margin:0 0 16px;text-wrap:balance}
+.say p{margin:0;color:var(--soft);max-width:38ch;font-size:16px}
+.say b{color:var(--ink);font-weight:500}
+button,select,input{font:inherit;color:inherit}
+button{background:rgba(255,255,255,.07);border:1px solid var(--rule);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;font-size:15px;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover{background:rgba(255,255,255,.13)}
+button[aria-pressed=true],button.go{background:var(--ink);color:#0b1013;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--foam);outline-offset:3px}
+input[type=range]{accent-color:var(--foam);height:44px;margin:0;width:100%}
+.dock{position:absolute;left:clamp(18px,4vw,60px);right:clamp(18px,4vw,60px);bottom:clamp(16px,3.4vh,34px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;pointer-events:none}
+.dock>*{pointer-events:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{font:400 clamp(44px,5.4vw,78px)/.95 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lab{font-size:14px;color:var(--soft);line-height:1.4}
+.side{position:absolute;right:clamp(18px,4vw,60px);top:clamp(22px,5.4vh,58px);width:min(300px,34vw);text-align:right;pointer-events:none}
+.under{max-width:1160px;margin:0 auto;padding:clamp(48px,8vw,104px) clamp(18px,4vw,60px)}
+.under h2{font:400 clamp(28px,3.2vw,42px)/1.08 var(--serif);margin:0 0 22px;letter-spacing:-.008em;text-wrap:balance}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 44px}
+.cols h3{font:500 16px/1.35 var(--sans);margin:0 0 6px}
+.cols p{margin:0;color:var(--soft);font-size:15.5px}
+.src{border-top:1px solid var(--rule);margin-top:48px;padding-top:20px;color:var(--faint);font-size:14px;max-width:86ch}
+.wait{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);color:var(--soft);font-size:15px;text-align:center}
+/* On a phone the words go above the picture and the controls below it: nothing sits on top. */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .hero{height:auto;min-height:0;display:flex;flex-direction:column}
+  .hero canvas.stage{position:relative;inset:auto;order:2;height:54vh;height:54svh;min-height:340px}
+  .say{position:static;order:1;width:auto;padding:22px 18px 6px}
+  h1{font-size:36px;margin-bottom:10px}.say p{font-size:15px;max-width:none}
+  .side{position:static;order:3;width:auto;padding:4px 18px 10px;text-align:left}
+  .side .big{font-size:44px}
+  .dock{position:static;order:4;gap:8px;padding:0 18px 22px}
+  button{padding:0 14px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

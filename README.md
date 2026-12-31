@@ -7,6 +7,7 @@ Plain files: no build step, no library, no key, no server. Open `index.html` thr
 | Project | What runs in the page | Checked against |
 | --- | --- | --- |
 | The storm | A sheet of brain cells solved live, with a brake to slide | The exact speed of a straight wave; turns fitted to Huang and others, 2004 |
+| Squeeze through | Red blood cells folding through a narrowing vessel, skin and water solved live | The exact narrowest tube, 3.01: sticks at 2.86, passes at 3.16. A filled-up cell needs 4.75 and sticks at 4.2 |
 | Fold a brain | Results of an elastic growth model, played back | Tallinen and others, PNAS, 2014 |
 | Teach it to remember | A memory of 1,600 cells, every wire real | The exact chance of a wrong cell, the 0.138 limit, and shuffled wires as a control |
 | Can a potato swim? | Flat water and one soft swimmer of any shape, solved live | Carried whirls, exact: 0.8%. A published swimmer: 0.46 to 0.50 against 0.54. Flapping in syrup gets nowhere |
@@ -33,6 +34,7 @@ node source/fish_test.cjs
 node source/storm_test.cjs
 node source/memory_test.cjs
 node source/swim_test.cjs
+node source/cell_test.cjs
 ```
 
 For a page: `node source/page_test.cjs <folder>` checks four widths and reduced motion, `node source/flash_test.cjs <folder> <seconds>` looks for flashing. Both need the server on port 8210.

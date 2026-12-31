@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Squeeze through</title>
+<meta name="claude:search" content="Red blood cells push into a vessel less than half as wide as they are. Make the vessel narrower, stiffen the skin or fill the cell up, and see which one gets stuck. The folding is solved live, not drawn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#060203;--foam:#f0c9c4;--soft:#bfaeb0;--faint:#978689;--rule:rgba(240,210,210,.17)}
+#news{font:400 clamp(24px,2.1vw,30px)/1.12 var(--serif);margin-top:14px;min-height:34px}
+.wid{width:min(320px,100%);display:block}.wid span{display:block;font-size:14px;color:var(--soft)}
+@media (min-width:761px) and (min-aspect-ratio:1001/1000){.side{left:clamp(18px,4vw,60px);right:auto;top:auto;bottom:clamp(176px,24vh,216px);text-align:left;width:min(320px,30vw)}.say{width:min(370px,32vw)}.dock{right:auto;width:min(400px,34vw);flex-direction:column;align-items:flex-start}.side .big{font-size:clamp(40px,4.4vw,64px)}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#news{margin-top:8px;font-size:23px;min-height:28px}.wid{width:100%}}
+</style>
+<style id="more">.more{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,60px) clamp(48px,7vw,90px);display:flex;flex-wrap:wrap;gap:6px 34px;font:400 clamp(24px,2.4vw,32px)/1.2 var(--serif)}.more a{padding:8px 0;text-underline-offset:5px}</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-label="Squeeze through">
+  <canvas class="stage" id="c" tabindex="0" role="img" aria-label="Red blood cells drift down a clear vessel, fold up as it narrows, slide through as a sausage, and spring open again on the far side."></canvas>
+  <div class="say">
+    <h1>Folded to fit.</h1>
+    <p>A red blood cell is a soft disc, 7.8 thousandths of a millimetre wide. Your smallest vessels are about half that. <b>Make this one narrower</b> and find where the cell gives up.</p>
+  </div>
+  <div class="side">
+    <div class="big" id="w">3.6</div>
+    <div class="lab">thousandths of a millimetre, the width of the narrow part</div>
+    <div id="news" role="status"></div>
+  </div>
+  <div class="dock">
+    <label class="wid"><span>Width of the vessel</span><input type="range" id="sl" min="2.6" max="7" step="0.1" value="3.6" aria-label="Width of the vessel in thousandths of a millimetre"></label>
+    <div class="row" id="kind"></div>
+  </div>
+  <div class="wait" id="wait">Filling the vessel</div>
+</section>
+<section class="under">
+  <h2>It fits because it is one third empty.</h2>
+  <div class="cols">
+    <div><h3>A bag that is not full</h3><p>The skin of a red cell could wrap a ball with half as much again inside. The cell leaves that room unused. Loose skin can fold, and a loose bag can turn into a sausage.</p></div>
+    <div><h3>Skin that will not stretch</h3><p>The skin bends easily but hardly stretches at all. So there is a hard limit: this cell needs a tube at least 3.0 wide. Below that the skin runs out, and pushing does not help.</p></div>
+    <div><h3>Make the skin ten times stiffer</h3><p>I expected it to jam at once. It does not. It still gets through a vessel of 3.6, less than half its own width, though it takes longer. In malaria the skin can stiffen this much.</p></div>
+    <div><h3>Now fill it up</h3><p>Same soft skin, 40% more water inside. This one sticks at 4.2, where the stiff cell slides through. Losing the spare room is worse than losing the softness.</p></div>
+  </div>
+  <h2 style="margin-top:64px">How exact is it?</h2>
+  <div class="cols">
+    <div><h3>What is solved</h3><p>Each cell is a net of 642 points and 1,920 springs, set to the measured stiffness of red cell skin. Its area and the volume inside are held fixed. The water is solved slice by slice along the vessel, and pushes on the skin. No fold is drawn by hand.</p></div>
+    <div><h3>Checked</h3><p id="chk">The narrowest tube has an exact answer: a sausage with round ends. For this cell that is 3.01. The model sticks at 2.86 and passes at 3.16. The swollen cell should need 4.75: it sticks at 4.2 and passes at 4.7, a little early because the wall gives slightly. The springs match their target stiffness.</p></div>
+    <div><h3>Set by hand</h3><p>How fast the skin springs back was tuned to 0.17 seconds, the measured time. The push is my choice: it moves cells through a vessel 5 wide at about one and a half millimetres a second. The film is slowed down about 25 times.</p></div>
+    <div><h3>Left out</h3><p>The water is treated as if the cell sat in the middle of the tube. Real vessel walls are living cells that bend and branch. The resting shape is a measured one, given to the model and not found by it. White cells, clots and stickiness are not here.</p></div>
+  </div>
+  <p class="src">Skin stiffness, bending, area, volume and the spring formula: <a href="https://arxiv.org/abs/0905.0042">Fedosov, Caswell and Karniadakis, 2009</a>. Time to spring back: collected by <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4189537">Tomaiuolo, 2014</a>. The sausage limit: <a href="https://doi.org/10.1017/S0022112089001503">Halpern and Secomb, 1989</a>. With the skin stretched to its breaking point the limit falls to 2.7, <a href="https://www.nanomedicine.com/NMI/8.2.1.2.htm">as Freitas worked out</a>; the same sum here gives 2.74. Skin more than ten times stiffer in malaria: <a href="https://doi.org/10.1371/journal.pcbi.1002270">Fedosov and others, 2011</a>. Built with AI assistance. The physics is one short file, cell.js.</p>
+</section>
+<nav class="more" aria-label="More projects"><a href="../fold-a-brain/index.html">Next: Fold a brain</a><a href="../index.html">All of them</a></nav>
+</main>
+<script src="gl.js"></script>
+<script src="cell.js"></script>
+<script>
+{
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), $ = (i) => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) $('wait').textContent = 'This page needs WebGL 2, which this browser does not offer.'; else (async () => {
+  await new Promise((r) => setTimeout(r, 30));
+  const DT = 5e-5, SLOW = 25, mesh = new Cell.Mesh(3), KIND = [['Healthy cell', {}], ['Skin ten times stiffer', { stiff: 10 }], ['Filled up', { V: 130 }]], made = [];
+  let kind = 0, want = 3.6, wid = 3.6, flow, cells = [], through = 0, budget = 14, seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const model = (k) => made[k] || (made[k] = new RedCell(mesh, KIND[k][1]));
+  function put(c, x, tilt) { c.x.set(model(kind).x); c.turn(tilt ?? .5 + rnd() * 1.0, rnd() * 6.28, x, (rnd() - .5) * .7, (rnd() - .5) * .7); c.span(); c.stuck = 0; c.was = x; c.done = x > 11; }
+  function fresh() { const M = model(kind); cells = [15.5, -13.2, -23].map((x, i) => { const c = new RedCell(mesh); for (const k of ['l0', 'ks', 'kp', 'n0', 'a0', 'A0', 'V0', 'stiff']) c[k] = M[k]; put(c, x, [1.35, 1.15, .7][i]); return c; }); flow = new Flow({ neck: wid / 2 + Flow.LINING }); flow.cells = cells; through = 0; }
+  // ---- finer skin for drawing: one round of Loop subdivision, so the net does not show
+  const n0 = mesh.n, nv = n0 + mesh.ne, eid = new Map(), idx = []; for (let i = 0; i < mesh.ne; i++) eid.set(mesh.e[4 * i] * 65536 + mesh.e[4 * i + 1], n0 + i); const E = (a, b) => eid.get(a < b ? a * 65536 + b : b * 65536 + a); for (let i = 0; i < mesh.nf; i++) { const a = mesh.f[3 * i], b = mesh.f[3 * i + 1], c = mesh.f[3 * i + 2], x = E(a, b), y = E(b, c), z = E(c, a); idx.push(a, x, z, b, y, x, c, z, y, x, y, z); }
+  const deg = new Uint8Array(n0); for (let i = 0; i < mesh.ne; i++) { deg[mesh.e[4 * i]]++; deg[mesh.e[4 * i + 1]]++; } const I = new Uint16Array(idx), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), out = new Float32Array(nv * 6);
+  function fine(x) { P.fill(0); N.fill(0); const e = mesh.e; for (let i = 0; i < mesh.ne; i++) { const a = 3 * e[4 * i], b = 3 * e[4 * i + 1], c = 3 * e[4 * i + 2], d = 3 * e[4 * i + 3], q = 3 * (n0 + i); for (let k = 0; k < 3; k++) { P[q + k] = .375 * (x[a + k] + x[b + k]) + .125 * (x[c + k] + x[d + k]); P[a + k] += x[b + k]; P[b + k] += x[a + k]; } } for (let i = 0; i < n0; i++) { const n = deg[i], be = n === 6 ? .0625 : .084; for (let k = 0; k < 3; k++) P[3 * i + k] = (1 - n * be) * x[3 * i + k] + be * P[3 * i + k]; }
+    for (let i = 0; i < I.length; i += 3) { const a = 3 * I[i], b = 3 * I[i + 1], c = 3 * I[i + 2], ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const q of [a, b, c]) { N[q] += x; N[q + 1] += y; N[q + 2] += z; } } for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { out[6 * i + k] = P[3 * i + k]; out[6 * i + 3 + k] = N[3 * i + k]; } return out; }
+  const Cp = GL.prog(gl, `uniform mat4 M;in vec3 p;in vec3 n;out vec3 N;out vec3 w;void main(){N=n;w=p;gl_Position=M*vec4(p,1.);}`,
+    `uniform vec3 eye,L;in vec3 N;in vec3 w;out vec4 o;void main(){vec3 n=normalize(N),V=normalize(eye-w);if(dot(n,V)<0.)n=-n;float nv=max(0.,dot(n,V));vec3 B=normalize(vec3(.2,-.7,-.7));float d=max(0.,dot(n,L)*.6+.4),b=max(0.,dot(n,B));vec3 h=normalize(L+V);float f=pow(1.-nv,2.6);
+    vec3 c=mix(vec3(.17,.004,.010),vec3(.86,.045,.050),d*d);c+=vec3(.55,.03,.04)*pow(b,2.)*.35;c+=vec3(1.,.22,.20)*f*.55;c+=vec3(1.,.86,.80)*(pow(max(0.,dot(n,h)),90.)*.75+pow(max(0.,dot(n,h)),14.)*.08);o=vec4(c,1.);}`);
+  const cb = gl.createBuffer(), cva = gl.createVertexArray(); gl.bindVertexArray(cva); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW); GL.attr(gl, Cp.a('p'), cb, 3, gl.FLOAT, 0, 24, 0); GL.attr(gl, Cp.a('n'), cb, 3, gl.FLOAT, 0, 24, 12); GL.buf(gl, I, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
+  // ---- the vessel: a clear tube, its wall paved with long flat cells
+  const TX = 160, TA = 72, tv = [], ti = []; for (let i = 0; i <= TX; i++) for (let j = 0; j <= TA; j++) tv.push(i / TX * 2 - 1, j / TA * 6.283185); for (let i = 0; i < TX; i++) for (let j = 0; j < TA; j++) { const a = i * (TA + 1) + j; ti.push(a, a + 1, a + TA + 1, a + 1, a + TA + 2, a + TA + 1); }
+  const RAD = `uniform float nk,wd,lg,tp;float R(float x){float d=clamp((abs(x)-lg)/tp,0.,1.);return nk+(wd-nk)*d*d*(3.-2.*d);}`;
+  const Tp = GL.prog(gl, RAD + `uniform mat4 M;uniform float XX;in vec2 q;out vec3 N;out vec3 w;out vec2 u;void main(){float x=q.x*XX,r=R(x)+.10,s=(R(x+.1)-R(x-.1))/.2;vec2 c=vec2(cos(q.y),sin(q.y));N=normalize(vec3(-s,c));w=vec3(x,c*r);u=vec2(x,q.y);gl_Position=M*vec4(w,1.);}`,
+    `uniform vec3 eye,L;uniform float XX,side;in vec3 N;in vec3 w;in vec2 u;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+    void main(){vec3 n=normalize(N),V=normalize(eye-w);float nv=abs(dot(n,V)),f=pow(1.-nv,3.);vec2 g=vec2(u.x/15.,u.y/6.283*5.);g.x+=.5*mod(floor(g.y),2.)+.12*sin(u.y*5.);vec2 c=fract(g)-.5;float line=smoothstep(.055,.0,min((.5-abs(c.y))*1.3,(.5-abs(c.x))*3.2));float nu=smoothstep(1.,.2,length(c*vec2(6.5,3.6)));
+    float e=smoothstep(1.,.62,abs(u.x)/XX);vec3 H=normalize(L+V);vec3 k=vec3(.62,.36,.36)*f*1.15+vec3(.30,.13,.15)*line*(.05+.5*f)+vec3(.34,.14,.20)*nu*(.05+.6*f)+vec3(1.,.9,.86)*pow(max(0.,dot(n*sign(dot(n,V)),H)),120.)*.5+vec3(.05,.018,.024)*(side>0.?.35:1.);o=vec4(k*e,1.);}`);
+  const tva = gl.createVertexArray(); gl.bindVertexArray(tva); GL.attr(gl, Tp.a('q'), GL.buf(gl, new Float32Array(tv)), 2); GL.buf(gl, new Uint16Array(ti), gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
+  // ---- specks carried by the water, so that you can see it run and see it stop
+  const NS = 260, sx = new Float32Array(NS), sp = new Float32Array(NS * 4); for (let i = 0; i < NS; i++) { sx[i] = (rnd() * 2 - 1) * 25; sp[4 * i + 1] = Math.sqrt(rnd()) * .9; sp[4 * i + 2] = rnd() * 6.283; sp[4 * i + 3] = rnd(); }
+  const Sp = GL.prog(gl, RAD + `uniform mat4 M;uniform float H;in vec4 s;out float b;void main(){float r=s.y*R(s.x);gl_Position=M*vec4(s.x,r*cos(s.z),r*sin(s.z),1.);gl_PointSize=clamp(H*(.05+.07*s.w)/gl_Position.w,1.5,9.);b=(.35+.65*s.w)*smoothstep(25.,17.,abs(s.x));}`, `in float b;out vec4 o;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;o=vec4(vec3(.95,.72,.62)*b*.55*smoothstep(1.,.1,r),1.);}`), sb = gl.createBuffer(), sva = gl.createVertexArray(); gl.bindVertexArray(sva); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, sp.byteLength, gl.DYNAMIC_DRAW); GL.attr(gl, Sp.a('s'), sb, 4); gl.bindVertexArray(null);
+  const H = GL.hdr(gl), post = GL.post(gl), cam = { az: .42, el: .20, min: -.9, max: .9 }; let MVP, eye;
+  function draw() { const [w, h] = GL.size(cv, 2), small = narrow.matches, asp = w / h, fov = .5, d = small ? 56 : Math.max(46, 74 / Math.max(.9, asp * .62 * 1.0)), a = cam.az, ce = Math.cos(cam.el), roll = small ? .95 : .42; eye = [d * ce * Math.sin(a), d * Math.sin(cam.el), d * ce * Math.cos(a)]; const Pm = GL.persp(fov, asp, 5, 200); if (!small) GL.shift(Pm, .29, .0);
+    const V = GL.look(eye, [small ? 0 : 1, 0, 0], [0, 1, 0]), c = Math.cos(roll), s = Math.sin(roll), Z = new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); MVP = GL.mul(Pm, GL.mul(Z, V)); const L = [-.35, .75, .56], l = Math.hypot(...L).toFixed(4);
+    H.begin(w, h); gl.clearColor(.0075, .0022, .0034, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const tube = (side) => { gl.useProgram(Tp.p); gl.bindVertexArray(tva); gl.uniformMatrix4fv(Tp.u.M, false, MVP); gl.uniform3fv(Tp.u.eye, eye); gl.uniform3f(Tp.u.L, L[0] / l, L[1] / l, L[2] / l); gl.uniform1f(Tp.u.XX, 25); gl.uniform1f(Tp.u.side, side); rad(Tp); gl.enable(gl.CULL_FACE); gl.cullFace(side > 0 ? gl.FRONT : gl.BACK); gl.drawElements(gl.TRIANGLES, ti.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.CULL_FACE); }, rad = (p) => { gl.uniform1f(p.u.nk, flow.neck); gl.uniform1f(p.u.wd, flow.wide); gl.uniform1f(p.u.lg, flow.long / 2); gl.uniform1f(p.u.tp, flow.taper); };
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); tube(-1); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.useProgram(Cp.p); gl.uniformMatrix4fv(Cp.u.M, false, MVP); gl.uniform3fv(Cp.u.eye, eye); gl.uniform3f(Cp.u.L, L[0] / l, L[1] / l, L[2] / l); gl.bindVertexArray(cva); gl.bindBuffer(gl.ARRAY_BUFFER, cb);
+    for (const q of cells) { if (q.hi < -24 || q.lo > 24) continue; gl.bufferSubData(gl.ARRAY_BUFFER, 0, fine(q.x)); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0); }
+    gl.enable(gl.BLEND); gl.depthMask(false); gl.useProgram(Sp.p); gl.bindVertexArray(sva); for (let i = 0; i < NS; i++) sp[4 * i] = sx[i]; gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sp); gl.uniformMatrix4fv(Sp.u.M, false, MVP); gl.uniform1f(Sp.u.H, h / Math.tan(fov / 2) / 2); rad(Sp); gl.drawArrays(gl.POINTS, 0, NS); gl.disable(gl.DEPTH_TEST); tube(1); gl.depthMask(true); H.end(); post(H.tex, w, h, .55, 1.3); }
+  // ---- the clock
+  const say = (s) => { if ($('news').textContent !== s) $('news').textContent = s; };
+  function advance(n) { const t0 = performance.now(); for (let k = 0; k < n; k++) { wid += Math.max(-1, Math.min(1, want - wid)) * .004; flow.neck = wid / 2 + Flow.LINING; flow.step(DT); for (let i = 0; i < NS; i++) { const R = flow.R(sx[i]); sx[i] += DT * flow.Q / (Math.PI * R * R) * 2 * (1 - sp[4 * i + 1] ** 2); if (sx[i] > 25) sx[i] -= 50; } } const c = (performance.now() - t0) / n; if (!window.__film) budget = Math.max(3, Math.min(20, Math.round(.8 * budget + .2 * 10 / c)));
+    for (const c of cells) { const x = (c.lo + c.hi) / 2; if (!c.done && x > 11) { c.done = true; through++; } if (c.lo > 26) { const back = Math.min(...cells.filter((q) => q !== c).map((q) => q.lo)); put(c, Math.min(-29, back - 5)); c.done = false; } } }
+  function news(dt) { let lead = null; for (const c of cells) if (!c.done && (!lead || c.hi > lead.hi)) lead = c; if (!lead) return; const x = (lead.lo + lead.hi) / 2; if (lead !== news.c) { news.c = lead; news.x = x; news.t = 0; } if (x > news.x + .25) { news.x = x; news.t = 0; } else if (x > -19) news.t += dt; if (news.t > 2.6) say(want < 3 && kind !== 2 ? 'Stuck. The skin has run out.' : kind === 2 ? 'Stuck. No spare skin to fold.' : 'Stuck, or very nearly.'); else if (x > -6 && lead.lo < 8) say('Folded to ' + Math.round(wid / 7.82 * 100) + '% of its width.'); else say(through ? through === 1 ? 'One through.' : through + ' through.' : ''); }
+  KIND.forEach(([t], i) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', i === kind); b.onclick = () => { kind = i; [...$('kind').children].forEach((c, j) => c.setAttribute('aria-pressed', j === i)); wid = want; news.c = null; fresh(); say(''); if (still) pose(); }; $('kind').append(b); });
+  $('sl').oninput = (e) => { want = +e.target.value; $('w').textContent = want.toFixed(1); news.t = 0; if (still) { wid = want; news.c = null; fresh(); pose(); } };
+  // with reduced motion: one still picture, the cell as far in as it gets
+  function pose() { for (let i = 0; i < 1600 && cells[1].lo < -8; i++) advance(1); news(9); draw(); }
+  orbit(cv, cam); fresh(); $('wait').remove(); let last = 0, seen = true, T = 0; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); if (still) pose();
+  function live(dt) { if (!still) { advance(window.__film ? Math.max(1, Math.round(dt / SLOW / DT)) : Math.min(budget, Math.max(1, Math.round(dt / SLOW / DT)))); news(dt); T += dt; if (!cam.held) cam.az = .42 + .16 * Math.sin(T * .13); } }
+  function frame(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; if (seen && !window.__hold) { live(dt); draw(); window.__s = { t: flow.t, through, U: cells.map((c) => Math.round(c.U)), x: cells.map((c) => +((c.lo + c.hi) / 2).toFixed(1)), budget }; } requestAnimationFrame(frame); } requestAnimationFrame(frame);
+  window.__quiet = live; window.__dbg = () => cells.map((c) => [((c.lo + c.hi) / 2).toFixed(1), Math.round(c.U)]).concat(through);
+  window.__step = (dt) => { live(dt); draw(); }; window.__kind = (i) => $('kind').children[i].click(); window.__w = (v) => { $('sl').value = v; $('sl').oninput({ target: $('sl') }); };
+})().catch((e) => { $('wait') && ($('wait').textContent = 'Something went wrong: ' + e.message); console.error(e); });
+}
+</script>
+</body>
+</html>
